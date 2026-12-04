@@ -48,7 +48,9 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The one mini menu the adventure scene holds for the whole game.</summary>
         private readonly ScreenSource<MapEntityMiniMenu> _source =
-            ScreenSource<MapEntityMiniMenu>.FromScene(LoadedScenes.AdventureScene);
+            ScreenSource<MapEntityMiniMenu>.FromOwner(
+                LazyMenus.FromScene<IMapEntityMiniMenu>(LoadedScenes.AdventureScene),
+                menu => menu as MapEntityMiniMenu);
 
         protected override object ResolveMenu()
         {

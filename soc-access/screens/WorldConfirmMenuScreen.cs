@@ -39,7 +39,7 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The one world confirm window the adventure scene holds for the whole game.</summary>
         private readonly ScreenSource<IWorldConfirmMenu> _source =
-            ScreenSource<IWorldConfirmMenu>.FromScene(LoadedScenes.AdventureScene);
+            LazyMenus.FromScene<IWorldConfirmMenu>(LoadedScenes.AdventureScene);
 
         protected override object ResolveMenu()
         {

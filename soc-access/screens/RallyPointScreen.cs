@@ -42,7 +42,7 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The one rally point window the adventure scene holds for the whole game.</summary>
         private readonly ScreenSource<RallyPointInteractionMenu> _source =
-            ScreenSource<RallyPointInteractionMenu>.FromScene(LoadedScenes.AdventureScene);
+            LazyMenus.FromScene<RallyPointInteractionMenu>(LoadedScenes.AdventureScene);
 
         protected override object ResolveMenu()
         {

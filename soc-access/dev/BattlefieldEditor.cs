@@ -59,7 +59,7 @@ namespace SongsOfConquestAccess.Dev
                 }
 
                 MapEditorContextController.ResetContext();
-                loader.Load(MainMenuSceneType.MainMenu, SceneLoaderOptions.NoLoadingScreen);
+                loader.Load(MainMenuSceneType.MainMenu, SceneLoaderOptions.QuietLoadingScreen);
                 return DevJson.Ok();
             }
             catch (Exception e)

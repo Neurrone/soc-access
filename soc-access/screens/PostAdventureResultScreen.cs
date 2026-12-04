@@ -38,7 +38,7 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The one post-adventure window the adventure scene holds for the whole game.</summary>
         private readonly ScreenSource<IPostAdventureMenu> _source =
-            ScreenSource<IPostAdventureMenu>.FromScene(LoadedScenes.AdventureScene);
+            LazyMenus.FromScene<IPostAdventureMenu>(LoadedScenes.AdventureScene);
 
         protected override object ResolveMenu()
         {

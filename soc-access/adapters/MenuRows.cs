@@ -234,7 +234,8 @@ namespace SongsOfConquestAccess.Adapters
             {
                 IUITextMeshDropdown dropdown = dropdowns[i];
                 Component component = dropdown as Component;
-                if (component == null)
+                if (component == null
+                    || (settings.OmitDropdown != null && settings.OmitDropdown(DropdownLabel(dropdown))))
                 {
                     continue;
                 }
@@ -852,6 +853,9 @@ namespace SongsOfConquestAccess.Adapters
         /// <summary>The rebindable-action context (the Options window's Controls page); null for a
         /// form that draws none.</summary>
         public KeyBindingSource KeyBindings;
+
+        /// <summary>Given a dropdown's drawn label, whether to leave it out; null keeps them all.</summary>
+        public Func<string, bool> OmitDropdown;
     }
 
     /// <summary>One drawn row: what it is, and where it is drawn.</summary>

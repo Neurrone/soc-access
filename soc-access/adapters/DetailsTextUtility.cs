@@ -278,6 +278,11 @@ namespace SongsOfConquestAccess.Adapters
         {
         }
 
+        public Lavapotion.Utilities.Async WhenContentFontsLoaded()
+        {
+            return Lavapotion.Utilities.Async.MakePrecompleted();
+        }
+
         public void Clear()
         {
             _parts.Clear();
@@ -465,6 +470,7 @@ namespace SongsOfConquestAccess.Adapters
 
         private sealed class NullDetailsElement : IUITextMesh, IUIImage
         {
+            public bool IsFontLoaded { get { return true; } }
             public bool Active { get; set; }
             public Action<string> OnLinkClicked { get; set; }
             public string Text { get; set; }
@@ -524,6 +530,11 @@ namespace SongsOfConquestAccess.Adapters
             public void SetText(StringBuilder stringBuilder)
             {
                 Text = stringBuilder != null ? stringBuilder.ToString() : string.Empty;
+            }
+
+            public void WhenFontLoaded(Action callback)
+            {
+                callback?.Invoke();
             }
 
             public void ClearText()

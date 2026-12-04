@@ -23,31 +23,40 @@ namespace SongsOfConquestAccess.Adapters
         private static readonly System.Reflection.FieldInfo InputSourceField =
             AccessTools.Field(typeof(TMPro.TMP_Text), "m_inputSource");
 
-        private static readonly object SetTextArraySource = FindSetTextArraySource();
+        private static readonly object SetTextArraySource = FindSource("SetTextArray");
+
+        // TMP's own formatted SetText, which a UITextMesh does not see: its builder keeps the text
+        // written before (the post-battle XP, counted up from a "+0").
+        private static readonly object SetTextSource = FindSource("SetText");
+
+        // TMP's SetText(string), which the builder does not see either (the custom message dialog).
+        private static readonly object TextStringSource = FindSource("TextString");
 
         /// <summary>Null where the field or the value is missing (a TMP update), which leaves every
         /// read as it was before this check: the builder when it holds text, TMP's text otherwise.
         /// </summary>
-        private static object FindSetTextArraySource()
+        private static object FindSource(string name)
         {
             if (InputSourceField == null
                 || !InputSourceField.FieldType.IsEnum
-                || !System.Enum.IsDefined(InputSourceField.FieldType, "SetTextArray"))
+                || !System.Enum.IsDefined(InputSourceField.FieldType, name))
             {
                 return null;
             }
 
-            return System.Enum.Parse(InputSourceField.FieldType, "SetTextArray");
+            return System.Enum.Parse(InputSourceField.FieldType, name);
         }
 
         [HookWritable]
         public static string GetEffectiveText(IUITextMesh textMesh)
         {
             UITextMesh concreteTextMesh = textMesh as UITextMesh;
-            if (concreteTextMesh != null)
+            if (concreteTextMesh != null
+                && !IsSetThrough(concreteTextMesh, SetTextSource)
+                && !IsSetThrough(concreteTextMesh, TextStringSource))
             {
                 string builderText = GetStringBuilderText(concreteTextMesh);
-                if (!string.IsNullOrEmpty(builderText) || IsSetThroughBuilder(concreteTextMesh))
+                if (!string.IsNullOrEmpty(builderText) || IsSetThrough(concreteTextMesh, SetTextArraySource))
                 {
                     return builderText;
                 }
@@ -87,13 +96,14 @@ namespace SongsOfConquestAccess.Adapters
             return button != null ? button.Text ?? string.Empty : string.Empty;
         }
 
-        /// <summary>Whether TMP's text was last set through the UITextMesh's builder, so an empty
-        /// builder means the game wrote nothing rather than that the text lives in TMP alone.</summary>
-        private static bool IsSetThroughBuilder(UITextMesh textMesh)
+        /// <summary>Whether TMP's text was last set this way. Through the UITextMesh's builder, an
+        /// empty builder means the game wrote nothing rather than that the text lives in TMP alone.
+        /// </summary>
+        private static bool IsSetThrough(UITextMesh textMesh, object source)
         {
             return InputSourceField != null
-                && SetTextArraySource != null
-                && SetTextArraySource.Equals(InputSourceField.GetValue(textMesh));
+                && source != null
+                && source.Equals(InputSourceField.GetValue(textMesh));
         }
 
         /// <summary>What the game last WROTE into the text, read off its string builder; empty when the

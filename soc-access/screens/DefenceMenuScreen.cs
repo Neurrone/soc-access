@@ -48,7 +48,7 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The one defence window the adventure scene holds for the whole game.</summary>
         private readonly ScreenSource<DefenceMenu> _source =
-            ScreenSource<DefenceMenu>.FromScene(LoadedScenes.AdventureScene);
+            LazyMenus.FromScene<DefenceMenu>(LoadedScenes.AdventureScene);
 
         protected override object ResolveMenu()
         {

@@ -106,6 +106,7 @@ namespace SongsOfConquestAccess.Dev
             _host.RegisterRoute("GET", "/screens", Screens);
             _host.RegisterRoute("GET", "/gui/graph", Graph, "buffers", "flat", "edges", "screen", "lines");
             _host.RegisterRoute("POST", "/type", Type);
+            _host.RegisterRoute("POST", "/mute", Mute);
             _host.RegisterRoute(
                 "GET",
                 "/gui/unity",
@@ -136,6 +137,21 @@ namespace SongsOfConquestAccess.Dev
             _host.NotifySpoken(text);
         }
 
+        private DevResponse Mute(DevRequest request)
+        {
+            string body = (request.Body ?? string.Empty).Trim();
+            if (body != "on" && body != "off")
+            {
+                return DevResponse.Json(400, DevJson.Error("body must be on or off"));
+            }
+
+            return DevResponse.Json((string)_host.MainThread.Run(() =>
+            {
+                GameMute.Set(body == "on");
+                return DevJson.Ok();
+            }));
+        }
+
         private DevResponse Status(DevRequest request)
         {
             return DevResponse.Json(
@@ -161,8 +177,8 @@ namespace SongsOfConquestAccess.Dev
                             json.WriteValue(typeof(ModEntry).Assembly.GetName().Name);
                             json.WritePropertyName("speechAvailable");
                             json.WriteValue(_mod != null && _mod.SpeechAvailable);
-                            json.WritePropertyName("speechMuted");
-                            json.WriteValue(SpeechPipeline.Muted);
+                            json.WritePropertyName("muted");
+                            json.WriteValue(GameMute.Muted);
                             json.WritePropertyName("lastSpoken");
                             json.WriteValue(last.Count > 0 ? last[last.Count - 1].Text : null);
                             json.WritePropertyName("screenStack");

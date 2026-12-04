@@ -44,7 +44,7 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The one level-up window the adventure scene holds for the whole game.</summary>
         private readonly ScreenSource<ICommanderLevelUpMenu> _source =
-            ScreenSource<ICommanderLevelUpMenu>.FromScene(LoadedScenes.AdventureScene);
+            LazyMenus.FromScene<ICommanderLevelUpMenu>(LoadedScenes.AdventureScene);
 
         protected override object ResolveMenu()
         {

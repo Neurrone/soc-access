@@ -49,7 +49,7 @@ namespace SongsOfConquestAccess.Screens
         /// <summary>The kingdom HUD holds this menu in a field of its own
         /// (<see cref="HudSources"/>).</summary>
         private readonly ScreenSource<KingdomEntityOverviewMenu> _source =
-            ScreenSource<KingdomEntityOverviewMenu>.FromOwner(HudSources.Kingdom, HudSources.EntityOverview);
+            HudSources.EntityOverview;
 
         protected override object ResolveMenu()
         {

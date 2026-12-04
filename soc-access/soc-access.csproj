@@ -33,6 +33,9 @@
     <Compile Remove="tests\**\*.cs" />
     <Compile Remove="tools\**\*.cs" />
     <Compile Remove="loader\**\*.cs" />
+    <!-- MSBuild resolves references from None items before HintPath, so a DLL under these folders
+         would stand in for the installed game's. -->
+    <None Remove="tests\**;tools\**;loader\**" />
   </ItemGroup>
 
   <ItemGroup>

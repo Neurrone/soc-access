@@ -80,12 +80,14 @@ namespace SongsOfConquestAccess.Adapters
             try
             {
                 Vector3 world = GetWorldCenter(tile);
+                // Forced, because the game drops an unforced move while a jump's forced one is under way.
                 _cameraController.MoveToIncludePosition(
                     world,
                     0.10f,
                     0.10f,
                     0.10f,
-                    0.10f);
+                    0.10f,
+                    forced: true);
             }
             catch (Exception exception)
             {

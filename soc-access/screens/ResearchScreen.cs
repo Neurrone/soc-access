@@ -45,7 +45,7 @@ namespace SongsOfConquestAccess.Screens
         /// <c>WhenInjectedInto&lt;KingdomInformationHUD&gt;</c> and invisible from outside
         /// (<see cref="HudSources"/>).</summary>
         private readonly ScreenSource<ResearchMenu> _source =
-            ScreenSource<ResearchMenu>.FromOwner(HudSources.Kingdom, HudSources.Research);
+            HudSources.Research;
 
         protected override object ResolveMenu()
         {

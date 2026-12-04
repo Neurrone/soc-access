@@ -76,4 +76,35 @@
     </Reference>
   </ItemGroup>
 
+  <!-- Unity 6's UnityEngine.Object calls into the engine from its static constructor, which throws
+       outside the game and fails every null check on a Unity object. The tests' own copy of the
+       assembly gets an empty one. -->
+  <UsingTask TaskName="EmptyStaticConstructor" TaskFactory="RoslynCodeTaskFactory" AssemblyFile="$(MSBuildToolsPath)\Microsoft.Build.Tasks.Core.dll">
+    <ParameterGroup>
+      <Source ParameterType="System.String" Required="true" />
+      <Destination ParameterType="System.String" Required="true" />
+      <TypeName ParameterType="System.String" Required="true" />
+    </ParameterGroup>
+    <Task>
+      <Reference Include="$(BepInExCoreDir)\Mono.Cecil.dll" />
+      <Using Namespace="System.Linq" />
+      <Using Namespace="Mono.Cecil" />
+      <Using Namespace="Mono.Cecil.Cil" />
+      <Code Type="Fragment" Language="cs"><![CDATA[
+        using (AssemblyDefinition assembly = AssemblyDefinition.ReadAssembly(Source))
+        {
+            MethodBody body = assembly.MainModule.GetType(TypeName).Methods.Single(m => m.Name == ".cctor").Body;
+            body.Instructions.Clear();
+            body.ExceptionHandlers.Clear();
+            body.GetILProcessor().Emit(OpCodes.Ret);
+            assembly.Write(Destination);
+        }
+      ]]></Code>
+    </Task>
+  </UsingTask>
+
+  <Target Name="StubUnityObject" AfterTargets="CopyFilesToOutputDirectory">
+    <EmptyStaticConstructor Source="$(GameManagedDir)\UnityEngine.CoreModule.dll" Destination="$(OutDir)UnityEngine.CoreModule.dll" TypeName="UnityEngine.Object" />
+  </Target>
+
 </Project>

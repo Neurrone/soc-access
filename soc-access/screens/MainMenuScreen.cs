@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SongsOfConquest.Client.Menu.Main;
+using SongsOfConquest.Client.UI;
 using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.UI;
@@ -10,8 +11,9 @@ using UnityEngine;
 namespace SongsOfConquestAccess.Screens
 {
     /// <summary>
-    /// The game's main menu, made navigable as a graph. Two stops: the column of menu buttons, in the
-    /// order the game draws them, and the Options button in the corner.
+    /// The game's main menu, made navigable as a graph. Three stops: the column of menu buttons, in the
+    /// order the game draws them, the Options button in the corner, and the footer (the Discord link,
+    /// the changelog and the game's version).
     ///
     /// Two of the entries (Extras, Multiplayer) are foldouts the game opens on hover, so there is no
     /// keyboard route to what they hold. Here each is an expandable group whose children are the
@@ -27,6 +29,7 @@ namespace SongsOfConquestAccess.Screens
     {
         private const string MenuStop = "main-menu";
         private const string OptionsStop = "options";
+        private const string FooterStop = "footer";
 
         private static readonly string[] TopLevelItemIds =
         {
@@ -50,7 +53,13 @@ namespace SongsOfConquestAccess.Screens
 
         protected override MainMenuAdapter Adapt(object menu)
         {
-            return new MainMenuAdapter((MainMenu)menu);
+            return new MainMenuAdapter(
+                (MainMenu)menu,
+                new MainMenuFooter(
+                    MainMenuSources.Discord.Current,
+                    MainMenuSources.Changelog.Current,
+                    MainMenuSources.BetaBranch.Current,
+                    MainMenuSources.BuildInfo.Current));
         }
 
         public override string Key
@@ -140,6 +149,35 @@ namespace SongsOfConquestAccess.Screens
                         Button(modOptions),
                         modOptions.Button));
                 }
+            }
+
+            BuildFooter(builder, Live.Footer);
+        }
+
+        private static void BuildFooter(GraphBuilder builder, MainMenuFooter footer)
+        {
+            builder.BeginStop(FooterStop);
+            FooterButton(builder, "mainmenu:discord", footer.DiscordButton, () => footer.DiscordLabel);
+            FooterButton(builder, "mainmenu:changelog", footer.ChangelogButton, () => footer.ChangelogLabel);
+            if (GameObjects.IsLive(footer.VersionSubject))
+            {
+                builder.AddItem(new DrawnNode(
+                    ControlId.For(footer.VersionSubject, "mainmenu:version"),
+                    GraphNodes.Text(() => (footer.BranchText + " " + footer.BuildNumber).Trim()),
+                    footer.VersionSubject));
+            }
+
+            FooterButton(builder, "mainmenu:switch-version", footer.SwitchVersionButton, () => footer.SwitchVersionLabel);
+        }
+
+        private static void FooterButton(GraphBuilder builder, string key, UIButton button, Func<string> label)
+        {
+            if (MenuButtonAdapterBase.IsButtonVisible(button))
+            {
+                builder.AddItem(new DrawnNode(
+                    ControlId.For(button, key),
+                    GraphNodes.Button(label, () => NativeSelectionUtility.Click(button), () => button.Interactable),
+                    button));
             }
         }
 

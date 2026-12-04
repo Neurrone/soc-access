@@ -56,7 +56,7 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The one settlement window the adventure scene holds for the whole game.</summary>
         private readonly ScreenSource<TownInteractionMenu> _source =
-            ScreenSource<TownInteractionMenu>.FromScene(LoadedScenes.AdventureScene);
+            LazyMenus.FromScene<TownInteractionMenu>(LoadedScenes.AdventureScene);
 
         protected override object ResolveMenu()
         {

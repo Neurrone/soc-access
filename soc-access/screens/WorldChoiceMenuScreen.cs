@@ -45,7 +45,7 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The one world choice window the adventure scene holds for the whole game.</summary>
         private readonly ScreenSource<IWorldChoiceMenu> _source =
-            ScreenSource<IWorldChoiceMenu>.FromScene(LoadedScenes.AdventureScene);
+            LazyMenus.FromScene<IWorldChoiceMenu>(LoadedScenes.AdventureScene);
 
         protected override object ResolveMenu()
         {

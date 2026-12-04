@@ -8,6 +8,7 @@ using SongsOfConquest.Client.Menu.Utils;
 using SongsOfConquest.Client.UI;
 using SongsOfConquestAccess.Input;
 using SongsOfConquestAccess.Localization;
+using SongsOfConquestAccess.UI;
 using UnityEngine;
 
 namespace SongsOfConquestAccess.Adapters
@@ -183,10 +184,20 @@ namespace SongsOfConquestAccess.Adapters
                     return new MenuRow[0];
                 }
 
-                _rows = new MenuRowMemo(factory, settings.contentParent.MonoTransform, _keyBindings);
+                _rows = new MenuRowMemo(
+                    factory,
+                    settings.contentParent.MonoTransform,
+                    new MenuRowSettings { KeyBindings = _keyBindings, OmitDropdown = IsUiModeLabel });
             }
 
             return _rows.Rows;
+        }
+
+        // The Desktop/Touch dropdown on the Video page. Touch loads scenes of its own that the mod
+        // cannot read, and the choice survives a restart, so the row is not offered.
+        private static bool IsUiModeLabel(string label)
+        {
+            return label == SpokenLines.Clean(GameText.Get("Options/UIMode", "UIMode"));
         }
 
         // The rows of the page showing, re-read only when the column is redrawn (a tab switch).

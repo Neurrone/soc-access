@@ -1,5 +1,6 @@
 param(
     [switch]$NoBuild,
+    # Start silent: no screen reader, no game sound. POST /mute toggles it while the game runs.
     [switch]$NoSpeech,
     [switch]$NoDev,
     [switch]$NoWait,

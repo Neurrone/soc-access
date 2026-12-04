@@ -52,7 +52,7 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The one hostile join window the adventure scene holds for the whole game.</summary>
         private readonly ScreenSource<IHostileJoinMenu> _source =
-            ScreenSource<IHostileJoinMenu>.FromScene(LoadedScenes.AdventureScene);
+            LazyMenus.FromScene<IHostileJoinMenu>(LoadedScenes.AdventureScene);
 
         protected override object ResolveMenu()
         {

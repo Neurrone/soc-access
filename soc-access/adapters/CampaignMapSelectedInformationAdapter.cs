@@ -23,8 +23,8 @@ namespace SongsOfConquestAccess.Adapters
             AccessTools.FieldRefAccess<CampaignMapSelectedInformationView, ILocalizationHandler>("_localizationHandler");
         private static readonly AccessTools.FieldRef<CampaignMapSelectedInformationView, CampaignState> CampaignStateRef =
             AccessTools.FieldRefAccess<CampaignMapSelectedInformationView, CampaignState>("_campaignState");
-        private static readonly AccessTools.FieldRef<CampaignMapSelectedInformationView, MapFormat> MapRef =
-            AccessTools.FieldRefAccess<CampaignMapSelectedInformationView, MapFormat>("_map");
+        private static readonly AccessTools.FieldRef<CampaignMapSelectedInformationView, MapFormat.AdventureMapMetadata> MetadataRef =
+            AccessTools.FieldRefAccess<CampaignMapSelectedInformationView, MapFormat.AdventureMapMetadata>("_metadata");
         private static readonly AccessTools.FieldRef<CampaignMapSelectedInformationView, ICampaignMapDefinition> MapDefinitionRef =
             AccessTools.FieldRefAccess<CampaignMapSelectedInformationView, ICampaignMapDefinition>("_mapDefinition");
         private static readonly AccessTools.FieldRef<CampaignMapSelectedInformationView, CampaignDifficulty[]> CurrentDifficultiesRef =
@@ -63,7 +63,7 @@ namespace SongsOfConquestAccess.Adapters
                 && GameObjects.IsLiveSceneObject(GetRootGameObject())
                 && IsGameObjectActive(GetRootGameObject())
                 && MapDefinition != null
-                && Map != null;
+                && Metadata != null;
         }
 
         public ICampaignMapDefinition MapDefinition
@@ -71,9 +71,9 @@ namespace SongsOfConquestAccess.Adapters
             get { return _view != null ? MapDefinitionRef(_view) : null; }
         }
 
-        public MapFormat Map
+        public MapFormat.AdventureMapMetadata Metadata
         {
-            get { return _view != null ? MapRef(_view) : null; }
+            get { return _view != null ? MetadataRef(_view) : null; }
         }
 
         public IReadOnlyList<CampaignDifficulty> CurrentDifficulties
@@ -101,13 +101,13 @@ namespace SongsOfConquestAccess.Adapters
         public string GetTitle()
         {
             ILocalizationHandler localization = GetLocalization();
-            MapFormat map = Map;
-            if (localization == null || map == null || map.Metadata == null)
+            MapFormat.AdventureMapMetadata metadata = Metadata;
+            if (localization == null || metadata == null)
             {
                 return string.Empty;
             }
 
-            return SpokenLines.Clean(localization.GetText(map.Metadata.Name));
+            return SpokenLines.Clean(localization.GetText(metadata.Name));
         }
 
         /// <summary>The paragraphs the mission's description is written in, kept apart rather than
@@ -115,13 +115,13 @@ namespace SongsOfConquestAccess.Adapters
         public IList<string> GetDescriptionLines()
         {
             ILocalizationHandler localization = GetLocalization();
-            MapFormat map = Map;
-            if (localization == null || map == null || map.Metadata == null)
+            MapFormat.AdventureMapMetadata metadata = Metadata;
+            if (localization == null || metadata == null)
             {
                 return new List<string>();
             }
 
-            return SpokenLines.Of(new[] { localization.GetText(map.Metadata.Description) });
+            return SpokenLines.Of(new[] { localization.GetText(metadata.Description) });
         }
 
         public string GetMissionCounter()
@@ -153,16 +153,16 @@ namespace SongsOfConquestAccess.Adapters
         public string GetWinConditions()
         {
             ILocalizationHandler localization = GetLocalization();
-            MapFormat map = Map;
-            if (localization == null || map == null || map.Metadata == null || map.Metadata.WinConditions == null)
+            MapFormat.AdventureMapMetadata metadata = Metadata;
+            if (localization == null || metadata == null || metadata.WinConditions == null)
             {
                 return string.Empty;
             }
 
             List<string> parts = new List<string>();
-            for (int i = 0; i < map.Metadata.WinConditions.Length; i++)
+            for (int i = 0; i < metadata.WinConditions.Length; i++)
             {
-                string text = localization.GetText("GameModes/" + map.Metadata.WinConditions[i] + "/Name");
+                string text = localization.GetText("GameModes/" + metadata.WinConditions[i] + "/Name");
                 text = SpokenLines.Clean(text);
                 if (!string.IsNullOrWhiteSpace(text) && !parts.Contains(text))
                 {

@@ -308,13 +308,14 @@ namespace SongsOfConquestAccess.Adapters
             List<DescriptionRow> rows = new List<DescriptionRow>();
 
             // Reached only when the key above says the block has been rewritten, so a still menu
-            // costs no walk.
+            // costs no walk. Inactive rows are read too: the game writes a row's text at once and keeps
+            // the row inactive until its font has loaded, a frame or more later.
             Component[] pendingDestroy = ReferenceEquals(entity, _rowsEntity) ? null : _rowsEntries;
-            MapEntityHUDDescriptionEntry[] entries = description.GetComponentsInChildren<MapEntityHUDDescriptionEntry>(false);
+            MapEntityHUDDescriptionEntry[] entries = description.GetComponentsInChildren<MapEntityHUDDescriptionEntry>(true);
             for (int i = 0; i < entries.Length; i++)
             {
                 MapEntityHUDDescriptionEntry entry = entries[i];
-                if (!GameObjects.IsLive(entry) || WasRead(pendingDestroy, entry))
+                if (entry == null || WasRead(pendingDestroy, entry))
                 {
                     continue;
                 }

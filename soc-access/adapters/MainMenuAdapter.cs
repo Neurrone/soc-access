@@ -74,9 +74,10 @@ namespace SongsOfConquestAccess.Adapters
         private readonly List<IMenuButtonAdapter> _topLevelItems;
         private IMenuButtonAdapter _optionsButton;
 
-        public MainMenuAdapter(MainMenu mainMenu)
+        public MainMenuAdapter(MainMenu mainMenu, MainMenuFooter footer = null)
         {
             _mainMenu = mainMenu;
+            Footer = footer;
             ExtrasFoldout = new NativeFoldoutAdapter(
                 new StandardMenuButtonAdapter(
                     GetFoldoutButton(ExtrasFoldoutRef(_mainMenu)),
@@ -135,6 +136,8 @@ namespace SongsOfConquestAccess.Adapters
         {
             get { return _topLevelItems; }
         }
+
+        public MainMenuFooter Footer { get; private set; }
 
         public NativeFoldoutAdapter ExtrasFoldout { get; private set; }
 

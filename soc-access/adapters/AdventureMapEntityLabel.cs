@@ -464,7 +464,9 @@ namespace SongsOfConquestAccess.Adapters
                 if (!entity.TryGetComponent<ILevelComponent>(out level)
                     || level == null
                     || !level.IsEssenceOptions
-                    || level.Level <= 1)
+                    || level.Level <= 1
+                    // A building the map placed already upgraded can have no upgrades of its own.
+                    || level.Level - 2 >= level.LevelUpgrades.Length)
                 {
                     return false;
                 }

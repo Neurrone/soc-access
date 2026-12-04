@@ -60,7 +60,7 @@ namespace SongsOfConquestAccess.Screens
         private const string FooterStop = "codex-footer";
 
         /// <summary>The one codex window the project container holds for the whole game.</summary>
-        private readonly ScreenSource<ICodexMenu> _source = ScreenSource<ICodexMenu>.FromProject();
+        private readonly ScreenSource<ICodexMenu> _source = LazyMenus.FromProject<ICodexMenu>();
 
         protected override object ResolveMenu()
         {

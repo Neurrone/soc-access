@@ -83,7 +83,7 @@ namespace SongsOfConquestAccess.Audio
                     channels,
                     sampleRate,
                     false);
-                clip.SetData(samples, 0);
+                ClipSamples.Set(clip, samples);
                 return clip;
             }
         }

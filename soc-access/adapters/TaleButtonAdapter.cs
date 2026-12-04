@@ -30,6 +30,8 @@ namespace SongsOfConquestAccess.Adapters
             AccessTools.FieldRefAccess<TaleButton, UITextMesh>("_partOfDLCLabel");
         private static readonly AccessTools.FieldRef<TaleButton, ICampaignDefinition> DefinitionRef =
             AccessTools.FieldRefAccess<TaleButton, ICampaignDefinition>("_definition");
+        private static readonly AccessTools.FieldRef<TaleButton, IPlayerStatsReader> PlayerStatsRef =
+            AccessTools.FieldRefAccess<TaleButton, IPlayerStatsReader>("_playerStatsReader");
         private static readonly AccessTools.FieldRef<TaleButton, CampaignState> CampaignStateRef =
             AccessTools.FieldRefAccess<TaleButton, CampaignState>("_campaignState");
         private static readonly AccessTools.FieldRef<TaleButton, IAddonManager> AddonManagerRef =
@@ -151,6 +153,7 @@ namespace SongsOfConquestAccess.Adapters
             return CampaignProgress.BuildMissionStatus(
                 _taleButton != null ? DefinitionRef(_taleButton) : null,
                 _taleButton != null ? CampaignStateRef(_taleButton) : null,
+                _taleButton != null ? PlayerStatsRef(_taleButton) : null,
                 map => map != null && (addonManager == null || map.AddonProfile == null || map.AddonProfile.CanBeUsed(addonManager)));
         }
 

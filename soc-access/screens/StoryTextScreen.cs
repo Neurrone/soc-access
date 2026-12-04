@@ -40,12 +40,12 @@ namespace SongsOfConquestAccess.Screens
         // handlers used to write them.
         private readonly AdaptedSource<ILetterboxStoryText, IStoryTextAdapter> _letterbox =
             new AdaptedSource<ILetterboxStoryText, IStoryTextAdapter>(
-                ScreenSource<ILetterboxStoryText>.FromScene(LoadedScenes.AdventureScene),
+                LazyMenus.FromScene<ILetterboxStoryText>(LoadedScenes.AdventureScene),
                 storyText => new LetterboxStoryTextAdapter((LetterboxStoryText)storyText));
 
         private readonly AdaptedSource<IStoryText, IStoryTextAdapter> _storyText =
             new AdaptedSource<IStoryText, IStoryTextAdapter>(
-                ScreenSource<IStoryText>.FromScene(LoadedScenes.AdventureScene),
+                LazyMenus.FromScene<IStoryText>(LoadedScenes.AdventureScene),
                 storyText => new StoryTextAdapter((StoryText)storyText));
 
         private readonly AdaptedSource<DialogueMenu, IStoryTextAdapter> _dialogue =

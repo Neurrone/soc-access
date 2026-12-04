@@ -10,8 +10,8 @@ are `soc-access/loader/` (loader side) and `soc-access/dev/` (mod side).
 
 Off by default for players: `devServer = true` under `[Dev]` in
 `BepInEx\config\songs.of.conquest.access.cfg` turns the server on, and `muteSpeech = true`
-in the same section keeps the screen reader silent while `/speech` still captures every
-line; `run-game.ps1` writes both (`-NoDev`, `-NoSpeech`). `muteSpeech` is one-shot: the
+in the same section keeps the screen reader and all sound silent while `/speech` still captures
+every line; `run-game.ps1` writes both (`-NoDev`, `-NoSpeech`). `muteSpeech` is one-shot: the
 loader writes it back to `false` as soon as it has read it, so it covers the launch the
 script made and never the owner's next launch from Steam (a hot reload stays muted, the
 loader remembers the answer). The environment variables
@@ -61,11 +61,15 @@ Loader routes keep answering while the mod is broken or unloaded:
 Mod routes answer 404 while the mod is down:
 
 - `GET /status`: `version`, `modAssemblyName` (as the mod itself sees it), `speechAvailable`,
-  `speechMuted`, `lastSpoken`, `screenStack` (bottom first, a child screen listed after the
+  `muted`, `lastSpoken`, `screenStack` (bottom first, a child screen listed after the
   page it was opened on), `topScreen`, `focusedNodeId`, `focusedNodeType`, `gameObjectCount`.
 - `GET /speech?since=N&wait=MS`: everything spoken since sequence N, `{entries:[{seq,text}],
   next}`; `wait` holds the answer until the next line (capped at 30 s). The ring resets on
   reload. The ready line spoken at start is captured too.
+- `POST /mute`: body = `on` or `off`. On, nothing reaches the screen reader and the game's and
+  the mod's sounds are silent, while `/speech` still captures every line; the player's saved
+  volume is untouched, and the answer survives a hot reload. Test runs are muted: launch with
+  `run-game.ps1 -NoSpeech`, which starts in this state, and turn it off when the owner asks.
 - `POST /input`: body = one action key from `AccessibilityActions` (`ui_down`,
   `ui_left_click`, `ui_back`, `map_move_north`, `hex_grid_east`, ...). The action runs inside the
   input router's own frame tick through the same claim check and dispatch a key press takes.

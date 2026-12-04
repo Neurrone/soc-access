@@ -142,7 +142,7 @@ namespace SongsOfConquestAccess.Audio
             }
 
             AudioClip clip = AudioClip.Create("SongsOfConquestAccess_Cue_" + key, frames, 2, GrainTimeline.SampleRate, false);
-            clip.SetData(buffer, 0);
+            ClipSamples.Set(clip, buffer);
 
             if (Clips.ContainsKey(key))
             {

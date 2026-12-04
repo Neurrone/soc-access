@@ -92,7 +92,7 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The one artifact market the adventure scene holds for the whole game.</summary>
         private readonly ScreenSource<ArtifactMarketMenu> _source =
-            ScreenSource<ArtifactMarketMenu>.FromScene(LoadedScenes.AdventureScene);
+            LazyMenus.FromScene<ArtifactMarketMenu>(LoadedScenes.AdventureScene);
 
         protected override object ResolveMenu()
         {

@@ -721,7 +721,7 @@ namespace SongsOfConquestAccess.Adapters
 
         private string ResolveNativeKey()
         {
-            string path = _entry != null && _entry.Map != null && _entry.Map.Metadata != null ? _entry.Map.Metadata.PathName : null;
+            string path = Metadata != null ? Metadata.PathName : null;
             if (string.IsNullOrWhiteSpace(path))
             {
                 path = _entry != null ? _entry.MapData.path : null;

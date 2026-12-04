@@ -73,7 +73,8 @@ namespace SongsOfConquestAccess
             _speechService = new SpeechService(Logger);
             _speechAvailable = _speechService.Initialize();
             Logger.LogInfo("Speech initialization result: " + _speechAvailable);
-            SpeechPipeline.Initialize(_speechService, _host.MuteSpeech);
+            Dev.GameMute.Initialize(_host.MuteSpeech);
+            SpeechPipeline.Initialize(_speechService);
             _reviewBufferManager = new ReviewBufferManager();
             _reviewBufferController = new ReviewBufferController(_reviewBufferManager);
             _adventureMapScannerState = new AdventureMapScannerState();
@@ -228,6 +229,7 @@ namespace SongsOfConquestAccess
         private static void RegisterScreens(ScreenManager screens)
         {
             screens.Register(new MainMenuScreen());
+            screens.Register(new ChangelogScreen());
             screens.Register(new CampaignMenuScreen());
             screens.Register(new TaleSelectScreen());
             screens.Register(new CustomCampaignSelectScreen());
@@ -297,6 +299,7 @@ namespace SongsOfConquestAccess
             screens.Register(new MessageDialogScreen());
             screens.Register(new BugReportScreen());
             screens.Register(new QuitToDesktopPopupScreen());
+            screens.Register(new SwitchVersionPopupScreen());
             screens.Register(new StoryTextScreen());
             screens.Register(new LoadingCompleteScreen());
 
@@ -316,6 +319,7 @@ namespace SongsOfConquestAccess
 
         private void Update()
         {
+            Dev.GameMute.Tick();
             AttachLocalizationHandler();
             // The game's input manager is built by its first scene, long after the mod is loaded, so
             // the keybind warning asks for it here until it has one.

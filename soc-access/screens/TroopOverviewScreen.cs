@@ -43,7 +43,7 @@ namespace SongsOfConquestAccess.Screens
         /// <summary>The kingdom HUD holds this menu in a field of its own
         /// (<see cref="HudSources"/>).</summary>
         private readonly ScreenSource<KingdomTroopOverviewMenu> _source =
-            ScreenSource<KingdomTroopOverviewMenu>.FromOwner(HudSources.Kingdom, HudSources.TroopOverview);
+            HudSources.TroopOverview;
 
         protected override object ResolveMenu()
         {

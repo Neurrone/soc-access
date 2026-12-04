@@ -86,7 +86,7 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The one trading window the adventure scene holds for the whole game.</summary>
         private readonly ScreenSource<ITradingMenu> _source =
-            ScreenSource<ITradingMenu>.FromScene(LoadedScenes.AdventureScene);
+            LazyMenus.FromScene<ITradingMenu>(LoadedScenes.AdventureScene);
 
         protected override object ResolveMenu()
         {

@@ -92,21 +92,37 @@ namespace SongsOfConquestAccess.Screens
         private bool _probed;
         private T _found;
 
+        // Set for a menu read off an owner, which the game may replace within one set of scenes.
+        private Func<object> _owner;
+        private object _ownerSeen;
+
+        // Set for a value the game answers with a field read: asked every frame, never memoised.
+        private bool _live;
+
         private ScreenSource(Func<T> resolve, string[] scenes)
         {
             _resolve = resolve;
             _scenes = scenes;
         }
 
-        /// <summary>The menu, or null. Resolves once per set of loaded scenes.</summary>
+        /// <summary>The menu, or null. Resolves once per set of loaded scenes, and again when the
+        /// owner it is read off is replaced; a live source is asked every time.</summary>
         public T Current
         {
             get
             {
+                if (_live)
+                {
+                    T value = _resolve();
+                    return IsAlive(value) ? value : null;
+                }
+
                 int key = LoadedScenes.Key;
-                if (key != _sceneKey)
+                object owner = _owner != null ? _owner() : null;
+                if (key != _sceneKey || !ReferenceEquals(owner, _ownerSeen))
                 {
                     _sceneKey = key;
+                    _ownerSeen = owner;
                     _probed = false;
                     _found = null;
                 }
@@ -145,7 +161,18 @@ namespace SongsOfConquestAccess.Screens
             {
                 TOwner o = owner.Current;
                 return o == null ? null : read(o);
-            }, null);
+            }, null)
+            {
+                _owner = () => owner.Current
+            };
+        }
+
+        /// <summary>A value asked for every time, for what the game creates and destroys without the
+        /// scenes changing (<see cref="LazyMenus"/>). The read must cost no more than a field's.
+        /// </summary>
+        public static ScreenSource<T> FromLive(Func<T> read)
+        {
+            return new ScreenSource<T>(read, null) { _live = true };
         }
 
         /// <summary>A component on a ROOT object of one of the named scenes, which is where the

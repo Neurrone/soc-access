@@ -141,7 +141,7 @@ namespace SongsOfConquestAccess.Screens
         // the mode was entered, so arrival and departure are each announced once.
         private readonly AdaptedSource<TeleportMenu, TeleportMenuAdapter> _teleportSource =
             new AdaptedSource<TeleportMenu, TeleportMenuAdapter>(
-                ScreenSource<TeleportMenu>.FromScene(LoadedScenes.AdventureScene),
+                LazyMenus.FromScene<TeleportMenu>(LoadedScenes.AdventureScene),
                 menu => new TeleportMenuAdapter(menu));
 
         // Whether the mod has already said the mode was entered, so arrival and departure are each

@@ -53,7 +53,7 @@ namespace SongsOfConquestAccess.Screens
         // settings: the page is a child of one menu that lives for the whole game, so it is read
         // through its owner rather than looked for (AGENTS.md, "Screen Resolution").
         private readonly ScreenSource<IAdventureBattleMenu> _battleMenu =
-            ScreenSource<IAdventureBattleMenu>.FromScene(LoadedScenes.AdventureScene);
+            LazyMenus.FromScene<IAdventureBattleMenu>(LoadedScenes.AdventureScene);
 
         private readonly ScreenSource<PostBattleMenu> _source;
 

@@ -52,7 +52,7 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The one hire window the adventure scene holds for the whole game.</summary>
         private readonly ScreenSource<PurchaseWielderMenu> _source =
-            ScreenSource<PurchaseWielderMenu>.FromScene(LoadedScenes.AdventureScene);
+            LazyMenus.FromScene<PurchaseWielderMenu>(LoadedScenes.AdventureScene);
 
         protected override object ResolveMenu()
         {

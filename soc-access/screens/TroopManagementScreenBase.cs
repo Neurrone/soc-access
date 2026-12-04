@@ -67,17 +67,17 @@ namespace SongsOfConquestAccess.Screens
         // so a host going back to its landing page empties the slot on the next tick.
         private readonly AdaptedSource<DwellingInteractionMenu, ITroopManagementHostAdapter> _dwelling =
             new AdaptedSource<DwellingInteractionMenu, ITroopManagementHostAdapter>(
-                ScreenSource<DwellingInteractionMenu>.FromScene(LoadedScenes.AdventureScene),
+                LazyMenus.FromScene<DwellingInteractionMenu>(LoadedScenes.AdventureScene),
                 menu => new DwellingTroopManagementHostAdapter(new DwellingInteractionMenuAdapter(menu)));
 
         private readonly AdaptedSource<TownInteractionMenu, ITroopManagementHostAdapter> _settlement =
             new AdaptedSource<TownInteractionMenu, ITroopManagementHostAdapter>(
-                ScreenSource<TownInteractionMenu>.FromScene(LoadedScenes.AdventureScene),
+                LazyMenus.FromScene<TownInteractionMenu>(LoadedScenes.AdventureScene),
                 menu => new SettlementTroopManagementHostAdapter(new TownInteractionMenuAdapter(menu)));
 
         private readonly AdaptedSource<DefenceMenu, ITroopManagementHostAdapter> _defence =
             new AdaptedSource<DefenceMenu, ITroopManagementHostAdapter>(
-                ScreenSource<DefenceMenu>.FromScene(LoadedScenes.AdventureScene),
+                LazyMenus.FromScene<DefenceMenu>(LoadedScenes.AdventureScene),
                 menu => new DefenceTroopManagementHostAdapter(new DefenceMenuAdapter(menu)));
 
         /// <summary>The host adapter itself is what the slot holds here: the three hosts are three

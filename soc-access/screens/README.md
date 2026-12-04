@@ -27,7 +27,7 @@ order, which is how combat covers the map.
 | Layer | Screen | Why |
 |---|---|---|
 | 0 | `MainMenuScreen` | the root of the main menu |
-| 1 | `CampaignMenuScreen`, `CustomCampaignSelectScreen`, `OnlineGameListScreen`, `CommunityMapsHomeScreen`, `AdventureLobbyMapTypeScreen` | a main-menu page, over the main menu |
+| 1 | `CampaignMenuScreen`, `CustomCampaignSelectScreen`, `OnlineGameListScreen`, `CommunityMapsHomeScreen`, `AdventureLobbyMapTypeScreen`, `ChangelogScreen` | a main-menu page, over the main menu |
 | 2 | `TaleSelectScreen` | over the campaign menu that opens it |
 | 2 | `OnlineHostGameScreen` | over the game list that opens it |
 | 2 | `CommunityMapsCollectionScreen` | over the browser home page |
@@ -68,7 +68,7 @@ order, which is how combat covers the map.
 | 42 | `OptionsScreen` | over the pause menu or the main menu that opens it |
 | 44 | `SaveLoadGameScreen` | over the pause menu that opens it |
 | 46 | `CodexScreen` | over the pause menu or the main menu that opens it |
-| 100 | `MessageDialogScreen`, `QuitToDesktopPopupScreen` | a dialog: over every page, whichever raised it |
+| 100 | `MessageDialogScreen`, `QuitToDesktopPopupScreen`, `SwitchVersionPopupScreen` | a dialog: over every page, whichever raised it |
 | 200 | `StoryTextScreen` | the story speaks over everything, dialogs included |
 | 1000 | `LoadingCompleteScreen` | nothing can be worked while the game is loading |
 

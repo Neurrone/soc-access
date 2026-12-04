@@ -46,7 +46,7 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The kingdom HUD's settings hold this menu (<see cref="HudSources"/>).</summary>
         private readonly ScreenSource<MarketplaceMenu> _source =
-            ScreenSource<MarketplaceMenu>.FromOwner(HudSources.Kingdom, HudSources.Marketplace);
+            HudSources.Marketplace;
 
         protected override object ResolveMenu()
         {

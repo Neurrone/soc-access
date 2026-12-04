@@ -84,7 +84,7 @@ If native emulation behaves differently from mouse input:
 
 A screen finds its own menu; no hook tells it. `IsActive()` is "the source found the menu and
 `Live.IsPresent()`", both read from the game every frame. The source (`ScreenSource<T>`) resolves
-the menu one of six ways and memoises the answer, hit or miss, keyed on the set of loaded scene
+the menu one of seven ways and memoises the answer, hit or miss, keyed on the set of loaded scene
 handles, so a scene change, a hot reload and a new game are the same event and none needs a
 signal:
 
@@ -102,6 +102,9 @@ signal:
   share the `SceneContext`'s own object: the adventure view installer the map reads;
 - a field off a resolved owner for a menu the owner holds (commander sheet, spellbook, the
   pre- and post-battle menus, a lobby row's dropdown);
+- a lazy menu's provider (`IAdventureMenuProvider<T>`, `IProjectMenuProvider<T>`), for the menus
+  the game builds on first use and may destroy again when memory is low: `LazyMenus` memoises the
+  provider and asks it `TryGet` every frame. Never call `Get` or `GetImmediate`, which build the menu;
 - a walk of the scene's root objects (`GetComponentInChildren<T>(true)`) for the unbound
   menu-scene objects (main menu, campaign menu, tale select, lobby, game list, player stats),
   gated to the scenes that can hold them; about 3.5 ms on the adventure scene, so never there.
@@ -149,7 +152,7 @@ teleport mode, the map installer).
 
 ## Testing Guidelines
 
-Tests are MSTest under `soc-access/tests/`; name files after the subject under test, for example `AnalyticsConsentScreenTests.cs`. Prioritize offline tests for text generation, focus logic, and adapter behavior. Runtime verification should be done in-game through the dev server after each hook change (`docs/dev-loop.md`): `POST /input` for keys, `GET /speech` for what was said, `GET /gui/graph` for the whole accessible tree, `GET /screens` for which screen the mod thinks you are on.
+Tests are MSTest under `soc-access/tests/`; name files after the subject under test, for example `AnalyticsConsentScreenTests.cs`. Prioritize offline tests for text generation, focus logic, and adapter behavior. Runtime verification should be done in-game, muted (`run-game.ps1 -NoSpeech`, or `POST /mute` with `on`), through the dev server after each hook change (`docs/dev-loop.md`): `POST /input` for keys, `GET /speech` for what was said, `GET /gui/graph` for the whole accessible tree, `GET /screens` for which screen the mod thinks you are on.
 
 ## Security & Configuration Notes
 

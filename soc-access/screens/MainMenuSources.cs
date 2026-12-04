@@ -1,11 +1,13 @@
 using HarmonyLib;
 using SongsOfConquest.Client.Menu;
 using SongsOfConquest.Client.Menu.Main;
+using SongsOfConquest.Client.Menu.Popup;
+using SongsOfConquest.ClientView.Menu.Main;
 
 namespace SongsOfConquestAccess.Screens
 {
     /// <summary>
-    /// Where the five main-menu pages are found, and the names of the scenes they live in.
+    /// Where the main-menu pages and the shared footer are found, and the names of the scenes they live in.
     ///
     /// The main menu loads each of its pages as an ADDITIVE scene of its own and unloads the
     /// previous one (<c>MainMenuSceneLoader.GetSceneName</c>), so every source here is gated to one
@@ -31,6 +33,9 @@ namespace SongsOfConquestAccess.Screens
     /// </summary>
     public static class MainMenuSources
     {
+        /// <summary>The scene every main-menu page is loaded over; it holds the shared footer.</summary>
+        public const string StartScene = "MainMenuStartScene";
+
         /// <summary>The main menu itself.</summary>
         public const string MainMenuScene = "MainMenuContentScene";
 
@@ -49,8 +54,29 @@ namespace SongsOfConquestAccess.Screens
         private static readonly AccessTools.FieldRef<CampaignMapSelectMenu, ICampaignMapSelectedInformationView> InformationViewRef =
             AccessTools.FieldRefAccess<CampaignMapSelectMenu, ICampaignMapSelectedInformationView>("_informationView");
 
+        private static readonly AccessTools.FieldRef<BetaBranchButton, SwitchBetaBranchPopup> SwitchVersionRef =
+            AccessTools.FieldRefAccess<BetaBranchButton, SwitchBetaBranchPopup>("_switchBetaBranchPopup");
+
         public static readonly ScreenSource<MainMenu> Main =
             ScreenSource<MainMenu>.FromSceneRoot(MainMenuScene);
+
+        /// <summary>The Discord link, the only <c>OpenURL</c> in the main menu's own scene.</summary>
+        public static readonly ScreenSource<OpenURL> Discord =
+            ScreenSource<OpenURL>.FromRootWalk(MainMenuScene);
+
+        /// <summary>The changelog's button and text, and the way to its window.</summary>
+        public static readonly ScreenSource<ReadURL> Changelog =
+            ScreenSource<ReadURL>.FromRootWalk(StartScene);
+
+        public static readonly ScreenSource<MainMenuBuildInfo> BuildInfo =
+            ScreenSource<MainMenuBuildInfo>.FromRootWalk(StartScene);
+
+        public static readonly ScreenSource<BetaBranchButton> BetaBranch =
+            ScreenSource<BetaBranchButton>.FromRootWalk(StartScene);
+
+        /// <summary>The popup the version button opens, held by that button.</summary>
+        public static readonly ScreenSource<SwitchBetaBranchPopup> SwitchVersion =
+            ScreenSource<SwitchBetaBranchPopup>.FromOwner(BetaBranch, button => SwitchVersionRef(button));
 
         public static readonly ScreenSource<CampaignMenu> Campaign =
             ScreenSource<CampaignMenu>.FromRootWalk(CampaignSelectScene);

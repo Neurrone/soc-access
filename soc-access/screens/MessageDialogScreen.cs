@@ -89,22 +89,22 @@ namespace SongsOfConquestAccess.Screens
         // takes the adapter.
         private readonly AdaptedSource<IMapMessagePopup, IMessageDialogAdapter> _mapMessage =
             new AdaptedSource<IMapMessagePopup, IMessageDialogAdapter>(
-                ScreenSource<IMapMessagePopup>.FromScene(LoadedScenes.AdventureScene),
+                LazyMenus.FromScene<IMapMessagePopup>(LoadedScenes.AdventureScene),
                 popup => new MapMessagePopupAdapter((MapMessagePopup)popup));
 
         private readonly AdaptedSource<IRandomEventMenu, IMessageDialogAdapter> _randomEvent =
             new AdaptedSource<IRandomEventMenu, IMessageDialogAdapter>(
-                ScreenSource<IRandomEventMenu>.FromScene(LoadedScenes.AdventureScene),
+                LazyMenus.FromScene<IRandomEventMenu>(LoadedScenes.AdventureScene),
                 menu => new RandomEventMenuAdapter((RandomEventMenu)menu));
 
         private readonly AdaptedSource<ICustomMessageMenu, IMessageDialogAdapter> _customMessage =
             new AdaptedSource<ICustomMessageMenu, IMessageDialogAdapter>(
-                ScreenSource<ICustomMessageMenu>.FromScene(LoadedScenes.AdventureScene),
+                LazyMenus.FromScene<ICustomMessageMenu>(LoadedScenes.AdventureScene),
                 menu => new CustomMessageMenuAdapter((CustomMessageMenu)menu));
 
         private readonly AdaptedSource<IPopupMenu, IMessageDialogAdapter> _popupMenu =
             new AdaptedSource<IPopupMenu, IMessageDialogAdapter>(
-                ScreenSource<IPopupMenu>.FromProject(),
+                LazyMenus.FromProject<IPopupMenu>(),
                 menu => new PopupMenuAdapter(menu, PopupSettingsRef((PopupMenu)menu)));
 
         private readonly AdaptedSource<ConfirmPopup, IMessageDialogAdapter> _confirmPopup =
@@ -119,7 +119,9 @@ namespace SongsOfConquestAccess.Screens
         private readonly AdaptedSource<ConfirmPopup, IMessageDialogAdapter> _miniMenuConfirmPopup =
             new AdaptedSource<ConfirmPopup, IMessageDialogAdapter>(
                 ScreenSource<ConfirmPopup>.FromOwner(
-                    ScreenSource<MapEntityMiniMenu>.FromScene(LoadedScenes.AdventureScene),
+                    ScreenSource<MapEntityMiniMenu>.FromOwner(
+                LazyMenus.FromScene<IMapEntityMiniMenu>(LoadedScenes.AdventureScene),
+                menu => menu as MapEntityMiniMenu),
                     menu =>
                     {
                         MiniMenuActions actions = MiniMenuActionsRef(menu);

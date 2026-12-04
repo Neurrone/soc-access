@@ -11,6 +11,7 @@ namespace SongsOfConquestAccess.Adapters
         public static string BuildMissionStatus(
             ICampaignDefinition definition,
             CampaignState state,
+            IPlayerStatsReader playerStats,
             Func<ICampaignMapDefinition, bool> includeMap)
         {
             if (definition == null || definition.Maps == null || definition.Maps.Count == 0 || state == null)
@@ -30,7 +31,12 @@ namespace SongsOfConquestAccess.Adapters
 
                 total++;
                 CampaignLevelState level = state.GetLevel(map);
-                bool isCompleted = level != null && level.IsCompleted;
+                PlayerStatsCampaignMap mapStats;
+                bool isCompleted = (level != null && level.IsCompleted)
+                    || (playerStats != null && playerStats.ReadonlyStats.CampaignsReadonly.TryGetCampaignMapStats(
+                        definition.Identifier,
+                        map.Identifier,
+                        out mapStats));
                 if (isCompleted)
                 {
                     completed++;

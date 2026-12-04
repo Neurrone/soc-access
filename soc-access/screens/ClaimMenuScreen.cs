@@ -40,7 +40,7 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The one claim window the adventure scene holds for the whole game.</summary>
         private readonly ScreenSource<IClaimMenu> _source =
-            ScreenSource<IClaimMenu>.FromScene(LoadedScenes.AdventureScene);
+            LazyMenus.FromScene<IClaimMenu>(LoadedScenes.AdventureScene);
 
         protected override object ResolveMenu()
         {

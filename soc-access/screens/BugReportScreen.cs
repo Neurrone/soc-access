@@ -36,7 +36,7 @@ namespace SongsOfConquestAccess.Screens
         private const string ButtonsRegion = "bug-report-buttons";
 
         private static readonly ScreenSource<IBugReporterController> Source =
-            ScreenSource<IBugReporterController>.FromProject();
+            LazyMenus.FromProject<IBugReporterController>();
 
         private readonly GameTextEditor _editor = new GameTextEditor();
 

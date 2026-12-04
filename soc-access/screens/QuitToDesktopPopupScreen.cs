@@ -35,7 +35,7 @@ namespace SongsOfConquestAccess.Screens
         private const string CancelKey = "quit:cancel";
 
         /// <summary>The one quit popup the project container holds for the whole game.</summary>
-        private readonly ScreenSource<IQuitToDesktopPopup> _source = ScreenSource<IQuitToDesktopPopup>.FromProject();
+        private readonly ScreenSource<IQuitToDesktopPopup> _source = LazyMenus.FromProject<IQuitToDesktopPopup>();
 
         // A subject of its own for each node the popup gives no component for: the reconciler seats
         // the cursor by SUBJECT before it looks at the structural key, so two nodes sharing one would

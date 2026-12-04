@@ -24,6 +24,8 @@ namespace SongsOfConquestAccess.Adapters
             AccessTools.FieldRefAccess<CampaignButton, UITextMesh>("_campaignSubHeaderText");
         private static readonly AccessTools.FieldRef<CampaignButton, ICampaignDefinition> DefinitionRef =
             AccessTools.FieldRefAccess<CampaignButton, ICampaignDefinition>("_definition");
+        private static readonly AccessTools.FieldRef<CampaignButton, IPlayerStatsReader> PlayerStatsRef =
+            AccessTools.FieldRefAccess<CampaignButton, IPlayerStatsReader>("_playerStatsReader");
         private static readonly AccessTools.FieldRef<CampaignButton, CampaignState> CampaignStateRef =
             AccessTools.FieldRefAccess<CampaignButton, CampaignState>("_campaignState");
         private static readonly MethodInfo HandleBeginHoverMethod =
@@ -137,7 +139,11 @@ namespace SongsOfConquestAccess.Adapters
 
         private string BuildProgressStatus()
         {
-            return CampaignProgress.BuildMissionStatus(GetDefinition(), GetCampaignState(), null);
+            return CampaignProgress.BuildMissionStatus(
+                GetDefinition(),
+                GetCampaignState(),
+                _campaignButton != null ? PlayerStatsRef(_campaignButton) : null,
+                null);
         }
 
         private static string GetLocalizedText(string localizationKey, string fallback)
