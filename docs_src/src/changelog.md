@@ -1,5 +1,20 @@
 # Changelog
 
+## V1.0.2
+
+- Fixes for the major 2026-12-04 update:
+  - Fixed most adventure map menus not being read, such as settlements, building, trading, research, the marketplace, level up and the screens before and after battles
+  - Fixed the codex, bug report, quit to desktop and some other dialogs not being read
+  - Fixed some tooltips not being read
+  - Fixed the mod's sounds not playing
+  - Fixed campaign mission details and the conquest map list not being read
+  - The number of completed missions for campaigns and tales now matches what the game shows
+  - Fixed experience gained after a battle being read as +0
+  - Fixed income and other details missing when selecting a building on the adventure map
+  - Fixed some messages reading placeholder text
+  - Fixed the camera not following the cursor when it is moved right after jumping to a scanner result or bookmark
+- Added the Discord link, changelog, game version and version switching to the main menu
+
 ## V1.0.1
 
 - Fixed regression that broke reding of the sell building confirmation dialog
