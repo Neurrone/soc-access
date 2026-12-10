@@ -179,7 +179,7 @@ namespace SongsOfConquestAccess.Screens
             return GraphNodes.Paragraphs(() =>
             {
                 ShowPage(it);
-                return Live.DescriptionLines;
+                return Live.PageLines(it);
             });
         }
 

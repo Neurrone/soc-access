@@ -1,5 +1,9 @@
 # Changelog
 
+## V1.1
+
+- Fixed tutorial slideshows reading the previous page's text when moving to a page
+
 ## V1.0.2
 
 - Fixes for the major 2026-12-04 update:

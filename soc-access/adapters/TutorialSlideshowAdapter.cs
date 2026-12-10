@@ -30,10 +30,15 @@ namespace SongsOfConquestAccess.Adapters
             AccessTools.FieldRefAccess<TutorialMenu, int>("_currentPage");
         private static readonly AccessTools.FieldRef<TutorialMenu, ITutorialEntry> CurrentTutorialRef =
             AccessTools.FieldRefAccess<TutorialMenu, ITutorialEntry>("_currentTutorial");
+        private static readonly AccessTools.FieldRef<TutorialMenu, ILocalizationHandler> LocalizationRef =
+            AccessTools.FieldRefAccess<TutorialMenu, ILocalizationHandler>("_localization");
         private static readonly MethodInfo UpdatePageMethod =
             AccessTools.Method(typeof(TutorialMenu), "UpdatePage");
 
         private readonly TutorialMenu _menu;
+
+        // Each page's paragraphs, read once: an adapter lives for one tutorial in one language.
+        private IList<string>[] _pageLines;
 
         public TutorialSlideshowAdapter(TutorialMenu menu)
         {
@@ -67,11 +72,35 @@ namespace SongsOfConquestAccess.Adapters
             get { return SpokenLines.Clean(UITextMeshTextUtility.GetEffectiveText(HeaderTextRef(_menu))); }
         }
 
-        /// <summary>The paragraphs the game broke the showing page into, kept apart rather than
-        /// collapsed: a page reads a paragraph at a time.</summary>
-        public IList<string> DescriptionLines
+        /// <summary>The paragraphs of <paramref name="page"/>, read from the localized text the game
+        /// writes into the description box when it turns to that page (<c>UpdatePage</c>), so a page
+        /// reads its own words before the panel has been turned to it.</summary>
+        public IList<string> PageLines(int page)
         {
-            get { return SpokenLines.Of(new[] { UITextMeshTextUtility.GetEffectiveText(DescriptionTextRef(_menu)) }); }
+            ITutorialEntry tutorial = CurrentTutorial;
+            if (tutorial == null || tutorial.SlideShowPages == null || page < 0 || page >= tutorial.SlideShowPages.Count)
+            {
+                return null;
+            }
+
+            if (_pageLines == null || _pageLines.Length != tutorial.SlideShowPages.Count)
+            {
+                _pageLines = new IList<string>[tutorial.SlideShowPages.Count];
+            }
+
+            if (_pageLines[page] == null)
+            {
+                ILocalizationHandler localization = LocalizationRef(_menu);
+                TutorialPage tutorialPage = tutorial.SlideShowPages[page];
+                if (localization == null)
+                {
+                    return null;
+                }
+
+                _pageLines[page] = SpokenLines.Of(new[] { localization.GetText(tutorialPage.DescriptionKey) });
+            }
+
+            return _pageLines[page];
         }
 
         public string TutorialsToggleLabel
