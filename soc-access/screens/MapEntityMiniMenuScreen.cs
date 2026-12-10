@@ -62,6 +62,23 @@ namespace SongsOfConquestAccess.Screens
             return new MapEntityMiniMenuAdapter((MapEntityMiniMenu)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 3):
+        /// <c>Hide</c> clears the menu's entity, which is the end of an opening. No subject token,
+        /// although <c>Show</c> redraws the open menu in place for another entity: the adapter
+        /// already keys its description rows on the entity and, on the frame of that redraw, skips
+        /// the previous entity's rows by the identities it read them by, because Unity destroys them
+        /// only at the end of the frame. A new adapter on that frame would hold no such list and
+        /// read the outgoing rows under the new name.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "map-entity-mini-menu"; }
