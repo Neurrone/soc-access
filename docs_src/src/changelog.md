@@ -3,6 +3,7 @@
 ## V1.1
 
 - Fixed tutorial slideshows reading the previous page's text when moving to a page
+- Fixed the main menu or adventure map being announced just before the bug reporter opens
 
 ## V1.0.2
 

@@ -79,21 +79,18 @@ namespace SongsOfConquestAccess.Screens
             get { return 100; }
         }
 
+        /// <summary>The shown window's header. The reporter is on (and this screen on top, so the page
+        /// under it does not announce itself) while <c>BeginBugReport</c> runs, before any window is
+        /// shown; the header then still says what the last opening ended on, so there is no name
+        /// until a window shows and <see cref="OnUpdate"/> says it.</summary>
         public override string ScreenName
         {
-            get { return HeaderName(Live); }
+            get { return Live != null && Live.ActiveWindow != BugReportWindow.None ? HeaderName(Live) : null; }
         }
 
         public override object InitialFocusStop
         {
             get { return Stop; }
-        }
-
-        /// <summary>The reporter is open and a sub-window is shown. The adapter's <c>IsPresent</c> is
-        /// only the container being on; a shown window is what makes the tree non-empty.</summary>
-        public override bool IsActive()
-        {
-            return base.IsActive() && Live != null && Live.ActiveWindow != BugReportWindow.None;
         }
 
         /// <summary>The page's own editor, over the wizard's fields. GraphScreen takes the rest of its

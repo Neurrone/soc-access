@@ -184,13 +184,13 @@ namespace SongsOfConquestAccess.Screens
         public void SayName()
         {
             string name = ScreenName;
+            SpokenName = name;
             if (string.IsNullOrEmpty(name))
             {
                 return;
             }
 
             SpeechPipeline.Output(new SpeechRequest(name, interrupt: false));
-            SpokenName = name;
         }
 
         /// <summary>The page turned in place and is now called something else: say the new name.
