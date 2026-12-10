@@ -1,7 +1,8 @@
 # Adapter lifetime plan — one adapter per subject
 
 Written 2026-09-18 after the stale-state audit (commits `6a7d95ae`..`56c06aca` on `main`, 55
-commits). `hotseat-plan.md` builds on this plan and must not start before Phase 4 here lands.
+commits). `multiplayer-plan.md` (item A3) no longer depends on this plan: its per-player state
+is looked up through the current player instead of a rebuilt adapter.
 
 ## The problem
 
@@ -82,7 +83,7 @@ kept state is now dropped by the subject changing, not by which pop it was.
 
 - `AdventureMapScreen`: popped for every story sequence and quick battle with the same adapter
   coming back; the adapter holds the event listener, the grid, scanner state and beacon voices.
-  Presence OFF. (Its subject token arrives with `hotseat-plan.md`.)
+  Presence OFF.
 - `CombatScreen`: the game already gives it a new scene and adapter per battle; the story gap
   inside a battle must keep the adapter. Presence OFF.
 - The four community-maps screens that keep a selection across open/close
@@ -135,7 +136,9 @@ story-camera dedupe. About 60% of the audit's lines. They stay as they are.
 
 **Phase 0 — groundwork, no behaviour change.**
 - Correct AGENTS.md, "Screen Resolution", the paragraph beginning "Per-menu state lives on the
-  adapter". Replacement text: *"A screen object lives for the whole mod load. An adapter lives as
+  adapter". Done 2026-12-10 as an interim correction (the old rule is false; key on the subject
+  until this plan lands). The final text below replaces it when Phase 5 lands, because before
+  then it would describe a slot that does not yet key on subject, presence or language: *"A screen object lives for the whole mod load. An adapter lives as
   long as the SUBJECT it describes: the slot that holds it (`SubjectSlot`) is keyed on the menu
   object, the subject the menu is showing, one continuous presence and the language, all read
   from the game every frame, and builds a new adapter when any of them moves. The game reuses
@@ -146,7 +149,10 @@ story-camera dedupe. About 60% of the audit's lines. They stay as they are.
   passing) is keyed on something read from the game each frame."*
 - Measure every adapter constructor (eval recipe in `docs/dev-loop.md` §4a, timing `Adapt`), put
   the table in this file. Anything over 2 ms is a finding to fix or an opt-out.
-- Write `SubjectSlot` with unit tests over a fake `IPresent` adapter: same key keeps; menu,
+  Measured per screen when its phase reaches it (2026-12-10 change): presence rebuilds per
+  opening only for screens migrated in Phases 2, 3 and 5, and each of those is visited in-game
+  in its own commit anyway. `DevProbe.TimeAdapt()` times the current screen's `Adapt`.
+- Done 2026-12-10: `soc-access/screens/SubjectSlot.cs`, `tests/SubjectSlotTests.cs`. Write `SubjectSlot` with unit tests over a fake `IPresent` adapter: same key keeps; menu,
   token, language each rebuild; spent adapter rebuilt on the rising edge and never while closed;
   the previous adapter is disposed exactly once; a throwing `Dispose` does not lose the new one.
 
@@ -198,7 +204,7 @@ lobby, campaign and community-maps adapters.
 
 ## Out of scope
 
-Hot-seat (see `hotseat-plan.md`); the copied graph engine under `soc-access/ui/graph/` (two
+Hot-seat and online multiplayer (see `multiplayer-plan.md`); the copied graph engine under `soc-access/ui/graph/` (two
 upstream notes from the audit: the search scope frozen for the life of a search, `ControlId`
 hashing at construction); custom scanner keywords matching localized names; the persisted default
 custom slot names (owner decision: leave).
