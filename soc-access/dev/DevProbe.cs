@@ -85,6 +85,72 @@ namespace SongsOfConquestAccess.Dev
         }
 
         /// <summary>
+        /// How long the current screen's adapter takes to build (<c>adapter-lifetime-plan.md</c>,
+        /// Phase 0): the screen's own <c>ResolveMenu</c> once, then its <c>Adapt</c> over that menu
+        /// <paramref name="runs"/> times, each adapter disposed before the next is built. The
+        /// screen's live adapter is not touched. <c>firstMs</c> includes JIT; <c>meanMs</c> and
+        /// <c>maxMs</c> are over the remaining runs.
+        /// </summary>
+        public static string TimeAdapt(int runs = 20)
+        {
+            return Guarded(json =>
+            {
+                SongsOfConquestAccess.Screens.Screen screen = SocAccessMod.Instance == null || SocAccessMod.Instance.ScreenManager == null
+                    ? null
+                    : SocAccessMod.Instance.ScreenManager.Current;
+                const System.Reflection.BindingFlags Flags = System.Reflection.BindingFlags.Instance
+                    | System.Reflection.BindingFlags.Public
+                    | System.Reflection.BindingFlags.NonPublic;
+                System.Reflection.MethodInfo resolve = screen == null ? null : screen.GetType().GetMethod("ResolveMenu", Flags);
+                System.Reflection.MethodInfo adapt = screen == null ? null : screen.GetType().GetMethod("Adapt", Flags);
+                json.WritePropertyName("screen");
+                json.WriteValue(screen == null ? null : screen.GetType().Name);
+                if (resolve == null || adapt == null)
+                {
+                    json.WritePropertyName("error");
+                    json.WriteValue("the current screen is not a LiveScreen");
+                    return;
+                }
+
+                object menu = resolve.Invoke(screen, null);
+                if (menu == null)
+                {
+                    json.WritePropertyName("error");
+                    json.WriteValue("the screen's source found no menu");
+                    return;
+                }
+
+                double first = 0;
+                double total = 0;
+                double max = 0;
+                int count = Math.Max(2, runs);
+                for (int i = 0; i < count; i++)
+                {
+                    System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+                    object adapter = adapt.Invoke(screen, new[] { menu });
+                    watch.Stop();
+                    (adapter as IDisposable)?.Dispose();
+                    double ms = watch.Elapsed.TotalMilliseconds;
+                    if (i == 0)
+                    {
+                        first = ms;
+                        continue;
+                    }
+
+                    total += ms;
+                    max = Math.Max(max, ms);
+                }
+
+                json.WritePropertyName("firstMs");
+                json.WriteValue(Math.Round(first, 3));
+                json.WritePropertyName("meanMs");
+                json.WriteValue(Math.Round(total / (count - 1), 3));
+                json.WritePropertyName("maxMs");
+                json.WriteValue(Math.Round(max, 3));
+            });
+        }
+
+        /// <summary>
         /// Press "any key" on the loading-complete screen the way the game's own key handling does
         /// (<see cref="Adapters.LoadingScreenAdapter.Continue"/>). <c>continued</c> is false when
         /// that screen is not up or the scene loader is not yet waiting for it.

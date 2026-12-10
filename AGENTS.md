@@ -139,9 +139,12 @@ text no game state answers); the lints under `soc-access/tests/Lint/` enforce th
 of this section, and an exception to any of them is reported to the owner before it merges.
 
 Per-menu state lives on the adapter, never on the screen. A screen object lives for the whole
-mod load; an adapter lives exactly as long as the menu instance it wraps (`SyncLive` builds one
-per instance and the slot disposes the one it replaces), so a cache, a stage or a probe that is
-"about this menu" is an adapter field and needs no reset. A screen keeps a mutable field only
+mod load; an adapter lives as long as the menu OBJECT it wraps (`SyncLive` builds one per
+object and the slot disposes the one it replaces). That is not one adapter per subject: the game
+reuses its menu objects (one pre-battle page for every battle, one settlement menu for every
+town, one options window for the process, the language changing in place), so until
+`adapter-lifetime-plan.md` has landed, a cache, a stage or a probe about what the menu is showing
+is keyed on that subject, read from the game each frame. A screen keeps a mutable field only
 for mod-owned state that outlives the menu (a cursor intent, a said-name baseline), with a
 comment saying so; there is no reset hook to remember. What an adapter attaches to the game (a
 handler, a subscription) is released in its `Dispose`. Every cache on a build path is keyed on
