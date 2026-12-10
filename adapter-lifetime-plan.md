@@ -244,6 +244,30 @@ state that presence is enough and why), delete what the table lists, run the two
   another entity says nothing and keeps the cursor (unchanged, and why it has no token); the game
   leaves some drawn text in the old language until it redraws it (the settlement's Draft and
   Upgrade lines and building name, the upgrade cards' troop names, the mini menu's rows).
+  Done (batch 3) 2026-12-10: the town and trade menus (build, research, marketplace, artifact
+  market, trading, hire, rally point, the dwelling's troop pages), level-up, world choice and
+  confirm, claim, teleport, dialogue, random event, player menu and its gift-town and
+  send-resource popups, one commit each. Phase 3 is complete. Every one: presence and language
+  ON. Token = the menu's own per-opening `_async` (`OpeningOf`; teleport's `_currentAsync`),
+  because each of these menus can be shown again over itself or closed and reopened inside one
+  frame, which presence cannot see; the dwelling's host source takes the building (`EntityOf`),
+  the two popups the team they show (`TargetTeamOf`). Teleport, dialogue, random event and the
+  dwelling host put the keys on their `AdaptedSource`. Deleted: the build menu's
+  `_buildTimeLanguage`, the marketplace grid snapshot's language key, the artifact market's
+  `_categoryLabelsLanguage`; the artifact market's slot snapshot is kept (keyed on game state).
+  `_inTeleportMode` untouched (Phase 7). Each: tree identical to the old build's, language to
+  German and back with the cursor moved, hot reload with it open, no exception logged. Two
+  subjects passed for build (two sites), marketplace, artifact market, hire, rally point,
+  dwelling, level-up, world choice and confirm, claim, teleport, dialogue, random event.
+  Unverified: research, trading and the player menu have only one subject in this save (two
+  openings and an in-place re-show tested instead; a trade with an enemy wielder throws in the
+  game's `InventoryHUD.Setup`); the popups were shown for enemy teams, the save has no ally;
+  neither dwelling has an upgrade page. Every `Adapt` under 0.24 ms; builds under 0.8 ms except
+  trading's, 0.54-1.06 ms (a finding; the build path is unchanged). Findings: shown again over
+  itself, a menu gets a new adapter but keeps the cursor and says nothing when the name is
+  unchanged (Phase 4); the marketplace's player-owned `Show` throws in the game when the team owns
+  no marketplace; the random event's text and the build menu's size names stay in the language
+  they were drawn in.
 
 **Phase 4 — navigator kept state follows the subject.** `SubjectChanged` drops it; revert the
 three `KeepStateOnPop` conditionals to constants; delete `CombatScreen`'s `ScreenClosed` call.
