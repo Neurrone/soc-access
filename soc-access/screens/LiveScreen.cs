@@ -18,27 +18,55 @@ namespace SongsOfConquestAccess.Screens
     /// </summary>
     public abstract class LiveScreen<TAdapter> : GraphScreen where TAdapter : class, IPresent
     {
-        // The adapter and the key it was built for: the menu the source answered with, and (from
-        // later phases of adapter-lifetime-plan.md) the subject, presence and language. A menu the
-        // source keeps answering costs one reference comparison a frame and a new instance gets a
-        // new adapter. An adapter lives as long as its key; what it attached to the game (a handler,
+        // The adapter and the key it was built for: the menu the source answered with and, where the
+        // screen opts in (adapter-lifetime-plan.md), the subject, presence and language. A menu the
+        // source keeps answering costs one reference comparison a frame and a new key gets a new
+        // adapter. An adapter lives as long as its key; what it attached to the game (a handler,
         // a native subscription) goes with it, which is why per-menu state belongs on the adapter
         // (AGENTS.md, Screen Resolution).
-        private readonly SubjectSlot<TAdapter> _slot;
-
-        protected LiveScreen()
-        {
-            _slot = new SubjectSlot<TAdapter>(
-                trackPresence: false,
-                trackLanguage: false,
-                disposeFailed: exception => SocAccessMod.Instance?.LogWarning(Key + ": disposing the previous adapter threw: " + exception.Message));
-        }
+        //
+        // Built on the first SyncLive rather than in the constructor, because what it keys on is
+        // asked of the subclass (TracksPresence, TracksLanguage), and a virtual call from a base
+        // constructor would reach a subclass whose own fields are not yet assigned.
+        private SubjectSlot<TAdapter> _slot;
 
         /// <summary>What the screen is reading now, or null. Written only by <see cref="SyncLive"/>
         /// and <see cref="Forget"/>.</summary>
         public TAdapter Live
         {
-            get { return _slot.Adapter; }
+            get { return _slot != null ? _slot.Adapter : null; }
+        }
+
+        /// <summary>Rebuild the adapter when the menu, still the same object, closes and opens again:
+        /// one adapter per opening. Asked once, when the slot is built.</summary>
+        protected virtual bool TracksPresence
+        {
+            get { return false; }
+        }
+
+        /// <summary>Rebuild the adapter, silently and keeping the cursor, when the game's language
+        /// changes. Asked once, when the slot is built.</summary>
+        protected virtual bool TracksLanguage
+        {
+            get { return false; }
+        }
+
+        /// <summary>What the menu is showing, for a menu the game re-shows for another subject without
+        /// a frame closed between (a tutorial replaced in place): a different answer, compared with
+        /// <c>Equals</c>, builds a new adapter. Read from the game every frame, never from a hook.
+        /// Null, the default, where the menu object and its presence already say it.</summary>
+        protected virtual object SubjectToken(object menu)
+        {
+            return null;
+        }
+
+        /// <summary>Give up the cursor when the subject changes under a focused screen, so the next
+        /// <c>EnsureFocus</c> seats it on the new subject's start node: for a screen whose node keys
+        /// are the same for every subject (a tutorial's page rows). The general form is phase 4 of
+        /// <c>adapter-lifetime-plan.md</c>.</summary>
+        protected virtual bool RestartsOnNewSubject
+        {
+            get { return false; }
         }
 
         /// <summary>The game object this screen reads now, or null: what the screen's
@@ -60,29 +88,51 @@ namespace SongsOfConquestAccess.Screens
 
         public override void Forget()
         {
-            _slot.Clear();
-            SayNameWhileFocused();
+            if (_slot != null)
+            {
+                _slot.Clear();
+            }
+
+            SayNameWhileFocused(false);
         }
 
         /// <summary>Point the slot at what the source finds now. A vanished menu clears the slot, a
-        /// new instance replaces the adapter, the same instance costs a comparison.</summary>
+        /// new instance, subject, opening or language replaces the adapter, the same key costs a
+        /// comparison.</summary>
         protected void SyncLive()
         {
-            if (_slot.Sync(ResolveMenu(), null, null, Adapt) != SlotChange.None)
+            if (_slot == null)
+            {
+                _slot = new SubjectSlot<TAdapter>(
+                    TracksPresence,
+                    TracksLanguage,
+                    exception => SocAccessMod.Instance?.LogWarning(Key + ": disposing the previous adapter threw: " + exception.Message));
+            }
+
+            object menu = ResolveMenu();
+            object subject = menu != null ? SubjectToken(menu) : null;
+            object language = _slot.TracksLanguage ? GameLanguage.Current : null;
+            if (_slot.Sync(menu, subject, language, Adapt) == SlotChange.SubjectChanged)
             {
                 // A PAGE THAT TURNS IN PLACE says its new name itself: the screen never left, so the
                 // manager, which announces only on arrival, would say nothing. One popup replacing
-                // another and a story line handed to a different host are both this.
-                SayNameWhileFocused();
+                // another and a story line handed to a different host are both this. A language
+                // change says nothing: the page is the same, and the focused node's live text
+                // re-speaks through the navigator's own watch.
+                SayNameWhileFocused(RestartsOnNewSubject);
             }
         }
 
-        private void SayNameWhileFocused()
+        private void SayNameWhileFocused(bool restart)
         {
             UI.GraphNavigator navigator = Navigator;
             if (navigator != null && ReferenceEquals(navigator.Screen, this))
             {
                 SayNameIfChanged();
+                if (restart)
+                {
+                    navigator.Blur();
+                }
             }
         }
     }

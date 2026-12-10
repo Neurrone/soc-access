@@ -482,15 +482,19 @@ namespace SongsOfConquestAccess.Screens
         // (adapter-lifetime-plan.md). A replaced adapter is disposed here; where a screen's own slot
         // holds the same object (its Adapt is a cast), that screen disposes it as well, and every
         // such Dispose only detaches what is still attached.
-        private readonly SubjectSlot<TAdapter> _slot = new SubjectSlot<TAdapter>(
-            trackPresence: false,
-            trackLanguage: false,
-            disposeFailed: exception => SocAccessMod.Instance?.LogWarning("AdaptedSource<" + typeof(TMenu).Name + ">: disposing the previous adapter threw: " + exception.Message));
+        private readonly SubjectSlot<TAdapter> _slot;
 
-        public AdaptedSource(ScreenSource<TMenu> source, Func<TMenu, TAdapter> adapt)
+        /// <param name="trackPresence">Build a new adapter each time the menu, still the same
+        /// object, closes and opens again (the adapter must be an <c>IPresent</c>).</param>
+        /// <param name="trackLanguage">Build a new adapter when the game's language changes.</param>
+        public AdaptedSource(ScreenSource<TMenu> source, Func<TMenu, TAdapter> adapt, bool trackPresence = false, bool trackLanguage = false)
         {
             _source = source;
             _build = menu => adapt((TMenu)menu);
+            _slot = new SubjectSlot<TAdapter>(
+                trackPresence,
+                trackLanguage,
+                exception => SocAccessMod.Instance?.LogWarning("AdaptedSource<" + typeof(TMenu).Name + ">: disposing the previous adapter threw: " + exception.Message));
         }
 
         /// <summary>The adapter over what the source finds now, or null.</summary>
@@ -498,7 +502,7 @@ namespace SongsOfConquestAccess.Screens
         {
             get
             {
-                _slot.Sync(_source.Current, null, null, _build);
+                _slot.Sync(_source.Current, null, _slot.TracksLanguage ? GameLanguage.Current : null, _build);
                 return _slot.Adapter;
             }
         }

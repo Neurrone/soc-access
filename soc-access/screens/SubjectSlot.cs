@@ -1,4 +1,5 @@
 using System;
+using SongsOfConquest.Common.Localization;
 using SongsOfConquestAccess.Adapters;
 
 namespace SongsOfConquestAccess.Screens
@@ -63,6 +64,12 @@ namespace SongsOfConquestAccess.Screens
             _trackPresence = trackPresence;
             _trackLanguage = trackLanguage;
             _disposeFailed = disposeFailed;
+        }
+
+        /// <summary>Whether the language is part of the key; a caller that is told no need not read it.</summary>
+        public bool TracksLanguage
+        {
+            get { return _trackLanguage; }
         }
 
         /// <summary>The adapter the last <see cref="Sync"/> answered with, or null.</summary>
@@ -186,6 +193,22 @@ namespace SongsOfConquestAccess.Screens
             catch (Exception exception)
             {
                 _disposeFailed?.Invoke(exception);
+            }
+        }
+    }
+
+    /// <summary>The language the game is reading its text in now, for a slot's key: the handler's
+    /// <c>CurrentLanguage</c>, which <c>LocalizationHandlerBase.SetCurrentLanguage</c> replaces with
+    /// another definition on a switch, so it is compared by reference. Read from the game each time
+    /// it is asked, never from a hook.</summary>
+    public static class GameLanguage
+    {
+        public static object Current
+        {
+            get
+            {
+                ILocalizationHandler localization = GlobalLocalizationVariables.LocalizationHandler;
+                return localization != null ? localization.CurrentLanguage : null;
             }
         }
     }
