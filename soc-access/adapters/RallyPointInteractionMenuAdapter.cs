@@ -49,6 +49,14 @@ namespace SongsOfConquestAccess.Adapters
             _localization = Reflect.Get<ILocalizationHandler>(_menu, LocalizationField);
         }
 
+        /// <summary>The menu's own per-opening token, the subject the screen's slot is keyed on
+        /// (adapter-lifetime-plan.md): <c>Show</c> assigns a fresh <c>Async</c> unless the window
+        /// is already open and <c>Close</c> clears it. One field read.</summary>
+        public static object OpeningOf(RallyPointInteractionMenu menu)
+        {
+            return Reflect.Get<object>(menu, AsyncField);
+        }
+
         public bool IsPresent()
         {
             PurchaseTroopsSubMenu subMenu = GetPurchaseSubMenu();
