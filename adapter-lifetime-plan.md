@@ -176,6 +176,27 @@ every reachable screen before and after, and a hot reload on three of them.
 slideshow, quit popup, message dialog's popup sources, platform user menu, bug report): presence
 and language ON, tutorial token. Delete the options capture reset and the tutorial baselines.
 In-game per screen: open, close, reopen from another scene; switch language with it open.
+  Done 2026-12-10. `LiveScreen` builds its slot on the first `SyncLive` from three virtuals
+  (`TracksPresence`, `TracksLanguage`, `SubjectToken`, all off by default) plus
+  `RestartsOnNewSubject`, which blurs the navigator on a subject change for the two tutorial
+  screens only (their page and body keys are the same for every tutorial); `AdaptedSource` takes
+  `trackPresence` and `trackLanguage` as optional arguments. The language is
+  `GlobalLocalizationVariables.LocalizationHandler.CurrentLanguage` (`GameLanguage.Current`), read
+  each time a tracking slot syncs; `SetCurrentLanguage` assigns another definition, so a
+  reference compare sees the switch. Options' capture reset, the tutorials' `_lastTutorial` and
+  their two roster entries are deleted. Verified per screen on the `test` save: tree identical to
+  the Phase 1 build, language to German and back with the cursor moved (new adapter, cursor kept,
+  nothing spoken; options switched through its own `HandleLanguageChanged`), close and reopen,
+  hot reload with it open; options, codex, bug report and quit popup also opened from the main
+  menu, and pause and options again after reloading the save. Tutorial replacement in place
+  (14 -> 10, 4 -> 2) says the new title and starts at the top, as `af171931` did. Every
+  `Adapt` under 0.15 ms and every build under 0.6 ms. NOT verified: the platform user menu (no
+  platform user to show it for).
+  Findings: a language switch under a screen whose `Adapt` is a cast reaches its slot as a new
+  menu object, so it is reported as `SubjectChanged` and would say the screen name if the name
+  moved with the language (the three popups tested keep their title text, so nothing was said).
+  A hot reload puts the cursor back on the screen's landing (seen on save/load); that was so
+  before this phase.
 
 **Phase 3 — adventure-scene menus**, one commit per screen, in this order (highest audit yield
 first): pre-battle, post-battle, kingdom overviews, hostile join, settlement + defence + their
