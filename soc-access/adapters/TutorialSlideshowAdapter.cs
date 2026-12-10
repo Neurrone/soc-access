@@ -186,10 +186,15 @@ namespace SongsOfConquestAccess.Adapters
         /// <summary>The tutorial the menu is showing. Its identity is how a tutorial REPLACED IN
         /// PLACE is told from the one before it: <c>TutorialManager.ShowTutorialInternal</c> closes
         /// and re-opens the menu in one call, so neither the menu object nor the panel ever
-        /// changes.</summary>
+        /// changes. Read off the menu before any adapter is built, as the screen's subject.</summary>
+        public static ITutorialEntry CurrentTutorialOf(TutorialMenu menu)
+        {
+            return menu != null ? CurrentTutorialRef(menu) : null;
+        }
+
         public ITutorialEntry CurrentTutorial
         {
-            get { return _menu != null ? CurrentTutorialRef(_menu) : null; }
+            get { return CurrentTutorialOf(_menu); }
         }
     }
 }

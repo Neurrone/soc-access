@@ -46,11 +46,6 @@ namespace SongsOfConquestAccess.Screens
         /// </summary>
         private readonly ScreenSource<ITutorialMenu> _source = ScreenSource<ITutorialMenu>.FromProject();
 
-        // The tutorial the panel was last showing. Mod-owned and outliving the menu on purpose: the
-        // menu is the one object the project container holds for the whole game, so the adapter is
-        // never replaced and there is nothing per-menu to hang this on.
-        private ITutorialEntry _lastTutorial;
-
         protected override object ResolveMenu()
         {
             return _source.Current;
@@ -59,6 +54,37 @@ namespace SongsOfConquestAccess.Screens
         protected override TutorialSlideshowAdapter Adapt(object menu)
         {
             return new TutorialSlideshowAdapter((TutorialMenu)menu);
+        }
+
+        /// <summary>The project container's one tutorial menu: an adapter per opening and per
+        /// language (adapter-lifetime-plan.md, Phase 2).</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>
+        /// One tutorial REPLACED BY ANOTHER, with no frame between them:
+        /// <c>TutorialManager.ShowTutorialInternal</c> closes and re-opens the menu in a single call,
+        /// so the panel never goes inactive and the menu object never changes. The entry the menu is
+        /// showing tells the two apart: a new one builds a new adapter, which says the new header.
+        /// </summary>
+        protected override object SubjectToken(object menu)
+        {
+            return TutorialSlideshowAdapter.CurrentTutorialOf((TutorialMenu)menu);
+        }
+
+        /// <summary>The page rows are keyed by index, the same for every tutorial, so a replacing
+        /// tutorial gives up the cursor: it was on page N of the tutorial that has gone while the
+        /// panel is back on page 1, and the next <c>EnsureFocus</c> seats it on the start row.</summary>
+        protected override bool RestartsOnNewSubject
+        {
+            get { return true; }
         }
 
         public override string Key
@@ -79,52 +105,6 @@ namespace SongsOfConquestAccess.Screens
             {
                 string header = Live != null ? Live.Header : null;
                 return string.IsNullOrWhiteSpace(header) ? null : header;
-            }
-        }
-
-        public override void OnUpdate()
-        {
-            base.OnUpdate();
-            WatchTutorial();
-        }
-
-        /// <summary>
-        /// One tutorial REPLACED BY ANOTHER, with no frame between them:
-        /// <c>TutorialManager.ShowTutorialInternal</c> closes and re-opens the menu in a single call,
-        /// so the panel never goes inactive, the project container's menu object never changes and
-        /// neither the manager's arrival announcement nor the adapter slot's own ever runs.
-        ///
-        /// The entry the menu is showing is what tells the two apart. A new one says the new header
-        /// and gives up the cursor, which is standing on a page row of the tutorial that has gone:
-        /// the panel is back on page 1 while the cursor claims page N. The next
-        /// <c>EnsureFocus</c> seats it on the start row, which is the page the panel is on.
-        /// </summary>
-        private void WatchTutorial()
-        {
-            if (!IsActive())
-            {
-                _lastTutorial = null;
-                return;
-            }
-
-            ITutorialEntry tutorial = Live.CurrentTutorial;
-            if (ReferenceEquals(tutorial, _lastTutorial))
-            {
-                return;
-            }
-
-            bool replaced = _lastTutorial != null;
-            _lastTutorial = tutorial;
-            if (!replaced)
-            {
-                return;
-            }
-
-            SayNameIfChanged();
-            GraphNavigator navigator = Navigator;
-            if (navigator != null && ReferenceEquals(navigator.Screen, this))
-            {
-                navigator.Blur();
             }
         }
 

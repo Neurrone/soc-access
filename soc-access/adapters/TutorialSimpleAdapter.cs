@@ -138,10 +138,10 @@ namespace SongsOfConquestAccess.Adapters
         /// <summary>The tutorial the popup is showing. Its identity is how a tutorial REPLACED IN
         /// PLACE is told from the one before it: <c>TutorialManager.ShowTutorialInternal</c> closes
         /// and re-opens the menu in one call, so neither the menu object nor the popup ever
-        /// changes.</summary>
-        public ITutorialEntry CurrentTutorial
+        /// changes. Read off the menu before any adapter is built, as the screen's subject.</summary>
+        public static ITutorialEntry CurrentTutorialOf(TutorialMenu menu)
         {
-            get { return _menu != null ? CurrentTutorialRef(_menu) : null; }
+            return menu != null ? CurrentTutorialRef(menu) : null;
         }
 
         private TutorialSimplePopup SimplePopup
