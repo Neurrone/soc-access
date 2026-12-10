@@ -68,9 +68,8 @@ namespace SongsOfConquestAccess.Adapters
         private readonly FrameSweep<UIToggle> _categoryToggles =
             new FrameSweep<UIToggle>("artifact market categories");
 
-        // Each filter's name, read off its toggle once per language (see GetCategoryLabel).
+        // Each filter's name, read off its toggle once per adapter (see GetCategoryLabel).
         private readonly Dictionary<UIToggle, string> _categoryLabels = new Dictionary<UIToggle, string>();
-        private ILanguageDefinition _categoryLabelsLanguage;
 
         // The offers the grid is drawing, kept while it is drawing the same ones. Each costs a
         // rarity-formatted name and a formatted price, and the 24 pooled cells are copied and
@@ -144,6 +143,14 @@ namespace SongsOfConquestAccess.Adapters
                 && _inventory != null
                 && _inventory.IsArtifactShopInventory
                 && ((Component)_menu).gameObject.activeInHierarchy;
+        }
+        /// <summary>The menu's own per-opening token, the subject the screen's slot is keyed on
+        /// (adapter-lifetime-plan.md): <c>Show</c> assigns a fresh <c>Async</c> every time, even over
+        /// a menu that is still open (it only logs a warning), and <c>Close</c> clears it. One field
+        /// read.</summary>
+        public static object OpeningOf(ArtifactMarketMenu menu)
+        {
+            return Reflect.Get<object>(menu, AsyncField);
         }
 
         public string Title
@@ -264,14 +271,8 @@ namespace SongsOfConquestAccess.Adapters
                 return string.Empty;
             }
 
-            // The adapter lives for the whole adventure, so a language change empties the table.
-            ILanguageDefinition language = _localization != null ? _localization.CurrentLanguage : null;
-            if (!ReferenceEquals(language, _categoryLabelsLanguage))
-            {
-                _categoryLabelsLanguage = language;
-                _categoryLabels.Clear();
-            }
-
+            // The screen's slot builds a new adapter for every opening and every language
+            // (adapter-lifetime-plan.md), so the table never outlives the words it holds.
             string label;
             if (!_categoryLabels.TryGetValue(toggle, out label))
             {

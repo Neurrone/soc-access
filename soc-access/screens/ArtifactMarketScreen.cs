@@ -104,6 +104,26 @@ namespace SongsOfConquestAccess.Screens
             return new ArtifactMarketMenuAdapter((ArtifactMarketMenu)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 3): the
+        /// adventure scene holds one market window for every market and every wielder who visits
+        /// one.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>The menu's own per-opening token: <c>Show</c> redraws an open window for another market
+        /// without closing it, which presence cannot see.</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return ArtifactMarketMenuAdapter.OpeningOf((ArtifactMarketMenu)menu);
+        }
+
         public override string Key
         {
             get { return "artifact-market"; }
