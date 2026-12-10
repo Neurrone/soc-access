@@ -17,6 +17,7 @@ namespace SongsOfConquestAccess.Adapters
         private static readonly FieldInfo RequestButtonParentField = AccessTools.Field(typeof(GiftTownPopup), "_requestButtonParent");
         private static readonly FieldInfo CloseButtonField = AccessTools.Field(typeof(GiftTownPopup), "_closeButton");
         private static readonly FieldInfo GiftHeaderField = AccessTools.Field(typeof(GiftTownPopup), "_giftHeader");
+        private static readonly FieldInfo TargetTeamIdField = AccessTools.Field(typeof(GiftTownPopup), "_targetTeamId");
         private static readonly FieldInfo RequestHeaderField = AccessTools.Field(typeof(GiftTownPopup), "_requestHeader");
 
         // The town buttons under each of the popup's two rows, walked at most once a frame: the
@@ -33,6 +34,14 @@ namespace SongsOfConquestAccess.Adapters
         {
             _popup = popup;
             _localization = GlobalLocalizationVariables.LocalizationHandler;
+        }
+
+        /// <summary>The ally the popup is trading towns with, the subject the screen's slot is keyed on
+        /// (adapter-lifetime-plan.md): each ally's row shows the one popup for its own team, over a
+        /// popup that may still be up for another. Boxed, compared by value. One field read.</summary>
+        public static object TargetTeamOf(GiftTownPopup popup)
+        {
+            return Reflect.Get<object>(popup, TargetTeamIdField);
         }
 
         public bool IsPresent()
