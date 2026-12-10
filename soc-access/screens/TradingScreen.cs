@@ -98,6 +98,25 @@ namespace SongsOfConquestAccess.Screens
             return new TradingMenuAdapter((TradingMenu)menu);
         }
 
+        /// <summary>One adapter per trade and per language (adapter-lifetime-plan.md, Phase 3): the
+        /// adventure scene holds one trading window for every pair of wielders.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>The menu's own per-opening token: <c>Open</c> over an open window closes it and opens it
+        /// again for the new pair inside one call, which presence cannot see.</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return TradingMenuAdapter.OpeningOf((TradingMenu)menu);
+        }
+
         public TradingMenuAdapter Adapter
         {
             get { return Live; }

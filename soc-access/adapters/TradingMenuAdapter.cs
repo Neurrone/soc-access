@@ -92,6 +92,14 @@ namespace SongsOfConquestAccess.Adapters
             get { return _facade; }
         }
 
+        /// <summary>The menu's own per-opening token, the subject the screen's slot is keyed on
+        /// (adapter-lifetime-plan.md): <c>Open</c> assigns a fresh <c>Async</c> for every trade,
+        /// after closing a window that was still open, and <c>Close</c> clears it. One field read.</summary>
+        public static object OpeningOf(TradingMenu menu)
+        {
+            return Reflect.Get<object>(menu, AsyncField);
+        }
+
         public bool IsPresent()
         {
             return _menu != null
