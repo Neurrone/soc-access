@@ -159,6 +159,18 @@ story-camera dedupe. About 60% of the audit's lines. They stay as they are.
 **Phase 1 — the slot, behaving exactly as today.** `LiveScreen` and `AdaptedSource` use
 `SubjectSlot` with token null, presence OFF, language OFF. Prove no change: `GET /gui/graph` on
 every reachable screen before and after, and a hot reload on three of them.
+  Done 2026-12-10. Spoken trees identical between the Phase 0 build and this one on the main
+  menu, the adventure map (`test` save) and the pre-battle page; hot reloads on the pre-battle
+  page and twice on the map, trees identical and no exception logged; a countdown system popup
+  (an `AdaptedSource`) read, answered and closed back to the map. Two deliberate differences:
+  `AdaptedSource` now disposes a replaced adapter (`SystemPopupAdapter` and `PopupMenuAdapter`
+  only detach a handler, so a second dispose from the message dialog screen is harmless), and
+  an adapter constructor that throws leaves the slot empty instead of keeping the previous
+  adapter undisposed.
+  Finding for Phases 2 to 5: where a screen's `Adapt` is a cast because its source already
+  answers with the adapter (message dialog, story text, troop management, platform user menu),
+  the subject and presence keys go on the `AdaptedSource`'s slot, never the screen's. The
+  screen's slot would dispose the adapter and then be handed the same object back.
 
 **Phase 2 — project-container menus** (options, pause, save/load, codex, tutorial simple and
 slideshow, quit popup, message dialog's popup sources, platform user menu, bug report): presence

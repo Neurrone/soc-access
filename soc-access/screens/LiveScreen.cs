@@ -1,4 +1,3 @@
-using System;
 using SongsOfConquestAccess.Adapters;
 
 namespace SongsOfConquestAccess.Screens
@@ -19,45 +18,27 @@ namespace SongsOfConquestAccess.Screens
     /// </summary>
     public abstract class LiveScreen<TAdapter> : GraphScreen where TAdapter : class, IPresent
     {
-        private TAdapter _live;
+        // The adapter and the key it was built for: the menu the source answered with, and (from
+        // later phases of adapter-lifetime-plan.md) the subject, presence and language. A menu the
+        // source keeps answering costs one reference comparison a frame and a new instance gets a
+        // new adapter. An adapter lives as long as its key; what it attached to the game (a handler,
+        // a native subscription) goes with it, which is why per-menu state belongs on the adapter
+        // (AGENTS.md, Screen Resolution).
+        private readonly SubjectSlot<TAdapter> _slot;
 
-        // The menu the current adapter was built over, so a menu the source keeps answering costs
-        // one reference comparison a frame and a new instance gets a new adapter.
-        private object _menuOfLive;
+        protected LiveScreen()
+        {
+            _slot = new SubjectSlot<TAdapter>(
+                trackPresence: false,
+                trackLanguage: false,
+                disposeFailed: exception => SocAccessMod.Instance?.LogWarning(Key + ": disposing the previous adapter threw: " + exception.Message));
+        }
 
         /// <summary>What the screen is reading now, or null. Written only by <see cref="SyncLive"/>
         /// and <see cref="Forget"/>.</summary>
         public TAdapter Live
         {
-            get { return _live; }
-            private set
-            {
-                TAdapter previous = _live;
-                _live = value;
-                if (!ReferenceEquals(previous, value))
-                {
-                    // An adapter lives as long as the menu instance it wraps; what it attached to
-                    // the game (a handler, a native subscription) goes with it. Per-menu state
-                    // belongs on the adapter for the same reason (AGENTS.md, Screen Resolution).
-                    IDisposable disposable = previous as IDisposable;
-                    if (disposable != null)
-                    {
-                        try
-                        {
-                            disposable.Dispose();
-                        }
-                        catch (Exception exception)
-                        {
-                            SocAccessMod.Instance?.LogWarning(Key + ": disposing the previous adapter threw: " + exception.Message);
-                        }
-                    }
-                }
-
-                // A PAGE THAT TURNS IN PLACE says its new name itself: the screen never left, so the
-                // manager, which announces only on arrival, would say nothing. One popup replacing
-                // another and a story line handed to a different host are both this.
-                SayNameWhileFocused();
-            }
+            get { return _slot.Adapter; }
         }
 
         /// <summary>The game object this screen reads now, or null: what the screen's
@@ -79,22 +60,21 @@ namespace SongsOfConquestAccess.Screens
 
         public override void Forget()
         {
-            Live = null;
-            _menuOfLive = null;
+            _slot.Clear();
+            SayNameWhileFocused();
         }
 
         /// <summary>Point the slot at what the source finds now. A vanished menu clears the slot, a
         /// new instance replaces the adapter, the same instance costs a comparison.</summary>
         protected void SyncLive()
         {
-            object menu = ResolveMenu();
-            if (ReferenceEquals(menu, _menuOfLive))
+            if (_slot.Sync(ResolveMenu(), null, null, Adapt) != SlotChange.None)
             {
-                return;
+                // A PAGE THAT TURNS IN PLACE says its new name itself: the screen never left, so the
+                // manager, which announces only on arrival, would say nothing. One popup replacing
+                // another and a story line handed to a different host are both this.
+                SayNameWhileFocused();
             }
-
-            _menuOfLive = menu;
-            Live = menu == null ? null : Adapt(menu);
         }
 
         private void SayNameWhileFocused()

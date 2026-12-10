@@ -477,14 +477,20 @@ namespace SongsOfConquestAccess.Screens
         where TAdapter : class
     {
         private readonly ScreenSource<TMenu> _source;
-        private readonly Func<TMenu, TAdapter> _adapt;
-        private TMenu _of;
-        private TAdapter _adapter;
+        private readonly Func<object, TAdapter> _build;
+        // The same slot type LiveScreen holds its adapter in, so the two cannot drift apart
+        // (adapter-lifetime-plan.md). A replaced adapter is disposed here; where a screen's own slot
+        // holds the same object (its Adapt is a cast), that screen disposes it as well, and every
+        // such Dispose only detaches what is still attached.
+        private readonly SubjectSlot<TAdapter> _slot = new SubjectSlot<TAdapter>(
+            trackPresence: false,
+            trackLanguage: false,
+            disposeFailed: exception => SocAccessMod.Instance?.LogWarning("AdaptedSource<" + typeof(TMenu).Name + ">: disposing the previous adapter threw: " + exception.Message));
 
         public AdaptedSource(ScreenSource<TMenu> source, Func<TMenu, TAdapter> adapt)
         {
             _source = source;
-            _adapt = adapt;
+            _build = menu => adapt((TMenu)menu);
         }
 
         /// <summary>The adapter over what the source finds now, or null.</summary>
@@ -492,14 +498,8 @@ namespace SongsOfConquestAccess.Screens
         {
             get
             {
-                TMenu menu = _source.Current;
-                if (!ReferenceEquals(menu, _of))
-                {
-                    _of = menu;
-                    _adapter = menu == null ? null : _adapt(menu);
-                }
-
-                return _adapter;
+                _slot.Sync(_source.Current, null, null, _build);
+                return _slot.Adapter;
             }
         }
     }
