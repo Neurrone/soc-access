@@ -74,6 +74,27 @@ namespace SongsOfConquestAccess.Screens
             return new PostBattleResultAdapter((AdventureBattleMenu)_battleMenu.Current, (PostBattleMenu)menu);
         }
 
+        /// <summary>One adapter per opening and per language: the adventure scene holds one result
+        /// page for every battle it fights, and the troop and loot names are read in the game's
+        /// language (adapter-lifetime-plan.md, Phase 3).</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>The battle the page is showing, which <c>PostBattleMenu.Show</c> assigns afresh for
+        /// every battle; the pooled loot entries and the equal counts two battles can present make
+        /// it the only thing that tells two results apart.</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return PostBattleResultAdapter.ResultOf((PostBattleMenu)menu);
+        }
+
         public override string Key
         {
             get { return "post-battle-result"; }

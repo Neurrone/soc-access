@@ -55,25 +55,17 @@ namespace SongsOfConquestAccess.Adapters
         // middle of the page would never send (AGENTS.md, "Screen Resolution").
         //
         // A COUNT CANNOT TELL ONE BATTLE FROM THE NEXT, and the adventure scene shows every battle
-        // on the same PostBattleMenu, so the battle's own result object is held beside it: Show
-        // assigns _result per battle (PostBattleMenu ~:298) and Hide leaves it there, so two pages
-        // presenting equal counts are still two results. The loot entries are POOLED rather than
-        // destroyed (PostBattleLootContainer.Despawn/Spawn ~:65-88), so without this a page that
-        // opened with the previous page's counts would speak the previous battle's loot names over
-        // this battle's entries.
+        // on the same PostBattleMenu, whose loot entries are POOLED rather than destroyed
+        // (PostBattleLootContainer.Despawn/Spawn ~:65-88). The screen's slot is keyed on the
+        // battle's result object (Show assigns _result per battle, PostBattleMenu ~:298), on each
+        // opening and on the language the names were read in, so these lists belong to one battle
+        // read in one language and the counts only follow the animation.
         private ResultEntry[] _attackerTroopsLost;
         private ResultEntry[] _defenderTroopsLost;
-        private IBattleResult _troopResult;
         private int _troopInstanceCount = -1;
         private ResultEntry[] _loot;
-        private IBattleResult _lootResult;
         private int _attackerLootCount = -1;
         private int _defenderLootCount = -1;
-
-        // Both lists hold the names the game's own tooltips gave, so they are also let go of when the
-        // language the names were read in is no longer the one the game is in.
-        private ILanguageDefinition _troopLanguage;
-        private ILanguageDefinition _lootLanguage;
 
         // The caption over each troop column is the menu's own "Title" text two levels above the
         // column; it is found once per side, MISS INCLUDED, so a menu that draws none costs one walk
@@ -271,49 +263,35 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
-        /// <summary>Let go of both troop columns when the menu has made another entry, or when it is
-        /// showing another battle. The menu keeps ONE list for the two sides - <c>ShowTroop</c> adds
-        /// to <c>_troopInstances</c> whichever parent it draws into - so a stack appearing on either
-        /// side rebuilds both, which is the animation running; once it has stopped adding and the
-        /// result is still the same one, neither is walked again.</summary>
+        /// <summary>Let go of both troop columns when the menu has made another entry. The menu keeps
+        /// ONE list for the two sides - <c>ShowTroop</c> adds to <c>_troopInstances</c> whichever
+        /// parent it draws into - so a stack appearing on either side rebuilds both, which is the
+        /// animation running; once it has stopped adding, neither is walked again.</summary>
         private void SyncTroopEntries()
         {
-            IBattleResult result = GetResult();
             int count = TroopInstanceCount;
-            ILanguageDefinition language = _localization != null ? _localization.CurrentLanguage : null;
-            if (count == _troopInstanceCount
-                && ReferenceEquals(result, _troopResult)
-                && ReferenceEquals(language, _troopLanguage))
+            if (count == _troopInstanceCount)
             {
                 return;
             }
 
-            _troopResult = result;
             _troopInstanceCount = count;
-            _troopLanguage = language;
             _attackerTroopsLost = null;
             _defenderTroopsLost = null;
         }
 
         /// <summary>Let go of the loot when either container's own list of active entries has changed
-        /// length, or when the menu is showing another battle: the menu shows the loot in one of the
-        /// two and hides the other, and each keeps the entries it has spawned.</summary>
+        /// length: the menu shows the loot in one of the two and hides the other, and each keeps the
+        /// entries it has spawned.</summary>
         private void SyncLootEntries()
         {
-            IBattleResult result = GetResult();
             int attacker = ActiveLootCount(Reflect.Get<PostBattleLootContainer>(_menu, AttackerLootContainerField));
             int defender = ActiveLootCount(Reflect.Get<PostBattleLootContainer>(_menu, DefenderLootContainerField));
-            ILanguageDefinition language = _localization != null ? _localization.CurrentLanguage : null;
-            if (attacker == _attackerLootCount
-                && defender == _defenderLootCount
-                && ReferenceEquals(result, _lootResult)
-                && ReferenceEquals(language, _lootLanguage))
+            if (attacker == _attackerLootCount && defender == _defenderLootCount)
             {
                 return;
             }
 
-            _lootResult = result;
-            _lootLanguage = language;
             _attackerLootCount = attacker;
             _defenderLootCount = defender;
             _loot = null;
@@ -421,7 +399,15 @@ namespace SongsOfConquestAccess.Adapters
 
         private IBattleResult GetResult()
         {
-            return Reflect.Get<IBattleResult>(_menu, PostBattleMenuResultField);
+            return ResultOf(_menu);
+        }
+
+        /// <summary>The battle the page is showing: <c>PostBattleMenu.Show</c> assigns a new result
+        /// per battle on the one menu the adventure scene holds, and <c>Hide</c> leaves it there. The
+        /// subject the screen's slot is keyed on (adapter-lifetime-plan.md). One field read.</summary>
+        public static IBattleResult ResultOf(PostBattleMenu menu)
+        {
+            return Reflect.Get<IBattleResult>(menu, PostBattleMenuResultField);
         }
 
         /// <summary>The wrapper over one side's portrait, made afresh whenever the portrait has been
