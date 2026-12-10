@@ -139,10 +139,16 @@ namespace SongsOfConquestAccess.Screens
         // adventure scene's container every frame, and the menu being drawn IS the mode
         // (AGENTS.md, "Screen Resolution"). The only thing kept is whether the mod has already said
         // the mode was entered, so arrival and departure are each announced once.
+        // One adapter per teleport and per language (adapter-lifetime-plan.md, Phase 3), keyed on the
+        // menu's own per-opening token: Show does not refuse over a menu that is still up. A closed
+        // menu keeps its spent adapter, which is what reads how the last teleport ended.
         private readonly AdaptedSource<TeleportMenu, TeleportMenuAdapter> _teleportSource =
             new AdaptedSource<TeleportMenu, TeleportMenuAdapter>(
                 LazyMenus.FromScene<TeleportMenu>(LoadedScenes.AdventureScene),
-                menu => new TeleportMenuAdapter(menu));
+                menu => new TeleportMenuAdapter(menu),
+                trackPresence: true,
+                trackLanguage: true,
+                subject: menu => TeleportMenuAdapter.OpeningOf(menu));
 
         // Whether the mod has already said the mode was entered, so arrival and departure are each
         // announced once. The mode itself is read off the menu above, never remembered, and a new

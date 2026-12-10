@@ -122,6 +122,15 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
+        /// <summary>The menu's own per-opening token, the subject the map's teleport source is keyed on
+        /// (adapter-lifetime-plan.md): <c>Show</c> assigns a fresh <c>Async</c> for every teleport,
+        /// over a menu that is still up as well, and the completed one stays on the menu after it
+        /// closes, which is what <see cref="WasCancelled"/> reads. One field read.</summary>
+        public static object OpeningOf(TeleportMenu menu)
+        {
+            return Reflect.Get<object>(menu, CurrentAsyncField);
+        }
+
         public bool IsPresent()
         {
             GameObject container = GetContainer();
