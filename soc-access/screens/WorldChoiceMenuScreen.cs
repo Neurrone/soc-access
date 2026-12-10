@@ -57,6 +57,25 @@ namespace SongsOfConquestAccess.Screens
             return new WorldChoiceMenuAdapter((WorldChoiceMenu)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 3): the
+        /// adventure scene holds one choice window for every map object that asks for a choice.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>The menu's own per-opening token: showing the menu again while it is up hides it and
+        /// assigns a fresh one inside the same call, which presence cannot see.</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return WorldChoiceMenuAdapter.OpeningOf((WorldChoiceMenu)menu);
+        }
+
         public override string Key
         {
             get { return "world-choice-menu"; }
