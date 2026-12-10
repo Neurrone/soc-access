@@ -10,8 +10,9 @@ work with allies, recover when someone disconnects, and save and resume the game
 
 ## How this plan is worked
 
-- **`adapter-lifetime-plan.md` runs first** (owner, 2026-12-10). A3 is designed not to need it;
-  once it has landed, A3 may key the map adapter on the player instead, if that is simpler.
+- **`adapter-lifetime-plan.md` runs first, through its Phase 7** (owner, 2026-12-10): Phase 7
+  builds the per-player foundation A3 tests, and makes the turn timer (A4), a forced turn end
+  and a hand-over release whatever belonged to the turn that ended.
 - **Part A needs only the owner's single copy** and is done first: everything a two-human
   hot-seat game on one machine exercises.
 - **Part B needs a second copy of the game** (a second account on another PC, or a second store
@@ -105,34 +106,23 @@ time fields, plus the two online-only toggles, which are built now but tested in
   the timer toggle and one time field, close; reopen and hear the new values; confirm the game
   applied them (`MapSettings` through `/eval`).
 
-### A3. Per-player state in hot-seat (from the old hot-seat plan)
+### A3. Per-player state in hot-seat
 
-Today player B can page back through player A's map notifications, and the cursor and scanner
-position carry over between players. Three separate watchers already handle the revealed list,
-the discovery baseline and the beacons (`f0d9e2af`, `4450c14a`, `540f78d2`).
+The mechanism is built in `adapter-lifetime-plan.md` Phase 7 (2026-12-10): one context read
+from the game every frame (game, team in control, battle and local side), per-player and
+per-battle stores, the adapter slot keyed on the context, and a lint. It moves the revealed
+list, beacons, discovery baseline, map notifications, the "last spoken" buffer, the cursor and
+scanner position, and the troop carry under it, following owner decisions 1, 2 and 4 below.
+What remains here is running it in hot-seat.
 
-Design, changed from the old plan so it no longer waits for `adapter-lifetime-plan.md`:
-- `PlayerToken`: the adventure game identity and `Teams.LocalTeamInControlId`, both read from
-  the game every frame. Constant in single-player and online games.
-- `PlayerScope` (owned by `SocAccessMod`, `Reset()` in `Stop`): `Get<T>(PlayerToken)` gives the
-  one `T` for that game and team; entries for a game are dropped when the game identity
-  changes. In memory only.
-- Each piece of per-player state is looked up through the CURRENT token when it is used, so
-  nothing has to be told about a hand-over. This replaces the old plan's "rebuild the map
-  adapter on hand-over", which needed the adapter-lifetime refactor first.
-- Moves into the store: the revealed registry, the armed beacons, the map-notifications review
-  buffer, the "last spoken" UI review buffer (decision 2), and the cursor and scanner position
-  (decision 1).
-- Stays shared: mod settings, keybinds, custom scanner slots. Stays per battle: the combat
-  review buffer and the narrator.
-
-Acceptance (`mp-rivals`), the old plan's script:
+Acceptance (`mp-rivals`):
 1. A reveals something, arms beacon 1 on a bookmark, moves the cursor off A's wielder, leaves
-   the scanner on a non-default category, ends turn.
-2. At the hand-over A's beacon goes silent and nothing of A's is spoken.
+   the scanner on a non-default category, picks up a troop on the map's troop bar, ends turn.
+2. At the hand-over A's beacon goes silent, A's carry is released, and nothing of A's is spoken.
 3. B's revealed list holds only B's finds; B's bookmarks, not A's.
 4. Nothing A discovered is announced to B as newly revealed.
-5. B's kingdom overviews, wielder list and town list are B's.
+5. B's kingdom overviews, wielder list and town list are B's; Enter on B's troop bar does not
+   drop A's troop.
 6. Back to A: beacon 1 is on again and A's revealed list is intact.
 7. Neither player can page into the other's notifications.
 8. A's cursor and scanner are where A left them.

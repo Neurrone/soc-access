@@ -126,11 +126,11 @@ other non-`LiveScreen` users read through them, and it costs one reference compa
 
 ## What this does not touch
 
-Staleness inside one subject, and state outside adapters: the HUD lists keyed on entity id, the
-troop carry, the combat inspect/tooltip/preview keys, the mini menu's deferred-destroy frame, the
-artifact market sweep invalidation, `MenuRows` survivor indices, the revealed registry, beacons
-and arming, discovery signatures, the narrator reset, the sweep cancel, the keybind retry, the
-story-camera dedupe. About 60% of the audit's lines. They stay as they are.
+Staleness inside one subject that is already read from the game every frame: the HUD lists keyed
+on entity id, the combat inspect, tooltip and preview keys (keyed on the battle turn), the mini
+menu's rows and deferred-destroy frame, `MenuRows` survivor indices, the keybind retry. These
+are correct by construction and stay as they are. Everything else that the 2026-09-18 audit
+fixed outside adapters moves under one rule in Phase 7.
 
 ## Phases
 
@@ -191,6 +191,60 @@ three `KeepStateOnPop` conditionals to constants; delete `CombatScreen`'s `Scree
 lobby, campaign and community-maps adapters.
 
 **Phase 6 — the lint**, then remove this file's "What gets deleted" rows as they land.
+
+**Phase 7 — state outside adapters: one context, one rule** (added 2026-12-10, owner-approved,
+from a read-only survey of every piece of state the mod keeps outside adapters). The goal is a
+foundation for multiplayer where stale state is hard to add by accident.
+
+*The context*, read from the game once per frame by `SocAccessMod` and compared by value:
+- **game identity**: today read three different ways (the facade, checked lazily at
+  `SocAccessMod.cs:352`; a weak reference of its own in `StoryCameraFocusPatches.cs:39`; the
+  bookmark file hash). One reading, used by all of them;
+- **team in control** (`Teams.LocalTeamInControlId`): today read by two private watchers
+  (`AdventureMapEventListener.SyncDiscoveryTeam`, `AdventureMapGrid.SyncBeaconTeam`) and not
+  at all for the carry, the notifications buffer, the cursor or the HUD;
+- **battle identity and local side**: the battle is the installer today (`CombatScreen.cs:138`)
+  and only `IsLocalTurn` exists; nothing says whether the battle HAS a local side, which a
+  spectated battle (multiplayer B5) does not.
+
+*The stores*: `PlayerScope<T>` (one `T` per game and team) and `BattleScope<T>` (one per
+battle), owned by `SocAccessMod` with a `Reset()` step in `Stop`, in memory only. Entries for a
+game are dropped when the game identity changes.
+
+*The slot*: `SubjectSlot`'s key gains the context, so a hand-over rebuilds every adapter that
+describes the player's own things.
+
+*The rule*: anything kept longer than one frame is an adapter field, lives in `PlayerScope` or
+`BattleScope`, or names the context it belongs to and compares it against the current context
+every time it is read. Private watchers are replaced by the context.
+
+*The lint*: a mutable static field, or a mutable field on a screen or on a singleton the mod
+owns, fails the tests unless it is marked `[Scoped(...)]` (naming the context it is keyed on) or
+`[ModOwned("reason")]` (deliberately the person's own: settings, keybinds, custom scanner
+slots, bookmarks on disk). Exceptions are reported to the owner, like the existing lints.
+
+*What moves* (survey ratings: b = correct only through a one-off check, c = likely stale today):
+
+| State | Where | Rating | Goes to |
+|---|---|---|---|
+| Troop carry | `GraphNavigator.cs:73`, released only when its owner screen leaves the stack | c | keyed on the context: a hand-over or a forced turn end on the map releases it (today it survives, keeps saying "drop target", and the next Enter can move a same-named troop of the next player's via the label check at `TroopHudRows.cs:609`) |
+| Map-notifications review buffer | `SocAccessMod.cs:354,373` | c | `PlayerScope` |
+| Cursor, scanner position, "last spoken" review buffer | grid, navigator | c | `PlayerScope` (owner decisions in `multiplayer-plan.md`) |
+| `AttackPreviewTroopIds`, `AttackPreviewAdditionalTexts` | static, `CombatAdapter.AttackPreview.cs:75,101` | c | `BattleScope` (today cleared only in `Stop`, so they grow across battles and a pooled preview keeps its last text) |
+| `CombatEventNarrator` statics, combat-events buffer | `CombatEventNarrator.cs:35-42`, `CombatScreen.cs:149` | b | `BattleScope` |
+| Revealed registry | `AdventureMapRevealedRegistry.cs:55` | b | `PlayerScope` |
+| Discovery baseline | `AdventureMapEventListener.cs:47,479` | b | `PlayerScope`; its team watcher goes |
+| Beacons and arming | `AdventureMapGrid.cs:55,771`, `AdventureBeaconArming` | b | `PlayerScope`; its team watcher goes |
+| Teleport flag, sweep cancel | `AdventureMapScreen.cs:150,219` | b | adapter fields or keyed on the context |
+| Story-camera dedupe | `StoryCameraFocusPatches.cs:39` | b | the context's game identity |
+
+Effort estimated at three to four days: the context, stores and lint about one; the moves about
+one and a half; in-game runs the rest. Each move is its own commit with its in-game check.
+
+Acceptance, in-game: single-player regression on every moved item (a turn, a quick and a manual
+battle, a loaded save, trees identical); a carry started on the map's troop bar is released by
+a forced menu close and by a turn change; two battles in a row leave no preview text or
+narrator state behind. The hot-seat runs of these items are `multiplayer-plan.md` A3.
 
 ## Verification, every phase
 
