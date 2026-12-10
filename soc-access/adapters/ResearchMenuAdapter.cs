@@ -29,7 +29,7 @@ namespace SongsOfConquestAccess.Adapters
             TooltipAnchor.BottomCenter
         };
 
-        private static readonly FieldInfo ContainerField = AccessTools.Field(typeof(ResearchMenu), "_container");
+        private static readonly FieldInfo ContainerField = AccessTools.Field(typeof(ResearchMenu), "_container");        private static readonly FieldInfo AsyncField = AccessTools.Field(typeof(ResearchMenu), "_async");
         private static readonly FieldInfo TutorialButtonField = AccessTools.Field(typeof(ResearchMenu), "_tutorialButton");
         private static readonly FieldInfo AllTabButtonsField = AccessTools.Field(typeof(ResearchMenu), "_allTabButtons");
         private static readonly FieldInfo BuildingsTabGroupField = AccessTools.Field(typeof(ResearchMenu), "_buildingsTabGroup");
@@ -85,6 +85,14 @@ namespace SongsOfConquestAccess.Adapters
                 && container != null
                 && container.activeInHierarchy
                 && _menu.HasContent();
+        }
+        /// <summary>The menu's own per-opening token, the subject the screen's slot is keyed on
+        /// (adapter-lifetime-plan.md): <c>Show</c> assigns a fresh <c>Async</c> and <c>Hide</c> clears
+        /// it, so it moves with every opening, a Hide and a Show inside one frame included. Show
+        /// refuses to redraw while that object is still uncompleted. One field read.</summary>
+        public static object OpeningOf(ResearchMenu menu)
+        {
+            return Reflect.Get<object>(menu, AsyncField);
         }
 
         /// <summary>The header the menu draws over the page. <c>ResearchMenu.SetHeaderText</c> writes

@@ -56,6 +56,26 @@ namespace SongsOfConquestAccess.Screens
         {
             return new ResearchMenuAdapter((ResearchMenu)menu);
         }
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 3): the
+        /// kingdom HUD hides this menu and shows the same instance again, and the game re-localizes it
+        /// in place.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>The menu's own per-opening token, which also tells apart a Hide and a Show inside
+        /// one frame (the kingdom HUD switching its tab), where presence never drops; the same key
+        /// as the kingdom overviews beside it.</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return ResearchMenuAdapter.OpeningOf((ResearchMenu)menu);
+        }
 
         public override string Key
         {
