@@ -52,6 +52,25 @@ namespace SongsOfConquestAccess.Screens
             return new ClaimMenuAdapter((ClaimMenu)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 3): the
+        /// adventure scene holds one claim window for every captured town.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>The menu's own per-opening token: <c>Open</c> does not refuse while the window is up,
+        /// and assigns a fresh one for every opening.</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return ClaimMenuAdapter.OpeningOf((ClaimMenu)menu);
+        }
+
         public override string Key
         {
             get { return "claim-menu"; }

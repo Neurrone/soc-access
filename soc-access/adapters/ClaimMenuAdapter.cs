@@ -15,6 +15,7 @@ namespace SongsOfConquestAccess.Adapters
     public sealed class ClaimMenuAdapter : IPresent
     {
         private static readonly FieldInfo SettingsField = AccessTools.Field(typeof(ClaimMenu), "_settings");
+        private static readonly FieldInfo AsyncField = AccessTools.Field(typeof(ClaimMenu), "_async");
 
         private readonly ClaimMenu _menu;
         private readonly ClaimMenu.Settings _settings;
@@ -45,6 +46,15 @@ namespace SongsOfConquestAccess.Adapters
         public IList<string> BodyLines
         {
             get { return UITextMeshTextUtility.SpokenLines(_settings != null ? _settings.DescriptionText : null); }
+        }
+
+        /// <summary>The menu's own per-opening token, the subject the screen's slot is keyed on
+        /// (adapter-lifetime-plan.md): <c>Open</c> assigns a fresh <c>Async</c> for every opening,
+        /// even over a window that is still up; <c>Hide</c> completes it and leaves it in place.
+        /// One field read.</summary>
+        public static object OpeningOf(ClaimMenu menu)
+        {
+            return Reflect.Get<object>(menu, AsyncField);
         }
 
         public bool IsPresent()
