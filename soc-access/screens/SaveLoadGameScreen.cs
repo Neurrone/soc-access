@@ -75,6 +75,18 @@ namespace SongsOfConquestAccess.Screens
             return new SaveLoadGameMenuAdapter((SaveLoadGameMenu)menu);
         }
 
+        /// <summary>A project-container menu: one object for the whole process, so the adapter is
+        /// built again for each opening and each language (adapter-lifetime-plan.md, Phase 2).</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "save-load-game"; }
