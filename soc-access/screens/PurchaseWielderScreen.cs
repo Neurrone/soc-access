@@ -64,6 +64,25 @@ namespace SongsOfConquestAccess.Screens
             return new PurchaseWielderMenuAdapter((PurchaseWielderMenu)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 3): the
+        /// adventure scene holds one hire window for every town.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>The menu's own per-opening token, which also tells apart a close and an open inside one
+        /// frame (the menu system hides every menu before it shows this one).</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return PurchaseWielderMenuAdapter.OpeningOf((PurchaseWielderMenu)menu);
+        }
+
         public override string Key
         {
             get { return "purchase-wielder"; }
