@@ -150,6 +150,29 @@ namespace SongsOfConquestAccess.Screens
             return new PreBattleMenuAdapter((PreBattleMenu)menu);
         }
 
+        /// <summary>One adapter per opening: the adventure scene holds one placement page for every
+        /// battle it fights (adapter-lifetime-plan.md, Phase 3).</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        /// <summary>The battlefield the page is showing: <c>PreBattleMenu.Show</c> assigns a new
+        /// <c>MapFormat</c> per battle, so the layout key, the terrain and the unknown-region warning
+        /// the adapter composed belong to one map.
+        ///
+        /// The LANGUAGE is not part of the key, and nor is the placement state: the board's tile
+        /// cursor lives on the grid, which is built per adapter (<see cref="HexGrid"/>), so a rebuild
+        /// while the page is open would put the cursor back at the start. Nothing the adapter keeps is
+        /// in a language (the layout key, the terrain and reflection handles; every text is read
+        /// from the menu when asked), and the grid follows the placement state itself
+        /// (<see cref="TroopPlacementHexGrid.RebuildAfterStateChanged"/>), reading the new side's
+        /// tile out on a hot-seat hand-over, which a new grid would not.</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return PreBattleMenuAdapter.MapOf((PreBattleMenu)menu);
+        }
+
         public override string Key
         {
             get { return "pre-battle-menu"; }
@@ -175,9 +198,8 @@ namespace SongsOfConquestAccess.Screens
 
         public override void OnPush()
         {
-            // A FRESH CURSOR PER VISIT: the adapter lives as long as the placement menu
-            // object, which outlives one battle, so the board cursor is dropped here
-            // rather than when the slot changes.
+            // A FRESH CURSOR PER VISIT. The slot already builds a new adapter, and so a new grid,
+            // for every opening; the grid is dropped here too so a push never inherits a cursor.
             _hexGrid = null;
             _hexGridAdapter = null;
             Live?.AddDeploymentChangedHandler(HandleDeploymentChanged);
