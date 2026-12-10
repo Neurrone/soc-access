@@ -94,20 +94,10 @@ namespace SongsOfConquestAccess.Adapters
 
         public bool IsPresent()
         {
-            bool present = _menu != null
+            return _menu != null
                 && _settings != null
                 && Reflect.Get<object>(_menu, AsyncField) != null
                 && Stage != HostileJoinMenuStage.None;
-            if (!present)
-            {
-                // The window being down is what ends an encounter for the adapter, and this is where
-                // the game is asked: every registered screen is polled through IsActive every frame
-                // (ScreenManager.Resolve), the window included while it is closed, so the baseline
-                // below belongs to one encounter with nothing having to reset it.
-                _seenStage = HostileJoinMenuStage.None;
-            }
-
-            return present;
         }
 
         /// <summary>Which of the menu's two shapes is drawn, read off the game's own stage and the
@@ -139,18 +129,18 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
-        // The stage this encounter was last seen in. A new encounter does NOT get a new adapter: the
-        // adventure scene binds one HostileJoinMenu for the whole game and ShowMenu puts that same
-        // instance back up for the next encounter - new commanders, _stage back to Choice
-        // (HostileJoinMenu.ShowMenu ~:145-152) - and a Reward or Necromancy offer goes straight on
-        // into the Join stage inside that same call (~:194). So the baseline is cleared by the one
-        // thing that is read from the game between encounters: IsPresent seeing the window down.
+        // The stage this encounter was last seen in. The adventure scene binds one HostileJoinMenu
+        // for the whole game and ShowMenu puts that same instance back up for the next encounter -
+        // new commanders, _stage back to Choice (HostileJoinMenu.ShowMenu ~:145-152) - and a Reward
+        // or Necromancy offer goes straight on into the Join stage inside that same call (~:194).
+        // The screen's slot builds a new adapter for every opening (the window goes down between
+        // two encounters), so the baseline starts at None for each one.
         private HostileJoinMenuStage _seenStage;
 
         /// <summary>Whether the menu has swapped one of its two shapes for the other since this was
         /// last asked, which is the moment a page built over the old shape stops meaning anything.
-        /// The window ARRIVING is not a swap: the baseline is no stage then (<see cref="IsPresent"/>
-        /// clears it while the window is down), and a first page read as a change gave the cursor
+        /// The window ARRIVING is not a swap: the baseline is no stage then (a new adapter per
+        /// opening), and a first page read as a change gave the cursor
         /// up on a page nobody had been on - an offer that opens straight in the join stage
         /// included. Nor is the window going away.</summary>
         public bool TakeStageChange()

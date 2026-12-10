@@ -64,6 +64,20 @@ namespace SongsOfConquestAccess.Screens
             return new HostileJoinMenuAdapter((HostileJoinMenu)menu);
         }
 
+        /// <summary>One adapter per encounter and per language (adapter-lifetime-plan.md, Phase 3).
+        /// Presence is enough to tell two encounters apart: <c>ShowMenu</c> puts the one menu back up
+        /// only for a new encounter, which the player starts from the map after the window of the
+        /// last one has gone down, so no subject token is needed.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "hostile-join"; }
@@ -97,8 +111,7 @@ namespace SongsOfConquestAccess.Screens
         /// <summary>The stage is read off the game every frame rather than waited for: the menu swaps
         /// one whole page for the other in place, and the cursor is given up when it does. The graph
         /// is declared afresh on every operation, so there is nothing else to do. The stage last seen
-        /// lives on the adapter, which outlives the encounter - the adventure scene binds one menu
-        /// and reuses it - and the adapter clears that baseline when it sees the window down.</summary>
+        /// lives on the adapter, which the slot builds afresh for every encounter.</summary>
         public override void OnUpdate()
         {
             base.OnUpdate();
