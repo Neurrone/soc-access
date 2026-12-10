@@ -221,6 +221,29 @@ state that presence is enough and why), delete what the table lists, run the two
   and Show of an overview inside one frame keeps the navigator's cursor on the pooled entry
   object, which then draws another row (Phase 4's kept-state drop); a language switch under a
   focused troop row re-speaks its live parts in the new language through the live watch.
+  Done (batch 2) 2026-12-10: settlement + defence with their sub-pages, mini menu, spellbook, one
+  commit each. Settlement and defence: language ON, token = the map entity (`EntityOf` on each
+  adapter), presence OFF: their `IsPresent` is the landing page, which the game deactivates under
+  every troop sub-page, so presence would rebuild on every return from Draft or Upgrade, and
+  Phase 4's kept-state drop on `SubjectChanged` would then lose the cursor that comes back to the
+  button. The draft and upgrade sub-pages take the same token plus presence and language on the
+  town's and the defence menu's `AdaptedSource` (their `Adapt` is a cast), which now takes a
+  `subject` function. Nothing deleted there: the kept-state handling is the two `KeepStateOnPop`
+  conditionals (Phase 4) and the adapters held no subject-keyed cache. Mini menu: presence and
+  language ON, NO token, against the list above: `Show` redraws the open menu in place for another
+  entity, and on that frame the adapter skips the previous entity's rows, which Unity destroys only
+  at the end of the frame, by the identities it read them by (`7c2fc519`); a token would build a
+  new adapter with no such list on exactly that frame. Spellbook: presence and language ON, no
+  token; the header miss key (`eb07d0d8`) is back to a probed flag. Each: trees identical to the
+  old build's, two-subjects test passed (Crowpoint and Hazelpoint; the castle for the mini menu;
+  the two wielders' books), language to German and back with the cursor moved, hot reload with it
+  open. Every `Adapt` under 0.22 ms; builds under 0.15 ms except the spellbook's, 0.53-1.26 ms
+  (a finding; the build path is unchanged). Findings: a town closed while one of its sub-pages is
+  up leaves the landing's kept cursor on Draft or Upgrade, so the next town opens there rather than
+  at the top (`KeepStateOnPop` was true at the cover; Phase 4); the mini menu redrawn in place for
+  another entity says nothing and keeps the cursor (unchanged, and why it has no token); the game
+  leaves some drawn text in the old language until it redraws it (the settlement's Draft and
+  Upgrade lines and building name, the upgrade cards' troop names, the mini menu's rows).
 
 **Phase 4 — navigator kept state follows the subject.** `SubjectChanged` drops it; revert the
 three `KeepStateOnPop` conditionals to constants; delete `CombatScreen`'s `ScreenClosed` call.
