@@ -93,10 +93,15 @@ namespace SongsOfConquestAccess.Screens
                 LazyMenus.FromScene<IMapMessagePopup>(LoadedScenes.AdventureScene),
                 popup => new MapMessagePopupAdapter((MapMessagePopup)popup));
 
+        // One adapter per event and per language (adapter-lifetime-plan.md, Phase 3), keyed on the
+        // event's own token: Open does not refuse over an event that is still up.
         private readonly AdaptedSource<IRandomEventMenu, IMessageDialogAdapter> _randomEvent =
             new AdaptedSource<IRandomEventMenu, IMessageDialogAdapter>(
                 LazyMenus.FromScene<IRandomEventMenu>(LoadedScenes.AdventureScene),
-                menu => new RandomEventMenuAdapter((RandomEventMenu)menu));
+                menu => new RandomEventMenuAdapter((RandomEventMenu)menu),
+                trackPresence: true,
+                trackLanguage: true,
+                subject: menu => RandomEventMenuAdapter.OpeningOf(menu as RandomEventMenu));
 
         private readonly AdaptedSource<ICustomMessageMenu, IMessageDialogAdapter> _customMessage =
             new AdaptedSource<ICustomMessageMenu, IMessageDialogAdapter>(

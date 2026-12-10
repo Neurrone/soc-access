@@ -19,6 +19,9 @@ namespace SongsOfConquestAccess.Adapters
         private static readonly AccessTools.FieldRef<RandomEventMenu, ILocalizationHandler> LocalizationHandlerRef =
             AccessTools.FieldRefAccess<RandomEventMenu, ILocalizationHandler>("_localization");
 
+        private static readonly AccessTools.FieldRef<RandomEventMenu, Lavapotion.Utilities.Async> AsyncRef =
+            AccessTools.FieldRefAccess<RandomEventMenu, Lavapotion.Utilities.Async>("_async");
+
         private readonly RandomEventMenu _menu;
 
         public RandomEventMenuAdapter(RandomEventMenu menu)
@@ -121,6 +124,15 @@ namespace SongsOfConquestAccess.Adapters
         public Component ButtonOf(DialogAction action)
         {
             return action == DialogAction.Positive ? GetConfirmButton() : null;
+        }
+
+        /// <summary>The event's own token, the subject the message dialog's random event source is
+        /// keyed on (adapter-lifetime-plan.md): <c>Open</c> assigns a fresh <c>Async</c> for every
+        /// event, over a menu that is still up as well, and <c>Hide</c> clears it on the frame it
+        /// closes. One field read.</summary>
+        public static object OpeningOf(RandomEventMenu menu)
+        {
+            return menu != null ? AsyncRef(menu) : null;
         }
 
         public bool IsPresent()
