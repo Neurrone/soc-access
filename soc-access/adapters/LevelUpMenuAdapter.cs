@@ -49,6 +49,14 @@ namespace SongsOfConquestAccess.Adapters
             _localization = Reflect.Get<ILocalizationHandler>(menu, LocalizationField);
         }
 
+        /// <summary>The menu's own per-opening token, the subject the screen's slot is keyed on
+        /// (adapter-lifetime-plan.md): <c>Open</c> assigns a fresh <c>Async</c> for every level-up
+        /// and <c>Close</c> clears it. One field read.</summary>
+        public static object OpeningOf(CommanderLevelUpMenu menu)
+        {
+            return Reflect.Get<object>(menu, AsyncField);
+        }
+
         public bool IsPresent()
         {
             return _menu != null

@@ -56,6 +56,25 @@ namespace SongsOfConquestAccess.Screens
             return new LevelUpMenuAdapter((CommanderLevelUpMenu)menu);
         }
 
+        /// <summary>One adapter per level-up and per language (adapter-lifetime-plan.md, Phase 3): the
+        /// adventure scene holds one level-up window for every wielder and every level.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>The menu's own per-opening token: the game queues one level-up after another, so the
+        /// next can open on the frame the last one closed, which presence cannot see.</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return LevelUpMenuAdapter.OpeningOf((CommanderLevelUpMenu)menu);
+        }
+
         public override string Key
         {
             get { return "level-up"; }
