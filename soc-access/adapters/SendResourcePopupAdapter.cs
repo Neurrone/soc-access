@@ -16,6 +16,7 @@ namespace SongsOfConquestAccess.Adapters
     public sealed class SendResourcePopupAdapter : IPresent
     {
         private static readonly FieldInfo GoldButtonField = AccessTools.Field(typeof(SendResourcePopup), "_goldButton");
+        private static readonly FieldInfo TargetTeamIdField = AccessTools.Field(typeof(SendResourcePopup), "_targetTeamId");
         private static readonly FieldInfo StoneButtonField = AccessTools.Field(typeof(SendResourcePopup), "_stoneButton");
         private static readonly FieldInfo WoodButtonField = AccessTools.Field(typeof(SendResourcePopup), "_woodButton");
         private static readonly FieldInfo GlimmerWeaveButtonField = AccessTools.Field(typeof(SendResourcePopup), "_glimmerWeaveButton");
@@ -51,6 +52,15 @@ namespace SongsOfConquestAccess.Adapters
         {
             _popup = popup;
             _localization = GlobalLocalizationVariables.LocalizationHandler;
+        }
+
+        /// <summary>The ally the popup is trading resources with, the subject the screen's slot is
+        /// keyed on (adapter-lifetime-plan.md): each ally's row shows the one popup for its own team,
+        /// over a popup that may still be up for another. Boxed, compared by value. One field
+        /// read.</summary>
+        public static object TargetTeamOf(SendResourcePopup popup)
+        {
+            return Reflect.Get<object>(popup, TargetTeamIdField);
         }
 
         public bool IsPresent()

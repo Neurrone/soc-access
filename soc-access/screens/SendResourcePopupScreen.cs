@@ -47,6 +47,24 @@ namespace SongsOfConquestAccess.Screens
         {
             return new SendResourcePopupAdapter((SendResourcePopup)menu);
         }
+        /// <summary>One adapter per opening, per ally and per language (adapter-lifetime-plan.md,
+        /// Phase 3): the player menu holds one popup for every ally's row.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>The ally the popup is showing: a row's button shows it for its own team without
+        /// hiding it first, which presence cannot see.</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return SendResourcePopupAdapter.TargetTeamOf((SendResourcePopup)menu);
+        }
 
         public override string Key
         {
