@@ -72,17 +72,15 @@ namespace SongsOfConquestAccess.Adapters
         private SpellbookSpellEntry _hoveredEntry;
 
         // The quick bar's header mesh and the component the auto-fill box hangs its tooltip on: both
-        // are fixed for the window's life, and finding either walks a subtree. The auto-fill box is
-        // cached on the miss too (the probed flag), so an absent one costs one walk and not one a
-        // frame. THE HEADER IS NOT: its walk matches on live text, so a miss means the bar had
-        // written none outside its entries yet, and keeping that would cost the quick bar its name
-        // and its region jump for the rest of the window's life (screens/SpellbookScreen.cs puts
-        // both inside the same test). A miss is remembered against what writes that text - the bar
-        // the walk ran over and the language it read - and re-probed when either moves, so a miss
-        // is still never a walk per frame (AGENTS.md, Performance).
+        // are fixed for the window's life, and finding either walks a subtree. Both are cached on the
+        // miss too (the probed flags), so an absent one costs one walk and not one a frame. The
+        // header's walk matches on live text, so a miss means the bar had written none outside its
+        // entries yet; the screen's slot builds a new adapter for every opening of the window and
+        // for every language, so a miss lasts one opening read in one language and the next opening
+        // probes again (screens/SpellbookScreen.cs puts the bar's name and its region jump inside
+        // the same test).
         private UITextMesh _quickbarHeader;
-        private SpellbookQuickbar _quickbarHeaderMissBar;
-        private ILanguageDefinition _quickbarHeaderMissLanguage;
+        private bool _quickbarHeaderProbed;
         private Component _autoPopulateLabelled;
         private bool _autoPopulateLabelledProbed;
 
@@ -164,7 +162,7 @@ namespace SongsOfConquestAccess.Adapters
 
         private UITextMesh GetQuickbarHeader()
         {
-            if (_quickbarHeader != null)
+            if (_quickbarHeaderProbed)
             {
                 return _quickbarHeader;
             }
@@ -175,16 +173,7 @@ namespace SongsOfConquestAccess.Adapters
                 return null;
             }
 
-            ILocalizationHandler localization = GetLocalization();
-            ILanguageDefinition language = localization != null ? localization.CurrentLanguage : null;
-            if (ReferenceEquals(quickbar, _quickbarHeaderMissBar)
-                && ReferenceEquals(language, _quickbarHeaderMissLanguage))
-            {
-                return null;
-            }
-
-            _quickbarHeaderMissBar = quickbar;
-            _quickbarHeaderMissLanguage = language;
+            _quickbarHeaderProbed = true;
             List<SpellbookQuickbarEntry> entries = QuickbarEntriesField != null
                 ? QuickbarEntriesField.GetValue(quickbar) as List<SpellbookQuickbarEntry>
                 : null;

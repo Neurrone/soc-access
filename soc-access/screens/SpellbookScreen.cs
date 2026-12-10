@@ -101,6 +101,20 @@ namespace SongsOfConquestAccess.Screens
             return new SpellbookAdapter((SpellBook)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 3). No
+        /// subject token: the adapter keeps nothing about whose book is shown (the quick bar's
+        /// header and the auto-fill box are the window's own), and the adventure's book and the
+        /// battle's are two objects.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "spellbook"; }
