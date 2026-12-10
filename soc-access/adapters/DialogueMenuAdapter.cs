@@ -19,6 +19,9 @@ namespace SongsOfConquestAccess.Adapters
         private static readonly FieldInfo StateMachineField =
             AccessTools.Field(typeof(DialogueMenu), "_stateMachine");
 
+        private static readonly FieldInfo AsyncField =
+            AccessTools.Field(typeof(DialogueMenu), "_async");
+
         private static readonly FieldInfo CurrentDialogueField =
             AccessTools.Field(typeof(DialogueMenu), "_currentDialogue");
 
@@ -89,6 +92,15 @@ namespace SongsOfConquestAccess.Adapters
                 DialogueMenu.Settings settings = GetSettings();
                 return settings != null ? UITextMeshTextUtility.GetEffectiveText(settings.DialogueText) : string.Empty;
             }
+        }
+
+        /// <summary>The dialogue's own token, the subject the story text's dialogue source is keyed on
+        /// (adapter-lifetime-plan.md): <c>ShowDialogue</c> assigns a fresh <c>Async</c> to every
+        /// dialogue it starts, and a dialogue queued behind another starts from that one's
+        /// completion, on the same frame. One field read.</summary>
+        public static object OpeningOf(DialogueMenu menu)
+        {
+            return Reflect.Get<object>(menu, AsyncField);
         }
 
         public bool IsPresent()

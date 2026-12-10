@@ -48,10 +48,17 @@ namespace SongsOfConquestAccess.Screens
                 LazyMenus.FromScene<IStoryText>(LoadedScenes.AdventureScene),
                 storyText => new StoryTextAdapter((StoryText)storyText));
 
+        // One adapter per dialogue and per language (adapter-lifetime-plan.md, Phase 3), keyed on
+        // the dialogue's own token: a dialogue queued behind another starts on the frame the first
+        // ends, which presence cannot see. The keys go on this source and not on the screen's slot,
+        // whose Adapt is a cast.
         private readonly AdaptedSource<DialogueMenu, IStoryTextAdapter> _dialogue =
             new AdaptedSource<DialogueMenu, IStoryTextAdapter>(
                 ScreenSource<DialogueMenu>.FromScene(LoadedScenes.AdventureScene),
-                menu => new DialogueMenuAdapter(menu));
+                menu => new DialogueMenuAdapter(menu),
+                trackPresence: true,
+                trackLanguage: true,
+                subject: menu => DialogueMenuAdapter.OpeningOf(menu));
 
         /// <summary>The adapter itself is what the slot holds here: three unrelated objects draw the
         /// one page, so the "menu" a source answers with IS the adapter over it, built once per
