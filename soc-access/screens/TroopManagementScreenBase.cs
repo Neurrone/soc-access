@@ -64,7 +64,11 @@ namespace SongsOfConquestAccess.Screens
         // The three menus that draw this page, each resolved from the adventure scene's container
         // and adapted once per menu instance. The page belongs to whichever of them is drawing it,
         // asked in the order the detector's own handlers used to write them; nothing is remembered,
-        // so a host going back to its landing page empties the slot on the next tick.
+        // so a host going back to its landing page empties the slot on the next tick. The town's and
+        // the defence menu's host adapters are one per sub-page opening, per settlement and per
+        // language (adapter-lifetime-plan.md, Phase 3): each scene holds one of those menus for every
+        // settlement. The keys go on these sources and not on the screen's slot, whose Adapt is a
+        // cast.
         private readonly AdaptedSource<DwellingInteractionMenu, ITroopManagementHostAdapter> _dwelling =
             new AdaptedSource<DwellingInteractionMenu, ITroopManagementHostAdapter>(
                 LazyMenus.FromScene<DwellingInteractionMenu>(LoadedScenes.AdventureScene),
@@ -73,12 +77,18 @@ namespace SongsOfConquestAccess.Screens
         private readonly AdaptedSource<TownInteractionMenu, ITroopManagementHostAdapter> _settlement =
             new AdaptedSource<TownInteractionMenu, ITroopManagementHostAdapter>(
                 LazyMenus.FromScene<TownInteractionMenu>(LoadedScenes.AdventureScene),
-                menu => new SettlementTroopManagementHostAdapter(new TownInteractionMenuAdapter(menu)));
+                menu => new SettlementTroopManagementHostAdapter(new TownInteractionMenuAdapter(menu)),
+                trackPresence: true,
+                trackLanguage: true,
+                subject: menu => TownInteractionMenuAdapter.EntityOf(menu));
 
         private readonly AdaptedSource<DefenceMenu, ITroopManagementHostAdapter> _defence =
             new AdaptedSource<DefenceMenu, ITroopManagementHostAdapter>(
                 LazyMenus.FromScene<DefenceMenu>(LoadedScenes.AdventureScene),
-                menu => new DefenceTroopManagementHostAdapter(new DefenceMenuAdapter(menu)));
+                menu => new DefenceTroopManagementHostAdapter(new DefenceMenuAdapter(menu)),
+                trackPresence: true,
+                trackLanguage: true,
+                subject: menu => DefenceMenuAdapter.EntityOf(menu));
 
         /// <summary>The host adapter itself is what the slot holds here: the three hosts are three
         /// different menus behind one page, so the "menu" a source answers with IS the adapter over

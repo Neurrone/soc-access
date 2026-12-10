@@ -457,11 +457,20 @@ namespace SongsOfConquestAccess.Adapters
         /// the map facade is asked whether the entity still exists as well.</summary>
         private bool IsEntityAlive()
         {
-            IRecruitmentPoolComponent pool = Reflect.Get<IRecruitmentPoolComponent>(_menu, RecruitmentPoolField);
-            IMapEntity entity = pool != null ? pool.MapEntity : null;
+            IMapEntity entity = EntityOf(_menu);
             return entity != null
                 && !entity.IsDisposed
                 && (_facade == null || _facade.MapEntities == null || _facade.MapEntities.Exists(entity.Id));
+        }
+
+        /// <summary>The town the menu is showing: the map entity of the recruitment pool <c>Show</c>
+        /// hands it, kept from one Show to the next. The subject the screens key their adapter slot
+        /// on (adapter-lifetime-plan.md), because the adventure scene holds one menu for every town.
+        /// One field read.</summary>
+        public static IMapEntity EntityOf(TownInteractionMenu menu)
+        {
+            IRecruitmentPoolComponent pool = Reflect.Get<IRecruitmentPoolComponent>(menu, RecruitmentPoolField);
+            return pool != null ? pool.MapEntity : null;
         }
 
         /// <summary>The menu object is up AND it is still about a building that exists: the landing

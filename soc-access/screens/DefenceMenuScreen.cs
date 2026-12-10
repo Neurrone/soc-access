@@ -60,6 +60,22 @@ namespace SongsOfConquestAccess.Screens
             return new DefenceMenuAdapter((DefenceMenu)menu);
         }
 
+        /// <summary>One adapter per settlement and per language (adapter-lifetime-plan.md, Phase 3).
+        /// Presence is NOT tracked: the defence panel this adapter reads goes away under every troop
+        /// sub-page, and a sub-page covering the menu is not a new subject. The settlement is the
+        /// subject token instead; the adapter keeps nothing about one opening of a settlement.
+        /// </summary>
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>The settlement the one defence menu is showing.</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return DefenceMenuAdapter.EntityOf((DefenceMenu)menu);
+        }
+
         public override string Key
         {
             get { return "defences"; }

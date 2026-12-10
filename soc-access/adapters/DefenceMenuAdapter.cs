@@ -88,9 +88,17 @@ namespace SongsOfConquestAccess.Adapters
         {
             get
             {
-                IMapEntity mapEntity = Reflect.Get<IMapEntity>(_menu, MapEntityField);
+                IMapEntity mapEntity = EntityOf(_menu);
                 return mapEntity != null ? mapEntity.Id : -1;
             }
+        }
+
+        /// <summary>The settlement the menu is showing, which <c>OpenDefenceMenu</c> hands it. The
+        /// subject the screens key their adapter slot on (adapter-lifetime-plan.md), because the
+        /// adventure scene holds one menu for every settlement. One field read.</summary>
+        public static IMapEntity EntityOf(DefenceMenu menu)
+        {
+            return Reflect.Get<IMapEntity>(menu, MapEntityField);
         }
 
         /// <summary>The menu's own LANDING page is drawn: the page this adapter reads. A troop

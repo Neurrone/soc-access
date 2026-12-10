@@ -68,6 +68,22 @@ namespace SongsOfConquestAccess.Screens
             return new TownInteractionMenuAdapter((TownInteractionMenu)menu);
         }
 
+        /// <summary>One adapter per town and per language (adapter-lifetime-plan.md, Phase 3).
+        /// Presence is NOT tracked: the landing page this adapter reads goes away under every troop
+        /// sub-page (the game deactivates its container), and a sub-page covering the town is not a
+        /// new subject. The town is the subject token instead, which is also what tells two towns
+        /// apart; the adapter keeps nothing about one opening of a town.</summary>
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>The town the one settlement menu is showing.</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return TownInteractionMenuAdapter.EntityOf((TownInteractionMenu)menu);
+        }
+
         public override string Key
         {
             get { return "settlement"; }
