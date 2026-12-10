@@ -86,7 +86,8 @@ namespace SongsOfConquestAccess.Screens
         // reuses one popup object for every message it shows, so the pairing hands the same adapter
         // out again after its Dispose. That is safe here and only here, because the only thing
         // Dispose lets go of is the submit handler, and Adapt below puts it back every time the slot
-        // takes the adapter.
+        // takes the adapter. The three project-container sources track presence and language
+        // (adapter-lifetime-plan.md, Phase 2), so each opening of those popups gets a new adapter.
         private readonly AdaptedSource<IMapMessagePopup, IMessageDialogAdapter> _mapMessage =
             new AdaptedSource<IMapMessagePopup, IMessageDialogAdapter>(
                 LazyMenus.FromScene<IMapMessagePopup>(LoadedScenes.AdventureScene),
@@ -105,12 +106,16 @@ namespace SongsOfConquestAccess.Screens
         private readonly AdaptedSource<IPopupMenu, IMessageDialogAdapter> _popupMenu =
             new AdaptedSource<IPopupMenu, IMessageDialogAdapter>(
                 LazyMenus.FromProject<IPopupMenu>(),
-                menu => new PopupMenuAdapter(menu, PopupSettingsRef((PopupMenu)menu)));
+                menu => new PopupMenuAdapter(menu, PopupSettingsRef((PopupMenu)menu)),
+                trackPresence: true,
+                trackLanguage: true);
 
         private readonly AdaptedSource<ConfirmPopup, IMessageDialogAdapter> _confirmPopup =
             new AdaptedSource<ConfirmPopup, IMessageDialogAdapter>(
                 ScreenSource<ConfirmPopup>.FromProject(),
-                popup => new ConfirmPopupAdapter(popup));
+                popup => new ConfirmPopupAdapter(popup),
+                trackPresence: true,
+                trackLanguage: true);
 
         // The map entity mini menu owns a ConfirmPopup of its own, off the project container: its
         // action row shows it for an action that RequiresConfirmation (selling a building,
@@ -136,7 +141,9 @@ namespace SongsOfConquestAccess.Screens
                 ScreenSource<ISystemPopup>.FromOwner(
                     ScreenSource<ISystemPopups>.FromProject(),
                     manager => SystemPopupRef((SystemPopupManager)manager)),
-                popup => new SystemPopupAdapter((SystemPopup)popup));
+                popup => new SystemPopupAdapter((SystemPopup)popup),
+                trackPresence: true,
+                trackLanguage: true);
 
         /// <summary>The game's own modal stack, one instance off the project container
         /// (<c>MenuProjectInstaller</c> binds <c>UISelectionLayerStack</c> as a single): a LIFO of

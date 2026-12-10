@@ -58,7 +58,9 @@ namespace SongsOfConquestAccess.Screens
         private readonly AdaptedSource<PlatformUserMenu, PlatformUserMenuAdapter> _projectMenu =
             new AdaptedSource<PlatformUserMenu, PlatformUserMenuAdapter>(
                 ScreenSource<PlatformUserMenu>.FromProject(),
-                menu => new PlatformUserMenuAdapter(menu));
+                menu => new PlatformUserMenuAdapter(menu),
+                trackPresence: true,
+                trackLanguage: true);
 
         /// <summary>The adapter itself is what the slot holds here: two unrelated objects draw the
         /// one page, so the "menu" a source answers with IS the adapter over it, built once per
