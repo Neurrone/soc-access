@@ -57,6 +57,24 @@ namespace SongsOfConquestAccess.Screens
         {
             return new MarketplaceMenuAdapter((MarketplaceMenu)menu);
         }
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 3): the
+        /// kingdom HUD hides this menu and shows the same instance again.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>The menu's own per-opening token: <c>Show</c> redraws an open menu without closing
+        /// it, and a Hide and a Show inside one frame never drop presence.</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return MarketplaceMenuAdapter.OpeningOf((MarketplaceMenu)menu);
+        }
 
         public override string Key
         {

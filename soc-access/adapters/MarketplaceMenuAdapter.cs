@@ -21,7 +21,7 @@ namespace SongsOfConquestAccess.Adapters
         private static readonly FieldInfo NumberOfMarketplacesTextField = AccessTools.Field(typeof(MarketplaceMenu), "_numberOfMarketplacesText");
         private static readonly FieldInfo FacadeField = AccessTools.Field(typeof(MarketplaceMenu), "_facade");
         private static readonly FieldInfo LocalizationField = AccessTools.Field(typeof(MarketplaceMenu), "_localizationHandler");
-        private static readonly FieldInfo TeamIdField = AccessTools.Field(typeof(MarketplaceMenu), "_teamId");
+        private static readonly FieldInfo TeamIdField = AccessTools.Field(typeof(MarketplaceMenu), "_teamId");        private static readonly FieldInfo AsyncField = AccessTools.Field(typeof(MarketplaceMenu), "_async");
 
         // The rows the menu draws, in their drawn order (measured 2026-09-07). Gold is the currency the
         // grid prices everything in, and the menu draws no row for it.
@@ -66,6 +66,14 @@ namespace SongsOfConquestAccess.Adapters
         public bool IsPresent()
         {
             return _menu != null && ((Component)_menu).gameObject.activeInHierarchy;
+        }
+        /// <summary>The menu's own per-opening token, the subject the screen's slot is keyed on
+        /// (adapter-lifetime-plan.md): <c>Show</c> assigns a fresh <c>Async</c> every time, and it
+        /// does not refuse while the menu is already up, so this moves with a show over an open menu
+        /// as well as with a close and a reopen. One field read.</summary>
+        public static object OpeningOf(MarketplaceMenu menu)
+        {
+            return Reflect.Get<object>(menu, AsyncField);
         }
 
         /// <summary>The menu's own drawn heading, which is the marketplace building's name ("Court of
@@ -125,17 +133,15 @@ namespace SongsOfConquestAccess.Adapters
         /// columns nothing for the life of the menu.
         ///
         /// The captions are localized, and the options menu the pause menu opens changes the
-        /// language without closing anything, so the language they were read under is part of the
-        /// key.</summary>
+        /// language without closing anything; the screen's slot builds a new adapter when it does
+        /// (adapter-lifetime-plan.md), so a grid is never read across a language.</summary>
         private GridSnapshot Grid()
         {
             List<MarketplaceButton> buttons = Reflect.Get<List<MarketplaceButton>>(_menu, ButtonsField);
             int count = buttons != null ? buttons.Count : 0;
-            ILanguageDefinition language = _localization != null ? _localization.CurrentLanguage : null;
             if (_grid != null
                 && ReferenceEquals(_grid.Source, buttons)
                 && _grid.Count == count
-                && ReferenceEquals(_grid.Language, language)
                 && _grid.IsCaptioned)
             {
                 return _grid;
@@ -144,7 +150,6 @@ namespace SongsOfConquestAccess.Adapters
             GridSnapshot grid = new GridSnapshot();
             grid.Source = buttons;
             grid.Count = count;
-            grid.Language = language;
             grid.Columns = BuildTradeColumns();
             grid.ByCell = new Dictionary<long, MarketplaceButton>();
             for (int i = 0; buttons != null && i < buttons.Count; i++)
@@ -275,7 +280,6 @@ namespace SongsOfConquestAccess.Adapters
         {
             public List<MarketplaceButton> Source;
             public int Count;
-            public ILanguageDefinition Language;
             public List<TradeColumn> Columns;
             public Dictionary<long, MarketplaceButton> ByCell;
 
