@@ -204,6 +204,23 @@ draft/upgrade sub-pages, mini menu, spellbook, the town and trade menus, level-u
 and confirm, claim, teleport, dialogue, random event, player menu. For each: name the token (or
 state that presence is enough and why), delete what the table lists, run the two-subjects test
 (open for A, close, open for B: the tree is B's and the arrival starts at the top).
+  Done (batch 1) 2026-12-10: pre-battle, post-battle, kingdom overviews, hostile join, one commit
+  each. Pre-battle: presence ON, token = `MapFormat`, language OFF (the board's tile cursor lives
+  on the grid, built per adapter, so a language rebuild would reset it; the adapter keeps nothing
+  in a language); `GetMap()`'s invalidation is deleted. The placement state is NOT in the token,
+  so `_snapshotState`, `RebuildAfterStateChanged` and the carry release in `WatchInstruction` are
+  kept: a new grid on a hot-seat hand-over would not read the new side's tile out, and the carry
+  is the navigator's, which no adapter rebuild releases (hot-seat is not reachable from the dev
+  server). Post-battle: presence and language ON, token = `IBattleResult`; the result and language
+  list keys are deleted, `ShownCommanderId` kept. Overviews: presence and language ON, token =
+  `_async` (`OpeningOf`); `SyncOpening()` deleted. Hostile join: presence and language ON, no
+  token (a new encounter only starts after the last window went down); the `_seenStage` reset
+  deleted. Each: tree identical to the old build on the same state, two-subjects test passed
+  (two battles with equal defender counts for post-battle), language to German and back, hot
+  reload with it open. Every `Adapt` under 0.4 ms, every build under 0.11 ms. Findings: a Hide
+  and Show of an overview inside one frame keeps the navigator's cursor on the pooled entry
+  object, which then draws another row (Phase 4's kept-state drop); a language switch under a
+  focused troop row re-speaks its live parts in the new language through the live watch.
 
 **Phase 4 — navigator kept state follows the subject.** `SubjectChanged` drops it; revert the
 three `KeepStateOnPop` conditionals to constants; delete `CombatScreen`'s `ScreenClosed` call.
