@@ -117,11 +117,20 @@ namespace SongsOfConquestAccess.Adapters
         /// the map facade is asked whether the entity still exists as well.</summary>
         private bool IsEntityAlive()
         {
-            IRecruitmentPoolComponent pool = Reflect.Get<IRecruitmentPoolComponent>(_menu, RecruitmentPoolField);
-            IMapEntity entity = pool != null ? pool.MapEntity : null;
+            IMapEntity entity = EntityOf(_menu);
             return entity != null
                 && !entity.IsDisposed
                 && (_facade == null || _facade.MapEntities == null || _facade.MapEntities.Exists(entity.Id));
+        }
+
+        /// <summary>The building the menu is showing: the map entity of the recruitment pool
+        /// <c>Show</c> hands it, kept from one Show to the next. The subject the troop pages key the
+        /// dwelling's adapter on (adapter-lifetime-plan.md), because the adventure scene holds one
+        /// menu for every dwelling. One field read.</summary>
+        public static IMapEntity EntityOf(DwellingInteractionMenu menu)
+        {
+            IRecruitmentPoolComponent pool = Reflect.Get<IRecruitmentPoolComponent>(menu, RecruitmentPoolField);
+            return pool != null ? pool.MapEntity : null;
         }
 
         /// <summary>The draft sub-page. Kept, so the page's build reads one adapter rather than a new

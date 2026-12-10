@@ -64,15 +64,18 @@ namespace SongsOfConquestAccess.Screens
         // The three menus that draw this page, each resolved from the adventure scene's container
         // and adapted once per menu instance. The page belongs to whichever of them is drawing it,
         // asked in the order the detector's own handlers used to write them; nothing is remembered,
-        // so a host going back to its landing page empties the slot on the next tick. The town's and
-        // the defence menu's host adapters are one per sub-page opening, per settlement and per
-        // language (adapter-lifetime-plan.md, Phase 3): each scene holds one of those menus for every
-        // settlement. The keys go on these sources and not on the screen's slot, whose Adapt is a
-        // cast.
+        // so a host going back to its landing page empties the slot on the next tick. The three host
+        // adapters are one per sub-page opening, per building and per language
+        // (adapter-lifetime-plan.md, Phase 3): each scene holds one of those menus for every
+        // dwelling, settlement and defence. The keys go on these sources and not on the screen's
+        // slot, whose Adapt is a cast.
         private readonly AdaptedSource<DwellingInteractionMenu, ITroopManagementHostAdapter> _dwelling =
             new AdaptedSource<DwellingInteractionMenu, ITroopManagementHostAdapter>(
                 LazyMenus.FromScene<DwellingInteractionMenu>(LoadedScenes.AdventureScene),
-                menu => new DwellingTroopManagementHostAdapter(new DwellingInteractionMenuAdapter(menu)));
+                menu => new DwellingTroopManagementHostAdapter(new DwellingInteractionMenuAdapter(menu)),
+                trackPresence: true,
+                trackLanguage: true,
+                subject: menu => DwellingInteractionMenuAdapter.EntityOf(menu));
 
         private readonly AdaptedSource<TownInteractionMenu, ITroopManagementHostAdapter> _settlement =
             new AdaptedSource<TownInteractionMenu, ITroopManagementHostAdapter>(
