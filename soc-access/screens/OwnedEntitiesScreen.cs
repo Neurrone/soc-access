@@ -61,6 +61,26 @@ namespace SongsOfConquestAccess.Screens
             return new KingdomEntityOverviewAdapter((KingdomEntityOverviewMenu)menu);
         }
 
+        /// <summary>One adapter per opening and per language: the kingdom HUD hides this menu and
+        /// shows the same instance again, refilled from its entry pool, and the game re-localizes the
+        /// drawn page in place (adapter-lifetime-plan.md, Phase 3).</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>The menu's own per-opening token, which also tells apart a Hide and a Show inside
+        /// one frame (the kingdom HUD re-toggling its tab), where presence never drops.</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return KingdomEntityOverviewAdapter.OpeningOf((KingdomEntityOverviewMenu)menu);
+        }
+
         public override string Key
         {
             get { return "owned-entities"; }
