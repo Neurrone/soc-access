@@ -128,6 +128,14 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
+        /// <summary>The menu's own per-opening token, the subject the screen's slot is keyed on
+        /// (adapter-lifetime-plan.md): <c>ShowMenuAtPoint</c> hides a menu that is still up and
+        /// then assigns a fresh <c>Async</c>, and <c>HideMenu</c> clears it. One field read.</summary>
+        public static object OpeningOf(WorldConfirmMenu menu)
+        {
+            return Reflect.Get<object>(menu, AsyncField);
+        }
+
         public bool IsPresent()
         {
             return _menu != null
