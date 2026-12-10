@@ -51,6 +51,27 @@ namespace SongsOfConquestAccess.Screens
         {
             return new BuildMenuAdapter((BuildMenu)menu);
         }
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 3): the
+        /// adventure scene holds one build window for every town.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>The menu's own per-opening token, which also tells apart a close and a show inside
+        /// one frame. It does not move while the player steps to another build site of the same town
+        /// (the window's previous and next buttons, <c>SetBuildSite</c>): that is browsing within one
+        /// opening, and a new subject on every step would cost the cursor once Phase 4 drops kept
+        /// state on a new subject.</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return BuildMenuAdapter.OpeningOf((BuildMenu)menu);
+        }
 
         public override string Key
         {

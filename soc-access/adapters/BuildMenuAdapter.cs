@@ -104,7 +104,6 @@ namespace SongsOfConquestAccess.Adapters
         private readonly HashSet<string> _reportedGameConfigFailures = new HashSet<string>();
         private readonly Dictionary<BuildSiteSize, string> _buildTimeBySize =
             new Dictionary<BuildSiteSize, string>();
-        private ILanguageDefinition _buildTimeLanguage;
         private Type _validateResearchArgType;
         private MethodInfo _validateResearchMethod;
         private Type _researchDetailsArgType;
@@ -141,6 +140,15 @@ namespace SongsOfConquestAccess.Adapters
                 && _menu.gameObject.activeInHierarchy
                 && _menu.IsOpen
                 && Reflect.Get<object>(_menu, AsyncField) != null;
+        }
+
+        /// <summary>The menu's own per-opening token, the subject the screen's slot is keyed on
+        /// (adapter-lifetime-plan.md): <c>Show</c> assigns a fresh <c>Async</c> unless the menu is
+        /// already open and <c>Close</c> clears it, so it moves with every opening and never while the
+        /// player browses the town's other build sites inside one. One field read.</summary>
+        public static object OpeningOf(BuildMenu menu)
+        {
+            return Reflect.Get<object>(menu, AsyncField);
         }
 
         public BuildSiteSize SelectedCategory
@@ -1142,18 +1150,12 @@ namespace SongsOfConquestAccess.Adapters
         }
 
         /// <summary>How long a size takes to build, in the game's own counted words. Fixed for the
-        /// life of the menu, and asked for once per size tab on every build, so it is read once per
-        /// size - and once more per size if the options menu changes the language under it, which it
-        /// can do without closing the town.</summary>
+        /// life of the adapter, and asked for once per size tab on every build, so it is read once per
+        /// size. The options menu can change the language without closing the town; the screen's slot
+        /// then builds a new adapter (adapter-lifetime-plan.md), so this is never read across a
+        /// language.</summary>
         private string BuildTimeForSize(BuildSiteSize size)
         {
-            ILanguageDefinition language = _localization != null ? _localization.CurrentLanguage : null;
-            if (!ReferenceEquals(language, _buildTimeLanguage))
-            {
-                _buildTimeLanguage = language;
-                _buildTimeBySize.Clear();
-            }
-
             string cached;
             if (_buildTimeBySize.TryGetValue(size, out cached))
             {
