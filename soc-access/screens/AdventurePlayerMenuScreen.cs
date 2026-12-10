@@ -83,6 +83,26 @@ namespace SongsOfConquestAccess.Screens
         {
             return new AdventurePlayerMenuAdapter((AdventurePlayerMenu)menu);
         }
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 3): the
+        /// kingdom HUD hides this menu and shows the same instance again, for whichever team is in
+        /// control.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+        /// <summary>The menu's own per-opening token, which also tells apart a Hide and a Show inside
+        /// one frame (the kingdom HUD switching its tab), where presence never drops; the same key
+        /// as the kingdom overviews beside it.</summary>
+        protected override object SubjectToken(object menu)
+        {
+            return AdventurePlayerMenuAdapter.OpeningOf((AdventurePlayerMenu)menu);
+        }
 
         public override string Key
         {

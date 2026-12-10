@@ -23,6 +23,7 @@ namespace SongsOfConquestAccess.Adapters
     {
         private static readonly FieldInfo AdventureFacadeField =
             AccessTools.Field(typeof(AdventurePlayerMenu), "_adventureFacade");
+        private static readonly FieldInfo AsyncField = AccessTools.Field(typeof(AdventurePlayerMenu), "_async");
         private static readonly FieldInfo AllyHeaderField =
             AccessTools.Field(typeof(AdventurePlayerMenu), "_allyHeader");
         private static readonly FieldInfo EnemyHeaderField =
@@ -54,6 +55,15 @@ namespace SongsOfConquestAccess.Adapters
         public AdventurePlayerMenu Source
         {
             get { return _menu; }
+        }
+
+        /// <summary>The menu's own per-opening token, the subject the screen's slot is keyed on
+        /// (adapter-lifetime-plan.md): <c>Show</c> assigns a fresh <c>Async</c> and <c>Hide</c>
+        /// clears it, so it moves with every opening, a Hide and a Show inside one frame included.
+        /// Show refuses to redraw while that object is still uncompleted. One field read.</summary>
+        public static object OpeningOf(AdventurePlayerMenu menu)
+        {
+            return Reflect.Get<object>(menu, AsyncField);
         }
 
         public bool IsPresent()
