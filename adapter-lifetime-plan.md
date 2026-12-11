@@ -327,6 +327,13 @@ state that presence is enough and why), delete what the table lists, run the two
   table (new adapter, cursor kept), closed and reopened (new adapter, arrival on the graph type),
   hot reload with it open. `Adapt` 0.06 ms first, 0.001 ms mean; build 0.15-0.36 ms. Found, the
   game's: each opening lists the teams in the reverse order of the last (the old build too).
+  Post-adventure result: presence and language, no token (shown once, for the game that ended,
+  and the scene is left from it). Nothing deleted. Verified tree identical to the old build's on
+  the campaign defeat page, the new build reloaded over it (the hot-reload check), German and back
+  with the cursor on Main Menu (new adapter, cursor kept), the statistics window opened and closed
+  over it (same adapter, cursor kept: the page stays present under it). Not verified: a second
+  subject (one ended game per scene) or a victory page. `Adapt` 0.07 ms first, 0.001 ms mean;
+  build 0.09 ms.
   Hostile join: the mass-move text's language key
   (`_massMoveLanguage`, `4b51e1c1`) is deleted, its probe flag kept; the screen's slot has built
   one adapter per language since batch 1. Verified on a join-stage encounter: tree identical to

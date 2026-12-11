@@ -50,6 +50,19 @@ namespace SongsOfConquestAccess.Screens
             return new PostAdventureResultAdapter((PostAdventureMenu)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 3). No
+        /// subject token: the page is shown once, for the game that ended, and the scene is left
+        /// from it.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "post-adventure-result"; }
