@@ -5,6 +5,9 @@
 - Fixed tutorial slideshows reading the previous page's text when moving to a page
 - Fixed the main menu or adventure map being announced just before the bug reporter opens
 - Fixed a map hint or scripted message that replaces another one being silent; its title is now announced
+- Fixed a menu shown again over itself, such as the hire menu or a kingdom overview, keeping the cursor where it was; it now starts where a fresh opening does
+- Fixed a map hint or scripted message that replaces another one leaving the cursor on the old message's button; it now starts on the new message's text
+- Fixed Tab into a map entity's actions landing on the action last used on another entity
 
 ## V1.0.2
 

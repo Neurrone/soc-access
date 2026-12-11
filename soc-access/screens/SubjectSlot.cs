@@ -15,7 +15,9 @@ namespace SongsOfConquestAccess.Screens
         /// what the screen describes is a new thing.</summary>
         SubjectChanged,
 
-        /// <summary>The same subject, read again in another language.</summary>
+        /// <summary>The same subject, read again in another language: the slot's own language key
+        /// moved, or the menu object changed on the very call the language did with the subject
+        /// unchanged (a source that answers with an adapter it rebuilt for the language).</summary>
         LanguageChanged,
     }
 
@@ -52,6 +54,9 @@ namespace SongsOfConquestAccess.Screens
         private object _menu;
         private object _subject;
         private object _language;
+        // The language the caller passed last time, tracked or not: what tells a menu object replaced
+        // because the language changed from one replaced because the subject did.
+        private object _seenLanguage;
         private TAdapter _adapter;
         private bool _wasPresent;
         private bool _spent;
@@ -66,7 +71,8 @@ namespace SongsOfConquestAccess.Screens
             _disposeFailed = disposeFailed;
         }
 
-        /// <summary>Whether the language is part of the key; a caller that is told no need not read it.</summary>
+        /// <summary>Whether the language is part of the key. A caller that is told no may still pass it,
+        /// so that the answer can tell a menu replaced for the language from a new subject.</summary>
         public bool TracksLanguage
         {
             get { return _trackLanguage; }
@@ -85,15 +91,25 @@ namespace SongsOfConquestAccess.Screens
         /// </summary>
         public SlotChange Sync(object menu, object subject, object language, Func<object, TAdapter> build)
         {
+            bool languageMoved = _hasKey && !ReferenceEquals(language, _seenLanguage);
+            _seenLanguage = language;
             if (!_trackLanguage)
             {
                 language = null;
             }
 
             SlotChange change = SlotChange.None;
-            if (!_hasKey || !ReferenceEquals(menu, _menu) || !Equals(subject, _subject))
+            if (!_hasKey || !Equals(subject, _subject))
             {
                 change = SlotChange.SubjectChanged;
+            }
+            else if (!ReferenceEquals(menu, _menu))
+            {
+                // A screen whose source answers with an adapter (its Adapt is a cast) is handed a new
+                // object when that source rebuilds for the language: the same subject, not a new one.
+                change = languageMoved && _adapter != null && menu != null
+                    ? SlotChange.LanguageChanged
+                    : SlotChange.SubjectChanged;
             }
             else if (_adapter != null && ReopenedAfterClosing())
             {
@@ -142,6 +158,7 @@ namespace SongsOfConquestAccess.Screens
             _menu = null;
             _subject = null;
             _language = null;
+            _seenLanguage = null;
             _adapter = null;
             _wasPresent = false;
             _spent = false;

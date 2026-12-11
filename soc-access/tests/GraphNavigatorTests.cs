@@ -110,5 +110,52 @@ namespace SongsOfConquestAccess.Tests
             Assert.AreEqual(false, Field(navigator, "_pendingArrival"));
             Assert.IsNull(Field(navigator, "_pendingArrivalLabel"));
         }
+
+        private sealed class Page : SongsOfConquestAccess.Screens.GraphScreen
+        {
+            public override string Key
+            {
+                get { return "page"; }
+            }
+
+            public override bool IsActive()
+            {
+                return true;
+            }
+
+            public override void Build(GraphBuilder builder)
+            {
+            }
+        }
+
+        /// <summary>A screen describing a new subject (adapter-lifetime-plan.md, Phase 4) starts as a
+        /// fresh opening does: everything kept for it goes. The focused screen keeps the navigator and
+        /// the very state object the graph holds, emptied; another screen's state is dropped as a
+        /// closed one's is.</summary>
+        [TestMethod]
+        public void ForgetStateStartsTheScreenAsAFreshOpening()
+        {
+            GraphNavigator navigator = new GraphNavigator();
+            Page covered = new Page();
+            Page focused = new Page();
+            navigator.Attach(covered);
+            navigator.Attach(focused);
+            GraphState state = (GraphState)Field(navigator, "_state");
+            state.CurKey = Id("row/3");
+            state.StopMemory["actions"] = Id("action/1");
+            state.Expanded.Add(Id("group"));
+            navigator.FocusNode(Id("row/4"));
+
+            navigator.ForgetState(covered);
+            Assert.IsFalse(navigator.HasState(covered), "a screen the navigator is not on loses its kept state");
+
+            navigator.ForgetState(focused);
+            Assert.AreSame(focused, navigator.Screen, "the navigator stays on the screen");
+            Assert.AreSame(state, Field(navigator, "_state"), "the state is emptied in place");
+            Assert.IsNull(state.CurKey, "the next frame seats the cursor on the landing");
+            Assert.AreEqual(0, state.StopMemory.Count, "no Tab-stop remembers a position");
+            Assert.AreEqual(0, state.Expanded.Count);
+            Assert.IsNull(Field(navigator, "_pendingFocus"), "a landing asked for the old subject is not made");
+        }
     }
 }

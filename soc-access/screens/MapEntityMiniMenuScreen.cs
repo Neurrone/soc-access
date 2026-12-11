@@ -82,8 +82,10 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The menu is showing. When <c>Show</c> has redrawn it in place for another entity
         /// (told by the game's entity id, never the name), the page has turned: its new name is said
-        /// and the cursor goes back to the first detail line, as a subject token with a restart would
-        /// do, but on the adapter that keeps the outgoing rows' skip list.</summary>
+        /// and the navigator's kept state is dropped, so the cursor goes back to the first detail line
+        /// and Tab into the actions lands on the first action rather than on the pooled button the
+        /// last entity's cursor was remembered on, as a new subject token would do, but on the adapter
+        /// that keeps the outgoing rows' skip list.</summary>
         public override bool IsActive()
         {
             if (!base.IsActive())
@@ -93,7 +95,7 @@ namespace SongsOfConquestAccess.Screens
 
             if (Live.TakeEntityChange())
             {
-                SayNameWhileFocused(true);
+                StartOver();
             }
 
             return true;

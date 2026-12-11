@@ -289,6 +289,14 @@ namespace SongsOfConquestAccess.Screens
             get { return true; }
         }
 
+        /// <summary>A manual battle unloads and reloads the adventure scene, so the map comes back
+        /// with a new installer and adapter for the same game; the cursor survives that as it
+        /// survives the battle itself (adapter-lifetime-plan.md, Phase 4).</summary>
+        protected override bool ForgetsStateOnNewSubject
+        {
+            get { return false; }
+        }
+
         public override IEnumerable<ReviewBufferKind> VisibleReviewBuffers
         {
             get

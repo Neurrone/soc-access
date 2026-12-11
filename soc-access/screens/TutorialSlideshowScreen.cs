@@ -79,14 +79,6 @@ namespace SongsOfConquestAccess.Screens
             return TutorialSlideshowAdapter.CurrentTutorialOf((TutorialMenu)menu);
         }
 
-        /// <summary>The page rows are keyed by index, the same for every tutorial, so a replacing
-        /// tutorial gives up the cursor: it was on page N of the tutorial that has gone while the
-        /// panel is back on page 1, and the next <c>EnsureFocus</c> seats it on the start row.</summary>
-        protected override bool RestartsOnNewSubject
-        {
-            get { return true; }
-        }
-
         public override string Key
         {
             get { return "tutorial-slideshow"; }

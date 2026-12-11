@@ -60,13 +60,13 @@ namespace SongsOfConquestAccess.Screens
             return null;
         }
 
-        /// <summary>Give up the cursor when the subject changes under a focused screen, so the next
-        /// <c>EnsureFocus</c> seats it on the new subject's start node: for a screen whose node keys
-        /// are the same for every subject (a tutorial's page rows). The general form is phase 4 of
-        /// <c>adapter-lifetime-plan.md</c>.</summary>
-        protected virtual bool RestartsOnNewSubject
+        /// <summary>Drop the navigator's kept state (the cursor, every remembered position) when the
+        /// slot builds an adapter for a new subject. False only for a screen whose menu object is
+        /// replaced while what it describes goes on: the adventure map, whose installer a manual
+        /// battle's scene reload replaces for the same game. Asked on every subject change.</summary>
+        protected virtual bool ForgetsStateOnNewSubject
         {
-            get { return false; }
+            get { return true; }
         }
 
         /// <summary>The game object this screen reads now, or null: what the screen's
@@ -93,7 +93,7 @@ namespace SongsOfConquestAccess.Screens
                 _slot.Clear();
             }
 
-            SayNameWhileFocused(false);
+            SayNameWhileFocused();
         }
 
         /// <summary>Point the slot at what the source finds now. A vanished menu clears the slot, a
@@ -111,28 +111,53 @@ namespace SongsOfConquestAccess.Screens
 
             object menu = ResolveMenu();
             object subject = menu != null ? SubjectToken(menu) : null;
-            object language = _slot.TracksLanguage ? GameLanguage.Current : null;
-            if (_slot.Sync(menu, subject, language, Adapt) == SlotChange.SubjectChanged)
+            // The language is passed whether or not the slot keys on it: a source that answers with an
+            // adapter it rebuilt for the language hands this slot a new object, and the language moving
+            // on that same call is what says it is not a new subject.
+            if (_slot.Sync(menu, subject, GameLanguage.Current, Adapt) == SlotChange.SubjectChanged)
             {
-                // A PAGE THAT TURNS IN PLACE says its new name itself: the screen never left, so the
-                // manager, which announces only on arrival, would say nothing. One popup replacing
-                // another and a story line handed to a different host are both this. A language
-                // change says nothing: the page is the same, and the focused node's live text
-                // re-speaks through the navigator's own watch.
-                SayNameWhileFocused(RestartsOnNewSubject);
+                StartOver();
             }
         }
 
-        protected void SayNameWhileFocused(bool restart)
+        /// <summary>
+        /// The screen describes something new (another subject, opening or menu object): start it as a
+        /// fresh opening starts (adapter-lifetime-plan.md, Phase 4). A PAGE THAT TURNS IN PLACE says its
+        /// new name itself, because the screen never left and the manager announces only on arrival
+        /// (one popup replacing another, a menu shown again over itself); and the navigator drops what
+        /// it kept for this screen - the cursor and every remembered position - so the next
+        /// <c>EnsureFocus</c> lands where a fresh opening lands. Node keys say nothing about the subject
+        /// (a page row's index, a pooled button), so a kept cursor would sit on the new subject's row
+        /// of the same number. A language change does neither: the page is the same, the cursor stays,
+        /// and the focused node's live text re-speaks through the navigator's own watch.
+        /// </summary>
+        protected void StartOver()
+        {
+            UI.GraphNavigator navigator = Navigator;
+            if (navigator == null)
+            {
+                return;
+            }
+
+            // Only while the page is still drawn: a menu whose token moves as it CLOSES is leaving, and
+            // one not yet drawn is announced by the manager when it arrives.
+            if (ReferenceEquals(navigator.Screen, this) && Live != null && Live.IsPresent())
+            {
+                SayNameIfChanged();
+            }
+
+            if (ForgetsStateOnNewSubject)
+            {
+                navigator.ForgetState(this);
+            }
+        }
+
+        private void SayNameWhileFocused()
         {
             UI.GraphNavigator navigator = Navigator;
             if (navigator != null && ReferenceEquals(navigator.Screen, this))
             {
                 SayNameIfChanged();
-                if (restart)
-                {
-                    navigator.Blur();
-                }
             }
         }
     }

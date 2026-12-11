@@ -217,7 +217,9 @@ namespace SongsOfConquestAccess.Screens
         }
 
         /// <summary>The cursor survives the story gap, which is the one thing that takes the
-        /// battlefield off the stack while the battle is still being fought.</summary>
+        /// battlefield off the stack while the battle is still being fought. A new battle is a new
+        /// scene and so a new adapter, whose arrival drops what was kept (<c>LiveScreen.StartOver</c>).
+        /// </summary>
         public override bool KeepStateOnPop
         {
             get { return true; }
@@ -289,10 +291,6 @@ namespace SongsOfConquestAccess.Screens
             _localActingTroopCycle.Reset();
             _enemyActingTroopCycle.Reset();
             _instruction = null;
-            // KeepStateOnPop keeps the navigator's cursor for the story gap INSIDE one battle, and
-            // the navigator keys what it keeps on this screen object, which every battle shares: a
-            // different battle starts from the top, not on the stop the last one ended on.
-            Navigator?.ScreenClosed(this);
         }
 
         public override void OnUpdate()

@@ -66,14 +66,6 @@ namespace SongsOfConquestAccess.Screens
             return TutorialSimpleAdapter.CurrentTutorialOf((TutorialMenu)menu);
         }
 
-        /// <summary>The heading and body nodes are keyed on subjects of the screen's own, so a
-        /// replacing popup gives up the cursor, which the next <c>EnsureFocus</c> seats on the body -
-        /// now the new tutorial's - and reads.</summary>
-        protected override bool RestartsOnNewSubject
-        {
-            get { return true; }
-        }
-
         public override string Key
         {
             get { return "tutorial-simple"; }

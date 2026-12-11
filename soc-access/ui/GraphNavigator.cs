@@ -340,6 +340,51 @@ namespace SongsOfConquestAccess.UI
         }
 
         /// <summary>
+        /// The screen is now describing something else (a new subject, opening or menu object;
+        /// <c>adapter-lifetime-plan.md</c>, Phase 4): drop everything kept for it, so it starts as a
+        /// fresh opening does - the cursor, the position remembered in every Tab-stop, the expanded
+        /// groups and any landing it was still waiting to make. A screen the navigator is not on loses
+        /// its kept state as a closed one does. The focused screen keeps the navigator and has its state
+        /// emptied IN PLACE, because the subject can be seen to change from inside a build the graph is
+        /// running; the next <see cref="EnsureFocus"/> seats the cursor on the screen's landing and
+        /// reads it.
+        /// </summary>
+        public void ForgetState(GraphScreen screen)
+        {
+            if (screen == null)
+            {
+                return;
+            }
+
+            if (!ReferenceEquals(screen, _screen))
+            {
+                ScreenClosed(screen);
+                return;
+            }
+
+            if (_pendingFocus != null && ReferenceEquals(_pendingFocus.Owner, screen))
+            {
+                _pendingFocus = null;
+                _pendingArrival = false;
+                _pendingArrivalLabel = null;
+            }
+
+            if (_state != null)
+            {
+                _state.NextSuggestedMove = null;
+                _state.StopMemory.Clear();
+                _state.Expanded.Clear();
+            }
+
+            if (_graph != null)
+            {
+                _graph.Invalidate();
+            }
+
+            Blur();
+        }
+
+        /// <summary>
         /// Read the focused control out again on the next <see cref="EnsureFocus"/>, exactly as a
         /// landing on it does - tooltip mode, sections and usage hints included.
         ///

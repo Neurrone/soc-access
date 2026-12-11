@@ -82,6 +82,21 @@ namespace SongsOfConquestAccess.Tests
             Assert.AreEqual(2, _built.Count);
         }
 
+        /// <summary>A screen whose source answers with an adapter is handed a new object when that
+        /// source rebuilds for the language: the language moving on the same call says it is the same
+        /// subject, whether or not this slot keys on the language itself.</summary>
+        [TestMethod]
+        public void AMenuReplacedOnTheCallTheLanguageMovedIsALanguageChange()
+        {
+            SubjectSlot<Fake> slot = Slot(language: false);
+            object german = new object();
+            slot.Sync(_menu, null, _english, Build);
+            Assert.AreEqual(SlotChange.LanguageChanged, slot.Sync(new object(), null, german, Build));
+            Assert.AreEqual(SlotChange.SubjectChanged, slot.Sync(new object(), null, german, Build), "the language did not move this time");
+            Assert.AreEqual(SlotChange.SubjectChanged, slot.Sync(new object(), "another", _english, Build), "a new subject is one whatever the language did");
+            Assert.AreEqual(4, _built.Count);
+        }
+
         [TestMethod]
         public void TheLanguageIsIgnoredWhenTheSlotDoesNotTrackIt()
         {
