@@ -47,14 +47,6 @@ namespace SongsOfConquestAccess.UI
         private readonly ScannerJumpAnchor _jumpAnchor = new ScannerJumpAnchor();
         private int _lookAroundRadius = DefaultLookAroundRadius;
 
-        // The team whose bookmarks the beacons are sounding for. A bookmark file belongs to one team
-        // (AdventureBookmarkGameIdentity.FileName), and in hot seat the map is handed from one player
-        // to the next without the scene, the adapter or this grid being rebuilt, so a beacon the
-        // outgoing player left pinging would go on pointing the incoming one at a tile that is not
-        // theirs - and their own slot key, finding no bookmark of that number, could not silence it.
-        // The team is read from the game and every beacon stopped when it changes (SyncBeaconTeam).
-        private int _beaconTeamId = -1;
-
         // How a landing is read out: the screen hands the readout to the navigator, which composes
         // the map node exactly as it composes a landing on it from the HUD. Never speech of this
         // class's own - see ReadTile.
@@ -652,7 +644,7 @@ namespace SongsOfConquestAccess.UI
                 }
 
                 bool activated = _beacons.Toggle(slot, point, _cursorTile);
-                AdventureBeaconArming.Remember(BookmarkIdentity(), slot, activated);
+                Arming?.Remember(slot, activated);
                 ModString message = activated
                     ? ModStrings.Bookmarks.BeaconActivated
                     : ModStrings.Bookmarks.BeaconDeactivated;
@@ -705,7 +697,6 @@ namespace SongsOfConquestAccess.UI
 
         private void HydrateBookmarks()
         {
-            SyncBeaconTeam();
             _bookmarks.EnsureLoaded(BookmarkIdentity());
         }
 
@@ -714,6 +705,15 @@ namespace SongsOfConquestAccess.UI
         private AdventureBookmarkGameIdentity BookmarkIdentity()
         {
             return _adapter != null ? _adapter.GetBookmarkGameIdentity() : null;
+        }
+
+        /// <summary>The team in control's armed beacons (a <see cref="PlayerScope{T}"/> entry), or null
+        /// where no player is readable. This grid is one player's (<see cref="PlayerMapCursor"/>) and
+        /// is only worked while that player holds the map, so the answer is always its own
+        /// player's.</summary>
+        private static AdventureBeaconArming Arming
+        {
+            get { return SocAccessMod.Instance?.ForPlayer<AdventureBeaconArming>(); }
         }
 
         /// <summary>
@@ -729,8 +729,8 @@ namespace SongsOfConquestAccess.UI
         /// </summary>
         private void RearmBeacons()
         {
-            AdventureBookmarkGameIdentity identity = BookmarkIdentity();
-            if (identity == null || _adapter == null)
+            AdventureBeaconArming arming = Arming;
+            if (arming == null || _adapter == null)
             {
                 return;
             }
@@ -738,7 +738,7 @@ namespace SongsOfConquestAccess.UI
             for (int i = 0; i < AdventureBookmarkSlots.All.Length; i++)
             {
                 string slot = AdventureBookmarkSlots.All[i];
-                if (!AdventureBeaconArming.IsArmed(identity, slot))
+                if (!arming.IsArmed(slot))
                 {
                     continue;
                 }
@@ -750,37 +750,9 @@ namespace SongsOfConquestAccess.UI
                 }
                 else
                 {
-                    AdventureBeaconArming.Remember(identity, slot, false);
+                    arming.Remember(slot, false);
                 }
             }
-        }
-
-        /// <summary>
-        /// Silence every beacon when the map has changed hands: what they point at is the outgoing
-        /// player's bookmarks, which the incoming one neither owns nor can switch off. The team in
-        /// control is read from the game, never reported by a hook, and the read is one property off
-        /// the facade, so the screen's update asks every frame and a hand-over is silent at the
-        /// moment it happens rather than at the next bookmark gesture.
-        ///
-        /// Handing control BACK sounds again whatever the incoming player had armed
-        /// (<see cref="AdventureBeaconArming"/>), which is read rather than decided: their bookmarks
-        /// are a file of their own and the beacons over them are remembered against that same
-        /// storage, so the switch restores each player's map as they left it.
-        /// </summary>
-        public void SyncBeaconTeam()
-        {
-            int teamId = _adapter != null ? _adapter.LocalTeamId : -1;
-            if (teamId == _beaconTeamId)
-            {
-                return;
-            }
-
-            _beaconTeamId = teamId;
-            _beacons.StopAll();
-            // The team is half of the bookmark file's name, so the incoming player's bookmarks are
-            // loaded before their beacons can be put back over them.
-            _bookmarks.EnsureLoaded(BookmarkIdentity());
-            RearmBeacons();
         }
 
         private static void SpeakNoBookmark()

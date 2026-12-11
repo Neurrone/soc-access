@@ -772,6 +772,24 @@ build kept the troop bar focused across the load, from the previous game); no ex
 Map build 0.22 ms, the navigator's per-frame update 0.04 ms. Player-facing: changelog V1.1 (the
 load). NOT verified: a hand-over (`multiplayer-plan.md` A3); a manual battle is in the closing run.
 
+Done (move: beacons) 2026-12-12, per owner decision 4 in `multiplayer-plan.md`. The beacons
+themselves sound from the player's own grid (`PlayerMapCursor`, the cursor move), which the screen
+silences, not destroys, when another player's grid is in use, so a player's beacons fall silent at
+a hand-over and sound again on their next turn. The arming that outlives a grid (a manual battle
+rebuilds it) is the player's `AdventureBeaconArming` entry (`[Scoped(Player)]`, a set of slots;
+the static dictionary keyed on the bookmark file name, and its `Stop` step, are gone). The team
+watcher (`SyncBeaconTeam`, `_beaconTeamId`) is gone; the screen's update asks for the grid every
+frame, which is what switches players. Allow list 23 to 22. In-game on the `test` save: bookmark 1
+saved beside the wielder and its beacon turned on; through a manual battle (ended by the enemy
+side surrendering) the map came back with a new adapter and grid and beacon 1 sounding again, the
+arming and the cursor kept; the pre-battle and post-battle trees of a quick battle were identical
+between the old and new DLLs swapped by hot reload (the post-battle page compared once its
+experience row had been drawn); no exception logged. A change the owner should know of: a save
+loaded in the same session no longer brings beacons back. The old arming was keyed on the bookmark
+file's name, which the same save loaded again shares, so the old build sounded beacon 1 again after
+the load (checked); a loaded save is another game, whose store starts empty. Changelog V1.1 says
+so. NOT verified: a hand-over (`multiplayer-plan.md` A3).
+
 Effort estimated at three to four days: the context, stores and lint about one; the moves about
 one and a half; in-game runs the rest. Each move is its own commit with its in-game check.
 
