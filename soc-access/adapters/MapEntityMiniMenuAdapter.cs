@@ -394,14 +394,40 @@ namespace SongsOfConquestAccess.Adapters
                     i,
                     gameAction.ActionType,
                     entry,
-                    GetActionLabel(gameAction),
+                    () => GetActionLabel(gameAction),
                     () => NativeSelectionUtility.Click(button),
                     () => NativeSelectionUtility.Select(entry.GetSelectable()),
                     () => button != null && button.Interactable,
-                    () => TooltipWithLines(background)));
+                    () => ActionTooltip(background)));
             }
 
             return buttons;
+        }
+
+        // Whether each action button's tooltip has lines, with the details object the game had
+        // filed on the button when that was read: composing the lines is what a build cannot
+        // afford, and the answer stands until the game files other details there (SetDetails),
+        // which is read every build.
+        private readonly Dictionary<UIImage, KeyValuePair<IDetails, bool>> _actionTooltipHasLines =
+            new Dictionary<UIImage, KeyValuePair<IDetails, bool>>();
+
+        private Tooltip ActionTooltip(UIImage background)
+        {
+            if (background == null)
+            {
+                return null;
+            }
+
+            IDetails details;
+            NativeTooltipUtility.TryGetUiDetails(background, out details);
+            KeyValuePair<IDetails, bool> known;
+            if (!_actionTooltipHasLines.TryGetValue(background, out known) || !ReferenceEquals(known.Key, details))
+            {
+                known = new KeyValuePair<IDetails, bool>(details, TooltipWithLines(background) != null);
+                _actionTooltipHasLines[background] = known;
+            }
+
+            return known.Value ? Tooltip.ForComponent(background, Localization) : null;
         }
 
         /// <summary>The game's own hide path, which is what clicking outside the menu runs.</summary>
@@ -592,7 +618,7 @@ namespace SongsOfConquestAccess.Adapters
                 int index,
                 HUDActionType actionType,
                 Component component,
-                string label,
+                System.Func<string> label,
                 System.Func<bool> activate,
                 System.Action focus,
                 System.Func<bool> isEnabled,
@@ -601,7 +627,7 @@ namespace SongsOfConquestAccess.Adapters
                 Index = index;
                 ActionType = actionType;
                 Component = component;
-                Label = label ?? string.Empty;
+                _label = label;
                 Activate = activate;
                 Focus = focus;
                 IsEnabled = isEnabled;
@@ -617,7 +643,14 @@ namespace SongsOfConquestAccess.Adapters
             /// <summary>The button the game draws the action as.</summary>
             public Component Component { get; private set; }
 
-            public string Label { get; private set; }
+            private readonly System.Func<string> _label;
+
+            /// <summary>Composed from the action's details when read, never per build: the
+            /// details are recomposed on every ask.</summary>
+            public string Label
+            {
+                get { return (_label != null ? _label() : null) ?? string.Empty; }
+            }
 
             public System.Func<bool> Activate { get; private set; }
 

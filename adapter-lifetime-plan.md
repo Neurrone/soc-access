@@ -275,6 +275,10 @@ state that presence is enough and why), delete what the table lists, run the two
   adapter that keeps the outgoing rows' skip list. Verified wood → castle → settlement, quarry →
   quarry, farmhouse → farmhouse (the cursor moves, the name is not repeated because it has not
   moved), same entity again silent, hot reload with it open clean.
+  Mini menu build, 2026-12-11: 1.36 ms on a quarry with Upgrade and Sell, because every build
+  composed each action's label and its tooltip's lines from the game's details. The label is now
+  composed when read, and whether the tooltip has lines is remembered per button against the
+  details object the game filed on it (read every build); builds 0.015-0.04 ms, output unchanged.
   Done (leftovers) 2026-12-11. The adventure-scene screens Phase 3 did not list, from a pass over
   `soc-access/screens/`: the move-troop popup (presence and language, no token: its source answers
   with no ghost between two drops), the wielder sheet, the message dialog's three adventure
