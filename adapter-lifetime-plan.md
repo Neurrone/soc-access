@@ -649,6 +649,19 @@ entry gone). The map, pre-battle, both post-battle and combat trees were identic
 old and new DLLs swapped by hot reload over the same state, on the map and in the battle; no
 exception logged. The context read costs 0.0001 ms on the map and 0.00025 ms in a battle.
 
+Done (move: attack-preview) 2026-12-12. The two captures the attack-preview hooks write (the
+extra sentence, the troop a preview is drawn over) are one `CombatAdapter.AttackPreviewCaptures`
+entry in a `BattleScope`, marked `[Scoped(Battle)]`, reached through `ForBattle`; the three
+`[HookWritable]` hook methods stay the patch's only surface and drop a capture outside a battle.
+`CombatAdapter.Reset` keeps only the hover owner. Allow list 52 to 50. In-game on the `test` save:
+the combat tree with an attack preview on the cursor (archers on an enemy stack: damage, kills,
+the game's sentence) was identical between the old and new DLLs swapped by hot reload in the
+battle; the old build held its one capture past the battle's end, the new one had no entry once
+the battle was over; a quick battle, then the same fight redone as a manual battle, started with
+no captures, and hovering its enemy stacks left none behind; no exception logged. Combat build
+0.19 ms. Not player-facing: the game's previews are destroyed with the battle scene and a hidden
+preview already let go of its captures, so the old statics only grew.
+
 Effort estimated at three to four days: the context, stores and lint about one; the moves about
 one and a half; in-game runs the rest. Each move is its own commit with its in-game check.
 

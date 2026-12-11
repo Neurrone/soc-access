@@ -10,6 +10,7 @@ using SongsOfConquest.Common.Spells;
 using SongsOfConquest.Client.UI;
 using SongsOfConquestAccess.Events.Combat;
 using SongsOfConquestAccess.Localization;
+using SongsOfConquestAccess.Scopes;
 using SongsOfConquestAccess.UI;
 using UnityEngine;
 
@@ -68,17 +69,39 @@ namespace SongsOfConquestAccess.Adapters
 
     public sealed partial class CombatAdapter
     {
-        // The extra sentence the game passes to AddAdditionalText and keeps nowhere readable, held
-        // per preview because the hook is the only place it exists. Static, so it is dropped in
-        // Reset from SocAccessMod.Stop: a preview the game destroyed would otherwise be held here
-        // for the life of the process, across every hot reload.
-        private static readonly Dictionary<BattleAttackPreview, string> AttackPreviewAdditionalTexts =
-            new Dictionary<BattleAttackPreview, string>();
+        /// <summary>What the attack-preview hooks captured in one battle, held in its
+        /// <see cref="Scopes.BattleScope{T}"/> (adapter-lifetime-plan.md, Phase 7): dropped when the
+        /// battle ends or another begins, so a preview the game pools across battles never carries a
+        /// capture from the last one.</summary>
+        [Scoped(ContextPart.Battle)]
+        public sealed class AttackPreviewCaptures
+        {
+            // The extra sentence the game passes to AddAdditionalText and keeps nowhere readable,
+            // held per preview because the hook is the only place it exists.
+            public readonly Dictionary<BattleAttackPreview, string> AdditionalTexts =
+                new Dictionary<BattleAttackPreview, string>();
+
+            // The troop each preview is drawn over, by id. The game hands the troop to
+            // AnimateContainerAtTroop to place the preview and keeps no reference to it, so this
+            // hook is the only place the pairing exists; without it an area's numbers could not be
+            // told apart. A preview missing here (drawn before a hot reload) is read without a name,
+            // never a wrong one. An owner-approved exception to "no patch for UI state", 2026-09-29.
+            public readonly Dictionary<BattleAttackPreview, int> TroopIds =
+                new Dictionary<BattleAttackPreview, int>();
+        }
+
+        /// <summary>The captures of the battle being fought; null outside one, where a hook's
+        /// capture has no battle to belong to and is dropped.</summary>
+        private static AttackPreviewCaptures Captures
+        {
+            get { return SocAccessMod.Instance?.ForBattle<AttackPreviewCaptures>(); }
+        }
 
         [HookWritable]
         public static void CaptureAttackPreviewAdditionalText(BattleAttackPreview preview, string text)
         {
-            if (preview == null)
+            AttackPreviewCaptures captures = Captures;
+            if (preview == null || captures == null)
             {
                 return;
             }
@@ -86,36 +109,29 @@ namespace SongsOfConquestAccess.Adapters
             text = SpokenLines.Clean(text);
             if (string.IsNullOrWhiteSpace(text))
             {
-                AttackPreviewAdditionalTexts.Remove(preview);
+                captures.AdditionalTexts.Remove(preview);
                 return;
             }
 
-            AttackPreviewAdditionalTexts[preview] = text;
+            captures.AdditionalTexts[preview] = text;
         }
-
-        // The troop each preview is drawn over, by id. The game hands the troop to
-        // AnimateContainerAtTroop to place the preview and keeps no reference to it, so this hook is
-        // the only place the pairing exists; without it an area's numbers could not be told apart.
-        // A preview missing here (drawn before a hot reload) is read without a name, never a wrong
-        // one. An owner-approved exception to "no patch for UI state", 2026-09-29.
-        private static readonly Dictionary<BattleAttackPreview, int> AttackPreviewTroopIds =
-            new Dictionary<BattleAttackPreview, int>();
 
         [HookWritable]
         public static void CaptureAttackPreviewTroop(BattleAttackPreview preview, IBattleTroopState troop)
         {
-            if (preview == null)
+            AttackPreviewCaptures captures = Captures;
+            if (preview == null || captures == null)
             {
                 return;
             }
 
             if (troop == null)
             {
-                AttackPreviewTroopIds.Remove(preview);
+                captures.TroopIds.Remove(preview);
                 return;
             }
 
-            AttackPreviewTroopIds[preview] = troop.Id;
+            captures.TroopIds[preview] = troop.Id;
         }
 
         /// <summary>The game hides every preview before its pool hands it out again, so a hidden
@@ -123,20 +139,19 @@ namespace SongsOfConquestAccess.Adapters
         [HookWritable]
         public static void ClearAttackPreviewCaptures(BattleAttackPreview preview)
         {
-            if (preview != null)
+            AttackPreviewCaptures captures = Captures;
+            if (preview != null && captures != null)
             {
-                AttackPreviewAdditionalTexts.Remove(preview);
-                AttackPreviewTroopIds.Remove(preview);
+                captures.AdditionalTexts.Remove(preview);
+                captures.TroopIds.Remove(preview);
             }
         }
 
-        /// <summary>The teardown <c>SocAccessMod.Stop</c> calls: let go of every attack preview the
-        /// captures are keyed on, and of the battle holding the game's hover, so the next load
-        /// starts holding nothing.</summary>
+        /// <summary>The teardown <c>SocAccessMod.Stop</c> calls: let go of the battle holding the
+        /// game's hover, so the next load starts holding nothing. The captures go with the context
+        /// stores, which <c>Stop</c> resets.</summary>
         public static void Reset()
         {
-            AttackPreviewAdditionalTexts.Clear();
-            AttackPreviewTroopIds.Clear();
             _hoverOwner = null;
         }
 
@@ -329,7 +344,8 @@ namespace SongsOfConquestAccess.Adapters
         private IBattleTroopState GetAttackPreviewTroop(BattleAttackPreview preview)
         {
             int troopId;
-            if (preview == null || _facade == null || !AttackPreviewTroopIds.TryGetValue(preview, out troopId))
+            AttackPreviewCaptures captures = Captures;
+            if (preview == null || _facade == null || captures == null || !captures.TroopIds.TryGetValue(preview, out troopId))
             {
                 return null;
             }
@@ -411,7 +427,8 @@ namespace SongsOfConquestAccess.Adapters
         private static string GetCapturedAdditionalText(BattleAttackPreview preview)
         {
             string text;
-            return preview != null && AttackPreviewAdditionalTexts.TryGetValue(preview, out text)
+            AttackPreviewCaptures captures = Captures;
+            return preview != null && captures != null && captures.AdditionalTexts.TryGetValue(preview, out text)
                 ? TrimSentence(text)
                 : string.Empty;
         }

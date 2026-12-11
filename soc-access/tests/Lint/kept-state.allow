@@ -7,8 +7,6 @@
 
 soc-access/SocAccessMod.cs | 1 | SocAccessMod._adventureMapScannerState | revealed
 
-soc-access/adapters/CombatAdapter.AttackPreview.cs | 1 | static CombatAdapter.AttackPreviewAdditionalTexts | attack-preview
-soc-access/adapters/CombatAdapter.AttackPreview.cs | 1 | static CombatAdapter.AttackPreviewTroopIds | attack-preview
 
 soc-access/adapters/CombatEventNarrator.cs | 1 | static CombatEventNarrator.CapturedWielderEssence | narrator
 soc-access/adapters/CombatEventNarrator.cs | 1 | static CombatEventNarrator.Planner | narrator
