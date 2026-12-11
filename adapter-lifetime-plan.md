@@ -466,6 +466,11 @@ lobby, campaign and community-maps adapters.
   (first under 0.48 ms); builds: game list 0.05-0.07 ms, host popup 0.05-0.16, statistics
   0.22-0.67. Not verified: joining or hosting a game (the lobby's online side, the join-by-code
   dialog), which needs a second player.
+  Done (AGENTS.md) 2026-12-11: the "Per-menu state lives on the adapter" paragraph replaced by
+  the final text from Phase 0, adjusted for what Phases 1-4 built: presence, language and the
+  subject token are per-screen opt-ins on `LiveScreen`, a new subject drops the navigator's kept
+  state (the adventure map opts out), a new language keeps the cursor; the sentences on screen
+  fields, `Dispose` and hook-dropped caches kept.
 
 **Phase 6 — the lint**, then remove this file's "What gets deleted" rows as they land.
 

@@ -138,20 +138,25 @@ that `SocAccessMod.Stop` calls. Every patch is on the inventory allowlist as `ev
 text no game state answers); the lints under `soc-access/tests/Lint/` enforce this and the rest
 of this section, and an exception to any of them is reported to the owner before it merges.
 
-Per-menu state lives on the adapter, never on the screen. A screen object lives for the whole
-mod load; an adapter lives as long as the menu OBJECT it wraps (`SyncLive` builds one per
-object and the slot disposes the one it replaces). That is not one adapter per subject: the game
-reuses its menu objects (one pre-battle page for every battle, one settlement menu for every
-town, one options window for the process, the language changing in place), so until
-`adapter-lifetime-plan.md` has landed, a cache, a stage or a probe about what the menu is showing
-is keyed on that subject, read from the game each frame. A screen keeps a mutable field only
-for mod-owned state that outlives the menu (a cursor intent, a said-name baseline), with a
-comment saying so; there is no reset hook to remember. What an adapter attaches to the game (a
-handler, a subscription) is released in its `Dispose`. Every cache on a build path is keyed on
-something read from the game each frame (frame count, object identity, a count, a generation
-the game owns). A cache dropped only when a hook says so
-is the bug this section exists to prevent (2026-09-09 audit: the post-battle snapshot, the
-teleport mode, the map installer).
+A screen object lives for the whole mod load. An adapter lives as long as the SUBJECT it
+describes: the slot that holds it (`SubjectSlot`, owned by `LiveScreen`) is keyed on the menu
+object, and, where the screen opts in, on the subject the menu is showing (`SubjectToken`), one
+continuous presence (`TracksPresence`) and the language (`TracksLanguage`), all read from the
+game every frame; it builds a new adapter when any of them moves and disposes the one it
+replaces. The game reuses its menu objects - one pre-battle page for every battle, one
+settlement menu for every town, one options window for the process - so "one adapter per menu
+object" was never "one adapter per subject": a screen over a reused object opts in to what its
+object can change under it. A new subject also drops the navigator's kept state (the cursor and
+every remembered position; only the adventure map opts out, through `ForgetsStateOnNewSubject`),
+and a new language rebuilds the adapter silently with the cursor kept. A cache about the subject
+is an adapter field and needs no key of its own; a cache that can go stale WITHIN one subject (a
+list the game re-sorts, a pooled row, a turn passing) is keyed on something read from the game
+each frame (frame count, object identity, a count, a generation the game owns). A screen keeps a
+mutable field only for mod-owned state that outlives the menu (a cursor intent, a said-name
+baseline), with a comment saying so; there is no reset hook to remember. What an adapter
+attaches to the game (a handler, a subscription) is released in its `Dispose`. A cache dropped
+only when a hook says so is the bug this section exists to prevent (2026-09-09 audit: the
+post-battle snapshot, the teleport mode, the map installer).
 
 ## Testing Guidelines
 
