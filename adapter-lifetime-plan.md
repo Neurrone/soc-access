@@ -431,6 +431,22 @@ lobby, campaign and community-maps adapters.
   page; builds under 0.2 ms except the map list, 0.85-0.9 ms (58 maps, build path unchanged).
   Found, not this plan's: the player settings popup for the hotseat lobby's second team says
   "Neurrone" where its row says "Neurrone (1)" (the team's stored name, not the drawn one).
+  Done (campaigns) 2026-12-11: the campaign menu, tale select, community campaigns and the
+  campaign map page, presence and language ON, no tokens: each is a scene of its own, loaded for
+  each visit (the campaign menu and the map page were new objects on the second visit) and for
+  each campaign or tale the map page opens for, and every list is read from the game each frame.
+  Deleted: the campaign menu's fallback labels resolved when read (`4b51e1c1`); they are words
+  again, taken when the adapter is built. Verified: trees identical to the old build's on all four
+  and on two campaigns' and two tales' map pages; German and back with the cursor moved on each
+  (new adapter, cursor kept, labels follow); hot reload over each, trees identical, no exception
+  logged. `Adapt` under 0.03 ms mean; builds: tale select 0.20-0.46 ms, campaign menu 0.16-0.42,
+  community campaigns 0.05-0.22, map page 0.04. Found, the game's: after a language switch the
+  shared header's Back button reads "Main Menu" on the tale select and map pages (its localizer
+  redraws its key's text). Found, not this plan's: the community campaigns' cards vanish from the
+  page after a language switch, on the old build too: the game destroys and repopulates them
+  (`CustomCampaignSelectMenuBehavior.HandleLanguageChanged`), and `CustomCampaignSelectAdapter`'s
+  entry list is keyed on the child and active counts, which the new cards match, so it keeps the
+  destroyed ones; it needs an identity in its key.
 
 **Phase 6 — the lint**, then remove this file's "What gets deleted" rows as they land.
 

@@ -72,6 +72,20 @@ namespace SongsOfConquestAccess.Screens
                 MainMenuSources.CampaignMapSelectInformation.Current);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 5). No
+        /// subject token although every campaign and tale has one: the page is a scene of its own,
+        /// loaded again for each campaign or tale it is opened for, and the missions are read from
+        /// the game every frame.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "campaign-map-select"; }
