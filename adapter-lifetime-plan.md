@@ -682,6 +682,17 @@ started with no suppressed notifications, nothing pending, its own adapter and a
 buffer ("Events. Buffer empty"), and its first move was buffered; no exception logged. Combat
 build 0.22 ms; the per-frame visibility pass 0.00025 ms. Not player-facing.
 
+Done (recheck: combat troop cycles) 2026-12-12. `CombatScreen`'s local and enemy troop cycles
+stay `[Scoped(Battle)]`, unchanged but for a comment saying why: the side that is "local" in a
+two-human battle is the game's `LocalTeamIdInControl`, which answers the current team when both
+are local, so it changes only with the acting troop; both cycles' anchors are reset whenever the
+acting troop changes, the lists they walk are read from the game on every key against that side,
+and they are empty unless it is a local turn. An anchor set on one side's turn can therefore never
+be used on the other's, and keying them on the context's side would add nothing. In-game: two
+presses of next acting troop went to the archers then the rangers; after a move and the enemy's
+turns, the next press started again at the first troop (the archers, now acting) rather than
+after the rangers. NOT verified in a two-human battle (`multiplayer-plan.md` A3).
+
 Effort estimated at three to four days: the context, stores and lint about one; the moves about
 one and a half; in-game runs the rest. Each move is its own commit with its in-game check.
 

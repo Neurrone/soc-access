@@ -109,6 +109,11 @@ namespace SongsOfConquestAccess.Screens
         private CombatAdapter _gridAdapter;
         [Scoped(ContextPart.Battle)]
         private CombatAdapter _battleStateAdapter;
+        // The troop cycles' anchors. Which side is "local" follows the acting troop in a two-human
+        // battle (LocalTeamIdInControl answers the current team when both are local), and both
+        // cycles are reset whenever the acting troop changes (SyncTroopCyclesWithCurrent), so an
+        // anchor never outlives the side it was set for; the lists themselves are read from the
+        // game on every key and are empty unless it is a local turn.
         private readonly CombatTroopCycle _localActingTroopCycle = new CombatTroopCycle();
         private readonly CombatTroopCycle _enemyActingTroopCycle = new CombatTroopCycle();
         [Scoped(ContextPart.Battle)]
