@@ -108,6 +108,20 @@ namespace SongsOfConquestAccess.Screens
                 LobbySources.MultiplayerPanel.Current);
         }
 
+        /// <summary>One adapter per showing and per language (adapter-lifetime-plan.md, Phase 5): one menu
+        /// object for the lobby scene, shown for each map chosen on the pages before it. No subject
+        /// token: another map is chosen only from those pages, which the lobby page is left for, and
+        /// the rows are read from the game every frame.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "lobby-players"; }

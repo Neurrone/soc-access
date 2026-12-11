@@ -43,6 +43,19 @@ namespace SongsOfConquestAccess.Screens
             return new AdventureLobbyIconDropdownAdapter((IconDropdown)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 5). No
+        /// subject token although every row opens this one dropdown: it is hidden before another row
+        /// can open it, and its entries are read from the game per frame.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "adventure-lobby-icon-dropdown"; }

@@ -45,6 +45,19 @@ namespace SongsOfConquestAccess.Screens
             return new AdventureLobbyPlayerSettingsAdapter((LobbyPlayerSettingsMenu)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 5). No
+        /// subject token although it is shown for one team: the row button that opens it for another
+        /// team is under its blocker, so it closes between two teams.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "player-settings"; }

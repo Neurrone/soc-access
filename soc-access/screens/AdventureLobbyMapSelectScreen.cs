@@ -83,6 +83,19 @@ namespace SongsOfConquestAccess.Screens
             return new AdventureLobbyMapSelectAdapter((MapSelectMenu)menu, LobbySources.Navigation.Current);
         }
 
+        /// <summary>One adapter per showing and per language (adapter-lifetime-plan.md, Phase 5): one menu
+        /// object for the lobby scene, shown again on the way back from the lobby page. No subject
+        /// token: the list and the selected map are read from the game every frame.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "map-select"; }

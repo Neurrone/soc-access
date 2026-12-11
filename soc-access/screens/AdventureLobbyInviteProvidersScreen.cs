@@ -43,6 +43,18 @@ namespace SongsOfConquestAccess.Screens
             return new AdventureLobbyInviteProvidersAdapter((LobbyMultiplayerPanel)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 5). No
+        /// subject token: the provider list is the same every time it is drawn.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "invite-providers"; }

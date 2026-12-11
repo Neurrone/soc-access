@@ -50,6 +50,19 @@ namespace SongsOfConquestAccess.Screens
             return new AdventureLobbyGameSettingsAdapter((LobbyMapSettingsMenu)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 5). No
+        /// subject token: it is opened from the lobby page's Game settings button, which its own blocker
+        /// covers, so it is never shown over itself.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "game-settings"; }

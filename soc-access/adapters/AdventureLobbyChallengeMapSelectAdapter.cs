@@ -321,11 +321,9 @@ namespace SongsOfConquestAccess.Adapters
         // Everything the row reads off the map's own metadata and off the game's tooltip data is fixed
         // for the life of the row, and a tooltip's existence can only be answered by capturing it, so
         // each is read once and kept. The live parts - the selection, the preview text - are not here.
-        // What came out of the localization tables is dropped when the lobby's options button changes
-        // the language under the row (SyncLabelLanguage); the tooltips are not, because what they
-        // hold is a function that reads the game when it is asked, and neither is the map's name,
-        // which the game itself froze when it set the row up.
-        private ILanguageDefinition _labelLanguage;
+        // What came out of the localization tables goes with the page's adapter, which the screen's
+        // slot builds again when the language changes; the map's name is the one the game itself
+        // froze when it set the row up.
         private string _name;
         private string _nativeKey;
         private string _completedLabel;
@@ -368,25 +366,7 @@ namespace SongsOfConquestAccess.Adapters
 
         public IReadOnlyList<string> WinConditionLabels
         {
-            get
-            {
-                SyncLabelLanguage();
-                return _winConditionLabels ?? (_winConditionLabels = GetWinConditionLabels());
-            }
-        }
-
-        private void SyncLabelLanguage()
-        {
-            ILanguageDefinition language = _localization != null ? _localization.CurrentLanguage : null;
-            if (ReferenceEquals(language, _labelLanguage))
-            {
-                return;
-            }
-
-            _labelLanguage = language;
-            _winConditionLabels = null;
-            _completedLabel = null;
-            _notCompletedLabel = null;
+            get { return _winConditionLabels ?? (_winConditionLabels = GetWinConditionLabels()); }
         }
 
         /// <summary>One tooltip per drawn win-condition icon, in the order of
@@ -428,20 +408,12 @@ namespace SongsOfConquestAccess.Adapters
 
         public string CompletedLabel
         {
-            get
-            {
-                SyncLabelLanguage();
-                return _completedLabel ?? (_completedLabel = GetLocalizedText("Lobby/MapSelect/Filter/FilterButton/Completed", string.Empty));
-            }
+            get { return _completedLabel ?? (_completedLabel = GetLocalizedText("Lobby/MapSelect/Filter/FilterButton/Completed", string.Empty)); }
         }
 
         public string NotCompletedLabel
         {
-            get
-            {
-                SyncLabelLanguage();
-                return _notCompletedLabel ?? (_notCompletedLabel = GetLocalizedText("Lobby/MapSelect/Filter/FilterButton/NotCompleted", string.Empty));
-            }
+            get { return _notCompletedLabel ?? (_notCompletedLabel = GetLocalizedText("Lobby/MapSelect/Filter/FilterButton/NotCompleted", string.Empty)); }
         }
 
         public string Description

@@ -44,6 +44,19 @@ namespace SongsOfConquestAccess.Screens
             return new AdventureLobbyMapTypeAdapter((MapTypeMenu)menu, LobbySources.Navigation.Current);
         }
 
+        /// <summary>One adapter per showing and per language (adapter-lifetime-plan.md, Phase 5): one menu
+        /// object for the lobby scene, shown again on the way back from every map page. No subject
+        /// token: the three cards are the same every time.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "adventure-lobby-map-type"; }

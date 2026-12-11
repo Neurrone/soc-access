@@ -411,6 +411,26 @@ lobby, campaign and community-maps adapters.
   `LavapotionModIOTranslationManager.ForceChangeLanguage` never sets `Language`, so
   `TranslationManager.ChangeLanguage` answers "already set"; mod.io's words the adapters read then
   stay in the other language until the game restarts.
+  Done (lobby) 2026-12-11: the nine lobby screens (map type, map select, challenge maps, random
+  layout, players, game settings, player settings, icon dropdown, invite providers), presence and
+  language ON, no tokens. The pages are fields of one `LobbyNavigation` for the lobby scene and are
+  shown again on every way back, so presence gives one adapter per showing; nothing on them is
+  shown for another subject without being left first (another map is chosen on the pages before
+  the lobby page; the game settings and player settings popups and the one icon dropdown every
+  row opens are each closed before the button under their blocker can open them again), and the
+  lists and selections are read from the game every frame. Deleted: `SyncLabelLanguage` and
+  `_labelLanguage` on the map select page and its row, the challenge map row and the players page
+  (`4b51e1c1`). Verified: trees identical to the old build's on every reachable page (the lobby
+  and game settings differing only in the random AI name and seed a new lobby draws, the map list
+  by a community map mod.io had installed meanwhile); German and back with the cursor moved on
+  each (new adapter, cursor kept, the row buttons' names, filter captions and win conditions in
+  German); two subjects on the icon dropdown (starting wielder, then the AI difficulty: its tree,
+  arrival on the selected entry) and on player settings (the hotseat lobby's two teams); hot
+  reload over each, trees identical, no exception logged. Not reachable: invite providers (one
+  invite provider here, so the game never draws the list). `Adapt` under 0.003 ms mean on every
+  page; builds under 0.2 ms except the map list, 0.85-0.9 ms (58 maps, build path unchanged).
+  Found, not this plan's: the player settings popup for the hotseat lobby's second team says
+  "Neurrone" where its row says "Neurrone (1)" (the team's stored name, not the drawn one).
 
 **Phase 6 — the lint**, then remove this file's "What gets deleted" rows as they land.
 

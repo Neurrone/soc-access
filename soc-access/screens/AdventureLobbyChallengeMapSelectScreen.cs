@@ -56,6 +56,19 @@ namespace SongsOfConquestAccess.Screens
             return new AdventureLobbyChallengeMapSelectAdapter((ChallengeMapsMenu)menu, LobbySources.Navigation.Current);
         }
 
+        /// <summary>One adapter per showing and per language (adapter-lifetime-plan.md, Phase 5): one menu
+        /// object for the lobby scene. No subject token: the list and the selected map are read from
+        /// the game every frame.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "challenge-map-select"; }
