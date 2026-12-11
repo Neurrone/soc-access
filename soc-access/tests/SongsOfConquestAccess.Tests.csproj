@@ -50,6 +50,11 @@
       <HintPath>$(BepInExCoreDir)\BepInEx.dll</HintPath>
       <Private>true</Private>
     </Reference>
+    <!-- SubjectTokenLintTests reads the mod's method bodies without loading the game types they name. -->
+    <Reference Include="Mono.Cecil">
+      <HintPath>$(BepInExCoreDir)\Mono.Cecil.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
     <Reference Include="Unity.Mathematics">
       <HintPath>$(GameManagedDir)\Unity.Mathematics.dll</HintPath>
       <Private>true</Private>

@@ -546,6 +546,7 @@ namespace SongsOfConquestAccess.Tests.Lint
             "patches.allow",
             "scene-scans.allow",
             "screen-state.allow",
+            "subject-tokens.allow",
             "wrapped-coroutines.allow",
         };
 

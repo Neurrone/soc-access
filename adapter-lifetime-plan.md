@@ -473,6 +473,25 @@ lobby, campaign and community-maps adapters.
   fields, `Dispose` and hook-dropped caches kept.
 
 **Phase 6 — the lint**, then remove this file's "What gets deleted" rows as they land.
+  Done (lint) 2026-12-11: `tests/Lint/SubjectTokenLintTests.cs`, armed, `subject-tokens.allow`
+  empty. Unlike the other lints it reads the compiled mod, not its text, because the rule is
+  transitive and a call graph guessed from member names is the collision list
+  `HookCalledMemberLintTests` describes. The roots are every `SubjectToken` override of
+  `LiveScreen` and every `subject` function handed to an `AdaptedSource` (the last constructor
+  argument: the method under the last `Func<T, object>` built before the `newobj`); a third test
+  checks both counts against the sources (22 overrides, 10 subject functions), so a root the IL
+  scan misses fails rather than going unwalked. From each root it follows every call, method
+  group and lambda into the mod (a virtual or interface call follows every mod override), and a
+  site is any reference to a member marked `[HookWritable]` (method, property or field) or to a
+  static field of a type declared under `patches/`, named by the root's file and the chain that
+  reached it. Bodies are read with Mono.Cecil (BepInEx's copy, now referenced by the tests):
+  reflection's `GetMethodBody` loads every local's type, and the game's `ITooltipable` has a
+  default interface method .NET Framework refuses, which made six of the mod's bodies unreadable.
+  Every root today reaches its adapter's static `OpeningOf`/`EntityOf`/`MapOf`/`ResultOf`/
+  `CurrentTutorialOf`/`TargetTeamOf` and `Reflect.Get`, nothing else. Proved to bite with two
+  temporary breaks, both reported: `ClearAttackPreviewCaptures` called from
+  `TutorialSimpleAdapter.CurrentTutorialOf` (transitive, `[HookWritable]`) and a static added to a
+  `patches/` class read from `TutorialSlideshowScreen.SubjectToken`.
 
 **Phase 7 — state outside adapters: one context, one rule** (added 2026-12-10, owner-approved,
 from a read-only survey of every piece of state the mod keeps outside adapters). The goal is a
