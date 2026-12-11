@@ -288,6 +288,15 @@ state that presence is enough and why), delete what the table lists, run the two
   adapter, cursor kept, the hotkey tooltip back in German), two drops (Footmen, then Archers onto
   another empty slot: B's amounts, arrival on the slider); `Adapt` 0.07 ms first, 0.001 ms mean;
   build 0.03 ms.
+  Wielder sheet: presence and language, no token (every `Open` caller asks `IsOpen` first, so the
+  sheet is never shown over itself for another wielder). Deleted: `InventorySlotReader`'s
+  mouse-instruction language key (`4b51e1c1`); its three readers (the sheet, artifact market,
+  trading) are all on language-tracking slots now. Verified tree identical to the old build's for
+  both wielders, two subjects (Peradine with the cursor on Defence, closed, Cecilia: her tree,
+  arrival on the tutorial button), German and back with the cursor on the helmet (new adapter,
+  cursor kept, no game mouse-instruction line in the German tooltips), hot reload with it open
+  (tree identical but for the cursor, which goes back to the landing as Phase 2 found);
+  `Adapt` 0.08 ms first, 0.003 ms mean; build 0.26-0.48 ms.
   Hostile join: the mass-move text's language key
   (`_massMoveLanguage`, `4b51e1c1`) is deleted, its probe flag kept; the screen's slot has built
   one adapter per language since batch 1. Verified on a join-stage encounter: tree identical to

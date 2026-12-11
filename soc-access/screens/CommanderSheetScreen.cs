@@ -92,6 +92,20 @@ namespace SongsOfConquestAccess.Screens
             return new CommanderSheetAdapter((CommanderSheet)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 3): the
+        /// adventure scene holds one sheet for every wielder. No subject token: every caller of
+        /// <c>Open</c> asks <c>IsOpen</c> first (the HUD's toggle closes an open sheet instead), so a
+        /// sheet is never shown over itself for another wielder, and presence sees each opening.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "commander-sheet"; }
