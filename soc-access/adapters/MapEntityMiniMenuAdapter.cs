@@ -425,6 +425,27 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
+        // The id of the entity the menu showed when last asked, null before the first ask. Show
+        // redraws the open menu in place for another entity without hiding it, so this adapter, one
+        // per opening, outlives the entity it was built for.
+        private int? _shownEntityId;
+
+        /// <summary>Whether the menu now shows a different entity from the one it showed when last
+        /// asked, by the game's own entity id, so two entities with one name still differ. The
+        /// first ask only takes the baseline and answers false.</summary>
+        public bool TakeEntityChange()
+        {
+            IMapEntity entity = Entity;
+            if (entity == null)
+            {
+                return false;
+            }
+
+            bool changed = _shownEntityId.HasValue && _shownEntityId.Value != entity.Id;
+            _shownEntityId = entity.Id;
+            return changed;
+        }
+
         private IMapEntity Entity
         {
             get { return Reflect.Get<IMapEntity>(_menu, EntityField); }

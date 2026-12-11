@@ -268,6 +268,13 @@ state that presence is enough and why), delete what the table lists, run the two
   unchanged (Phase 4); the marketplace's player-owned `Show` throws in the game when the team owns
   no marketplace; the random event's text and the build menu's size names stay in the language
   they were drawn in.
+  Mini menu redrawn in place, 2026-12-11: now handled, still without a token. The adapter asks the
+  menu's `_entity` every frame and compares its game id (`TakeEntityChange`), so two farmhouses
+  of one name differ; on a change the screen's `IsActive` runs the slot's own subject-changed step
+  (`SayNameIfChanged`, then `Blur`, so the cursor lands on the first detail line), on the same
+  adapter that keeps the outgoing rows' skip list. Verified wood → castle → settlement, quarry →
+  quarry, farmhouse → farmhouse (the cursor moves, the name is not repeated because it has not
+  moved), same entity again silent, hot reload with it open clean.
 
 **Phase 4 — navigator kept state follows the subject.** `SubjectChanged` drops it; revert the
 three `KeepStateOnPop` conditionals to constants; delete `CombatScreen`'s `ScreenClosed` call.

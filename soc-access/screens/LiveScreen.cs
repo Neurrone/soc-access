@@ -123,7 +123,7 @@ namespace SongsOfConquestAccess.Screens
             }
         }
 
-        private void SayNameWhileFocused(bool restart)
+        protected void SayNameWhileFocused(bool restart)
         {
             UI.GraphNavigator navigator = Navigator;
             if (navigator != null && ReferenceEquals(navigator.Screen, this))

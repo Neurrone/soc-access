@@ -68,7 +68,8 @@ namespace SongsOfConquestAccess.Screens
         /// already keys its description rows on the entity and, on the frame of that redraw, skips
         /// the previous entity's rows by the identities it read them by, because Unity destroys them
         /// only at the end of the frame. A new adapter on that frame would hold no such list and
-        /// read the outgoing rows under the new name.</summary>
+        /// read the outgoing rows under the new name. The redraw is still a turn of the page, read
+        /// in <see cref="IsActive"/> instead.</summary>
         protected override bool TracksPresence
         {
             get { return true; }
@@ -77,6 +78,25 @@ namespace SongsOfConquestAccess.Screens
         protected override bool TracksLanguage
         {
             get { return true; }
+        }
+
+        /// <summary>The menu is showing. When <c>Show</c> has redrawn it in place for another entity
+        /// (told by the game's entity id, never the name), the page has turned: its new name is said
+        /// and the cursor goes back to the first detail line, as a subject token with a restart would
+        /// do, but on the adapter that keeps the outgoing rows' skip list.</summary>
+        public override bool IsActive()
+        {
+            if (!base.IsActive())
+            {
+                return false;
+            }
+
+            if (Live.TakeEntityChange())
+            {
+                SayNameWhileFocused(true);
+            }
+
+            return true;
         }
 
         public override string Key
