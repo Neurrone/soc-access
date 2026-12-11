@@ -474,6 +474,14 @@ lobby, campaign and community-maps adapters.
   failure dialog's Cancel, Options, changelog and version popup back on their buttons, campaigns and
   lobby back on Continue, language switch keeps the cursor, hot reload trees identical but the cursor
   (a reload over the browser lands on Continue, nothing kept); no exception logged; build 0.08 ms.
+  Fixed 2026-12-12: the community campaigns' cards vanishing after a language switch (found above).
+  `CustomCampaignSelectAdapter`'s content key now also hashes the content container's children's
+  instance ids, read in the walk it already made, so the repopulation's new cards rebuild the list.
+  Reproduced on the old build (German to English: three cards drawn, none in the tree); fixed
+  build: German and back four times, cards present and read each time, the cursor kept on its card
+  with only the live status re-spoken (once, on the first switch, it fell to Find More while the
+  page repopulated, as the old build always did), trees identical to the old build's but the
+  cursor, hot reload identical, no exception logged; build 0.18-0.42 ms.
 
 **Phase 6 — the lint**, then remove this file's "What gets deleted" rows as they land.
   Done (lint) 2026-12-11: `tests/Lint/SubjectTokenLintTests.cs`, armed, `subject-tokens.allow`

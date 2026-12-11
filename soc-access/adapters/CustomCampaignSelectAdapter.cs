@@ -24,10 +24,11 @@ namespace SongsOfConquestAccess.Adapters
         private readonly CustomCampaignSelectMenuBehavior _behavior;
         private readonly List<CustomCampaignEntryAdapter> _campaignEntries = new List<CustomCampaignEntryAdapter>();
 
-        // The content container's children when the list above was built: how many there are, and
-        // how many of them are drawn. The page instantiates its cards into that container after the
-        // scene is up, so the adapter can be made before there is a single one; both numbers are
-        // read from the game on every access and the list is rebuilt when either changes.
+        // The content container's children when the list above was built: how many there are, how
+        // many of them are drawn, and which objects they are. The page instantiates its cards into
+        // that container after the scene is up, so the adapter can be made before there is a single
+        // one, and destroys and recreates them on a language switch with the same counts; all three
+        // are read from the game on every access and the list is rebuilt when any changes.
         private int _campaignEntriesKey = -1;
         private CustomCampaignEntryAdapter _downloadTip;
         private bool _headerFound;
@@ -162,9 +163,11 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
-        /// <summary>What the cards are keyed on: how many children the content container has and how
-        /// many of them are drawn. Instantiating a card changes the first, showing or hiding one
-        /// changes the second.</summary>
+        /// <summary>What the cards are keyed on: how many children the content container has, how
+        /// many of them are drawn, and their identities. Instantiating a card changes the first,
+        /// showing or hiding one the second, and the language switch's repopulation
+        /// (<c>CustomCampaignSelectMenuBehavior.HandleLanguageChanged</c>), which destroys every card
+        /// but the download tip and instantiates new ones in the same number, the third.</summary>
         private int ContentKey()
         {
             Transform contentTransform = GetContentTransform();
@@ -175,6 +178,7 @@ namespace SongsOfConquestAccess.Adapters
 
             int childCount = contentTransform.childCount;
             int active = 0;
+            int identities = 17;
             for (int i = 0; i < childCount; i++)
             {
                 Transform child = contentTransform.GetChild(i);
@@ -182,9 +186,11 @@ namespace SongsOfConquestAccess.Adapters
                 {
                     active++;
                 }
+
+                identities = unchecked(identities * 31 + (child != null ? child.GetInstanceID() : 0));
             }
 
-            return childCount * 397 + active;
+            return unchecked((childCount * 397 + active) * 397 + identities);
         }
 
         private Transform GetContentTransform()
