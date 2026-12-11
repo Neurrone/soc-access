@@ -275,7 +275,20 @@ state that presence is enough and why), delete what the table lists, run the two
   adapter that keeps the outgoing rows' skip list. Verified wood → castle → settlement, quarry →
   quarry, farmhouse → farmhouse (the cursor moves, the name is not repeated because it has not
   moved), same entity again silent, hot reload with it open clean.
-  Done (leftovers) 2026-12-11. Hostile join: the mass-move text's language key
+  Done (leftovers) 2026-12-11. The adventure-scene screens Phase 3 did not list, from a pass over
+  `soc-access/screens/`: the move-troop popup (presence and language, no token: its source answers
+  with no ghost between two drops), the wielder sheet, the message dialog's three adventure
+  sources (map message, custom message, the mini menu's confirm popup), the story text's lore
+  panel and letterbox, the post-adventure result and statistics pages. Left off: the chat window
+  (`ChatSource` is one static adapter shared with the map's, the battle's and the lobby's chat
+  button bands and the lobby's window, not an `AdaptedSource`; its history is keyed on the team
+  and the game's rendered text already). Out of scope: battle-scene screens, the map, Phase 7.
+  Move-troop popup: verified tree identical to the old build's over the open popup (the reload
+  doubles as the hot-reload check), German and back with the cursor on Move all left (new
+  adapter, cursor kept, the hotkey tooltip back in German), two drops (Footmen, then Archers onto
+  another empty slot: B's amounts, arrival on the slider); `Adapt` 0.07 ms first, 0.001 ms mean;
+  build 0.03 ms.
+  Hostile join: the mass-move text's language key
   (`_massMoveLanguage`, `4b51e1c1`) is deleted, its probe flag kept; the screen's slot has built
   one adapter per language since batch 1. Verified on a join-stage encounter: tree identical to
   the old build's, a new adapter on German and back with the text read again, hot reload with it

@@ -53,6 +53,20 @@ namespace SongsOfConquestAccess.Screens
             return new MoveTroopPopupAdapter((TroopHUDEntryMovable)menu);
         }
 
+        /// <summary>One adapter per drop and per language (adapter-lifetime-plan.md, Phase 3). No
+        /// subject token: the source answers with no ghost between two drops, since <c>Reset</c>
+        /// unregisters the one deciding before another drop can register, so every drop is a new
+        /// key already; presence covers a ghost that is still registered but no longer deciding.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "move-troop-popup"; }
