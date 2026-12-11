@@ -318,6 +318,15 @@ state that presence is enough and why), delete what the table lists, run the two
   over the open one (new adapter, the same speech as the old build: the panel's line through the
   live watch, the letterbox popping and arriving again because it fades between lines), closed and
   reopened, German and back, hot reload with it open. Constructors 0.0001 ms; builds 0.012 ms.
+  Post-adventure statistics: presence and language, no token (it describes the one game that
+  ended and opens only from the result page's Statistics button, which its blocker covers).
+  Nothing deleted: the table rows are keyed on the graph type and the team and round counts, the
+  team list on the frame. Reached by surrendering (`SurrenderAdventureGameCommand`) and opening it
+  through the result menu's `_statsMenu`, the campaign's defeat page drawing no Statistics
+  button. Verified tree identical to the old build's, German and back with the cursor in the
+  table (new adapter, cursor kept), closed and reopened (new adapter, arrival on the graph type),
+  hot reload with it open. `Adapt` 0.06 ms first, 0.001 ms mean; build 0.15-0.36 ms. Found, the
+  game's: each opening lists the teams in the reverse order of the last (the old build too).
   Hostile join: the mass-move text's language key
   (`_massMoveLanguage`, `4b51e1c1`) is deleted, its probe flag kept; the screen's slot has built
   one adapter per language since batch 1. Verified on a join-stage encounter: tree identical to

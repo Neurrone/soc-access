@@ -61,6 +61,20 @@ namespace SongsOfConquestAccess.Screens
             return new PostAdventureStatsAdapter((PostAdventureStatsMenu)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 3). No
+        /// subject token: the window describes the one game that ended, and it is opened only from
+        /// the result page's Statistics button, which its own blocker covers while it is up, so it
+        /// is never shown over itself.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "post-adventure-stats"; }
