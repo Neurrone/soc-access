@@ -21,12 +21,12 @@ namespace SongsOfConquestAccess.Adapters
     /// unloads the adventure scene, answers with the same facade (verified 2026-12-11), while a new
     /// game, a loaded save, a restart and the next campaign mission each answer with another.
     ///
-    /// THE TEAM is the facade's <c>Teams.LocalTeamInControlId</c>, THE BATTLE the battle scene's
+    /// THE TEAM is the facade's <c>Teams.LocalTeamInControlId</c>, THE TURN its <c>Teams.CurrentTurn</c>, THE BATTLE the battle scene's
     /// installer (one per fight), THE SIDE the battle facade's <c>Teams.LocalTeamIdInControl</c>, -1
     /// when the battle has no local side.
     ///
     /// Each installer's facades are resolved once and kept for as long as the source answers with
-    /// that installer, so a frame costs two memoised source answers and two property reads.
+    /// that installer, so a frame costs two memoised source answers and three property reads.
     /// </summary>
     [ModOwned("what each installer resolved to, keyed on the installer the source answers with every frame")]
     public sealed class GameContextReader
@@ -62,7 +62,7 @@ namespace SongsOfConquestAccess.Adapters
             }
 
             IClientAdventureFacade game = _adventureGame ?? _battleGame;
-            return previous.With(game, TeamOf(game), battle, SideOf(battle != null ? _battleFacade : null));
+            return previous.With(game, TeamOf(game), TurnOf(game), battle, SideOf(battle != null ? _battleFacade : null));
         }
 
         /// <summary>The adventure facade of the game a scene was loaded for, or null.</summary>
@@ -96,6 +96,19 @@ namespace SongsOfConquestAccess.Adapters
             {
                 LogOnce.Warn("GameContextReader: the team in control", exception);
                 return GameContext.NoTeam;
+            }
+        }
+
+        private static int TurnOf(IClientAdventureFacade game)
+        {
+            try
+            {
+                return game != null && game.Teams != null ? game.Teams.CurrentTurn : GameContext.NoTurn;
+            }
+            catch (Exception exception)
+            {
+                LogOnce.Warn("GameContextReader: the turn", exception);
+                return GameContext.NoTurn;
             }
         }
 

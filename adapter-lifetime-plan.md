@@ -693,6 +693,23 @@ presses of next acting troop went to the archers then the rangers; after a move 
 turns, the next press started again at the first troop (the archers, now acting) rather than
 after the rangers. NOT verified in a two-human battle (`multiplayer-plan.md` A3).
 
+Done (move: carry) 2026-12-12. The context gains the turn: `GameContext.Turn` is the game's
+`Teams.CurrentTurn`, read with the team, which moves on at every team's turn end, forced or not,
+and so at every hand-over; `IsSameTurn` compares game, team and turn, and `ContextPart.Turn` names
+it. `GraphNavigator._carry` is marked `[Scoped(Turn)]`: the navigator keeps the context the carry
+was picked up in (`_carryContext`, following the context while nothing is carried) and, every
+frame, drops the carry silently, as a page change does, when the context names another game, team
+or turn; a frame with no game readable is not a change. The page rule is unchanged (a menu opened
+over the owner keeps the carry). Allow list 41 to 40. Test:
+`GameContextTests.AnotherTurnIsAnotherTurnOfTheSamePlayer`. In-game on the `test` save: Footmen
+picked up on the map's troop bar, the End Turn button pressed with the carry live (the game's
+"Unused Movement" popup opened over the map and the carry was kept under it), Confirm: the popup
+closed, the turn ran 100 to 105 (round 21 to 22), the carry was gone and the troop bar read
+"draggable" again where the old build kept "drop target" on every slot (round 20 to 21, checked
+first); the map tree with the troop bar focused was identical between the old and new DLLs swapped
+by hot reload; no exception logged. Player-facing: changelog V1.1. NOT verified: a hand-over
+(`multiplayer-plan.md` A3).
+
 Effort estimated at three to four days: the context, stores and lint about one; the moves about
 one and a half; in-game runs the rest. Each move is its own commit with its in-game check.
 

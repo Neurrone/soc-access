@@ -33,7 +33,6 @@ soc-access/screens/AdventureMapScreen.cs | 1 | AdventureMapScreen._tooltipLangua
 soc-access/screens/AdventureMapScreen.cs | 1 | AdventureMapScreen._tooltipRead | cursor
 soc-access/screens/AdventureMapScreen.cs | 1 | AdventureMapScreen._tooltipTile | cursor
 
-soc-access/ui/GraphNavigator.cs | 1 | GraphNavigator._carry | carry
 soc-access/ui/GraphNavigator.cs | 1 | GraphNavigator._state | cursor
 soc-access/ui/GraphNavigator.cs | 1 | GraphNavigator._states | cursor
 

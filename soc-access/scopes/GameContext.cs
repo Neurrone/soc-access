@@ -18,12 +18,16 @@ namespace SongsOfConquestAccess.Scopes
         public const int NoTeam = -1;
 
         /// <summary>No game, no battle: the main menu, a lobby, a loading screen.</summary>
-        public static readonly GameContext None = new GameContext(null, NoTeam, null, NoTeam, null);
+        public static readonly GameContext None = new GameContext(null, NoTeam, NoTurn, null, NoTeam, null);
 
-        private GameContext(object game, int team, object battle, int battleSide, PlayerKey player)
+        /// <summary>No turn: no game is readable.</summary>
+        public const int NoTurn = -1;
+
+        private GameContext(object game, int team, int turn, object battle, int battleSide, PlayerKey player)
         {
             Game = game;
             Team = team;
+            Turn = turn;
             Battle = battle;
             BattleSide = battleSide;
             Player = player;
@@ -38,6 +42,12 @@ namespace SongsOfConquestAccess.Scopes
         /// <summary>The adventure team in control (<c>Teams.LocalTeamInControlId</c>): the local team
         /// whose turn it is, else the first local team. Changes at a hot-seat hand-over.</summary>
         public int Team { get; }
+
+        /// <summary>The game's turn counter (<c>Teams.CurrentTurn</c>), which moves on at every
+        /// team's turn end, forced or not, and so at every hot-seat hand-over. What belonged to the
+        /// turn that ended - a carry - is keyed on it. <see cref="NoTurn"/> where no game is
+        /// readable.</summary>
+        public int Turn { get; }
 
         /// <summary>The battle being fought: its scene installer, one per fight. Null outside a
         /// battle.</summary>
@@ -59,12 +69,20 @@ namespace SongsOfConquestAccess.Scopes
             get { return Battle != null && BattleSide != NoTeam; }
         }
 
-        /// <summary>The context for what was read this frame: this one when nothing moved.</summary>
+        /// <summary>The context for what was read this frame, with no turn read: this one when
+        /// nothing moved.</summary>
         public GameContext With(object game, int team, object battle, int battleSide)
+        {
+            return With(game, team, NoTurn, battle, battleSide);
+        }
+
+        /// <summary>The context for what was read this frame: this one when nothing moved.</summary>
+        public GameContext With(object game, int team, int turn, object battle, int battleSide)
         {
             if (game == null)
             {
                 team = NoTeam;
+                turn = NoTurn;
             }
 
             if (battle == null)
@@ -72,7 +90,7 @@ namespace SongsOfConquestAccess.Scopes
                 battleSide = NoTeam;
             }
 
-            if (ReferenceEquals(game, Game) && team == Team && ReferenceEquals(battle, Battle) && battleSide == BattleSide)
+            if (ReferenceEquals(game, Game) && team == Team && turn == Turn && ReferenceEquals(battle, Battle) && battleSide == BattleSide)
             {
                 return this;
             }
@@ -80,7 +98,14 @@ namespace SongsOfConquestAccess.Scopes
             PlayerKey player = Player != null && ReferenceEquals(game, Player.Game) && team == Player.Team
                 ? Player
                 : (game == null ? null : new PlayerKey(game, team));
-            return new GameContext(game, team, battle, battleSide, player);
+            return new GameContext(game, team, turn, battle, battleSide, player);
+        }
+
+        /// <summary>Whether <paramref name="other"/> is the same turn of the same player in the same
+        /// game: what a carry is kept for.</summary>
+        public bool IsSameTurn(GameContext other)
+        {
+            return other != null && ReferenceEquals(Game, other.Game) && Team == other.Team && Turn == other.Turn;
         }
 
         public bool Equals(GameContext other)
@@ -88,6 +113,7 @@ namespace SongsOfConquestAccess.Scopes
             return other != null
                 && ReferenceEquals(Game, other.Game)
                 && Team == other.Team
+                && Turn == other.Turn
                 && ReferenceEquals(Battle, other.Battle)
                 && BattleSide == other.BattleSide;
         }
@@ -99,12 +125,12 @@ namespace SongsOfConquestAccess.Scopes
 
         public override int GetHashCode()
         {
-            return Hash(Game) ^ (Team * 397) ^ (Hash(Battle) * 31) ^ (BattleSide * 7919);
+            return Hash(Game) ^ (Team * 397) ^ (Turn * 7) ^ (Hash(Battle) * 31) ^ (BattleSide * 7919);
         }
 
         public override string ToString()
         {
-            return "game " + Describe(Game) + ", team " + Team + ", battle " + Describe(Battle) + ", side " + BattleSide;
+            return "game " + Describe(Game) + ", team " + Team + ", turn " + Turn + ", battle " + Describe(Battle) + ", side " + BattleSide;
         }
 
         private static int Hash(object value)

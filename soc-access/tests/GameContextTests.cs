@@ -48,6 +48,18 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void AnotherTurnIsAnotherTurnOfTheSamePlayer()
+        {
+            GameContext turn = GameContext.None.With(_game, 0, 40, null, GameContext.NoTeam);
+            GameContext next = turn.With(_game, 0, 41, null, GameContext.NoTeam);
+            Assert.AreNotEqual(turn, next);
+            Assert.AreSame(turn.Player, next.Player, "the player is the same across their turns");
+            Assert.IsFalse(turn.IsSameTurn(next));
+            Assert.IsTrue(turn.IsSameTurn(turn.With(_game, 0, 40, _battle, 0)), "a battle is fought inside the turn");
+            Assert.IsFalse(turn.IsSameTurn(turn.With(_game, 1, 40, null, GameContext.NoTeam)), "a hand-over");
+        }
+
+        [TestMethod]
         public void ABattleWithoutALocalSideIsStillABattle()
         {
             GameContext spectated = GameContext.None.With(_game, 0, _battle, GameContext.NoTeam);

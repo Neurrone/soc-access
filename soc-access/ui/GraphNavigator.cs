@@ -82,7 +82,17 @@ namespace SongsOfConquestAccess.UI
         // What the player is holding, if anything. Owned here because the carry keys are dispatched
         // here and because a carry is scoped to the page it started on, which is what this class
         // already tracks. One per navigator, so a hot reload takes it with the rest of the mod.
+        // Kept for one turn of one player: it is released when the context it was picked up in
+        // (_carryContext) names another game, team or turn (CarryFollowedTheTurn).
+        [Scoped(ContextPart.Turn)]
         private readonly CarryState _carry = new CarryState();
+
+        // The context the carry was picked up in, compared with the context every frame: a turn end,
+        // forced or not, and a hot-seat hand-over both end the turn the cargo belonged to, and the
+        // next player's troop bar must not take a drop of it (adapter-lifetime-plan.md, Phase 7).
+        // While nothing is carried it follows the context, so a pick-up is made in this frame's.
+        [Scoped(ContextPart.Turn)]
+        private GameContext _carryContext;
 
         // What the UI review buffer currently holds: the control it was filled from, the readout it was
         // filled at, and the lines themselves.
@@ -651,6 +661,7 @@ namespace SongsOfConquestAccess.UI
         /// announce and watch the cursor.</summary>
         public void Update()
         {
+            CarryFollowedTheTurn();
             TypeAheadTick();
             EnsureFocus();
             _ticked = true;
@@ -1152,6 +1163,36 @@ namespace SongsOfConquestAccess.UI
             }
 
             _carry.ScreenChanged(OwnerIsOnTheScreenStack());
+        }
+
+        /// <summary>
+        /// A carry belongs to the turn it was picked up in as well as to its page. When the context
+        /// names another game, team in control or turn - the player ended the turn, the turn was
+        /// ended for them, or a hot-seat hand-over gave the map to the next player - the cargo is
+        /// the turn that ended's, so it is dropped, silently as a carry is when its page goes. A
+        /// frame with no game readable (a scene change) is not a change of turn.
+        /// </summary>
+        private void CarryFollowedTheTurn()
+        {
+            GameContext now = SocAccessMod.Instance == null ? null : SocAccessMod.Instance.Context;
+            if (!_carry.IsCarrying || _carryContext == null || _carryContext.Game == null)
+            {
+                _carryContext = now;
+                return;
+            }
+
+            if (now == null || now.Game == null || now.IsSameTurn(_carryContext))
+            {
+                return;
+            }
+
+            _carry.Clear();
+            _carryContext = now;
+            if (_graph != null)
+            {
+                // A carried thing changes what rows say.
+                _graph.Invalidate();
+            }
         }
 
         private bool OwnerIsOnTheScreenStack()

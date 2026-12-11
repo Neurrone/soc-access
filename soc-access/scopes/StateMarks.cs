@@ -11,6 +11,10 @@ namespace SongsOfConquestAccess.Scopes
         /// <summary>The game and the team in control of it (<see cref="GameContext.Player"/>).</summary>
         Player,
 
+        /// <summary>The game, the team in control and the turn being played (<see cref="GameContext.Turn"/>):
+        /// what belongs to one turn, which a turn end, forced or not, and a hand-over both end.</summary>
+        Turn,
+
         /// <summary>The battle being fought (<see cref="GameContext.Battle"/>).</summary>
         Battle,
 
