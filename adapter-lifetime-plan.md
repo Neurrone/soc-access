@@ -790,6 +790,20 @@ file's name, which the same save loaded again shares, so the old build sounded b
 the load (checked); a loaded save is another game, whose store starts empty. Changelog V1.1 says
 so. NOT verified: a hand-over (`multiplayer-plan.md` A3).
 
+Done (move: teleport) 2026-12-12. `AdventureMapScreen._inTeleportMode` and its reset in `Grid()`
+are replaced by `_teleportSaidFor`, the map adapter over which the mode's entry was said
+(`[Scoped(Subject)]`), compared with `Live` on every read (`InTeleportMode`): a new adventure has
+said nothing, without the reset that rode on the grid's rebuild (which, with a grid per player,
+would also have fired at a player's first grid). The row's "sweep cancel" needed nothing more: the
+sweep's own schedule is `ModOwned` audio, cancelled on every landing and on pop. Allow list 22 to
+21 (`screen-state.allow`: the field renamed, still a baseline). In-game on the `test` save: a
+teleport menu shown through `ShowTeleportMenu` (portal 902, two destinations) said "Pick
+destination" and read the first destination; its tree was identical between the old and new DLLs
+swapped by hot reload, the new build re-entering the mode after the reload as the old one does;
+Cancel said "Cancelled." and put the cursor on the wielder; with the menu up, a save loaded
+arrived on the map with no "Cancelled." and no forced landing; no exception logged. Map build
+unchanged. Not player-facing.
+
 Effort estimated at three to four days: the context, stores and lint about one; the moves about
 one and a half; in-game runs the rest. Each move is its own commit with its in-game check.
 

@@ -156,10 +156,14 @@ namespace SongsOfConquestAccess.Screens
                 trackLanguage: true,
                 subject: menu => TeleportMenuAdapter.OpeningOf(menu));
 
-        // Whether the mod has already said the mode was entered, so arrival and departure are each
-        // announced once. The mode itself is read off the menu above, never remembered, and a new
-        // adventure takes this back to not-said in Grid().
-        private bool _inTeleportMode;
+        // The map adapter over which the mod has said the mode was entered, so arrival and departure
+        // are each announced once; null while not in the mode. The mode itself is read off the menu
+        // above, never remembered, and this is compared with the adapter on every read
+        // (InTeleportMode), so a new adventure has said nothing yet: quitting with the teleport menu
+        // up used to leave a flag standing that the next adventure's first update read as the menu
+        // having just closed, moving the cursor to the selected wielder and forcing the focus.
+        [Scoped(ContextPart.Subject)]
+        private AdventureMapAdapter _teleportSaidFor;
 
         // The tile tooltip is expensive to compose (the game's whole details capture) and the graph
         // is rebuilt every frame, so it is composed once per tile, which is exactly as often as the
@@ -228,11 +232,6 @@ namespace SongsOfConquestAccess.Screens
 
                 cursor.Adapter = Live;
                 cursor.Grid = Live == null ? null : new AdventureMapGrid(Live, ReadMapTile);
-                // A new adventure has said nothing yet, teleport mode included. Quitting with the
-                // teleport menu up leaves the flag standing, and the next adventure's first update
-                // read that as the menu having just closed: the cursor was moved to the selected
-                // wielder and the focus forced onto the map.
-                _inTeleportMode = false;
             }
 
             if (!ReferenceEquals(cursor.Grid, _liveGrid))
@@ -1452,12 +1451,12 @@ namespace SongsOfConquestAccess.Screens
         private void WatchTeleportMode()
         {
             TeleportMenuAdapter teleport = Teleport;
-            if ((teleport != null) == _inTeleportMode)
+            if ((teleport != null) == InTeleportMode)
             {
                 return;
             }
 
-            _inTeleportMode = teleport != null;
+            _teleportSaidFor = teleport != null ? Live : null;
             if (teleport != null)
             {
                 EnterTeleportDestinationMode(teleport);
@@ -1500,6 +1499,12 @@ namespace SongsOfConquestAccess.Screens
             }
 
             Navigator?.FocusNode(MapNodeId);
+        }
+
+        /// <summary>Whether the mod has said the teleport mode was entered over this adventure.</summary>
+        private bool InTeleportMode
+        {
+            get { return _teleportSaidFor != null && ReferenceEquals(_teleportSaidFor, Live); }
         }
 
         /// <summary>The teleport menu while it is drawn, which is the whole of "the map is picking a

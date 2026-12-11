@@ -11,6 +11,7 @@ soc-access/screens/AdventureLobbyMapSelectScreen.cs | 1 | private readonly Sheet
 
 soc-access/screens/AdventureLobbyPlayersScreen.cs | 1 | private readonly SheetSnapshot _table = new SheetSnapshot(); | memo
 
+soc-access/screens/AdventureMapScreen.cs | 1 | private AdventureMapAdapter _teleportSaidFor; | baseline
 soc-access/screens/AdventureMapScreen.cs | 1 | private AdventureMapGrid _liveGrid; | cursor
 soc-access/screens/AdventureMapScreen.cs | 1 | private AdventureMapTile _tile; | cursor
 soc-access/screens/AdventureMapScreen.cs | 1 | private ILanguageDefinition _tileLanguage; | cursor
@@ -18,7 +19,6 @@ soc-access/screens/AdventureMapScreen.cs | 1 | private ILanguageDefinition _tool
 soc-access/screens/AdventureMapScreen.cs | 1 | private Tooltip _tooltip; | cursor
 soc-access/screens/AdventureMapScreen.cs | 1 | private Vector2Int _tileTile; | cursor
 soc-access/screens/AdventureMapScreen.cs | 1 | private Vector2Int _tooltipTile; | cursor
-soc-access/screens/AdventureMapScreen.cs | 1 | private bool _inTeleportMode; | baseline
 soc-access/screens/AdventureMapScreen.cs | 1 | private bool _isTopScreen; | baseline
 soc-access/screens/AdventureMapScreen.cs | 1 | private bool _tileRead; | cursor
 soc-access/screens/AdventureMapScreen.cs | 1 | private bool _tooltipRead; | cursor

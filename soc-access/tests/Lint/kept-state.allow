@@ -15,7 +15,6 @@ soc-access/patches/StoryCameraFocusPatches.cs | 1 | static StoryCameraFocusPatch
 soc-access/patches/StoryCameraFocusPatches.cs | 1 | static StoryCameraFocusPatches.LastEmittedFocusGame | story-camera
 
 
-soc-access/screens/AdventureMapScreen.cs | 1 | AdventureMapScreen._inTeleportMode | teleport
 
 
 soc-access/ui/graph/Carry.cs | 1 | static CarryState.CancelAction | engine
