@@ -15,27 +15,8 @@
 
 
 
-soc-access/ui/graph/Carry.cs | 1 | static CarryState.CancelAction | engine
-soc-access/ui/graph/Carry.cs | 1 | static CarryState.DropAction | engine
-soc-access/ui/graph/Carry.cs | 1 | static CarryState.PickUpAction | engine
 
-soc-access/ui/graph/GraphAnnouncer.cs | 1 | static GraphAnnouncer.AutoPositionProbe | engine
-soc-access/ui/graph/GraphAnnouncer.cs | 1 | static GraphAnnouncer.Carry | engine
-soc-access/ui/graph/GraphAnnouncer.cs | 1 | static GraphAnnouncer.ExpandedStateText | engine
-soc-access/ui/graph/GraphAnnouncer.cs | 1 | static GraphAnnouncer.PartFilter | engine
-soc-access/ui/graph/GraphAnnouncer.cs | 1 | static GraphAnnouncer.PositionText | engine
-soc-access/ui/graph/GraphAnnouncer.cs | 1 | static GraphAnnouncer._memoCarry | engine
-soc-access/ui/graph/GraphAnnouncer.cs | 1 | static GraphAnnouncer._memoFilter | engine
-soc-access/ui/graph/GraphAnnouncer.cs | 1 | static GraphAnnouncer._memoNode | engine
-soc-access/ui/graph/GraphAnnouncer.cs | 1 | static GraphAnnouncer._memoParts | engine
 
-soc-access/ui/graph/GraphSheet.cs | 1 | static GraphSheet.BlankText | engine
-soc-access/ui/graph/GraphSheet.cs | 1 | static GraphSheet.TableRoleText | engine
-soc-access/ui/graph/GraphSheet.cs | 1 | static GraphSheet.TextCellType | engine
 
-soc-access/ui/graph/KeyGraph.cs | 1 | static KeyGraph.FrameCounter | engine
-soc-access/ui/graph/KeyGraph.cs | 1 | static KeyGraph.GroupingAncestor | engine
 
-soc-access/ui/graph/NodeBuffer.cs | 1 | static NodeBuffer.None | engine
 
-soc-access/ui/graph/NodeHint.cs | 1 | static NodeHints.Chord | engine

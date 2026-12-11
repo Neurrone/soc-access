@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SongsOfConquestAccess.Localization;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI.Graph
 {
@@ -151,6 +152,7 @@ namespace SongsOfConquestAccess.UI.Graph
         /// <summary>The live drag (<see cref="CarryState"/>) - the same object the carry keys act on, so
         /// what a control SAYS about dragging and what the keys do to it cannot disagree. Null (tests,
         /// boot, a game with no drags) = no control says anything about dragging.</summary>
+        [ModOwned("points at the navigator's one carry, whose cargo is kept for one turn of one player (GraphNavigator)")]
         public static CarryState Carry;
 
         private static readonly List<GraphNode> EmptyPath = new List<GraphNode>();
@@ -174,6 +176,7 @@ namespace SongsOfConquestAccess.UI.Graph
         /// <summary>Pluggable per-part filter — installed by the host to consult the user's announcement
         /// settings (per control type + per kind); null (tests, boot) = everything speaks. Returning false
         /// drops the part from readouts AND from the live watch.</summary>
+        [ModOwned("wiring the host installs once per mod load and Stop resets: names, words and delegates, no game, player or battle state")]
         public static Func<ControlType, NodeAnnouncement, bool> PartFilter;
 
         /// <summary>
@@ -326,9 +329,13 @@ namespace SongsOfConquestAccess.UI.Graph
             return lines.Count == 0 ? null : Join(lines);
         }
 
+        [ModOwned("a memo of one render's node, keyed on that node object - rebuilt every render - and on the filter and carry instances")]
         private static GraphNode _memoNode;
+        [ModOwned("a memo of one render's node, keyed on that node object - rebuilt every render - and on the filter and carry instances")]
         private static List<NodeAnnouncement> _memoParts;
+        [ModOwned("a memo of one render's node, keyed on that node object - rebuilt every render - and on the filter and carry instances")]
         private static Func<ControlType, NodeAnnouncement, bool> _memoFilter;
+        [ModOwned("a memo of one render's node, keyed on that node object - rebuilt every render - and on the filter and carry instances")]
         private static CarryState _memoCarry;
 
         private static List<NodeAnnouncement> Memoize(GraphNode node, List<NodeAnnouncement> parts)
@@ -435,15 +442,18 @@ namespace SongsOfConquestAccess.UI.Graph
         }
 
         /// <summary>Pluggable "n of m" wording (localized by the host); null = no auto positions.</summary>
+        [ModOwned("wiring the host installs once per mod load and Stop resets: names, words and delegates, no game, player or battle state")]
         public static Func<int, int, string> PositionText;
 
         // A stand-in part handed to the PartFilter so the user's position-kind toggle governs the
         // auto-stamped position too.
+        [ModOwned("a constant probe part, never written")]
         private static readonly NodeAnnouncement AutoPositionProbe =
             new NodeAnnouncement(() => null, kind: AnnouncementKinds.Position);
 
         /// <summary>Pluggable expanded/collapsed wording for group headers (localized by the host);
         /// null = groups don't speak their state.</summary>
+        [ModOwned("wiring the host installs once per mod load and Stop resets: names, words and delegates, no game, player or battle state")]
         public static Func<bool, string> ExpandedStateText;
 
         /// <summary>The first announcement part's text (the label) — for dedupe and search fallbacks.</summary>

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI.Graph
 {
@@ -131,6 +132,7 @@ namespace SongsOfConquestAccess.UI.Graph
                 : declared;
         }
 
+        [ModOwned("the empty list answered for no lines, never written")]
         private static readonly List<string> None = new List<string>();
 
         private static IList<string> Resolve(NodeSection section)

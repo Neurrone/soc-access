@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SongsOfConquestAccess.Localization;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI.Graph
 {
@@ -119,10 +120,13 @@ namespace SongsOfConquestAccess.UI.Graph
         /// with nothing to keep in step. The defaults are the shipped action keys; the host may set
         /// them, and a test may point them anywhere.
         /// </summary>
+        [ModOwned("wiring the host installs once per mod load and Stop resets: names, words and delegates, no game, player or battle state")]
         public static string PickUpAction = "ui.carry";
 
+        [ModOwned("wiring the host installs once per mod load and Stop resets: names, words and delegates, no game, player or battle state")]
         public static string DropAction = "ui.activate";
 
+        [ModOwned("wiring the host installs once per mod load and Stop resets: names, words and delegates, no game, player or battle state")]
         public static string CancelAction = "ui.back";
 
         /// <summary>

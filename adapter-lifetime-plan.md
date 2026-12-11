@@ -817,6 +817,36 @@ around Probe at 48, 19." once and swallowed the repeat, its game was the context
 was loaded again the same focus was said again; no exception logged. Not player-facing. No real
 story trigger was run (none is reachable on demand on this save).
 
+Done (engine marks) 2026-12-12, owner ruling of the same day (mark what is safe rather than only
+report it). All 19 `engine` entries were process-wide and are marked `[ModOwned]` in place; none
+held game, player or battle state, so nothing moved. The wiring `InstallWiring` puts in once per
+load and `ResetWiring` clears (the carry's three action names, the announcer's position and
+expansion words and part filter, the sheet's three words, the frame clock, the hint chord
+renderer); `KeyGraph.GroupingAncestor`, a hook the mod never installs (only the tests do);
+`GraphAnnouncer.Carry`, which points at the navigator's one carry, whose cargo is itself kept for
+one turn of one player (the carry move); the announcer's four memo fields, keyed on one render's
+node object (a new one every render) and on the filter and carry instances; and two never-written
+constants (`AutoPositionProbe`, `NodeBuffer.None`). `kept-state.allow` is now empty (19 to 0).
+DIVERGENCE FROM ENDLESS SPACE 2 ACCESS: `ui/graph/Carry.cs`, `GraphAnnouncer.cs`, `GraphSheet.cs`,
+`KeyGraph.cs`, `NodeBuffer.cs` and `NodeHint.cs` each gain `using SongsOfConquestAccess.Scopes;` and
+one attribute line per field above (25 lines, no code change), because the state lint reads marks
+at the declaration; a re-sync from upstream must keep them or put the entries back on the list. In-game on the
+`test` save after the change: the troop bar's pick-up, move and cancel read as before, the map,
+combat, pre- and post-battle trees were identical to the old build's (closing run below); no
+exception logged.
+
+Done (closing run) 2026-12-12, with every move and the engine marks in: on the `test` save the map
+tree, a manual battle's combat tree, and a quick battle's pre- and post-battle trees were identical
+between the old (pre-move) and new DLLs swapped by hot reload; after the manual battle (ended by
+the enemy side surrendering) the player's cursor, beacon arming, revealed list and notifications
+were kept; a turn ended (turn 95 to 100) kept the cursor, the revealed list, the notifications and
+the discovery baseline; loaded saves started every player store empty; no exception logged.
+Timings, new against old: map build 0.21 ms against 0.22 ms, the whole mod frame on the map 0.21 ms
+against 0.19-0.21 ms, combat build 0.20 ms, the navigator's update 0.04 ms. **Phase 7 is complete**
+for single-player: every move in the table is done and `kept-state.allow` is empty. What remains is
+`multiplayer-plan.md` A3, the hot-seat runs (hand-over, hand-back, a forced turn end), none of
+which the dev server can reach.
+
 Effort estimated at three to four days: the context, stores and lint about one; the moves about
 one and a half; in-game runs the rest. Each move is its own commit with its in-game check.
 

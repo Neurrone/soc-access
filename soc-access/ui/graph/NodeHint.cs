@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SongsOfConquestAccess.Localization;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI.Graph
 {
@@ -84,6 +85,7 @@ namespace SongsOfConquestAccess.UI.Graph
     {
         /// <summary>Render the chord at (action key, binding index) in the player's language, or null
         /// where the action or that binding does not exist. Installed by the host.</summary>
+        [ModOwned("wiring the host installs once per mod load and Stop resets: names, words and delegates, no game, player or battle state")]
         public static Func<string, int, string> Chord;
 
         /// <summary>Drop the injected renderer - mod teardown, and test isolation.</summary>

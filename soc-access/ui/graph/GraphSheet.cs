@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI.Graph
 {
@@ -34,12 +35,15 @@ namespace SongsOfConquestAccess.UI.Graph
     public sealed class GraphSheet
     {
         /// <summary>Localized word for an empty metadata cell; null = empty cells read as nothing.</summary>
+        [ModOwned("wiring the host installs once per mod load and Stop resets: names, words and delegates, no game, player or battle state")]
         public static Func<string> BlankText;
 
         /// <summary>Localized role word for a region that has columns ("table"); null = no role.</summary>
+        [ModOwned("wiring the host installs once per mod load and Stop resets: names, words and delegates, no game, player or battle state")]
         public static Func<string> TableRoleText;
 
         /// <summary>The control type stamped on read-only metadata cells; null = untyped.</summary>
+        [ModOwned("wiring the host installs once per mod load and Stop resets: names, words and delegates, no game, player or battle state")]
         public static ControlType TextCellType;
 
         /// <summary>Drop every injected hook — mod teardown, and test isolation.</summary>

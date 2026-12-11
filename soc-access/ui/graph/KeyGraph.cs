@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI.Graph
 {
@@ -58,6 +59,7 @@ namespace SongsOfConquestAccess.UI.Graph
         /// Anything that MUTATES through the graph drops the memo (<see cref="Invalidate"/>), so an
         /// action's own follow-up render sees what it did.
         /// </summary>
+        [ModOwned("wiring the host installs once per mod load and Stop resets: names, words and delegates, no game, player or battle state")]
         public static Func<int> FrameCounter;
 
         private readonly Func<GraphRender> _renderCallback;
@@ -964,6 +966,7 @@ namespace SongsOfConquestAccess.UI.Graph
         /// Injected the way the announcer's and the sheet's wording is (<see cref="Reset"/> clears it),
         /// because this is a fact about one page's tree and the engine has no page to ask.
         /// </summary>
+        [ModOwned("a hook the host may install once per load; the mod installs none, the tests do")]
         public static Func<object, object> GroupingAncestor;
 
         /// <summary>Drop the injected hooks - mod teardown, and test isolation.</summary>
