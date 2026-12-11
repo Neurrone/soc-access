@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SongsOfConquestAccess.Scopes;
 using UnityEngine;
 
 namespace SongsOfConquestAccess.Scanner
@@ -40,31 +41,31 @@ namespace SongsOfConquestAccess.Scanner
     }
 
     /// <summary>
-    /// What has been FOUND in one adventure game, kept PER TEAM IN CONTROL. A discovery is decided
-    /// from the team's own exploration, fog and scouting detail, and in hot seat the map is handed
-    /// from one player to the next inside one game, so one list for the whole game read out player
-    /// one's finds to player two - inside fog player two never explored. The team id is the one read
-    /// from the game at the call that writes or reads, so a hand-over moves to another partition and
-    /// handing the map back finds the first player's list where they left it. The whole thing is
-    /// emptied when the GAME changes (<see cref="AdventureMapScannerState.Rebind"/>).
+    /// What ONE PLAYER has FOUND in one adventure game, held in a <see cref="PlayerScope{T}"/>
+    /// (adapter-lifetime-plan.md, Phase 7). A discovery is decided from the team's own exploration,
+    /// fog and scouting detail, and in hot seat the map is handed from one player to the next inside
+    /// one game, so one list for the whole game read out player one's finds to player two - inside
+    /// fog player two never explored. The store answers the team in control's list, so a hand-over
+    /// moves to another list, handing the map back finds the first player's where they left it, and
+    /// another game drops them all.
     /// </summary>
+    [Scoped(ContextPart.Player)]
     public sealed class AdventureMapRevealedRegistry
     {
-        private readonly Dictionary<int, TeamEntries> _byTeam = new Dictionary<int, TeamEntries>();
+        private readonly Dictionary<string, AdventureMapRevealedEntry> _entriesByKey =
+            new Dictionary<string, AdventureMapRevealedEntry>();
 
-        public IReadOnlyList<AdventureMapRevealedEntry> Entries(int teamId)
+        private readonly List<string> _order = new List<string>();
+
+        private long _nextSequence;
+
+        public IReadOnlyList<AdventureMapRevealedEntry> Entries()
         {
             List<AdventureMapRevealedEntry> entries = new List<AdventureMapRevealedEntry>();
-            TeamEntries team;
-            if (!_byTeam.TryGetValue(teamId, out team))
-            {
-                return entries;
-            }
-
-            for (int i = 0; i < team.Order.Count; i++)
+            for (int i = 0; i < _order.Count; i++)
             {
                 AdventureMapRevealedEntry entry;
-                if (team.EntriesByKey.TryGetValue(team.Order[i], out entry))
+                if (_entriesByKey.TryGetValue(_order[i], out entry))
                 {
                     entries.Add(entry);
                 }
@@ -74,7 +75,6 @@ namespace SongsOfConquestAccess.Scanner
         }
 
         public void AddOrUpdate(
-            int teamId,
             string key,
             Vector2Int position,
             int stableReference,
@@ -85,17 +85,10 @@ namespace SongsOfConquestAccess.Scanner
                 return;
             }
 
-            TeamEntries team;
-            if (!_byTeam.TryGetValue(teamId, out team))
-            {
-                team = new TeamEntries();
-                _byTeam[teamId] = team;
-            }
-
             AdventureMapRevealedEntry existing;
-            if (team.EntriesByKey.TryGetValue(key, out existing))
+            if (_entriesByKey.TryGetValue(key, out existing))
             {
-                team.EntriesByKey[key] = new AdventureMapRevealedEntry(
+                _entriesByKey[key] = new AdventureMapRevealedEntry(
                     existing.Sequence,
                     key,
                     position,
@@ -104,50 +97,29 @@ namespace SongsOfConquestAccess.Scanner
                 return;
             }
 
-            team.EntriesByKey[key] = new AdventureMapRevealedEntry(
-                team.NextSequence++,
+            _entriesByKey[key] = new AdventureMapRevealedEntry(
+                _nextSequence++,
                 key,
                 position,
                 stableReference,
                 kind);
-            team.Order.Add(key);
+            _order.Add(key);
         }
 
-        public bool Remove(int teamId, string key)
+        public bool Remove(string key)
         {
-            TeamEntries team;
-            if (string.IsNullOrWhiteSpace(key)
-                || !_byTeam.TryGetValue(teamId, out team)
-                || !team.EntriesByKey.Remove(key))
+            if (string.IsNullOrWhiteSpace(key) || !_entriesByKey.Remove(key))
             {
                 return false;
             }
 
-            team.Order.Remove(key);
+            _order.Remove(key);
             return true;
         }
 
-        public bool Contains(int teamId, string key)
+        public bool Contains(string key)
         {
-            TeamEntries team;
-            return !string.IsNullOrWhiteSpace(key)
-                && _byTeam.TryGetValue(teamId, out team)
-                && team.EntriesByKey.ContainsKey(key);
-        }
-
-        public void Clear()
-        {
-            _byTeam.Clear();
-        }
-
-        private sealed class TeamEntries
-        {
-            public readonly Dictionary<string, AdventureMapRevealedEntry> EntriesByKey =
-                new Dictionary<string, AdventureMapRevealedEntry>();
-
-            public readonly List<string> Order = new List<string>();
-
-            public long NextSequence;
+            return !string.IsNullOrWhiteSpace(key) && _entriesByKey.ContainsKey(key);
         }
     }
 }

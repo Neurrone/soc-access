@@ -25,7 +25,8 @@ namespace SongsOfConquestAccess.Events
         private readonly IHumanAdventureControllerFacade _humanAdventureControllerFacade;
         private readonly ILocalizationHandler _localizationHandler;
         private readonly IFogManager _fogManager;
-        private readonly AdventureMapRevealedRegistry _revealedRegistry;
+        // The team in control's revealed list, asked for at every write (a PlayerScope entry).
+        private readonly Func<AdventureMapRevealedRegistry> _revealedRegistry;
         private readonly Dictionary<int, bool> _lastVisibleNonLocalCommanders = new Dictionary<int, bool>();
         private readonly Dictionary<int, bool> _announcedVisibleNonLocalCommanders = new Dictionary<int, bool>();
         private readonly PendingAnnouncementLedger _pendingDiscoveries = new PendingAnnouncementLedger();
@@ -55,7 +56,7 @@ namespace SongsOfConquestAccess.Events
             IHumanAdventureControllerFacade humanAdventureControllerFacade,
             ILocalizationHandler localizationHandler,
             IFogManager fogManager,
-            AdventureMapRevealedRegistry revealedRegistry = null)
+            Func<AdventureMapRevealedRegistry> revealedRegistry = null)
         {
             _facade = facade;
             _selectionHandler = selectionHandler;
@@ -781,7 +782,7 @@ namespace SongsOfConquestAccess.Events
             else
             {
                 RemovePendingDiscovery(discoveryKey);
-                _revealedRegistry?.Remove(GetLocalTeamId(), discoveryKey);
+                RevealedRegistry?.Remove(discoveryKey);
                 if (announcedVisible)
                 {
                     return AddPendingHiddenWielder(discoveryKey, GetCommanderName(commander));
@@ -829,7 +830,12 @@ namespace SongsOfConquestAccess.Events
             _announcedVisibleNonLocalCommanders.Remove(commanderId);
             RemovePendingDiscovery(discoveryKey);
             RemovePendingHiddenWielder(discoveryKey);
-            _revealedRegistry?.Remove(GetLocalTeamId(), discoveryKey);
+            RevealedRegistry?.Remove(discoveryKey);
+        }
+
+        private AdventureMapRevealedRegistry RevealedRegistry
+        {
+            get { return _revealedRegistry != null ? _revealedRegistry() : null; }
         }
 
         private bool AddPendingDiscovery(
@@ -954,14 +960,14 @@ namespace SongsOfConquestAccess.Events
 
         private void AddPendingDiscoveriesToRevealedRegistry()
         {
-            if (_revealedRegistry == null)
+            // The finds belong to the team that made them, which in hot seat is whoever holds the
+            // map now and not whoever the listener was built under: the store answers that team's list.
+            AdventureMapRevealedRegistry registry = RevealedRegistry;
+            if (registry == null)
             {
                 return;
             }
 
-            // The finds belong to the team that made them, which in hot seat is whoever holds the
-            // map now and not whoever the listener was built under.
-            int teamId = GetLocalTeamId();
             IReadOnlyList<string> keys = _pendingDiscoveries.KeyOrder;
             for (int i = 0; i < keys.Count; i++)
             {
@@ -971,8 +977,7 @@ namespace SongsOfConquestAccess.Events
                     continue;
                 }
 
-                _revealedRegistry.AddOrUpdate(
-                    teamId,
+                registry.AddOrUpdate(
                     entry.Key,
                     entry.Position,
                     entry.StableReference,

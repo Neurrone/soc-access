@@ -60,7 +60,6 @@ namespace SongsOfConquestAccess
         private ReviewBufferManager _reviewBufferManager;
         [ModOwned("the review buffer keys")]
         private ReviewBufferController _reviewBufferController;
-        private AdventureMapScannerState _adventureMapScannerState;
         [ModOwned("the mod's screen stack")]
         private ScreenManager _screenManager;
         [ModOwned("the one navigator; what it keeps is judged at GraphNavigator")]
@@ -77,9 +76,6 @@ namespace SongsOfConquestAccess
         private bool _announcedReady;
         [ModOwned("a warning logged once")]
         private bool _reportedLocalizationUnavailable;
-        // Mod-owned state that outlives every menu: whether the game was at the main menu on the
-        // previous frame, so the adventure's buffers are cleared once on arrival there.
-        private readonly Adapters.MainMenuArrival _mainMenuArrival = new Adapters.MainMenuArrival();
         // Whose game the mod is describing, read from the game at the top of every frame
         // (adapter-lifetime-plan.md, Phase 7), and the stores keyed on it.
         [ModOwned("the reader of the context")]
@@ -100,9 +96,10 @@ namespace SongsOfConquestAccess
             Logger.LogInfo("Speech initialization result: " + _speechAvailable);
             Dev.GameMute.Initialize(_host.MuteSpeech);
             SpeechPipeline.Initialize(_speechService);
-            _reviewBufferManager = new ReviewBufferManager(() => ForBattle<BattleCombatEvents>()?.Buffer);
+            _reviewBufferManager = new ReviewBufferManager(
+                () => ForBattle<BattleCombatEvents>()?.Buffer,
+                () => ForPlayer<PlayerNotifications>()?.Buffer);
             _reviewBufferController = new ReviewBufferController(_reviewBufferManager);
-            _adventureMapScannerState = new AdventureMapScannerState();
             _contextReader = new Adapters.GameContextReader();
             _scopes = new ContextScopes();
             _speechEventAnnouncer = new SpeechEventAnnouncer();
@@ -214,7 +211,6 @@ namespace SongsOfConquestAccess
             Step("event bus", AccessibilityEventBus.Reset);
             _reviewBufferController = null;
             _reviewBufferManager = null;
-            _adventureMapScannerState = null;
             Step("context scopes", () => _scopes?.Reset());
             _scopes = null;
             _contextReader = null;
@@ -355,7 +351,6 @@ namespace SongsOfConquestAccess
             // the keybind warning asks for it here until it has one.
             ModKeybindConflicts.Tick();
             Adapters.ModOptionsEntries.Tick();
-            ClearAdventureStateOnMainMenuArrival();
             // Whose game it is, before any screen reads it: every slot that keys on the player, and
             // every store, is compared against this frame's context.
             ReadContext();
@@ -364,28 +359,6 @@ namespace SongsOfConquestAccess
             // it.
             _screenManager?.Tick();
             _inputRouter?.Update();
-        }
-
-        /// <summary>
-        /// The revealed registry for the running game (<see cref="GameContext.Game"/>), emptied -
-        /// along with that game's notifications - when the context names a DIFFERENT game from the one
-        /// the state describes. A battle, which unloads and reloads the adventure scene, keeps the
-        /// game and so the registry, while a new game, a loaded save, a restart and the next campaign
-        /// mission each start an empty one. Answers null only where the mod is being torn down.
-        /// </summary>
-        public AdventureMapRevealedRegistry AdventureRevealedRegistry()
-        {
-            if (_adventureMapScannerState == null)
-            {
-                return null;
-            }
-
-            if (_adventureMapScannerState.Rebind(_context.Game))
-            {
-                _reviewBufferManager?.Clear(ReviewBufferKind.AdventureMapNotifications);
-            }
-
-            return _adventureMapScannerState.RevealedRegistry;
         }
 
         /// <summary>Whose game the mod is describing this frame: read from the game once, at the top of
@@ -433,23 +406,6 @@ namespace SongsOfConquestAccess
             _scopes?.Observe(next);
         }
 
-        /// <summary>The adventure map's notification review buffer and the scanner's state describe
-        /// a game that is over once the main menu is up, and nothing in the game clears them. The
-        /// arrival is read from the game's own scene loader rather than from a hook. It is not the
-        /// only way out of an adventure - see <see cref="AdventureRevealedRegistry"/>, which is what
-        /// keeps the state to one game - but it is the earliest one on the way to the main menu.
-        /// </summary>
-        private void ClearAdventureStateOnMainMenuArrival()
-        {
-            if (!_mainMenuArrival.Arrived())
-            {
-                return;
-            }
-
-            _reviewBufferManager?.Clear(ReviewBufferKind.AdventureMapNotifications);
-            _adventureMapScannerState?.Clear();
-        }
-
         /// <summary>Whether the speech backend came up. Reported by GET /status, where a silent
         /// run is otherwise indistinguishable from a mod that has nothing to say.</summary>
         public bool SpeechAvailable
@@ -476,11 +432,6 @@ namespace SongsOfConquestAccess
         public ReviewBufferManager ReviewBuffers
         {
             get { return _reviewBufferManager; }
-        }
-
-        public AdventureMapScannerState AdventureMapScannerState
-        {
-            get { return _adventureMapScannerState; }
         }
 
         public void LogInfo(string message)

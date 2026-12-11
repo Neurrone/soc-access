@@ -21,6 +21,10 @@ namespace SongsOfConquestAccess.Buffers
         // the buffer itself, as the tests build it.
         private readonly Func<ReviewBuffer> _battleCombatEvents;
 
+        // The map-notifications buffer of the team in control, kept in its PlayerScope (Phase 7);
+        // null where no game is readable. Without one the manager keeps the buffer itself.
+        private readonly Func<ReviewBuffer> _playerNotifications;
+
         [ModOwned("which buffer the person is reading")]
         private ReviewBufferKind _currentKind = ReviewBufferKind.Ui;
 
@@ -34,11 +38,16 @@ namespace SongsOfConquestAccess.Buffers
         {
         }
 
-        public ReviewBufferManager(Func<ReviewBuffer> battleCombatEvents)
+        public ReviewBufferManager(Func<ReviewBuffer> battleCombatEvents, Func<ReviewBuffer> playerNotifications = null)
         {
             _battleCombatEvents = battleCombatEvents;
+            _playerNotifications = playerNotifications;
             Add(new ReviewBuffer(ReviewBufferKind.Ui, followLatest: false));
-            Add(new ReviewBuffer(ReviewBufferKind.AdventureMapNotifications, followLatest: true));
+            if (_playerNotifications == null)
+            {
+                Add(new ReviewBuffer(ReviewBufferKind.AdventureMapNotifications, followLatest: true));
+            }
+
             if (_battleCombatEvents == null)
             {
                 Add(new ReviewBuffer(ReviewBufferKind.CombatEvents, followLatest: true));
@@ -161,22 +170,34 @@ namespace SongsOfConquestAccess.Buffers
             _buffers[buffer.Kind] = buffer;
         }
 
-        /// <summary>The buffer of a kind, or null: the combat events outside a battle.</summary>
+        /// <summary>The buffer of a kind, or null: the combat events outside a battle, the map
+        /// notifications where no game is readable.</summary>
         private ReviewBuffer Buffer(ReviewBufferKind kind)
         {
             if (kind == ReviewBufferKind.CombatEvents && _battleCombatEvents != null)
             {
-                ReviewBuffer battle = _battleCombatEvents();
-                if (battle != null)
-                {
-                    battle.IsVisible = _visible.Contains(kind);
-                }
+                return Scoped(kind, _battleCombatEvents());
+            }
 
-                return battle;
+            if (kind == ReviewBufferKind.AdventureMapNotifications && _playerNotifications != null)
+            {
+                return Scoped(kind, _playerNotifications());
             }
 
             ReviewBuffer buffer;
             return _buffers.TryGetValue(kind, out buffer) ? buffer : null;
+        }
+
+        /// <summary>A buffer a context store holds, shown as the screens on the stack ask: a new
+        /// battle or another player brings another buffer.</summary>
+        private ReviewBuffer Scoped(ReviewBufferKind kind, ReviewBuffer buffer)
+        {
+            if (buffer != null)
+            {
+                buffer.IsVisible = _visible.Contains(kind);
+            }
+
+            return buffer;
         }
 
         private ReviewBuffer MoveVisibleBuffer(int delta)
@@ -252,6 +273,16 @@ namespace SongsOfConquestAccess.Buffers
     public sealed class BattleCombatEvents
     {
         public readonly ReviewBuffer Buffer = new ReviewBuffer(ReviewBufferKind.CombatEvents, followLatest: true);
+    }
+
+    /// <summary>The map-notifications review buffer of one player, held in their
+    /// <see cref="PlayerScope{T}"/> (adapter-lifetime-plan.md, Phase 7): a hot-seat hand-over switches
+    /// to the incoming player's notifications, neither player can page into the other's, and another
+    /// game starts an empty one.</summary>
+    [Scoped(ContextPart.Player)]
+    public sealed class PlayerNotifications
+    {
+        public readonly ReviewBuffer Buffer = new ReviewBuffer(ReviewBufferKind.AdventureMapNotifications, followLatest: true);
     }
 
     public sealed class ReviewBufferLineMove

@@ -710,6 +710,26 @@ first); the map tree with the troop bar focused was identical between the old an
 by hot reload; no exception logged. Player-facing: changelog V1.1. NOT verified: a hand-over
 (`multiplayer-plan.md` A3).
 
+Done (move: notifications and revealed registry) 2026-12-12, one commit because the registry's
+game check was what emptied the notifications. The map-notifications review buffer is the
+player's `PlayerNotifications` entry (`[Scoped(Player)]`), which `ReviewBufferManager` reads
+through a second getter as it reads the battle's events (without one, in the tests, it keeps its
+own); where no game is readable there is none to show or append to. The revealed registry is
+itself the `PlayerScope` entry (`AdventureMapRevealedRegistry`, `[Scoped(Player)]`): its own
+per-team partition is gone, and the adapter and its event listener take a getter and ask for the
+team in control's list at every read and write, so a hand-over moves to the incoming player's
+list without a rebuild. `AdventureMapScannerState`, `SocAccessMod.AdventureRevealedRegistry` and
+`MainMenuArrival` are deleted: another game drops both entries (the store's game check), and the
+main menu, where no game is readable, reaches neither. Allow list 40 to 36. Test:
+`ScannerSnapshotTests.TheRevealedListIsThePlayersOwnForOneGame` (the four scanner-state tests went
+with the class). In-game on the `test` save: a rally point spawned beside the wielder was
+announced "Revealed Rally point", was the one entry of the player's list, read in the scanner's
+Exploration > Revealed, and was the notifications buffer's one line through Next buffer
+("Notifications. Revealed Rally point"); after the save was loaded again (a new game identity)
+the player's list and notifications were empty and the store held one player; hot reload on the
+map, no exception logged. Player-facing (hot-seat): changelog V1.1. NOT verified: a hand-over
+(`multiplayer-plan.md` A3).
+
 Effort estimated at three to four days: the context, stores and lint about one; the moves about
 one and a half; in-game runs the rest. Each move is its own commit with its in-game check.
 

@@ -76,7 +76,10 @@ namespace SongsOfConquestAccess.Adapters
         private readonly IHumanAdventureControllerFacade _humanAdventureControllerFacade;
         private readonly IInputManager _inputManager;
         private readonly ISystemPopups _systemPopups;
-        private readonly AdventureMapRevealedRegistry _revealedRegistry;
+        // The player's revealed list, asked for at every read and write: the team in control's own
+        // (a PlayerScope entry), so a hot-seat hand-over moves to the incoming player's list without
+        // this adapter being rebuilt.
+        private readonly Func<AdventureMapRevealedRegistry> _revealedRegistry;
         private readonly ICommandWaiter _commandWaiter;
         private readonly IBattleManager _battleManager;
         private readonly ISceneLoader _sceneLoader;
@@ -150,7 +153,7 @@ namespace SongsOfConquestAccess.Adapters
         // no reset: the adapter dies with the adventure.
         private readonly HashSet<string> _loggedFailures = new HashSet<string>(StringComparer.Ordinal);
 
-        public AdventureMapAdapter(AdventureViewInstaller installer, AdventureMapRevealedRegistry revealedRegistry = null)
+        public AdventureMapAdapter(AdventureViewInstaller installer, Func<AdventureMapRevealedRegistry> revealedRegistry = null)
             : this(
                 installer,
                 Reflect.InstallerContainer(installer),
@@ -187,7 +190,7 @@ namespace SongsOfConquestAccess.Adapters
             IHumanAdventureControllerFacade humanAdventureControllerFacade,
             IInputManager inputManager,
             ISystemPopups systemPopups,
-            AdventureMapRevealedRegistry revealedRegistry = null)
+            Func<AdventureMapRevealedRegistry> revealedRegistry = null)
         {
             SourceKey = sourceKey;
             _container = container;
@@ -230,6 +233,12 @@ namespace SongsOfConquestAccess.Adapters
                 ? AccessTools.Field(humanAdventureController.GetType(), "_currentInputModule")
                 : null;
             Hud = new AdventureHudAdapter(this, _container);
+        }
+
+        /// <summary>The team in control's revealed list, or null where there is none.</summary>
+        public AdventureMapRevealedRegistry RevealedRegistry
+        {
+            get { return _revealedRegistry != null ? _revealedRegistry() : null; }
         }
 
         /// <summary>Start listening to this adventure's events. Called from the screen's

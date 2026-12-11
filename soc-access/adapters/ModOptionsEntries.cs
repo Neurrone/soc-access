@@ -419,7 +419,7 @@ namespace SongsOfConquestAccess.Adapters
         }
 
         /// <summary>Whether the game has the main menu itself up, read from the game's own scene
-        /// loader as <see cref="MainMenuArrival"/> does rather than from a hook. The loader is bound
+        /// loader rather than from a hook. The loader is bound
         /// in the main-menu scene and disposed with it, so a null one is a game in play.</summary>
         private static bool AtMainMenu()
         {

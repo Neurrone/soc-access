@@ -499,12 +499,13 @@ namespace SongsOfConquestAccess.Adapters
 
         private void RemoveRevealedScannerResult(ScannerResult result)
         {
-            if (result == null || _revealedRegistry == null)
+            AdventureMapRevealedRegistry registry = RevealedRegistry;
+            if (result == null || registry == null)
             {
                 return;
             }
 
-            _revealedRegistry.Remove(GetLocalTeamId(), result.Key);
+            registry.Remove(result.Key);
         }
 
         private void AddWielderScannerResults(ScannerSnapshot snapshot, Dictionary<Vector2Int, AdventureMapTile> tileCache)
@@ -770,12 +771,13 @@ namespace SongsOfConquestAccess.Adapters
         /// </summary>
         private void AddRevealedScannerResults(ScannerSnapshot snapshot, int localTeamId)
         {
-            if (_revealedRegistry == null || snapshot == null)
+            AdventureMapRevealedRegistry registry = RevealedRegistry;
+            if (registry == null || snapshot == null)
             {
                 return;
             }
 
-            IReadOnlyList<AdventureMapRevealedEntry> entries = _revealedRegistry.Entries(localTeamId);
+            IReadOnlyList<AdventureMapRevealedEntry> entries = registry.Entries();
             if (entries == null || entries.Count == 0)
             {
                 return;
@@ -831,7 +833,7 @@ namespace SongsOfConquestAccess.Adapters
                 AdventureMapTile identityTile;
                 if (entity == null || !TryGetMapEntityIdentityTile(entity, null, out identityTile))
                 {
-                    RemoveStaleRevealedEntry(localTeamId, entry);
+                    RemoveStaleRevealedEntry(entry);
                     return false;
                 }
 
@@ -844,7 +846,7 @@ namespace SongsOfConquestAccess.Adapters
             ICommanderState commander = FindCommanderById(entry.StableReference);
             if (commander == null || !commander.IsAlive)
             {
-                RemoveStaleRevealedEntry(localTeamId, entry);
+                RemoveStaleRevealedEntry(entry);
                 return false;
             }
 
@@ -1322,11 +1324,12 @@ namespace SongsOfConquestAccess.Adapters
                     || entity.HasComponent<IUnlockWithArtifactComponent>());
         }
 
-        private void RemoveStaleRevealedEntry(int localTeamId, AdventureMapRevealedEntry entry)
+        private void RemoveStaleRevealedEntry(AdventureMapRevealedEntry entry)
         {
-            if (entry != null && _revealedRegistry != null)
+            AdventureMapRevealedRegistry registry = RevealedRegistry;
+            if (entry != null && registry != null)
             {
-                _revealedRegistry.Remove(localTeamId, entry.Key);
+                registry.Remove(entry.Key);
             }
         }
 

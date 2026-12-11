@@ -195,7 +195,7 @@ namespace SongsOfConquestAccess.Screens
             // The adapter is built as soon as the scene's installer exists, which is while the
             // loading screen is still up; its events are attached in OnPush, once the map is up.
             AdventureViewInstaller installer = (AdventureViewInstaller)menu;
-            return new AdventureMapAdapter(installer, GetAdventureMapRevealedRegistry());
+            return new AdventureMapAdapter(installer, RevealedRegistry);
         }
 
         /// <summary>The cursor is built over one adventure: a new one gets a new grid, and the audio
@@ -1593,15 +1593,15 @@ namespace SongsOfConquestAccess.Screens
             return true;
         }
 
-        /// <summary>The revealed registry this adventure records its discoveries in. A NEW ADAPTER
-        /// IS NOT A NEW GAME: a manual battle unloads the adventure scene and loads it again
-        /// afterwards, and the registry must survive that, so the mod keys it on the running game
-        /// (<see cref="Scopes.GameContext.Game"/>) rather than on the adapter or the menu scene passed
-        /// through.</summary>
-        private static AdventureMapRevealedRegistry GetAdventureMapRevealedRegistry()
+        /// <summary>The revealed list the adventure records the team in control's discoveries in,
+        /// asked for at every read and write. A NEW ADAPTER IS NOT A NEW GAME: a manual battle unloads
+        /// the adventure scene and loads it again afterwards, and the list must survive that, so it
+        /// is the player's <see cref="Scopes.PlayerScope{T}"/> entry, kept per game and team rather
+        /// than on the adapter or the menu scene passed through. Null where no game is
+        /// readable.</summary>
+        private static AdventureMapRevealedRegistry RevealedRegistry()
         {
-            AdventureMapRevealedRegistry registry = SocAccessMod.Instance?.AdventureRevealedRegistry();
-            return registry ?? new AdventureMapRevealedRegistry();
+            return SocAccessMod.Instance?.ForPlayer<AdventureMapRevealedRegistry>();
         }
 
     }

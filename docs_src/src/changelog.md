@@ -12,6 +12,7 @@
 - Fixed closing the Community Maps browser leaving the main menu's cursor on Continue; it now returns to the Community Maps button
 - Fixed the campaigns on the Community Campaigns page disappearing after the game's language is changed
 - Fixed a troop picked up on the adventure map's troop bar staying picked up after the turn ended
+- Fixed hot-seat players being able to review each other's adventure map notifications
 
 ## V1.0.2
 
