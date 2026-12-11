@@ -14,6 +14,7 @@ Layout:
 - `soc-access/speech/` for Prism and output plumbing
 - `soc-access/screens/` for accessible screen models: one `GraphScreen` per game surface, building its nodes every frame from adapters
 - `soc-access/ui/graph/` for the immediate-mode graph engine (copied from Endless Space 2 Access; re-sync against it rather than editing it for a screen), and `soc-access/ui/` for what screens build with: the node factories (`GraphNodes`), the navigator, and the shared node groups (troop rows, artifact slots, menu forms)
+- `soc-access/scopes/` for the context `SocAccessMod` reads from the game once per frame (`GameContext`: the game, the team in control, the battle and the local side) and the stores keyed on it (`PlayerScope`, `BattleScope`, owned through `ContextScopes`); the reading itself is `adapters/GameContextReader.cs`
 - `soc-access/dev/` for the mod-side dev server routes and probes (`ModRoutes`, `GraphDump`, `DevProbe`, `DevFixtures`); development only, never spoken
 - `soc-access/loader/` for the loader plugin and the loader-side dev server. Changing anything here needs a game restart; prefer a mod-side probe over a new loader member
 - `soc-access/tests/` for tests

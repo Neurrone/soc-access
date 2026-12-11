@@ -561,6 +561,30 @@ slots, bookmarks on disk). Exceptions are reported to the owner, like the existi
 | Teleport flag, sweep cancel | `AdventureMapScreen.cs:150,219` | b | adapter fields or keyed on the context |
 | Story-camera dedupe | `StoryCameraFocusPatches.cs:39` | b | the context's game identity |
 
+Done (foundation: context and stores) 2026-12-11. `scopes/GameContext.cs` is the context, read
+at the top of every frame by `SocAccessMod.ReadContext` through `adapters/GameContextReader.cs`
+before any screen ticks, and compared by value (`With` answers the same instance when nothing
+moved; the game-and-team `PlayerKey` stays one object across a battle). One reading of the game:
+the adventure scene's installer, else the battle's, resolves the game's `IGame` from its container
+once per installer and takes `client.Context`'s `IClientAdventureFacade`, so a manual battle,
+which unloads the adventure scene, reads the same facade as the map (verified in-game: the same
+object before, during and after a manual battle). Team: `Teams.LocalTeamInControlId`. Battle: the
+battle scene's installer; local side: the battle facade's `Teams.LocalTeamIdInControl`, -1 for a
+battle with no local side (spectated). No game readable (main menu, loading, the frames between
+scenes) is `GameContext.None`'s null game and is never taken as a change of game. Moved onto it:
+the revealed registry's game check (`SocAccessMod.AdventureRevealedRegistry` now reads the
+context; `AdventureMapAdapter.AdventureGame` is deleted). Left for the moves: the story-camera
+weak reference (its own row) and the bookmark identity, which is the persistent, on-disk name of
+the game the context names, not a second reading of which game is running. Stores:
+`PlayerScope<T>` (one `T` per game and team, created on first ask, every entry dropped and
+disposed when the context names another game, nothing dropped for no game, the game held weakly)
+and `BattleScope<T>` (one per battle, dropped when the battle ends or another begins), owned
+through `ContextScopes` (one store per entry type, told every new context, `Reset` in
+`SocAccessMod.Stop`), reached by `SocAccessMod.ForPlayer<T>()` / `ForBattle<T>()`. Tests:
+`GameContextTests`, `PlayerScopeTests`, `BattleScopeTests`. The context read costs 0.0001 ms
+(2,000 reads timed on the map; the scene key the two sources compare is computed once per frame
+for every source).
+
 Effort estimated at three to four days: the context, stores and lint about one; the moves about
 one and a half; in-game runs the rest. Each move is its own commit with its in-game check.
 

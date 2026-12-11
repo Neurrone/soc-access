@@ -32,7 +32,7 @@ namespace SongsOfConquestAccess
         private static StoryCameraFocusKey LastEmittedFocus;
 
         // The adventure game the key above was set in, held weakly as the scanner state holds it:
-        // the client's adventure facade IS the running game (AdventureMapAdapter.AdventureGame),
+        // the client's adventure facade IS the running game (GameContext.Game),
         // bound AsSingle per game session. Quitting, loading a save or leaving a mission mid-series
         // never runs the completion postfix, and a replay's first story camera focus computes the
         // same key as the one the abandoned run announced, so it was swallowed.

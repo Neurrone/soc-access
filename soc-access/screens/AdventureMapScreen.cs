@@ -193,7 +193,7 @@ namespace SongsOfConquestAccess.Screens
             // The adapter is built as soon as the scene's installer exists, which is while the
             // loading screen is still up; its events are attached in OnPush, once the map is up.
             AdventureViewInstaller installer = (AdventureViewInstaller)menu;
-            return new AdventureMapAdapter(installer, GetAdventureMapRevealedRegistry(installer));
+            return new AdventureMapAdapter(installer, GetAdventureMapRevealedRegistry());
         }
 
         /// <summary>The cursor is built over one adventure: a new one gets a new grid, and the audio
@@ -1593,13 +1593,12 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The revealed registry this adventure records its discoveries in. A NEW ADAPTER
         /// IS NOT A NEW GAME: a manual battle unloads the adventure scene and loads it again
-        /// afterwards, and the registry must survive that, so the mod keys it on the object the
-        /// running adventure is rather than on the adapter or the menu scene passed through
-        /// (<see cref="AdventureMapAdapter.AdventureGame"/>).</summary>
-        private static AdventureMapRevealedRegistry GetAdventureMapRevealedRegistry(AdventureViewInstaller installer)
+        /// afterwards, and the registry must survive that, so the mod keys it on the running game
+        /// (<see cref="Scopes.GameContext.Game"/>) rather than on the adapter or the menu scene passed
+        /// through.</summary>
+        private static AdventureMapRevealedRegistry GetAdventureMapRevealedRegistry()
         {
-            AdventureMapRevealedRegistry registry = SocAccessMod.Instance
-                ?.AdventureRevealedRegistry(AdventureMapAdapter.AdventureGame(installer));
+            AdventureMapRevealedRegistry registry = SocAccessMod.Instance?.AdventureRevealedRegistry();
             return registry ?? new AdventureMapRevealedRegistry();
         }
 

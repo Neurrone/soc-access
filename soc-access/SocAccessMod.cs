@@ -12,6 +12,7 @@ using SongsOfConquestAccess.Events;
 using SongsOfConquestAccess.Input;
 using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Scanner;
+using SongsOfConquestAccess.Scopes;
 using SongsOfConquestAccess.Screens;
 using SongsOfConquestAccess.Speech;
 using SongsOfConquestAccess.UI;
@@ -63,6 +64,11 @@ namespace SongsOfConquestAccess
         // Mod-owned state that outlives every menu: whether the game was at the main menu on the
         // previous frame, so the adventure's buffers are cleared once on arrival there.
         private readonly Adapters.MainMenuArrival _mainMenuArrival = new Adapters.MainMenuArrival();
+        // Whose game the mod is describing, read from the game at the top of every frame
+        // (adapter-lifetime-plan.md, Phase 7), and the stores keyed on it.
+        private Adapters.GameContextReader _contextReader;
+        private GameContext _context = GameContext.None;
+        private ContextScopes _scopes;
 
         public void Start()
         {
@@ -78,6 +84,8 @@ namespace SongsOfConquestAccess
             _reviewBufferManager = new ReviewBufferManager();
             _reviewBufferController = new ReviewBufferController(_reviewBufferManager);
             _adventureMapScannerState = new AdventureMapScannerState();
+            _contextReader = new Adapters.GameContextReader();
+            _scopes = new ContextScopes();
             _speechEventAnnouncer = new SpeechEventAnnouncer();
             _speechEventAnnouncer.Attach();
             _bufferEventRecorder = new BufferEventRecorder(_reviewBufferManager);
@@ -189,6 +197,10 @@ namespace SongsOfConquestAccess
             _reviewBufferController = null;
             _reviewBufferManager = null;
             _adventureMapScannerState = null;
+            Step("context scopes", () => _scopes?.Reset());
+            _scopes = null;
+            _contextReader = null;
+            _context = GameContext.None;
             Step("speech pipeline", SpeechPipeline.Shutdown);
             Step("speech service", () => _speechService?.Dispose());
             _speechService = null;
@@ -326,6 +338,9 @@ namespace SongsOfConquestAccess
             ModKeybindConflicts.Tick();
             Adapters.ModOptionsEntries.Tick();
             ClearAdventureStateOnMainMenuArrival();
+            // Whose game it is, before any screen reads it: every slot that keys on the player, and
+            // every store, is compared against this frame's context.
+            ReadContext();
             // Who the player is on, then the keys: every screen resolves its own menu from the game
             // inside the tick, so a page the game has just put up is focused before any key reaches
             // it.
@@ -334,27 +349,70 @@ namespace SongsOfConquestAccess
         }
 
         /// <summary>
-        /// The revealed registry for the adventure game the map is being built over, emptied - along
-        /// with that game's notifications - when it is a DIFFERENT game from the one the state
-        /// describes. <paramref name="adventureGame"/> is the object the running adventure IS
-        /// (<see cref="Adapters.AdventureMapAdapter.AdventureGame"/>), so a battle, which unloads
-        /// and reloads the adventure scene, keeps the registry, while a new game, a loaded save, a
-        /// restart and the next campaign mission each start an empty one. Answers null only where
-        /// the mod is being torn down.
+        /// The revealed registry for the running game (<see cref="GameContext.Game"/>), emptied -
+        /// along with that game's notifications - when the context names a DIFFERENT game from the one
+        /// the state describes. A battle, which unloads and reloads the adventure scene, keeps the
+        /// game and so the registry, while a new game, a loaded save, a restart and the next campaign
+        /// mission each start an empty one. Answers null only where the mod is being torn down.
         /// </summary>
-        public AdventureMapRevealedRegistry AdventureRevealedRegistry(object adventureGame)
+        public AdventureMapRevealedRegistry AdventureRevealedRegistry()
         {
             if (_adventureMapScannerState == null)
             {
                 return null;
             }
 
-            if (_adventureMapScannerState.Rebind(adventureGame))
+            if (_adventureMapScannerState.Rebind(_context.Game))
             {
                 _reviewBufferManager?.Clear(ReviewBufferKind.AdventureMapNotifications);
             }
 
             return _adventureMapScannerState.RevealedRegistry;
+        }
+
+        /// <summary>Whose game the mod is describing this frame: read from the game once, at the top of
+        /// the frame, and compared by value (<see cref="GameContext"/>). <see cref="GameContext.None"/>
+        /// before the first frame and after <see cref="Stop"/>.</summary>
+        public GameContext Context
+        {
+            get { return _context; }
+        }
+
+        /// <summary>The stores keyed on the context: one entry per game and team, one per battle.</summary>
+        public ContextScopes Scopes
+        {
+            get { return _scopes; }
+        }
+
+        /// <summary>The current player's entry of type <typeparamref name="T"/>, or null when no game is
+        /// readable (<see cref="PlayerScope{T}"/>).</summary>
+        public T ForPlayer<T>() where T : class, new()
+        {
+            return _scopes != null ? _scopes.Player<T>().For(_context) : null;
+        }
+
+        /// <summary>The current battle's entry of type <typeparamref name="T"/>, or null outside a
+        /// battle (<see cref="BattleScope{T}"/>).</summary>
+        public T ForBattle<T>() where T : class, new()
+        {
+            return _scopes != null ? _scopes.Battle<T>().For(_context) : null;
+        }
+
+        private void ReadContext()
+        {
+            if (_contextReader == null)
+            {
+                return;
+            }
+
+            GameContext next = _contextReader.Read(_context);
+            if (ReferenceEquals(next, _context))
+            {
+                return;
+            }
+
+            _context = next;
+            _scopes?.Observe(next);
         }
 
         /// <summary>The adventure map's notification review buffer and the scanner's state describe
