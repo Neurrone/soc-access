@@ -109,17 +109,9 @@ spoken tree diffed before and after (`GET /gui/graph?buffers=1`).
 
 | Today | Replaced by |
 |---|---|
-| `PreBattleMenuAdapter.GetMap()` invalidating key, terrain, warning flag (`6a7d95ae`) | token = `MapFormat` |
 | `TroopPlacementHexGrid._snapshotState` + `RebuildAfterStateChanged` (`a228128a`), carry release in `WatchInstruction` (`8cc474d7`) | token = `MapFormat` + placement state name; the grid is keyed on adapter identity already |
-| `Kingdom*OverviewAdapter.SyncOpening()` (`7a8174ba`) | token = the menu's `_async` |
-| `PostBattleResultAdapter` result + language in the list keys (`155c16e2`) | token = `IBattleResult`. KEEP `ShownCommanderId` (how "no commander" is read is not a lifetime question) |
-| `HostileJoinMenuAdapter._seenStage` reset in `IsPresent` (`353491c7`) | presence |
-| `OptionsMenuAdapter` capture stage reset in `IsPresent` (`f0d26986`) | presence |
-| `SpellbookAdapter` header miss keyed on instance + language (`eb07d0d8`) | presence + language |
 | `CommunityMapsHomeAdapter` row-label miss re-probe (`8541041b`) | KEEP (presence is off for it) |
-| Per-site language guards in 18 files (`4b51e1c1`) | language in the key |
-| `TutorialS*Screen._lastTutorial` (`af171931`) + its two roster entries | token = current tutorial entry |
-| `SettlementScreen` / `DefenceMenuScreen` / `CombatScreen` kept-state fixes | `SubjectChanged` drops kept state |
+| Per-site language guards left from `4b51e1c1`: `AdventureMapAdapter._mapInstructionKindsLanguage`, `CombatAdapter._combatInstructionKindsLanguage`, `AdventureMapScreen`'s tile and tooltip memos | language in the key, once the map and combat screens track it (neither does); the map's two memos are screen fields and would first have to move to the adapter |
 
 KEEP the language guard inside `SlotSnapshot` and `ContainerMemo` (`c6576280`): `ModDialog` and
 other non-`LiveScreen` users read through them, and it costs one reference comparison.
@@ -492,6 +484,25 @@ lobby, campaign and community-maps adapters.
   temporary breaks, both reported: `ClearAttackPreviewCaptures` called from
   `TutorialSimpleAdapter.CurrentTutorialOf` (transitive, `[HookWritable]`) and a static added to a
   `patches/` class read from `TutorialSlideshowScreen.SubjectToken`.
+  Done (deletions) 2026-12-11: the codex's article-list language key (`_articleLanguage`,
+  `4b51e1c1`) is deleted; `CodexScreen`'s slot has built one adapter per language since Phase 2.
+  No other per-site guard is left on a screen whose slot tracks language: the map's and combat's
+  (`AdventureMapAdapter`, `CombatAdapter.Inspect`, `AdventureMapScreen`) stay, because neither
+  screen tracks language, and so do `SlotSnapshot`, `ContainerMemo` and `TroopHudRows`' shared
+  caption (not a screen's adapter). The table above is down to the rows that have not landed:
+  the placement grid's snapshot and carry release (the placement state is not in the
+  pre-battle token, batch 1), the community-maps home re-probe (a KEEP), and the language guards
+  just named. Removed as landed, each checked against the code: the pre-battle `GetMap()`
+  invalidation, the overviews' `SyncOpening`, the post-battle result and language keys, the
+  hostile join and options `IsPresent` resets, the spellbook's header key, the tutorials'
+  `_lastTutorial`, the settlement, defence and combat kept-state fixes. Verified from the main
+  menu: the codex's tree on an open Wielders article identical to the old build's (both read
+  after the article finished drawing); German and back with the cursor moved, on the Wielders
+  and Tutorials tabs (new adapter each switch, cursor kept, the Tutorials tab's section labels
+  in German: "Hüter", "Schlacht", "Städte und Siedlungen"; the article titles stay English
+  because the game does not redraw them, as `/gui/unity` shows); hot reload with it open, tree
+  identical but for the cursor back on the tab row (Phase 2's finding); no exception logged.
+  Build 0.36-0.39 ms.
 
 **Phase 7 — state outside adapters: one context, one rule** (added 2026-12-10, owner-approved,
 from a read-only survey of every piece of state the mod keeps outside adapters). The goal is a

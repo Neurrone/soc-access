@@ -197,7 +197,6 @@ namespace SongsOfConquestAccess.Adapters
                 }
             }
 
-            ILanguageDefinition language = _localization != null ? _localization.CurrentLanguage : null;
             // Which tab the window is showing, off its own current provider. The rest of this key
             // cannot tell two tabs apart where each draws ONE section with as many buttons: the pool
             // hands its entries back in reverse on a respawn, so the first and the last section are
@@ -210,7 +209,6 @@ namespace SongsOfConquestAccess.Adapters
                 && drawnButtons == _articleButtonCount
                 && ReferenceEquals(first, _firstArticleSection)
                 && ReferenceEquals(last, _lastArticleSection)
-                && ReferenceEquals(language, _articleLanguage)
                 && ReferenceEquals(provider, _articleProvider))
             {
                 return _articleGroups;
@@ -220,7 +218,6 @@ namespace SongsOfConquestAccess.Adapters
             _articleButtonCount = drawnButtons;
             _firstArticleSection = first;
             _lastArticleSection = last;
-            _articleLanguage = language;
             _articleProvider = provider;
             _articleGroups = ReadArticleGroups(sections);
             return _articleGroups;
@@ -282,7 +279,6 @@ namespace SongsOfConquestAccess.Adapters
         private int _articleButtonCount = -1;
         private object _firstArticleSection;
         private object _lastArticleSection;
-        private ILanguageDefinition _articleLanguage;
         private object _articleProvider;
 
         public bool FocusArticle(ArticleItem item)
