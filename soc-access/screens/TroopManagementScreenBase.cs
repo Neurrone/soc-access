@@ -67,14 +67,15 @@ namespace SongsOfConquestAccess.Screens
         // so a host going back to its landing page empties the slot on the next tick. The three host
         // adapters are one per sub-page opening, per building and per language
         // (adapter-lifetime-plan.md, Phase 3): each scene holds one of those menus for every
-        // dwelling, settlement and defence. The keys go on these sources and not on the screen's
-        // slot, whose Adapt is a cast.
+        // dwelling, settlement and defence, and one per player (a hand-over is a new subject, Phase 7).
+        // The keys go on these sources and not on the screen's slot, whose Adapt is a cast.
         private readonly AdaptedSource<DwellingInteractionMenu, ITroopManagementHostAdapter> _dwelling =
             new AdaptedSource<DwellingInteractionMenu, ITroopManagementHostAdapter>(
                 LazyMenus.FromScene<DwellingInteractionMenu>(LoadedScenes.AdventureScene),
                 menu => new DwellingTroopManagementHostAdapter(new DwellingInteractionMenuAdapter(menu)),
                 trackPresence: true,
                 trackLanguage: true,
+                trackPlayer: true,
                 subject: menu => DwellingInteractionMenuAdapter.EntityOf(menu));
 
         private readonly AdaptedSource<TownInteractionMenu, ITroopManagementHostAdapter> _settlement =
@@ -83,6 +84,7 @@ namespace SongsOfConquestAccess.Screens
                 menu => new SettlementTroopManagementHostAdapter(new TownInteractionMenuAdapter(menu)),
                 trackPresence: true,
                 trackLanguage: true,
+                trackPlayer: true,
                 subject: menu => TownInteractionMenuAdapter.EntityOf(menu));
 
         private readonly AdaptedSource<DefenceMenu, ITroopManagementHostAdapter> _defence =
@@ -91,6 +93,7 @@ namespace SongsOfConquestAccess.Screens
                 menu => new DefenceTroopManagementHostAdapter(new DefenceMenuAdapter(menu)),
                 trackPresence: true,
                 trackLanguage: true,
+                trackPlayer: true,
                 subject: menu => DefenceMenuAdapter.EntityOf(menu));
 
         /// <summary>The host adapter itself is what the slot holds here: the three hosts are three

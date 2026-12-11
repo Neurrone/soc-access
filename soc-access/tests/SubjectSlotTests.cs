@@ -74,6 +74,18 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void AnotherContextRebuildsAsASubjectChangeAndAnEqualOneKeeps()
+        {
+            SubjectSlot<Fake> slot = Slot();
+            object game = new object();
+            slot.Sync(_menu, null, new Scopes.PlayerKey(game, 0), _english, Build);
+            Assert.AreEqual(SlotChange.None, slot.Sync(_menu, null, new Scopes.PlayerKey(game, 0), _english, Build));
+            Assert.AreEqual(SlotChange.SubjectChanged, slot.Sync(_menu, null, new Scopes.PlayerKey(game, 1), _english, Build));
+            Assert.AreEqual(2, _built.Count);
+            Assert.AreEqual(1, _built[0].Disposals);
+        }
+
+        [TestMethod]
         public void AnotherLanguageRebuildsAsALanguageChange()
         {
             SubjectSlot<Fake> slot = Slot();

@@ -90,6 +90,12 @@ namespace SongsOfConquestAccess.Screens
         private readonly ScreenSource<SpellBook> _battle =
             ScreenSource<SpellBook>.FromOwner(BattleSources.Hud, BattleSources.Spellbook);
 
+        /// <summary>The player's own things: a hand-over is a new subject (LiveScreen.TracksPlayer).</summary>
+        protected override bool TracksPlayer
+        {
+            get { return true; }
+        }
+
         protected override object ResolveMenu()
         {
             SpellBook book = _adventure.Current;

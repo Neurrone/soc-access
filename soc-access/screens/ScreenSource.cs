@@ -479,6 +479,7 @@ namespace SongsOfConquestAccess.Screens
         private readonly ScreenSource<TMenu> _source;
         private readonly Func<object, TAdapter> _build;
         private readonly Func<TMenu, object> _subject;
+        private readonly bool _trackPlayer;
         // The same slot type LiveScreen holds its adapter in, so the two cannot drift apart
         // (adapter-lifetime-plan.md). A replaced adapter is disposed here; where a screen's own slot
         // holds the same object (its Adapt is a cast), that screen disposes it as well, and every
@@ -488,11 +489,14 @@ namespace SongsOfConquestAccess.Screens
         /// <param name="trackPresence">Build a new adapter each time the menu, still the same
         /// object, closes and opens again (the adapter must be an <c>IPresent</c>).</param>
         /// <param name="trackLanguage">Build a new adapter when the game's language changes.</param>
+        /// <param name="trackPlayer">Build a new adapter, as a new subject, when the game or the team
+        /// in control changes (<c>LiveScreen.TracksPlayer</c>).</param>
         /// <param name="subject">What the menu is showing, read from the game every frame and compared
         /// with <c>Equals</c>: a different answer builds a new adapter (<c>LiveScreen.SubjectToken</c>).</param>
-        public AdaptedSource(ScreenSource<TMenu> source, Func<TMenu, TAdapter> adapt, bool trackPresence = false, bool trackLanguage = false, Func<TMenu, object> subject = null)
+        public AdaptedSource(ScreenSource<TMenu> source, Func<TMenu, TAdapter> adapt, bool trackPresence = false, bool trackLanguage = false, bool trackPlayer = false, Func<TMenu, object> subject = null)
         {
             _source = source;
+            _trackPlayer = trackPlayer;
             _build = menu => adapt((TMenu)menu);
             _subject = subject;
             _slot = new SubjectSlot<TAdapter>(
@@ -508,7 +512,8 @@ namespace SongsOfConquestAccess.Screens
             {
                 TMenu menu = _source.Current;
                 object subject = menu != null && _subject != null ? _subject(menu) : null;
-                _slot.Sync(menu, subject, _slot.TracksLanguage ? GameLanguage.Current : null, _build);
+                object player = _trackPlayer ? SocAccessMod.Instance?.Context.Player : null;
+                _slot.Sync(menu, subject, player, _slot.TracksLanguage ? GameLanguage.Current : null, _build);
                 return _slot.Adapter;
             }
         }

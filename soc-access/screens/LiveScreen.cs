@@ -60,6 +60,17 @@ namespace SongsOfConquestAccess.Screens
             return null;
         }
 
+        /// <summary>Rebuild the adapter, as a new subject, when the team in control or the game changes
+        /// (<c>GameContext.Player</c>, adapter-lifetime-plan.md Phase 7). On for a screen over the
+        /// player's own things - their kingdom, towns, wielders, armies and what they can do with an
+        /// entity - which a hot-seat hand-over makes another player's; off for the map and the battle,
+        /// whose per-player state lives in <c>PlayerScope</c> and <c>BattleScope</c> instead, and for
+        /// what describes the person, a battle, a story or a game that ended. Asked every frame.</summary>
+        protected virtual bool TracksPlayer
+        {
+            get { return false; }
+        }
+
         /// <summary>Drop the navigator's kept state (the cursor, every remembered position) when the
         /// slot builds an adapter for a new subject. False only for a screen whose menu object is
         /// replaced while what it describes goes on: the adventure map, whose installer a manual
@@ -97,7 +108,7 @@ namespace SongsOfConquestAccess.Screens
         }
 
         /// <summary>Point the slot at what the source finds now. A vanished menu clears the slot, a
-        /// new instance, subject, opening or language replaces the adapter, the same key costs a
+        /// new instance, subject, player, opening or language replaces the adapter, the same key costs a
         /// comparison.</summary>
         protected void SyncLive()
         {
@@ -114,7 +125,8 @@ namespace SongsOfConquestAccess.Screens
             // The language is passed whether or not the slot keys on it: a source that answers with an
             // adapter it rebuilt for the language hands this slot a new object, and the language moving
             // on that same call is what says it is not a new subject.
-            if (_slot.Sync(menu, subject, GameLanguage.Current, Adapt) == SlotChange.SubjectChanged)
+            object player = TracksPlayer ? SocAccessMod.Instance?.Context.Player : null;
+            if (_slot.Sync(menu, subject, player, GameLanguage.Current, Adapt) == SlotChange.SubjectChanged)
             {
                 StartOver();
             }

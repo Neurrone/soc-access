@@ -52,6 +52,12 @@ namespace SongsOfConquestAccess.Screens
                 LazyMenus.FromScene<IMapEntityMiniMenu>(LoadedScenes.AdventureScene),
                 menu => menu as MapEntityMiniMenu);
 
+        /// <summary>The player's own things: a hand-over is a new subject (LiveScreen.TracksPlayer).</summary>
+        protected override bool TracksPlayer
+        {
+            get { return true; }
+        }
+
         protected override object ResolveMenu()
         {
             return _source.Current;

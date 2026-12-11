@@ -72,6 +72,12 @@ namespace SongsOfConquestAccess.Screens
         // rebuilds so the reconciler seats the cursor back on it.
         private readonly object _closeKey = new object();
 
+        /// <summary>The player's own things: a hand-over is a new subject (LiveScreen.TracksPlayer).</summary>
+        protected override bool TracksPlayer
+        {
+            get { return true; }
+        }
+
         /// <summary>The kingdom HUD holds this menu in a field of its own
         /// (<see cref="HudSources"/>).</summary>
         protected override object ResolveMenu()

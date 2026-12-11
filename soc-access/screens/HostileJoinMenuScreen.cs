@@ -54,6 +54,12 @@ namespace SongsOfConquestAccess.Screens
         private readonly ScreenSource<IHostileJoinMenu> _source =
             LazyMenus.FromScene<IHostileJoinMenu>(LoadedScenes.AdventureScene);
 
+        /// <summary>The player's own things: a hand-over is a new subject (LiveScreen.TracksPlayer).</summary>
+        protected override bool TracksPlayer
+        {
+            get { return true; }
+        }
+
         protected override object ResolveMenu()
         {
             return _source.Current;

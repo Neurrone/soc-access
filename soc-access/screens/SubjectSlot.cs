@@ -11,8 +11,8 @@ namespace SongsOfConquestAccess.Screens
         /// <summary>The same adapter as last frame.</summary>
         None,
 
-        /// <summary>A different menu, a different subject, or a menu that closed and opened again:
-        /// what the screen describes is a new thing.</summary>
+        /// <summary>A different menu, a different subject, a different context, or a menu that closed
+        /// and opened again: what the screen describes is a new thing.</summary>
         SubjectChanged,
 
         /// <summary>The same subject, read again in another language: the slot's own language key
@@ -31,6 +31,10 @@ namespace SongsOfConquestAccess.Screens
     /// <item>the menu object the source found, compared by reference;</item>
     /// <item>the subject the menu is showing, compared with <see cref="object.Equals(object, object)"/>:
     /// the game reuses one menu object for many subjects (one pre-battle page for every battle);</item>
+    /// <item>the part of the game context the adapter describes, compared with <c>Equals</c>, when
+    /// the holder passes one: the game and the team in control (<c>GameContext.Player</c>) for a
+    /// screen over the player's own things, so a hot-seat hand-over rebuilds it as a new subject
+    /// (adapter-lifetime-plan.md, Phase 7);</item>
     /// <item>one continuous presence, when the slot is built with it: an adapter that has been
     /// present and is then seen not present is SPENT. It is kept, because the screen asks
     /// <c>IsPresent</c> through it while the menu is closed, and on the first frame it answers
@@ -53,6 +57,7 @@ namespace SongsOfConquestAccess.Screens
         private bool _hasKey;
         private object _menu;
         private object _subject;
+        private object _context;
         private object _language;
         // The language the caller passed last time, tracked or not: what tells a menu object replaced
         // because the language changed from one replaced because the subject did.
@@ -91,6 +96,14 @@ namespace SongsOfConquestAccess.Screens
         /// </summary>
         public SlotChange Sync(object menu, object subject, object language, Func<object, TAdapter> build)
         {
+            return Sync(menu, subject, null, language, build);
+        }
+
+        /// <summary>As <see cref="Sync(object, object, object, Func{object, TAdapter})"/>, with the part
+        /// of the game context the adapter describes: a different <paramref name="context"/> is a new
+        /// subject. Null for a holder that does not key on the context.</summary>
+        public SlotChange Sync(object menu, object subject, object context, object language, Func<object, TAdapter> build)
+        {
             bool languageMoved = _hasKey && !ReferenceEquals(language, _seenLanguage);
             _seenLanguage = language;
             if (!_trackLanguage)
@@ -99,7 +112,7 @@ namespace SongsOfConquestAccess.Screens
             }
 
             SlotChange change = SlotChange.None;
-            if (!_hasKey || !Equals(subject, _subject))
+            if (!_hasKey || !Equals(subject, _subject) || !Equals(context, _context))
             {
                 change = SlotChange.SubjectChanged;
             }
@@ -131,6 +144,7 @@ namespace SongsOfConquestAccess.Screens
             _hasKey = true;
             _menu = menu;
             _subject = subject;
+            _context = context;
             _language = language;
             _adapter = null;
             _wasPresent = false;
@@ -157,6 +171,7 @@ namespace SongsOfConquestAccess.Screens
             _hasKey = false;
             _menu = null;
             _subject = null;
+            _context = null;
             _language = null;
             _seenLanguage = null;
             _adapter = null;

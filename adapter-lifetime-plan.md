@@ -585,6 +585,32 @@ through `ContextScopes` (one store per entry type, told every new context, `Rese
 (2,000 reads timed on the map; the scene key the two sources compare is computed once per frame
 for every source).
 
+Done (foundation: the slot) 2026-12-11. `SubjectSlot.Sync` takes the part of the context the
+adapter describes as a key of its own, compared with `Equals`; a change is `SubjectChanged`, so
+`LiveScreen.StartOver` says the name while focused and drops the navigator's kept state, as for
+any new subject (Phase 4). `LiveScreen.TracksPlayer` (off by default, asked every frame) and
+`AdaptedSource`'s `trackPlayer` pass `GameContext.Player`, the game and the team in control.
+The rule: a screen keys on the player when its adapter describes the team in control's own
+things - its kingdom, towns, wielders, armies, and what it can do with an entity - which a
+hot-seat hand-over makes another player's. On: the player menu and its gift-town and
+send-resource popups, the two kingdom overviews, settlement, defence, the draft and upgrade pages
+(on their three host sources, the screens' `Adapt` being a cast), rally point, build, research,
+marketplace, artifact market, trading, hire, wielder sheet, spellbook, level-up, claim, mini menu,
+move-troop popup, world choice and confirm, hostile join. Off: the map (its adapter is rebuilt by
+a manual battle for the same game, and its per-player state - cursor, scanner, beacons,
+discovery, revealed list - moves into `PlayerScope`, where a hand-over switches it and handing
+back returns it; a rebuild would lose it), combat (its battle is its menu object already, and the
+local side changes with every acting troop in a two-human battle), the pre-battle page (both sides
+place on one page in hot-seat; batch 1's placement-state watch handles the switch), the
+post-battle and post-adventure pages (one battle or one ended game), story text, dialogue, random
+event, message dialogs and tutorials (the story's, not the player's), the project menus, menu
+scenes and lobby (the person's, no game). The main menu's kept focus across the community-maps
+browser is untouched (no game, so no player key). In single-player the team in control never
+moves, so nothing is rebuilt that was not before: the wielder sheet's and the map's trees are
+identical to the old build's (old and new DLL swapped by hot reload over the same state, no
+exception logged). Test: `SubjectSlotTests.AnotherContextRebuildsAsASubjectChangeAndAnEqualOneKeeps`.
+NOT verified: a hand-over (hot-seat is not reachable from the dev server; `multiplayer-plan.md` A3).
+
 Effort estimated at three to four days: the context, stores and lint about one; the moves about
 one and a half; in-game runs the rest. Each move is its own commit with its in-game check.
 

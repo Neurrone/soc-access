@@ -38,6 +38,12 @@ namespace SongsOfConquestAccess.Screens
         /// sliders established.</summary>
         private const int CoarseSteps = 10;
 
+        /// <summary>The player's own things: a hand-over is a new subject (LiveScreen.TracksPlayer).</summary>
+        protected override bool TracksPlayer
+        {
+            get { return true; }
+        }
+
         /// <summary>Whichever bar's ghost is deciding, read off the game's input manager every frame
         /// (<see cref="MoveTroopPopupAdapter.FindDeciding"/>): every troop bar has a ghost of its own
         /// and the drop opens the popup on the ghost of the bar it landed on, so watching the

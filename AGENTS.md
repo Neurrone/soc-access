@@ -142,8 +142,9 @@ of this section, and an exception to any of them is reported to the owner before
 A screen object lives for the whole mod load. An adapter lives as long as the SUBJECT it
 describes: the slot that holds it (`SubjectSlot`, owned by `LiveScreen`) is keyed on the menu
 object, and, where the screen opts in, on the subject the menu is showing (`SubjectToken`), one
-continuous presence (`TracksPresence`) and the language (`TracksLanguage`), all read from the
-game every frame; it builds a new adapter when any of them moves and disposes the one it
+continuous presence (`TracksPresence`), the language (`TracksLanguage`) and the game and team in
+control (`TracksPlayer`, for a screen over the player's own things, so a hot-seat hand-over is a
+new subject), all read from the game every frame; it builds a new adapter when any of them moves and disposes the one it
 replaces. The game reuses its menu objects - one pre-battle page for every battle, one
 settlement menu for every town, one options window for the process - so "one adapter per menu
 object" was never "one adapter per subject": a screen over a reused object opts in to what its
