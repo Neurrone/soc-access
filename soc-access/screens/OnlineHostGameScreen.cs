@@ -47,6 +47,19 @@ namespace SongsOfConquestAccess.Screens
             return new OnlineHostGameAdapter((GameListMenu)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 5): the popup
+        /// is drawn by the game list menu, which stays the same object while it opens and closes. No
+        /// subject token: it always asks for the same thing, a name for a new game.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "host-game"; }

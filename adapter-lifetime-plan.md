@@ -456,6 +456,17 @@ lobby, campaign and community-maps adapters.
   and reopened (new adapter, cursor back on its button); no exception logged. `Adapt` under
   0.01 ms mean (first under 0.14 ms); builds: main menu 0.06-0.09 ms, changelog 0.62-0.86 (155
   lines), popup 0.02.
+  Done (online and statistics) 2026-12-11: the game list, its host popup and player
+  statistics, presence and language ON, no tokens: the list and statistics pages are scenes of
+  their own, loaded per visit; the host popup is drawn by the list's menu object, which stays
+  the same, and asks for the same thing every time. Nothing to delete. Verified: trees identical
+  to the old build's (the host popup's default game name is random); German and back with the
+  cursor moved on each; hot reload over each; the host popup and statistics closed and reopened
+  (new adapter each, cursor back on Host Game); no exception logged. `Adapt` under 0.003 ms mean
+  (first under 0.48 ms); builds: game list 0.05-0.07 ms, host popup 0.05-0.16, statistics
+  0.22-0.67. Not verified: joining or hosting a game (the lobby's online side, the join-by-code
+  dialog), which needs a second player.
+
 **Phase 6 — the lint**, then remove this file's "What gets deleted" rows as they land.
 
 **Phase 7 — state outside adapters: one context, one rule** (added 2026-12-10, owner-approved,

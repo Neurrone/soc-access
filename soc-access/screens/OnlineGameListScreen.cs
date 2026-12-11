@@ -67,6 +67,19 @@ namespace SongsOfConquestAccess.Screens
             return new OnlineGameListAdapter((GameListMenu)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 5): the page
+        /// is a scene of its own, loaded for each visit. No subject token: the games are read from the
+        /// game every frame.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "online-game-list"; }
