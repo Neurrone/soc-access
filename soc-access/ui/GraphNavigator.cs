@@ -316,6 +316,14 @@ namespace SongsOfConquestAccess.UI
             return screen != null && _states.ContainsKey(screen);
         }
 
+        /// <summary>Where the cursor kept for this screen stands, whether or not the navigator is on
+        /// it; null when nothing is kept.</summary>
+        public ControlId KeptFocus(GraphScreen screen)
+        {
+            GraphState state;
+            return screen != null && _states.TryGetValue(screen, out state) ? state.CurKey : null;
+        }
+
         /// <summary>Forget a closed screen's cursor, so re-opening it starts at the top - and with it
         /// any landing that screen was still waiting to make.</summary>
         public void ScreenClosed(GraphScreen screen)

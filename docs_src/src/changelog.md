@@ -9,6 +9,7 @@
 - Fixed a map hint or scripted message that replaces another one leaving the cursor on the old message's button; it now starts on the new message's text
 - Fixed Tab into a map entity's actions landing on the action last used on another entity
 - Fixed a town or settlement opening on the Draft or Upgrade button after the previous one was closed from one of its troop pages; it now opens at the top
+- Fixed closing the Community Maps browser leaving the main menu's cursor on Continue; it now returns to the Community Maps button
 
 ## V1.0.2
 

@@ -463,6 +463,17 @@ lobby, campaign and community-maps adapters.
   subject token are per-screen opt-ins on `LiveScreen`, a new subject drops the navigator's kept
   state (the adventure map opts out), a new language keeps the cursor; the sentences on screen
   fields, `Dispose` and hook-dropped caches kept.
+  Fixed 2026-12-11: closing the community-maps browser left the main menu's cursor on Continue.
+  Not presence: the browser is a scene of its own (`MainMenuSceneLoader.LoadLegacyScene`), so the
+  main menu is unloaded and a new menu object is loaded when it closes, and the old menu's cursor
+  was dropped twice, by the pop (`KeepStateOnPop` false) and by Phase 4's `SubjectChanged`. v1.0.2
+  and the build before Phase 4 did the same. `MainMenuScreen` now keeps its cursor across the pop and
+  the new menu only when the cursor kept for it stands on Community Maps (read through the new
+  `GraphNavigator.KeptFocus`); a lobby, the campaign page or a game still brings the next menu back
+  at the top, as before. Verified: browser closed onto Community Maps (also in German), the mod.io
+  failure dialog's Cancel, Options, changelog and version popup back on their buttons, campaigns and
+  lobby back on Continue, language switch keeps the cursor, hot reload trees identical but the cursor
+  (a reload over the browser lands on Continue, nothing kept); no exception logged; build 0.08 ms.
 
 **Phase 6 — the lint**, then remove this file's "What gets deleted" rows as they land.
   Done (lint) 2026-12-11: `tests/Lint/SubjectTokenLintTests.cs`, armed, `subject-tokens.allow`

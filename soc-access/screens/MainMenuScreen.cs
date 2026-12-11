@@ -31,6 +31,9 @@ namespace SongsOfConquestAccess.Screens
         private const string OptionsStop = "options";
         private const string FooterStop = "footer";
 
+        // The structural key the Community Maps entry is drawn under ("mainmenu:" + its item id).
+        private const string CommunityMapsKey = "mainmenu:community-maps";
+
         private static readonly string[] TopLevelItemIds =
         {
             "continue",
@@ -73,6 +76,31 @@ namespace SongsOfConquestAccess.Screens
         protected override bool TracksLanguage
         {
             get { return true; }
+        }
+
+        /// <summary>The community-maps browser is a scene of its own: the game unloads the main menu
+        /// for it and loads a new one when it closes (<c>MainMenuSceneLoader.LoadLegacyScene</c>, then
+        /// <c>ModMenu</c> changing to its <c>ReturnScene</c>), so the menu the player comes back to is a
+        /// new object and a new subject, and the cursor would start at the top again. Leaving through
+        /// Community Maps keeps the cursor on that button, across the pop and the new menu, so the
+        /// browser closes back onto it; every other way out (a lobby, a campaign page, a game) still
+        /// starts the next menu at the top. The record is the navigator's own kept cursor, nothing
+        /// the screen stores.</summary>
+        public override bool KeepStateOnPop
+        {
+            get { return LeftThroughCommunityMaps(); }
+        }
+
+        protected override bool ForgetsStateOnNewSubject
+        {
+            get { return !LeftThroughCommunityMaps(); }
+        }
+
+        private bool LeftThroughCommunityMaps()
+        {
+            GraphNavigator navigator = Navigator;
+            ControlId kept = navigator != null ? navigator.KeptFocus(this) : null;
+            return kept != null && Equals(kept.StructuralKey, CommunityMapsKey);
         }
 
         public override string Key
