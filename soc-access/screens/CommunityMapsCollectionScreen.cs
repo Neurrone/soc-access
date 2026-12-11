@@ -55,6 +55,17 @@ namespace SongsOfConquestAccess.Screens
             return new CommunityMapsCollectionAdapter((ModIOBrowser.Implementation.Collection)menu);
         }
 
+        /// <summary>One adapter per browser opening and per language (adapter-lifetime-plan.md, Phase 5):
+        /// the source answers null while the browser is shut. No presence: the adapter keeps the item
+        /// the player selected, whose toggle and buttons it offers, while the page is hidden under the
+        /// Browse tab and the details page. No subject token: the list is read from mod.io every
+        /// frame.</summary>
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+
         public override string Key
         {
             get { return "community-maps-collection"; }

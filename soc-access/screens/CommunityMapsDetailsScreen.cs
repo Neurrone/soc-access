@@ -47,6 +47,20 @@ namespace SongsOfConquestAccess.Screens
             return new CommunityMapsDetailsAdapter((ModIOBrowser.Implementation.Details)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 5): one
+        /// details panel serves every map, and it is closed between two of them, because another map
+        /// is opened only from a list this page covers. No subject token for the same reason.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+
         public override string Key
         {
             get { return "community-maps-details"; }

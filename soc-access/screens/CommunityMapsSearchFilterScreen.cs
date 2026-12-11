@@ -43,6 +43,20 @@ namespace SongsOfConquestAccess.Screens
             return new CommunityMapsSearchFilterAdapter(menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 5). No
+        /// subject token: the panel filters one search, and the tags it shows are read from mod.io every
+        /// frame.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+
         public override string Key
         {
             get { return "community-maps-search-filter"; }

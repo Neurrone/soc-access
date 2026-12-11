@@ -389,6 +389,28 @@ three `KeepStateOnPop` conditionals to constants; delete `CombatScreen`'s `Scree
 
 **Phase 5 — menu scenes and lobby.** Language ON; delete the per-site language guards in the
 lobby, campaign and community-maps adapters.
+  Done (community maps) 2026-12-11: the six community-maps screens, language ON. Their source
+  answers null while the browser is shut, so each browser opening already got new adapters, and
+  that is unchanged. Presence OFF for home and collection (the adapter keeps the selected row or
+  item whose actions it offers while the page is hidden under another), search results (built
+  when the browser opens, long before its panel is drawn, and already re-reads its texts per
+  showing) and the modal (the source answers null between popups; the authentication flow walks
+  panels under one object). Presence ON for details (one panel for every map, closed between two
+  maps, which is also why it has no token) and the search filter. No tokens. Deleted:
+  `SyncLabelLanguage` and `_labelLanguage` on the home, collection, details, search filter and
+  search results adapters (`4b51e1c1`, `8541041b`'s filter title); the home row-label miss
+  re-probe is kept. Verified: trees identical to the old build's on the modal, home, collection,
+  search results, filter and details; German and back with the cursor moved on each of the six
+  (new adapter each switch, cursor kept, mod-authored words follow); two maps' details in turn (the
+  second's tree, arrival on the title); the browser closed and reopened (new adapters, home tree
+  identical); hot reload over home, collection, search results and filter, trees identical, no
+  exception logged. `Adapt`: home 1.27 ms mean (2.36 first; once per browser opening and language),
+  collection 0.67, details 0.36, filter, results and modal under 0.01; builds: filter 0.69-0.95 ms,
+  home 0.55-0.61, results 0.51, others under 0.21. Found, the game's: the browser's text does not
+  come back from another language to the one the game started in, because
+  `LavapotionModIOTranslationManager.ForceChangeLanguage` never sets `Language`, so
+  `TranslationManager.ChangeLanguage` answers "already set"; mod.io's words the adapters read then
+  stay in the other language until the game restarts.
 
 **Phase 6 — the lint**, then remove this file's "What gets deleted" rows as they land.
 

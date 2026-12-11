@@ -41,6 +41,17 @@ namespace SongsOfConquestAccess.Screens
             return new CommunityMapsSearchResultsAdapter((ModIOBrowser.Implementation.SearchResults)menu);
         }
 
+        /// <summary>One adapter per browser opening and per language (adapter-lifetime-plan.md, Phase 5):
+        /// the source answers null while the browser is shut. No presence: the adapter is built when the
+        /// browser opens, long before this panel is drawn, and already reads the panel's texts again
+        /// each time it is drawn, so presence would only add a constructor per showing. No subject
+        /// token: a new search is seen in the snapshot's own key (row count, status, phrase).</summary>
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+
         public override string Key
         {
             get { return "community-maps-search-results"; }

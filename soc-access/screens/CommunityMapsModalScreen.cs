@@ -80,6 +80,16 @@ namespace SongsOfConquestAccess.Screens
             return CommunityMapsModalAdapter.TryCreate();
         }
 
+        /// <summary>One adapter per popup and per language (adapter-lifetime-plan.md, Phase 5): the
+        /// source answers null between two popups, so each already gets its own adapter. No presence
+        /// and no subject token: the authentication flow walks from panel to panel under one object,
+        /// which the adapter follows itself.</summary>
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
+
         public override string Key
         {
             get { return "community-maps-modal"; }

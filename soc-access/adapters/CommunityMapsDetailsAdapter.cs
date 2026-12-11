@@ -4,7 +4,6 @@ using System.Reflection;
 using HarmonyLib;
 using ModIOBrowser;
 using ModIOBrowser.Implementation;
-using SongsOfConquest.Common.Localization;
 using SongsOfConquestAccess.Screens;
 using SongsOfConquestAccess.UI;
 using TMPro;
@@ -48,11 +47,9 @@ namespace SongsOfConquestAccess.Adapters
         private readonly Details _details;
 
         // mod.io's own words for its controls, read once rather than once per row per frame. The
-        // browser is instantiated once for the session and only hidden when it closes, so this
-        // adapter outlives an options visit; mod.io re-translates its own UI when the language
-        // changes under an open browser, so these and the stat labels above are read again when it
-        // does (SyncLabelLanguage).
-        private ILanguageDefinition _labelLanguage;
+        // screen's slot builds a new adapter when the game's language changes, and mod.io
+        // re-translates its own UI when it does, so these and the stat labels above are read again
+        // with it.
         private string _voteUpLabel;
         private string _voteDownLabel;
         private string _reportLabel;
@@ -62,7 +59,7 @@ namespace SongsOfConquestAccess.Adapters
         public CommunityMapsDetailsAdapter(Details details)
         {
             _details = details;
-            SyncLabelLanguage();
+            ReadLabels();
         }
 
         private void ReadLabels()
@@ -78,26 +75,9 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
-        /// <summary>Read the words above again where the game has changed language since. Asked from
-        /// <see cref="IsPresent"/>, which the screen asks every frame before it reads anything.
-        /// </summary>
-        private void SyncLabelLanguage()
-        {
-            ILocalizationHandler localization = GlobalLocalizationVariables.LocalizationHandler;
-            ILanguageDefinition language = localization != null ? localization.CurrentLanguage : null;
-            if (ReferenceEquals(language, _labelLanguage))
-            {
-                return;
-            }
-
-            _labelLanguage = language;
-            _nearbyLabels.Clear();
-            ReadLabels();
-        }
 
         public bool IsPresent()
         {
-            SyncLabelLanguage();
             return Browser.IsOpen
                 && _details != null
                 && _details.ModDetailsPanel != null
