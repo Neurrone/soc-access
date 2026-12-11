@@ -155,14 +155,14 @@ namespace SongsOfConquestAccess.Screens
         }
 
         /// <summary>The adapter over one battle, built once per installer. Building it is what
-        /// starting a battle means to the narration: it is told which battle it is reading, and the
-        /// combat-event buffer of the previous fight is emptied.</summary>
+        /// starting a battle means to the narration: it is told which battle it is reading. The
+        /// narration and the combat-event buffer are the battle's own (<c>BattleScope</c>), so
+        /// nothing of the previous fight is there to empty.</summary>
         protected override CombatAdapter Adapt(object menu)
         {
             CombatAdapter adapter = new CombatAdapter((BattleSceneInstaller)menu);
             adapter.AttachActingTroopFocus(HandleActingTroopFocusRequest);
             CombatEventNarrator.SetActiveAdapter(adapter);
-            SocAccessMod.Instance?.ReviewBuffers?.Clear(ReviewBufferKind.CombatEvents);
             return adapter;
         }
 

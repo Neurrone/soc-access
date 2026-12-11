@@ -100,7 +100,7 @@ namespace SongsOfConquestAccess
             Logger.LogInfo("Speech initialization result: " + _speechAvailable);
             Dev.GameMute.Initialize(_host.MuteSpeech);
             SpeechPipeline.Initialize(_speechService);
-            _reviewBufferManager = new ReviewBufferManager();
+            _reviewBufferManager = new ReviewBufferManager(() => ForBattle<BattleCombatEvents>()?.Buffer);
             _reviewBufferController = new ReviewBufferController(_reviewBufferManager);
             _adventureMapScannerState = new AdventureMapScannerState();
             _contextReader = new Adapters.GameContextReader();
@@ -203,7 +203,6 @@ namespace SongsOfConquestAccess
             Step("battlefield descriptions", Battlefields.BattlefieldDescriptions.Reset);
             _screenManager = null;
             Step("story camera", StoryCameraFocusPatches.Reset);
-            Step("combat", CombatPatches.Reset);
             Step("combat adapter", Adapters.CombatAdapter.Reset);
             Step("chat", Screens.ChatSource.Reset);
             Step("tooltips", TooltipPatches.Reset);

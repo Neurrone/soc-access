@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using SongsOfConquestAccess.Scopes;
 
@@ -15,14 +16,34 @@ namespace SongsOfConquestAccess.Buffers
         private readonly Dictionary<ReviewBufferKind, ReviewBuffer> _buffers =
             new Dictionary<ReviewBufferKind, ReviewBuffer>();
 
+        // The combat-events buffer of the battle being fought, kept in its BattleScope
+        // (adapter-lifetime-plan.md, Phase 7); null outside a battle. Without one the manager keeps
+        // the buffer itself, as the tests build it.
+        private readonly Func<ReviewBuffer> _battleCombatEvents;
+
         [ModOwned("which buffer the person is reading")]
         private ReviewBufferKind _currentKind = ReviewBufferKind.Ui;
 
+        // The kinds the screens on the stack show, set every frame by the screen manager; applied to
+        // a battle's buffer whenever it is asked for, since a new battle brings a new one.
+        [ModOwned("which buffers the screens on the stack show, set every frame by the screen manager")]
+        private readonly HashSet<ReviewBufferKind> _visible = new HashSet<ReviewBufferKind>();
+
         public ReviewBufferManager()
+            : this(null)
         {
+        }
+
+        public ReviewBufferManager(Func<ReviewBuffer> battleCombatEvents)
+        {
+            _battleCombatEvents = battleCombatEvents;
             Add(new ReviewBuffer(ReviewBufferKind.Ui, followLatest: false));
             Add(new ReviewBuffer(ReviewBufferKind.AdventureMapNotifications, followLatest: true));
-            Add(new ReviewBuffer(ReviewBufferKind.CombatEvents, followLatest: true));
+            if (_battleCombatEvents == null)
+            {
+                Add(new ReviewBuffer(ReviewBufferKind.CombatEvents, followLatest: true));
+            }
+
             SetVisibleBuffers(new[] { ReviewBufferKind.Ui });
         }
 
@@ -30,11 +51,11 @@ namespace SongsOfConquestAccess.Buffers
         {
             get
             {
-                ReviewBuffer buffer;
-                if (!_buffers.TryGetValue(_currentKind, out buffer) || !buffer.IsVisible)
+                ReviewBuffer buffer = Buffer(_currentKind);
+                if (buffer == null || !buffer.IsVisible)
                 {
                     _currentKind = FirstVisibleKind();
-                    buffer = _buffers[_currentKind];
+                    buffer = Buffer(_currentKind);
                 }
 
                 return buffer;
@@ -43,25 +64,28 @@ namespace SongsOfConquestAccess.Buffers
 
         public void SetVisibleBuffers(IEnumerable<ReviewBufferKind> kinds)
         {
-            HashSet<ReviewBufferKind> visible = new HashSet<ReviewBufferKind>();
-            visible.Add(ReviewBufferKind.Ui);
+            _visible.Clear();
+            _visible.Add(ReviewBufferKind.Ui);
 
             if (kinds != null)
             {
                 foreach (ReviewBufferKind kind in kinds)
                 {
-                    visible.Add(kind);
+                    _visible.Add(kind);
                 }
             }
 
             foreach (ReviewBufferKind kind in _order)
             {
-                ReviewBuffer buffer = _buffers[kind];
-                buffer.IsVisible = visible.Contains(kind);
+                ReviewBuffer buffer = Buffer(kind);
+                if (buffer != null)
+                {
+                    buffer.IsVisible = _visible.Contains(kind);
+                }
             }
 
-            ReviewBuffer current;
-            if (!_buffers.TryGetValue(_currentKind, out current) || !current.IsVisible)
+            ReviewBuffer current = Buffer(_currentKind);
+            if (current == null || !current.IsVisible)
             {
                 _currentKind = FirstVisibleKind();
             }
@@ -69,35 +93,23 @@ namespace SongsOfConquestAccess.Buffers
 
         public void ReplaceLines(ReviewBufferKind kind, IEnumerable<string> lines)
         {
-            ReviewBuffer buffer;
-            if (_buffers.TryGetValue(kind, out buffer))
-            {
-                buffer.ReplaceLines(lines);
-            }
+            Buffer(kind)?.ReplaceLines(lines);
         }
 
         public void AppendLine(ReviewBufferKind kind, string line)
         {
-            ReviewBuffer buffer;
-            if (_buffers.TryGetValue(kind, out buffer))
-            {
-                buffer.AppendLine(line);
-            }
+            Buffer(kind)?.AppendLine(line);
         }
 
         public void Clear(ReviewBufferKind kind)
         {
-            ReviewBuffer buffer;
-            if (_buffers.TryGetValue(kind, out buffer))
-            {
-                buffer.Clear();
-            }
+            Buffer(kind)?.Clear();
         }
 
         public void SetCurrentBuffer(ReviewBufferKind kind)
         {
-            ReviewBuffer buffer;
-            if (!_buffers.TryGetValue(kind, out buffer) || !buffer.IsVisible)
+            ReviewBuffer buffer = Buffer(kind);
+            if (buffer == null || !buffer.IsVisible)
             {
                 return;
             }
@@ -149,6 +161,24 @@ namespace SongsOfConquestAccess.Buffers
             _buffers[buffer.Kind] = buffer;
         }
 
+        /// <summary>The buffer of a kind, or null: the combat events outside a battle.</summary>
+        private ReviewBuffer Buffer(ReviewBufferKind kind)
+        {
+            if (kind == ReviewBufferKind.CombatEvents && _battleCombatEvents != null)
+            {
+                ReviewBuffer battle = _battleCombatEvents();
+                if (battle != null)
+                {
+                    battle.IsVisible = _visible.Contains(kind);
+                }
+
+                return battle;
+            }
+
+            ReviewBuffer buffer;
+            return _buffers.TryGetValue(kind, out buffer) ? buffer : null;
+        }
+
         private ReviewBuffer MoveVisibleBuffer(int delta)
         {
             int currentIndex = IndexOf(_currentKind);
@@ -170,8 +200,8 @@ namespace SongsOfConquestAccess.Buffers
                     index = 0;
                 }
 
-                ReviewBuffer buffer = _buffers[_order[index]];
-                if (buffer.IsVisible)
+                ReviewBuffer buffer = Buffer(_order[index]);
+                if (buffer != null && buffer.IsVisible)
                 {
                     _currentKind = buffer.Kind;
                     if (buffer.FollowLatest)
@@ -191,8 +221,8 @@ namespace SongsOfConquestAccess.Buffers
         {
             for (int i = 0; i < _order.Length; i++)
             {
-                ReviewBuffer buffer = _buffers[_order[i]];
-                if (buffer.IsVisible)
+                ReviewBuffer buffer = Buffer(_order[i]);
+                if (buffer != null && buffer.IsVisible)
                 {
                     return buffer.Kind;
                 }
@@ -213,6 +243,15 @@ namespace SongsOfConquestAccess.Buffers
 
             return -1;
         }
+    }
+
+    /// <summary>The combat-events review buffer of one battle, held in its
+    /// <see cref="BattleScope{T}"/> (adapter-lifetime-plan.md, Phase 7): a new battle starts an empty
+    /// one and nothing of the last fight is left to review.</summary>
+    [Scoped(ContextPart.Battle)]
+    public sealed class BattleCombatEvents
+    {
+        public readonly ReviewBuffer Buffer = new ReviewBuffer(ReviewBufferKind.CombatEvents, followLatest: true);
     }
 
     public sealed class ReviewBufferLineMove

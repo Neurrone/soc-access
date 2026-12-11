@@ -18,6 +18,7 @@ using SongsOfConquest.Common.Spells;
 using SongsOfConquest.Utilities;
 using SongsOfConquestAccess.Events;
 using SongsOfConquestAccess.Events.Combat;
+using SongsOfConquestAccess.Scopes;
 using SongsOfConquestAccess.UI;
 using UnityEngine;
 
@@ -32,16 +33,30 @@ namespace SongsOfConquestAccess.Adapters
         /// dropped rather than letting a battle's worth of them pile up.</summary>
         private const int MaxSuppressedNativeNotifications = 16;
 
-        private static readonly CombatNarrationPlanner Planner = new CombatNarrationPlanner();
-        private static readonly List<string> SuppressedNativeNotifications = new List<string>();
-        private static int _currentTurnTroopId = -1;
-        private static bool _flushPendingEventsScheduled;
-        private static CombatAdapter _activeAdapter;
-        private static int _flushScheduleGeneration;
-        private static bool _abilityBatchActive;
-        private static bool _wielderEssenceCaptureActive;
-        private static readonly Dictionary<int, WielderEssenceGeneration> CapturedWielderEssence =
-            new Dictionary<int, WielderEssenceGeneration>();
+        /// <summary>What the narration keeps about one battle - the adapter it reads, the turn it is
+        /// on, the batch it is in the middle of, the notifications it suppressed - held in its
+        /// <see cref="Scopes.BattleScope{T}"/> (adapter-lifetime-plan.md, Phase 7), so nothing of
+        /// one fight is left for the next.</summary>
+        [Scoped(ContextPart.Battle)]
+        public sealed class Narration
+        {
+            public readonly CombatNarrationPlanner Planner = new CombatNarrationPlanner();
+            public readonly List<string> SuppressedNativeNotifications = new List<string>();
+            public int CurrentTurnTroopId = -1;
+            public bool FlushPendingEventsScheduled;
+            public CombatAdapter ActiveAdapter;
+            public int FlushScheduleGeneration;
+            public bool AbilityBatchActive;
+            public bool WielderEssenceCaptureActive;
+            public readonly Dictionary<int, WielderEssenceGeneration> CapturedWielderEssence =
+                new Dictionary<int, WielderEssenceGeneration>();
+        }
+
+        /// <summary>The narration of the battle being fought; null outside one.</summary>
+        private static Narration State
+        {
+            get { return SocAccessMod.Instance?.ForBattle<Narration>(); }
+        }
 
         [HookWritable]
         public static void HandleResponse(ICommandResponse response)
@@ -51,7 +66,8 @@ namespace SongsOfConquestAccess.Adapters
                 return;
             }
 
-            CombatAdapter adapter = GetAdapter();
+            Narration narration = State;
+            CombatAdapter adapter = GetAdapter(narration);
             if (adapter == null)
             {
                 return;
@@ -65,10 +81,10 @@ namespace SongsOfConquestAccess.Adapters
                 bool isEndTurnResponse = response is EndBattleTurnCommand.Response;
                 bool bufferForSpell = !isSpellResponse && ShouldBufferForSpellResponse(response, adapter);
                 bool bufferForBacteriaSummary = ShouldBufferForBacteriaSummary(response);
-                if (_abilityBatchActive && isEndTurnResponse)
+                if (narration.AbilityBatchActive && isEndTurnResponse)
                 {
-                    _abilityBatchActive = false;
-                    FlushPendingEventsImmediately();
+                    narration.AbilityBatchActive = false;
+                    FlushPendingEventsImmediately(narration);
                 }
 
                 EnqueueResponse(response, adapter);
@@ -78,29 +94,29 @@ namespace SongsOfConquestAccess.Adapters
                 // so complete restarts the bounded wait instead of flushing.
                 if (isAbilityBegin)
                 {
-                    _abilityBatchActive = true;
-                    ScheduleFlushPendingEvents();
+                    narration.AbilityBatchActive = true;
+                    ScheduleFlushPendingEvents(narration);
                 }
                 else if (isAbilityComplete)
                 {
-                    _abilityBatchActive = true;
-                    RestartScheduledFlushPendingEvents();
+                    narration.AbilityBatchActive = true;
+                    RestartScheduledFlushPendingEvents(narration);
                 }
                 else if (isSpellResponse)
                 {
-                    FlushPendingEventsImmediately();
+                    FlushPendingEventsImmediately(narration);
                 }
-                else if (_abilityBatchActive)
+                else if (narration.AbilityBatchActive)
                 {
-                    ScheduleFlushPendingEvents();
+                    ScheduleFlushPendingEvents(narration);
                 }
-                else if (bufferForSpell || bufferForBacteriaSummary || _flushPendingEventsScheduled)
+                else if (bufferForSpell || bufferForBacteriaSummary || narration.FlushPendingEventsScheduled)
                 {
-                    ScheduleFlushPendingEvents();
+                    ScheduleFlushPendingEvents(narration);
                 }
                 else
                 {
-                    FlushPendingEventsImmediately();
+                    FlushPendingEventsImmediately(narration);
                 }
             }
             catch (Exception exception)
@@ -130,12 +146,13 @@ namespace SongsOfConquestAccess.Adapters
                 return;
             }
 
-            if (ConsumeSuppressedNativeNotification(text))
+            Narration narration = State;
+            if (ConsumeSuppressedNativeNotification(narration, text))
             {
                 return;
             }
 
-            CombatAdapter adapter = GetAdapter();
+            CombatAdapter adapter = GetAdapter(narration);
             if (adapter == null)
             {
                 return;
@@ -148,74 +165,83 @@ namespace SongsOfConquestAccess.Adapters
         public static void NotifyBacteriaAddedStarted(int troopId, string localizedText)
         {
             string text = SpokenLines.Clean(localizedText);
-            if (string.IsNullOrWhiteSpace(text))
+            Narration narration = State;
+            if (string.IsNullOrWhiteSpace(text) || narration == null)
             {
                 return;
             }
 
-            SuppressedNativeNotifications.Add(text);
-            if (SuppressedNativeNotifications.Count > MaxSuppressedNativeNotifications)
+            narration.SuppressedNativeNotifications.Add(text);
+            if (narration.SuppressedNativeNotifications.Count > MaxSuppressedNativeNotifications)
             {
-                SuppressedNativeNotifications.RemoveAt(0);
+                narration.SuppressedNativeNotifications.RemoveAt(0);
             }
-        }
-
-        [HookWritable]
-        public static void Reset()
-        {
-            ResetNarration();
-            _activeAdapter = null;
         }
 
         /// <summary>
-        /// The battle <paramref name="adapter"/> reads is over. What the narration holds was that
-        /// battle's - the turn it was on, the notifications it suppressed, the batch it was in the
-        /// middle of - so it is let go whichever battle is being read now. Only the slot naming the
-        /// battle being read is kept when another one has already taken it: <c>LiveScreen</c> builds
-        /// the next adapter, and so sets the slot, BEFORE disposing this one.
+        /// The battle <paramref name="adapter"/> reads is over while its scene is still up. What the
+        /// narration holds was that battle's - the turn it was on, the notifications it suppressed,
+        /// the batch it was in the middle of - so it is let go, and a late response is not read
+        /// against it. A battle the context has already left has no narration to let go of, and an
+        /// adapter another one has replaced leaves the new one's narration alone.
         /// </summary>
         public static void EndNarration(CombatAdapter adapter)
         {
-            bool wasActive = IsActiveAdapter(adapter);
-            ResetNarration();
-            if (wasActive)
+            Narration narration = State;
+            if (narration == null || adapter == null || !ReferenceEquals(narration.ActiveAdapter, adapter))
             {
-                _activeAdapter = null;
+                return;
             }
+
+            ResetNarration(narration);
+            narration.ActiveAdapter = null;
         }
 
-        private static void ResetNarration()
+        private static void ResetNarration(Narration narration)
         {
-            Planner.Reset();
-            SuppressedNativeNotifications.Clear();
-            _currentTurnTroopId = -1;
-            _flushPendingEventsScheduled = false;
-            _flushScheduleGeneration = 0;
-            _abilityBatchActive = false;
-            _wielderEssenceCaptureActive = false;
-            CapturedWielderEssence.Clear();
+            narration.Planner.Reset();
+            narration.SuppressedNativeNotifications.Clear();
+            narration.CurrentTurnTroopId = -1;
+            narration.FlushPendingEventsScheduled = false;
+            narration.FlushScheduleGeneration = 0;
+            narration.AbilityBatchActive = false;
+            narration.WielderEssenceCaptureActive = false;
+            narration.CapturedWielderEssence.Clear();
         }
 
         public static void FlushPendingEventsForCombatEnd()
         {
-            _abilityBatchActive = false;
-            FlushPendingEventsImmediately();
+            Narration narration = State;
+            if (narration == null)
+            {
+                return;
+            }
+
+            narration.AbilityBatchActive = false;
+            FlushPendingEventsImmediately(narration);
         }
 
         /// <summary>Whether this adapter is the one the narration is being read from - so a battle
         /// that has already been replaced does not put the new one's narration back to rest.</summary>
         public static bool IsActiveAdapter(CombatAdapter adapter)
         {
-            return adapter != null && ReferenceEquals(_activeAdapter, adapter);
+            Narration narration = State;
+            return adapter != null && narration != null && ReferenceEquals(narration.ActiveAdapter, adapter);
         }
 
         public static void SetActiveAdapter(CombatAdapter adapter)
         {
-            _activeAdapter = adapter;
-            SyncCurrentTurnTroop(adapter);
+            Narration narration = State;
+            if (narration == null)
+            {
+                return;
+            }
+
+            narration.ActiveAdapter = adapter;
+            SyncCurrentTurnTroop(narration, adapter);
         }
 
-        public static void SyncCurrentTurnTroop(CombatAdapter adapter)
+        private static void SyncCurrentTurnTroop(Narration narration, CombatAdapter adapter)
         {
             if (adapter == null)
             {
@@ -225,23 +251,23 @@ namespace SongsOfConquestAccess.Adapters
             int currentTroopId = adapter.GetCurrentTroopId();
             if (currentTroopId >= 0)
             {
-                _currentTurnTroopId = currentTroopId;
+                narration.CurrentTurnTroopId = currentTroopId;
             }
         }
 
-        private static CombatAdapter GetAdapter()
+        private static CombatAdapter GetAdapter(Narration narration)
         {
-            if (_activeAdapter == null || !_activeAdapter.IsPresent())
+            if (narration == null || narration.ActiveAdapter == null || !narration.ActiveAdapter.IsPresent())
             {
                 return null;
             }
 
-            if (_currentTurnTroopId < 0)
+            if (narration.CurrentTurnTroopId < 0)
             {
-                SyncCurrentTurnTroop(_activeAdapter);
+                SyncCurrentTurnTroop(narration, narration.ActiveAdapter);
             }
 
-            return _activeAdapter;
+            return narration.ActiveAdapter;
         }
 
         private static void EnqueueResponse(ICommandResponse response, CombatAdapter adapter)
@@ -284,9 +310,10 @@ namespace SongsOfConquestAccess.Adapters
             if (endTurn != null)
             {
                 IBattleTroopState troop = adapter.GetTroop(endTurn.NewTurnTroopId);
-                if (troop != null)
+                Narration narration = State;
+                if (troop != null && narration != null)
                 {
-                    _currentTurnTroopId = troop.Id;
+                    narration.CurrentTurnTroopId = troop.Id;
                     Enqueue(CombatNarrationItem.Create(
                         CombatNarrationItemKind.NewTurn,
                         new NewTurnEvent(adapter.CreateTroopRef(troop), adapter.IsValidTile(troop.Position)),
@@ -829,7 +856,8 @@ namespace SongsOfConquestAccess.Adapters
         private static ActorRef CreateActor(CombatAdapter adapter, IBattleTroopState troop, int sizeOverride, Vector2Int positionOverride)
         {
             TroopRef troopRef = adapter.CreateTroopRef(troop, sizeOverride, positionOverride);
-            int currentTroopId = _currentTurnTroopId >= 0 ? _currentTurnTroopId : adapter.GetCurrentTroopId();
+            Narration narration = State;
+            int currentTroopId = narration != null && narration.CurrentTurnTroopId >= 0 ? narration.CurrentTurnTroopId : adapter.GetCurrentTroopId();
             return new ActorRef(troopRef, troopRef.TroopId == currentTroopId);
         }
 
@@ -904,18 +932,25 @@ namespace SongsOfConquestAccess.Adapters
 
         private static void Enqueue(CombatNarrationItem pending)
         {
-            Planner.Enqueue(pending);
+            State?.Planner.Enqueue(pending);
         }
 
         private static void BeginWielderEssenceCapture()
         {
-            _wielderEssenceCaptureActive = true;
-            CapturedWielderEssence.Clear();
+            Narration narration = State;
+            if (narration == null)
+            {
+                return;
+            }
+
+            narration.WielderEssenceCaptureActive = true;
+            narration.CapturedWielderEssence.Clear();
         }
 
         private static void TryCaptureWielderEssence(AddEssenceToWalletCommand.Response response, CombatAdapter adapter)
         {
-            if (!_wielderEssenceCaptureActive || response == null || adapter == null)
+            Narration narration = State;
+            if (narration == null || !narration.WielderEssenceCaptureActive || response == null || adapter == null)
             {
                 return;
             }
@@ -927,30 +962,30 @@ namespace SongsOfConquestAccess.Adapters
             }
 
             WielderEssenceGeneration generation;
-            if (!CapturedWielderEssence.TryGetValue(response.CommanderId, out generation))
+            if (!narration.CapturedWielderEssence.TryGetValue(response.CommanderId, out generation))
             {
                 generation = new WielderEssenceGeneration(response.CommanderId);
-                CapturedWielderEssence[response.CommanderId] = generation;
+                narration.CapturedWielderEssence[response.CommanderId] = generation;
             }
 
             generation.Add(response.EssenceType, response.EssenceAmount);
         }
 
-        private static void FlushCapturedWielderEssence(CombatAdapter adapter)
+        private static void FlushCapturedWielderEssence(Narration narration, CombatAdapter adapter)
         {
-            if (!_wielderEssenceCaptureActive)
+            if (!narration.WielderEssenceCaptureActive)
             {
                 return;
             }
 
-            _wielderEssenceCaptureActive = false;
-            if (adapter == null || CapturedWielderEssence.Count == 0)
+            narration.WielderEssenceCaptureActive = false;
+            if (adapter == null || narration.CapturedWielderEssence.Count == 0)
             {
-                CapturedWielderEssence.Clear();
+                narration.CapturedWielderEssence.Clear();
                 return;
             }
 
-            foreach (WielderEssenceGeneration generation in CapturedWielderEssence.Values)
+            foreach (WielderEssenceGeneration generation in narration.CapturedWielderEssence.Values)
             {
                 if (!generation.HasEssence)
                 {
@@ -968,12 +1003,12 @@ namespace SongsOfConquestAccess.Adapters
                         generation.Destruction)));
             }
 
-            CapturedWielderEssence.Clear();
+            narration.CapturedWielderEssence.Clear();
         }
 
         private static void EnqueueBacteriaSummary(CombatNarrationItem pending, CombatAdapter adapter)
         {
-            Planner.EnqueueBacteriaSummary(pending, CreateNarrationSnapshot(adapter));
+            State?.Planner.EnqueueBacteriaSummary(pending, CreateNarrationSnapshot(adapter));
         }
 
         /// <summary>Wait a bounded number of frames for the rest of an effect's responses, then
@@ -981,9 +1016,9 @@ namespace SongsOfConquestAccess.Adapters
         /// <c>SocAccessMod.Stop</c> stops wholesale before anything else is torn down, so a wait
         /// cannot outlive a reload; the generation counter is what makes a wait that was overtaken by
         /// an immediate flush give up rather than say the batch twice.</summary>
-        private static void ScheduleFlushPendingEvents()
+        private static void ScheduleFlushPendingEvents(Narration narration)
         {
-            if (_flushPendingEventsScheduled)
+            if (narration.FlushPendingEventsScheduled)
             {
                 return;
             }
@@ -991,63 +1026,67 @@ namespace SongsOfConquestAccess.Adapters
             SocAccessMod plugin = SocAccessMod.Instance;
             if (plugin == null)
             {
-                FlushPendingEvents();
+                FlushPendingEvents(narration);
                 return;
             }
 
-            _flushPendingEventsScheduled = true;
-            _flushScheduleGeneration++;
-            plugin.StartCoroutine(FlushPendingEventsAfterResponseBatch(_flushScheduleGeneration));
+            narration.FlushPendingEventsScheduled = true;
+            narration.FlushScheduleGeneration++;
+            plugin.StartCoroutine(FlushPendingEventsAfterResponseBatch(narration, narration.FlushScheduleGeneration));
         }
 
-        private static void RestartScheduledFlushPendingEvents()
+        private static void RestartScheduledFlushPendingEvents(Narration narration)
         {
-            if (_flushPendingEventsScheduled)
+            if (narration.FlushPendingEventsScheduled)
             {
-                _flushScheduleGeneration++;
-                _flushPendingEventsScheduled = false;
+                narration.FlushScheduleGeneration++;
+                narration.FlushPendingEventsScheduled = false;
             }
 
-            ScheduleFlushPendingEvents();
+            ScheduleFlushPendingEvents(narration);
         }
 
-        private static IEnumerator FlushPendingEventsAfterResponseBatch(int generation)
+        /// <summary>The wait gives up when its battle's narration is no longer the current one: the
+        /// battle it was batching for is over and its narration was dropped with it.</summary>
+        private static IEnumerator FlushPendingEventsAfterResponseBatch(Narration narration, int generation)
         {
             for (int i = 0; i < CombatNarrationBatchFrames; i++)
             {
                 yield return null;
             }
 
-            if (!_flushPendingEventsScheduled || generation != _flushScheduleGeneration)
+            if (!ReferenceEquals(State, narration)
+                || !narration.FlushPendingEventsScheduled
+                || generation != narration.FlushScheduleGeneration)
             {
                 yield break;
             }
 
-            _flushPendingEventsScheduled = false;
-            _abilityBatchActive = false;
-            FlushPendingEvents();
+            narration.FlushPendingEventsScheduled = false;
+            narration.AbilityBatchActive = false;
+            FlushPendingEvents(narration);
         }
 
-        private static void FlushPendingEventsImmediately()
+        private static void FlushPendingEventsImmediately(Narration narration)
         {
-            if (_flushPendingEventsScheduled)
+            if (narration.FlushPendingEventsScheduled)
             {
-                _flushScheduleGeneration++;
-                _flushPendingEventsScheduled = false;
+                narration.FlushScheduleGeneration++;
+                narration.FlushPendingEventsScheduled = false;
             }
 
-            FlushPendingEvents();
+            FlushPendingEvents(narration);
         }
 
-        private static void FlushPendingEvents()
+        private static void FlushPendingEvents(Narration narration)
         {
-            FlushCapturedWielderEssence(GetAdapter());
-            if (!Planner.HasPendingEvents)
+            FlushCapturedWielderEssence(narration, GetAdapter(narration));
+            if (!narration.Planner.HasPendingEvents)
             {
                 return;
             }
 
-            IReadOnlyList<CombatNarrationItem> events = Planner.Flush();
+            IReadOnlyList<CombatNarrationItem> events = narration.Planner.Flush();
             for (int i = 0; i < events.Count; i++)
             {
                 CombatNarrationItem pending = events[i];
@@ -1058,12 +1097,12 @@ namespace SongsOfConquestAccess.Adapters
 
                 if (pending.Kind == CombatNarrationItemKind.NewTurn)
                 {
-                    _currentTurnTroopId = pending.TroopId;
-                    _activeAdapter?.RequestActingTroopFocus(pending.TroopId);
+                    narration.CurrentTurnTroopId = pending.TroopId;
+                    narration.ActiveAdapter?.RequestActingTroopFocus(pending.TroopId);
                 }
                 else if (pending.Kind == CombatNarrationItemKind.BattleResult)
                 {
-                    _currentTurnTroopId = -1;
+                    narration.CurrentTurnTroopId = -1;
                 }
 
                 PublishEvent(pending.Event);
@@ -1279,15 +1318,15 @@ namespace SongsOfConquestAccess.Adapters
         /// unrelated HUD notification, which was silenced, and left a genuine bacteria panel later
         /// on to be announced twice - the very duplicate this queue exists to prevent.
         /// </summary>
-        private static bool ConsumeSuppressedNativeNotification(string text)
+        private static bool ConsumeSuppressedNativeNotification(Narration narration, string text)
         {
-            int at = SuppressedNativeNotifications.IndexOf(text);
+            int at = narration != null ? narration.SuppressedNativeNotifications.IndexOf(text) : -1;
             if (at < 0)
             {
                 return false;
             }
 
-            SuppressedNativeNotifications.RemoveAt(at);
+            narration.SuppressedNativeNotifications.RemoveAt(at);
             return true;
         }
 
@@ -1301,7 +1340,7 @@ namespace SongsOfConquestAccess.Adapters
             AccessibilityEventBus.Publish(accessibilityEvent);
         }
 
-        private sealed class WielderEssenceGeneration
+        public sealed class WielderEssenceGeneration
         {
             private readonly HashSet<EssenceType> _capturedTypes = new HashSet<EssenceType>();
 

@@ -662,6 +662,26 @@ no captures, and hovering its enemy stacks left none behind; no exception logged
 0.19 ms. Not player-facing: the game's previews are destroyed with the battle scene and a hidden
 preview already let go of its captures, so the old statics only grew.
 
+Done (move: narrator) 2026-12-12. `CombatEventNarrator`'s nine statics (the planner, the
+suppressed native notifications, the turn troop, the flush schedule and its generation, the
+ability batch, the wielder-essence capture, and the adapter it reads) are one
+`CombatEventNarrator.Narration` entry in a `BattleScope`, marked `[Scoped(Battle)]`. The narrator
+is still a static class of methods; each entry point takes the battle's entry once and does
+nothing outside a battle. The batch wait remembers the entry it was started for and gives up when
+the battle's entry is another. `EndNarration` now puts to rest only the narration whose adapter it
+is given (it used to reset whichever battle was current), and `CombatEventNarrator.Reset` and
+`CombatPatches.Reset` are gone: `Stop` resets the stores. The combat-events review buffer is the
+battle's own `BattleCombatEvents` entry: `ReviewBufferManager` is built with a getter for it,
+keeps the visible kinds itself and applies them to whichever battle's buffer it is handed, and
+without the getter (the tests) keeps its own buffer as before; `CombatScreen.Adapt` no longer
+empties it. Allow list 50 to 41. In-game on the `test` save: the combat tree was identical
+between the old and new DLLs swapped by hot reload in a battle; after the reload the moves,
+turns, attacks, retaliation, essence and kills were narrated as in the battle before it and the
+events buffer reviewed them; when the battle ended both entries were gone; the next manual battle
+started with no suppressed notifications, nothing pending, its own adapter and an empty events
+buffer ("Events. Buffer empty"), and its first move was buffered; no exception logged. Combat
+build 0.22 ms; the per-frame visibility pass 0.00025 ms. Not player-facing.
+
 Effort estimated at three to four days: the context, stores and lint about one; the moves about
 one and a half; in-game runs the rest. Each move is its own commit with its in-game check.
 

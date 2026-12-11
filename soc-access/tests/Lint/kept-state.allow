@@ -8,15 +8,6 @@
 soc-access/SocAccessMod.cs | 1 | SocAccessMod._adventureMapScannerState | revealed
 
 
-soc-access/adapters/CombatEventNarrator.cs | 1 | static CombatEventNarrator.CapturedWielderEssence | narrator
-soc-access/adapters/CombatEventNarrator.cs | 1 | static CombatEventNarrator.Planner | narrator
-soc-access/adapters/CombatEventNarrator.cs | 1 | static CombatEventNarrator.SuppressedNativeNotifications | narrator
-soc-access/adapters/CombatEventNarrator.cs | 1 | static CombatEventNarrator._abilityBatchActive | narrator
-soc-access/adapters/CombatEventNarrator.cs | 1 | static CombatEventNarrator._activeAdapter | narrator
-soc-access/adapters/CombatEventNarrator.cs | 1 | static CombatEventNarrator._currentTurnTroopId | narrator
-soc-access/adapters/CombatEventNarrator.cs | 1 | static CombatEventNarrator._flushPendingEventsScheduled | narrator
-soc-access/adapters/CombatEventNarrator.cs | 1 | static CombatEventNarrator._flushScheduleGeneration | narrator
-soc-access/adapters/CombatEventNarrator.cs | 1 | static CombatEventNarrator._wielderEssenceCaptureActive | narrator
 
 soc-access/adapters/MainMenuArrival.cs | 1 | MainMenuArrival._wasAtMainMenu | notifications
 

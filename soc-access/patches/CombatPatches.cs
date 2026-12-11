@@ -129,10 +129,5 @@ namespace SongsOfConquestAccess
         {
             CombatEventNarrator.AnnounceNativeNotification(localizedText);
         }
-
-        public static void Reset()
-        {
-            CombatEventNarrator.Reset();
-        }
     }
 }
