@@ -9,6 +9,7 @@ using SongsOfConquest.Client.UI;
 using SongsOfConquest.Common.Localization;
 using SongsOfConquestAccess.UI;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
 {
@@ -771,6 +772,7 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
+        [ModOwned("a warning logged once")]
         private static bool _placeholderFailureLogged;
 
         private static string Text(UITextMesh mesh)

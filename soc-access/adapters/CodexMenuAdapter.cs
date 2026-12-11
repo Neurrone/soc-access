@@ -15,6 +15,7 @@ using SongsOfConquestAccess.UI;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
 {
@@ -504,6 +505,7 @@ namespace SongsOfConquestAccess.Adapters
         // The settings object's fields and each entry pool's ActiveEntries: one reflection lookup per
         // name rather than one per call.
         private readonly Dictionary<string, FieldInfo> _settingsFields = new Dictionary<string, FieldInfo>();
+        [ModOwned("reflection handles, the same for every game")]
         private static readonly Dictionary<Type, PropertyInfo> ActiveEntriesProperties =
             new Dictionary<Type, PropertyInfo>();
 

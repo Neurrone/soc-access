@@ -1,6 +1,7 @@
 using System;
 using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Speech;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Input
 {
@@ -17,6 +18,7 @@ namespace SongsOfConquestAccess.Input
     /// it when the screen goes, however it goes (its <c>OnPop</c>), and a hot reload throws the whole
     /// static away with the assembly, so there is no long-lived state to reset.
     /// </summary>
+    [ModOwned("the key the person is binding")]
     public static class ModKeyCapture
     {
         private static InputAction _action;

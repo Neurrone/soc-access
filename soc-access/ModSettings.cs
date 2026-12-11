@@ -7,6 +7,7 @@ using SongsOfConquestAccess.Audio;
 using SongsOfConquestAccess.Input;
 using SongsOfConquestAccess.Scanner;
 using SongsOfConquestAccess.Speech.Spatial;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess
 {
@@ -36,6 +37,7 @@ namespace SongsOfConquestAccess
         public const string WalkablePath = "WalkablePath";
     }
 
+    [ModOwned("the person's settings")]
     public static partial class ModSettings
     {
         public const int CueVolumeMinimum = 0;

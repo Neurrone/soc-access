@@ -1,9 +1,11 @@
 using System;
 using SongsOfConquestAccess.Events;
 using SongsOfConquestAccess.UI;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Buffers
 {
+    [ModOwned("the mod's event wiring")]
     public sealed class BufferEventRecorder
     {
         private readonly ReviewBufferManager _buffers;

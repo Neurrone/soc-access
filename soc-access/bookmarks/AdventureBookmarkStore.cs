@@ -6,12 +6,14 @@ using System.Runtime.Serialization.Json;
 using System.Text;
 using BepInEx;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Bookmarks
 {
     public sealed class AdventureBookmarkStore
     {
         private const int CurrentVersion = 1;
+        [ModOwned("the bookmarks on disk")]
         private static int _generation;
         private readonly string _directory;
 

@@ -160,6 +160,22 @@ attaches to the game (a handler, a subscription) is released in its `Dispose`. A
 only when a hook says so is the bug this section exists to prevent (2026-09-09 audit: the
 post-battle snapshot, the teleport mode, the map installer).
 
+Whose game it is, is read once per frame: `SocAccessMod.Context` (`scopes/GameContext.cs`) names
+the running game, the team in control, the battle and the local side in it, read from the game
+before any screen ticks and compared by value. Anything the mod keeps longer than one frame is an
+adapter field, lives in a `PlayerScope` (one entry per game and team) or a `BattleScope` (one per
+battle) - reached through `SocAccessMod.ForPlayer<T>()` and `ForBattle<T>()`, emptied by the
+context and by `Stop` - or names the context it belongs to and compares it against the current
+context every time it is read. A private watcher of the team, the game or the battle is replaced
+by the context, never added. `StateLintTests` enforces this on every mutable static field and every
+mutable field of a screen or of a singleton the mod owns (`SocAccessMod` and what it holds): each
+is marked `[Scoped(ContextPart...)]`, naming what it is keyed on and compares (the game, the
+player, the battle, the side, or the subject a slot's key names), or `[ModOwned("reason")]`, the
+person's or the mod's own (settings, keybinds, custom scanner slots, bookmarks on disk, the
+mod's machinery, a said-text baseline); a mark on a type covers its fields and every readonly
+field holding one. `tests/Lint/kept-state.allow` lists the unmarked context state left, each
+entry naming the `adapter-lifetime-plan.md` Phase 7 move that removes it; the list only shrinks.
+
 ## Testing Guidelines
 
 Tests are MSTest under `soc-access/tests/`; name files after the subject under test, for example `AnalyticsConsentScreenTests.cs`. Prioritize offline tests for text generation, focus logic, and adapter behavior. Runtime verification should be done in-game, muted (`run-game.ps1 -NoSpeech`, or `POST /mute` with `on`), through the dev server after each hook change (`docs/dev-loop.md`): `POST /input` for keys, `GET /speech` for what was said, `GET /gui/graph` for the whole accessible tree, `GET /screens` for which screen the mod thinks you are on.

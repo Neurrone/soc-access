@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI
 {
@@ -27,6 +28,7 @@ namespace SongsOfConquestAccess.UI
     ///
     /// One instance per (component kind, subject) - the subject is what a failed walk is logged as.
     /// </summary>
+    [ModOwned("one frame's sweep, taken again on the first ask of every frame")]
     public sealed class FrameSweep<T>
         where T : Component
     {

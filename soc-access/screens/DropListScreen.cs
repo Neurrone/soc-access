@@ -4,6 +4,7 @@ using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.UI;
 using SongsOfConquestAccess.UI.Graph;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -43,14 +44,17 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The list that is open, or null. Static because opening it is a decision the page
         /// underneath makes and this screen's existence is the consequence.</summary>
+        [ModOwned("the mod's own drop list")]
         private static Request _open;
 
         /// <summary>The list this screen is showing, or null. Written by <see cref="Open"/>: the
         /// screen is registered once and lives for the whole mod load.</summary>
+        [ModOwned("the mod's own drop list")]
         private Request _request;
 
         /// <summary>The frame the popup was opened on. The game needs the frame to build the list, so
         /// "the game closed it underneath us" is only a question worth asking after it.</summary>
+        [ModOwned("the mod's own drop list")]
         private int _openedFrame = -1;
 
         /// <summary>Open <paramref name="item"/>'s list as a screen over whatever is showing.

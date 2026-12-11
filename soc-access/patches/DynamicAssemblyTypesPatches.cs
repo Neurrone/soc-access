@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Patches
 {
@@ -25,6 +26,7 @@ namespace SongsOfConquestAccess.Patches
     /// dev server is up; a player's install never touches the corlib.
     /// </summary>
     [HarmonyPatch]
+    [ModOwned("a dev-only report made once")]
     public static class DynamicAssemblyTypesPatches
     {
         // No Reset, and none is wanted: a log-once flag holding no game reference. A reload gives

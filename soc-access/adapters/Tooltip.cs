@@ -4,11 +4,13 @@ using SongsOfConquest.Client.Menu.Tooltip;
 using SongsOfConquest.Common.Details;
 using SongsOfConquest.Common.Localization;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
 {
     public sealed class Tooltip
     {
+        [ModOwned("an empty answer nobody writes")]
         private static readonly IReadOnlyList<string> EmptyLines = new string[0];
         private readonly Func<IReadOnlyList<string>> _getTextLines;
         private readonly Func<bool> _getIsLong;

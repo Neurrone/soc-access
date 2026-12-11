@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SongsOfConquestAccess.Audio.Synth;
 using SongsOfConquestAccess.Localization;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Audio
 {
@@ -58,6 +59,7 @@ namespace SongsOfConquestAccess.Audio
         public const string HexDanger = "hex_danger";
         public const string HexActive = "hex_active";
 
+        [ModOwned("the cue table, built once")]
         private static readonly List<CueDefinition> _allCues = BuildCues();
         private static readonly Dictionary<string, CueDefinition> _cuesByKey = BuildIndex(_allCues);
 

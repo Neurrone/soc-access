@@ -3,6 +3,7 @@ using SongsOfConquestAccess.Input;
 using SongsOfConquestAccess.Speech;
 using SongsOfConquestAccess.UI;
 using SongsOfConquestAccess.UI.Graph;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -176,6 +177,7 @@ namespace SongsOfConquestAccess.Screens
         /// page that turns in place compares against this rather than against the live name: a page
         /// pushed before the game wrote its title (the post-battle page, whose title arrives with its
         /// animation) has said nothing, and the title arriving later is news.</summary>
+        [ModOwned("a said-text baseline")]
         public string SpokenName { get; private set; }
 
         /// <summary>Say the screen's name on arrival - the manager's one announcement site

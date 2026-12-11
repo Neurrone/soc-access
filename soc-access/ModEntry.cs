@@ -1,9 +1,11 @@
 using System;
 using SongsOfConquestAccess.Loader;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess
 {
     /// <summary>The only entry points called by the persistent loader.</summary>
+    [ModOwned("the mod itself")]
     public static class ModEntry
     {
         /// <summary>The mod's version, as the build stamped it into this assembly - the one source

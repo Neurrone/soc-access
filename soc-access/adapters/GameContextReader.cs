@@ -28,6 +28,7 @@ namespace SongsOfConquestAccess.Adapters
     /// Each installer's facades are resolved once and kept for as long as the source answers with
     /// that installer, so a frame costs two memoised source answers and two property reads.
     /// </summary>
+    [ModOwned("what each installer resolved to, keyed on the installer the source answers with every frame")]
     public sealed class GameContextReader
     {
         private readonly ScreenSource<AdventureViewInstaller> _adventure =

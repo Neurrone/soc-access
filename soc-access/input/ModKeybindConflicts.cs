@@ -4,6 +4,7 @@ using SongsOfConquest.Client.InputManagement;
 using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Speech;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Input
 {
@@ -31,6 +32,7 @@ namespace SongsOfConquestAccess.Input
     /// Control + Z"), and separate bindings joined by " | " ("1 | Numpad 1") - mirroring the
     /// case-insensitive shift/control/alt split the game's own OptionsMenuKeyBindContent does.
     /// </summary>
+    [ModOwned("the person's keybinds against the game's input manager")]
     public static class ModKeybindConflicts
     {
         private static IInputManager _subscribed;

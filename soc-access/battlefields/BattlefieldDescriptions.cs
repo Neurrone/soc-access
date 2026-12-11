@@ -5,6 +5,7 @@ using System.Reflection;
 using BepInEx;
 using Newtonsoft.Json;
 using SongsOfConquest.Common.Localization;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Battlefields
 {
@@ -108,6 +109,7 @@ namespace SongsOfConquestAccess.Battlefields
     /// layout keys, and the data-contract serializer writes and reads a dictionary as an array of
     /// key/value pairs instead, which this shape cannot be expressed in.
     /// </summary>
+    [ModOwned("the battlefield descriptions for the current language")]
     public static class BattlefieldDescriptions
     {
         private const string BattlefieldsDirectoryName = "battlefields";

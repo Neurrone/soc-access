@@ -1,8 +1,10 @@
 using System;
 using SongsOfConquestAccess.Dev;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Speech
 {
+    [ModOwned("the speech plumbing")]
     public static class SpeechPipeline
     {
         private static SpeechService _speechService;

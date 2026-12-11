@@ -2,6 +2,7 @@ using HarmonyLib;
 using SongsOfConquest.Client.Menu.Tooltip;
 using SongsOfConquest.Common.Details;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess
 {
@@ -13,6 +14,7 @@ namespace SongsOfConquestAccess
     // adapters force-display the selected object's native ITooltipable through the
     // same lower-level ITooltipManager used by the game.
     [HarmonyPatch(typeof(UITooltipManager), "Tick")]
+    [ModOwned("the tooltip the mod forced and what it overrode, released in Reset")]
     public static class TooltipPatches
     {
         private static readonly AccessTools.FieldRef<UITooltipManager, ITooltipManager> TooltipManagerRef =

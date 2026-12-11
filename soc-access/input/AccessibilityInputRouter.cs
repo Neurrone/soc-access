@@ -6,9 +6,11 @@ using SongsOfConquestAccess.UI;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.Controls;
 using UnityEngine.InputSystem.LowLevel;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Input
 {
+    [ModOwned("the keys the person is pressing")]
     public sealed class AccessibilityInputRouter : IDisposable, IObserver<InputEventPtr>
     {
         private readonly ScreenManager _screenManager;

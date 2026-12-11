@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Buffers
 {
@@ -14,6 +15,7 @@ namespace SongsOfConquestAccess.Buffers
         private readonly Dictionary<ReviewBufferKind, ReviewBuffer> _buffers =
             new Dictionary<ReviewBufferKind, ReviewBuffer>();
 
+        [ModOwned("which buffer the person is reading")]
         private ReviewBufferKind _currentKind = ReviewBufferKind.Ui;
 
         public ReviewBufferManager()

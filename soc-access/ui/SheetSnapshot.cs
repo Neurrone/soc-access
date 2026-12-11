@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using SongsOfConquestAccess.UI.Graph;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI
 {
@@ -27,6 +28,7 @@ namespace SongsOfConquestAccess.UI
     /// menu instance answers with new ones and the block is minted again: there is no reset hook and
     /// none is needed.
     /// </summary>
+    [Scoped(ContextPart.Subject)]
     public sealed class SheetSnapshot
     {
         private GraphSheet.Block _kept;

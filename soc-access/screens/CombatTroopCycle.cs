@@ -1,7 +1,9 @@
 using System.Collections.Generic;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
+    [Scoped(ContextPart.Battle)]
     public sealed class CombatTroopCycle
     {
         private int _anchorTroopId = -1;

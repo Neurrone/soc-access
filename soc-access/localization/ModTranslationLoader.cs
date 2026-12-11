@@ -4,9 +4,11 @@ using System.IO;
 using System.Reflection;
 using BepInEx;
 using SongsOfConquest.Common.Localization;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Localization
 {
+    [ModOwned("the mod's translations for the current language")]
     public static class ModTranslationLoader
     {
         private const string TranslationsDirectoryName = "translations";

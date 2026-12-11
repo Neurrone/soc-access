@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
 {
@@ -17,6 +18,7 @@ namespace SongsOfConquestAccess.Adapters
     /// lives in the mod assembly, so a hot reload replaces it wholesale and the next load reports
     /// afresh (AGENTS.md, reload safety - the same reason <c>FrameSweep</c> needs no teardown).
     /// </summary>
+    [ModOwned("what has been logged once")]
     public static class LogOnce
     {
         private static readonly HashSet<string> Reported = new HashSet<string>(StringComparer.Ordinal);

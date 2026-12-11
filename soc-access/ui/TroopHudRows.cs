@@ -10,6 +10,7 @@ using SongsOfConquestAccess.UI.Graph;
 using UnityEngine;
 using DropResult = SongsOfConquestAccess.UI.Graph.DropResult;
 using NativeDropResult = SongsOfConquestAccess.Adapters.TroopHudAdapter.DropResult;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI
 {
@@ -382,6 +383,7 @@ namespace SongsOfConquestAccess.UI
             public List<NodeDeclaration> Nodes;
         }
 
+        [Scoped(ContextPart.Subject)]
         private static readonly ConditionalWeakTable<object, Bar> Bars = new ConditionalWeakTable<object, Bar>();
 
         private static List<NodeDeclaration> Kept(object slots, string prefix, bool gated, bool open)
@@ -404,8 +406,10 @@ namespace SongsOfConquestAccess.UI
         // The game's own word for an army, asked once per language instead of once per band per
         // frame: WielderStop runs on every build of eight screens and the lookup is I2's, which is
         // a key probe, a table read and a format, not a dictionary hit.
+        [ModOwned("a caption in the current language, re-read when it moves")]
         private static ILanguageDefinition _captionLanguage;
 
+        [ModOwned("a caption in the current language, re-read when it moves")]
         private static string _caption;
 
         private static string TroopsCaption()

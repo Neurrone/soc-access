@@ -8,6 +8,7 @@ using SongsOfConquest.Common.Dialogue;
 using SongsOfConquestAccess.UI;
 using TMPro;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
 {
@@ -189,9 +190,13 @@ namespace SongsOfConquestAccess.Adapters
         // Probed on first use, not in a static initialiser: the state machine's field handle is what
         // names the enum's type, and a renamed game field would otherwise throw inside this type's
         // constructor and take the whole adapter down with it.
+        [ModOwned("reflection handles, the same for every game")]
         private static PropertyInfo CurrentStateTypeProperty;
+        [ModOwned("reflection handles, the same for every game")]
         private static object TypingTextState;
+        [ModOwned("reflection handles, the same for every game")]
         private static object WaitingForInputState;
+        [ModOwned("reflection handles, the same for every game")]
         private static bool StateMachineProbed;
 
         private static void ProbeStateMachine()

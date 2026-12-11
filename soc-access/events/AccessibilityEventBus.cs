@@ -1,7 +1,9 @@
 using System;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Events
 {
+    [ModOwned("the mod's event wiring and the one event being composed")]
     public static class AccessibilityEventBus
     {
         private static event Action<IAccessibilityEvent> Published;

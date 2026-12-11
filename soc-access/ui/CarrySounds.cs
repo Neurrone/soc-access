@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using SongsOfConquestAccess.UI.Graph;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI
 {
@@ -25,6 +26,7 @@ namespace SongsOfConquestAccess.UI
             public Action Ended;
         }
 
+        [ModOwned("the carry sounds, by kind")]
         private static readonly Dictionary<string, Cues> ByKind = new Dictionary<string, Cues>();
 
         /// <summary>Declare what a carry of <paramref name="kind"/> sounds like. Either half may be

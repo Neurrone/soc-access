@@ -5,6 +5,7 @@ using SongsOfConquestAccess.Input;
 using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.UI.Graph;
 using UnityEngine.InputSystem;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI
 {
@@ -22,25 +23,31 @@ namespace SongsOfConquestAccess.UI
         // events in production and the dev server's /type route in a test - the same path either
         // way, gates included.
 
+        [ModOwned("the search the person is typing")]
         private readonly TypeAhead _typeAhead = new TypeAhead();
 
         // Characters asked for over the dev server, taken by the next tick ahead of the keyboard.
+        [ModOwned("the search the person is typing")]
         private readonly StringBuilder _typedQueue = new StringBuilder();
 
         // The tabular column focus was on when the search began: a result lands on the matched ROW
         // at that column, so searching never pulls the player out of the column they were reading.
+        [ModOwned("the search the person is typing")]
         private int _searchColumn;
 
         // What the live search is looking through, built on its first keystroke and kept until it
         // ends: the fully-open build behind it is the most expensive thing a search does.
+        [ModOwned("the search the person is typing")]
         private SearchScope _searchScope;
 
         // The branches this search opened, outermost first. Emptied when the search ends without
         // closing anything: the last landing's branch is where the player is standing.
+        [ModOwned("the search the person is typing")]
         private readonly List<GraphNode> _searchOpened = new List<GraphNode>();
 
         /// <summary>Where typed characters come from this frame - the input router, in production.
         /// Null means nothing was typed.</summary>
+        [ModOwned("the mod's input wiring")]
         public Func<string> TypedCharacters;
 
         /// <summary>Whether a search is collecting the keyboard right now.</summary>

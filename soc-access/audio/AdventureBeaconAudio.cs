@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using BepInEx;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Audio
 {
@@ -17,8 +18,10 @@ namespace SongsOfConquestAccess.Audio
         /// a bookmark slot is a number.</summary>
         private const string PreviewSlot = "preview";
 
+        [ModOwned("the mod's own audio objects, disposed in Stop")]
         private static readonly List<AdventureBeaconAudio> LiveInstances = new List<AdventureBeaconAudio>();
 
+        [ModOwned("the volume preview the person is listening to")]
         private static AdventureBeaconAudio _preview;
 
         private readonly Dictionary<string, BeaconVoice> _voices = new Dictionary<string, BeaconVoice>();

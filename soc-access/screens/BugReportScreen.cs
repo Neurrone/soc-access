@@ -7,6 +7,7 @@ using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.UI;
 using SongsOfConquestAccess.UI.Graph;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -43,6 +44,7 @@ namespace SongsOfConquestAccess.Screens
         // The window the screen last announced a name for. Mod-owned: it outlives no menu (the
         // adapter does), but a screen lives for the whole mod load, so it is reset when the page is
         // left. There is no hook that fires on a window swap; the update reads it from the game.
+        [ModOwned("a said-text baseline")]
         private BugReportWindow _lastWindow = BugReportWindow.None;
 
         protected override object ResolveMenu()

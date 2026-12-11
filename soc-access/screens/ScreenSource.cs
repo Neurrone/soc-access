@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using Zenject;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -12,6 +13,7 @@ namespace SongsOfConquestAccess.Screens
     /// a comparison. Keyed on scene handles rather than names: the main menu loads its sub-scenes
     /// additively, and a scene reloaded under the same name is a different set of objects.
     /// </summary>
+    [ModOwned("the loaded scenes, re-read on the first ask of every frame")]
     public static class LoadedScenes
     {
         /// <summary>The adventure scene, which holds the map and every menu bound in its container.
@@ -84,6 +86,7 @@ namespace SongsOfConquestAccess.Screens
     /// scene container, a field off a resolved owner, and a walk of a menu scene's root objects
     /// gated to the scenes that can hold the object.
     /// </summary>
+    [ModOwned("a memo of the menu object, keyed on the loaded scenes read every frame: the same object whoever is playing")]
     public sealed class ScreenSource<T> where T : class
     {
         private readonly Func<T> _resolve;
@@ -366,6 +369,7 @@ namespace SongsOfConquestAccess.Screens
     /// set of loaded scenes exactly as a <see cref="ScreenSource{T}"/> is, so the walk happens once
     /// per scene load however many sources ask.
     /// </summary>
+    [ModOwned("the scenes' sub-containers, keyed on the loaded scenes read every frame")]
     public static class SceneSubContainers
     {
         private static readonly DiContainer[] None = new DiContainer[0];
@@ -472,6 +476,7 @@ namespace SongsOfConquestAccess.Screens
     /// its source answers with the same object (the message dialog's popup adapters, whose Dispose
     /// only detaches the submit handler Adapt attaches).
     /// </summary>
+    [Scoped(ContextPart.Subject)]
     public sealed class AdaptedSource<TMenu, TAdapter>
         where TMenu : class
         where TAdapter : class

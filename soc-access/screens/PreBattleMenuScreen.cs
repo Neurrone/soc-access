@@ -10,6 +10,7 @@ using SongsOfConquestAccess.Speech;
 using SongsOfConquestAccess.UI;
 using SongsOfConquestAccess.UI.Graph;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -92,18 +93,24 @@ namespace SongsOfConquestAccess.Screens
 
         // The placement cursor, built over the menu it walks. Rebuilt when the slot is pointed at a
         // DIFFERENT battle and kept otherwise.
+        [Scoped(ContextPart.Subject)]
         private TroopPlacementHexGrid _hexGrid;
+        [Scoped(ContextPart.Subject)]
         private PreBattleMenuAdapter _hexGridAdapter;
 
         // The tile tooltip is the game's whole troop-details capture and the graph is rebuilt for
         // every navigation operation, so it is composed once per tile - which is exactly as often as
         // the widget engine's focus commit composed it.
+        [Scoped(ContextPart.Subject)]
         private Vector2Int _tooltipTile;
+        [Scoped(ContextPart.Subject)]
         private Tooltip _tooltip;
+        [Scoped(ContextPart.Subject)]
         private bool _tooltipRead;
 
         // The instruction the menu rewrites as the deployment moves through its states, watched
         // passively: baselined on arrival, so only a CHANGE is spoken.
+        [ModOwned("a said-text baseline")]
         private string _instruction;
 
         /// <summary>The cursor is built over one placement: a new one gets a new grid. The tile

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Input
 {
@@ -8,6 +9,7 @@ namespace SongsOfConquestAccess.Input
         Screen
     }
 
+    [ModOwned("an action's definition and the binding the person chose")]
     public sealed class InputAction
     {
         // The compiled-in bindings, built once by AddBinding as the action is constructed at static

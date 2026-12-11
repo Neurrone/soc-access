@@ -116,7 +116,8 @@ namespace SongsOfConquestAccess.Tests.Lint
 
         /// <summary>The fields with no comment above them. A field the screen keeps says why at its
         /// declaration, which is where the next reader is standing. The walk up steps over blank
-        /// lines and over the other fields of the same run, so the memo whose seven fields are one
+        /// lines, attributes (the <c>[ModOwned]</c> or <c>[Scoped]</c> mark) and the other fields of
+        /// the same run, so the memo whose seven fields are one
         /// idea is explained once rather than seven times.</summary>
         private static IList<Site> Uncommented()
         {
@@ -147,7 +148,7 @@ namespace SongsOfConquestAccess.Tests.Lint
                 }
 
                 string code = LintSources.Code(lines[i]);
-                if (code.Trim().Length == 0 || Field.IsMatch(code))
+                if (code.Trim().Length == 0 || Field.IsMatch(code) || code.TrimStart().StartsWith("[", StringComparison.Ordinal))
                 {
                     continue;
                 }

@@ -23,6 +23,7 @@ using SongsOfConquest.Common.Economy;
 using SongsOfConquest.Common.Gamestate;
 using SongsOfConquest.Common.Localization;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -133,6 +134,7 @@ namespace SongsOfConquestAccess.Screens
         // Whether the map is the screen the player is on rather than one under a menu. The baseline
         // for the HUD announcements: a container the game hides while a menu covers the map is not
         // news, and saying so would talk over the menu the player opened.
+        [ModOwned("a baseline of the mod's own stack")]
         private bool _isTopScreen;
 
         // THE TELEPORT MODE IS DERIVED, NOT REMEMBERED: the map reads the teleport menu from the

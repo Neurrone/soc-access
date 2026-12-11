@@ -5,6 +5,7 @@ using SongsOfConquest.Client.Menu;
 using SongsOfConquest.Client.UI;
 using SongsOfConquestAccess.UI;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
 {
@@ -177,6 +178,7 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
+        [ModOwned("a warning logged once")]
         private static bool _textFailureLogged;
     }
 }

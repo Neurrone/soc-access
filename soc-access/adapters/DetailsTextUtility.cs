@@ -11,6 +11,7 @@ using SongsOfConquest.Common.Localization;
 using SongsOfConquestAccess.Localization;
 using UnityEngine;
 using UnityEngine.AddressableAssets;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
 {
@@ -24,6 +25,7 @@ namespace SongsOfConquestAccess.Adapters
         // Native details builders often mutate the element returned from AddText/AddImage,
         // for example drawer.AddText(...).FontColor = .... Return a no-op element so
         // those builders can run while this drawer captures only text.
+        [ModOwned("an empty answer nobody writes")]
         private static readonly NullDetailsElement NullElement = new NullDetailsElement();
         private readonly List<string> _parts = new List<string>();
         private readonly List<TooltipInstructionRow> _instructionRows = new List<TooltipInstructionRow>();

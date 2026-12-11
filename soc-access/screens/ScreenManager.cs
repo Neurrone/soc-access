@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using SongsOfConquestAccess.Buffers;
 using SongsOfConquestAccess.Input;
 using SongsOfConquestAccess.UI;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -21,6 +22,7 @@ namespace SongsOfConquestAccess.Screens
     /// A screen that throws is treated as inactive and logged ONCE, so one broken page cannot take the
     /// navigation layer down with it and cannot fill the log either.
     /// </summary>
+    [ModOwned("the mod's screen stack, read from the game every frame")]
     public sealed class ScreenManager
     {
         private readonly List<Screen> _registered = new List<Screen>();

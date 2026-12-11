@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SongsOfConquestAccess.UI;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
 {
@@ -20,6 +21,7 @@ namespace SongsOfConquestAccess.Adapters
     /// </summary>
     public sealed class BodyText
     {
+        [ModOwned("an empty answer nobody writes")]
         private static readonly IList<string> None = new string[0];
 
         private string _raw;

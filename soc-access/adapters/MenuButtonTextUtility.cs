@@ -5,9 +5,11 @@ using SongsOfConquest.Common.Localization;
 using SongsOfConquestAccess.UI;
 using UnityEngine;
 using UnityEngine.UI;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
 {
+    [ModOwned("a memo of a button's texts, keyed on the frame and the button object")]
     public static class MenuButtonTextUtility
     {
         private static readonly AccessTools.FieldRef<UITextMeshLocalization, string> UITextMeshLocalizationKeyRef =

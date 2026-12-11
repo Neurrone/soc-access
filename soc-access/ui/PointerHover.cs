@@ -1,5 +1,6 @@
 using SongsOfConquestAccess.Adapters;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI
 {
@@ -22,6 +23,7 @@ namespace SongsOfConquestAccess.UI
     /// </summary>
     public static class PointerHover
     {
+        [ModOwned("the mod's own pointer hover, released in Stop")]
         private static Component _current;
 
         /// <summary>The component the game is currently being told the pointer rests on, or null.</summary>

@@ -611,6 +611,36 @@ identical to the old build's (old and new DLL swapped by hot reload over the sam
 exception logged). Test: `SubjectSlotTests.AnotherContextRebuildsAsASubjectChangeAndAnEqualOneKeeps`.
 NOT verified: a hand-over (hot-seat is not reachable from the dev server; `multiplayer-plan.md` A3).
 
+Done (foundation: rule and lint) 2026-12-11. The rule is in AGENTS.md, Screen Resolution, after
+the adapter-lifetime paragraph. `tests/Lint/StateLintTests.cs` reads the compiled mod: every
+static field, and every instance field of `SocAccessMod`, of a mod class it holds and of every
+screen, that is written outside a constructor, or holds a collection or mod object written
+outside one, is marked `[Scoped(ContextPart...)]` or `[ModOwned("...")]` (`scopes/StateMarks.cs`;
+`ContextPart.Subject` names what a slot's key names, or a game object compared on every read; a
+mark on a type covers its fields and every readonly field holding one) or is on
+`tests/Lint/kept-state.allow`, kinded by the move that removes it: carry (1), notifications (2,
+`MainMenuArrival._wasAtMainMenu` and `ReviewBufferManager._buffers`, the latter also last-spoken),
+cursor (12: the navigator's `_states`/`_state`, the map screen's grid and tile/tooltip memos, the
+grid also scanner and beacons), teleport (1), revealed (3), attack-preview (2), narrator (9),
+beacons (1), story-camera (2), and engine (19, the copied `ui/graph/` statics, which are the
+engine's and re-synced, not edited). 52 entries, none outside the plan's moves. Not on the list
+because the lint cannot see them: the discovery and scanner state live in objects the map
+screen's adapter and grid hold (`AdventureMapEventListener`, the scanner's cursor in
+`AdventureMapGrid`), reached through the allow-listed `_grid`, not as fields of a holder; the
+moves find them by name. 151 marks are in place, 40 of them on a type: settings, keybinds, bookmarks, the
+mod's plumbing, reflection handles, log-once flags, said-text baselines and cursor intents
+`ModOwned`; combat's grid, troop-cycle and tooltip memos `Scoped(Battle)`; slots, sources, node
+memos, the pre-battle grid and `NativeTooltipUtility.LongByComponent` `Scoped(Subject)`.
+`ScreenStateLintTests` steps over an attribute line when it looks for a field's comment. Proved
+to bite: an unmarked static int, static list and instance int on `MainMenuScreen` failed it,
+reverted. In-game on the `test` save with the final build: a turn ended (round 20 to 21; the
+team in control stayed 0 through the AI turns), a quick battle redone as a manual battle (the
+context read the battle and side 0; a `ForBattle` entry kept through the battle and was gone
+after it, a `ForPlayer` entry kept), the save loaded again (a new game identity; the `ForPlayer`
+entry gone). The map, pre-battle, both post-battle and combat trees were identical between the
+old and new DLLs swapped by hot reload over the same state, on the map and in the battle; no
+exception logged. The context read costs 0.0001 ms on the map and 0.00025 ms in a battle.
+
 Effort estimated at three to four days: the context, stores and lint about one; the moves about
 one and a half; in-game runs the rest. Each move is its own commit with its in-game check.
 

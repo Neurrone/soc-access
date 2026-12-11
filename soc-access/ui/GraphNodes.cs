@@ -4,6 +4,7 @@ using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.UI.Graph;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI
 {
@@ -100,6 +101,7 @@ namespace SongsOfConquestAccess.UI
             }
         }
 
+        [ModOwned("a warning logged once")]
         private static bool _modeFailureLogged;
 
         /// <summary>

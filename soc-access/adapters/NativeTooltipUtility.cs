@@ -8,11 +8,13 @@ using SongsOfConquest.Client.UI;
 using SongsOfConquest.Common.Details;
 using SongsOfConquest.Common.Localization;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
 {
     public static class NativeTooltipUtility
     {
+        [ModOwned("an empty answer nobody writes")]
         private static readonly IReadOnlyList<string> EmptyLines = new string[0];
         private static readonly FieldInfo OverriddenDetailsField =
             AccessTools.Field(typeof(UITransform), "_overriddenDetails");
@@ -87,6 +89,7 @@ namespace SongsOfConquestAccess.Adapters
         // was read. A prefab's plain text answers short and the game files the real dossier later
         // (a wielder portrait's, in a portrait-load callback) - that swap is a new object, so the
         // answer is read again; a widget the game never composes for keeps its one answer.
+        [Scoped(ContextPart.Subject)]
         private static readonly ConditionalWeakTable<Component, Answer> LongByComponent =
             new ConditionalWeakTable<Component, Answer>();
 

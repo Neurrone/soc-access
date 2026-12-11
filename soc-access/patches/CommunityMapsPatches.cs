@@ -4,6 +4,7 @@ using HarmonyLib;
 using ModIOBrowser.Implementation;
 using TMPro;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess
 {
@@ -111,6 +112,7 @@ namespace SongsOfConquestAccess
     }
 
     [HarmonyPatch]
+    [ModOwned("the last key per input field, so a key is not typed twice")]
     public static class CommunityMapsFiveDigitInputDuplicateKeyPatches
     {
         private static readonly Dictionary<int, FrameInput> LastInputByInstance =

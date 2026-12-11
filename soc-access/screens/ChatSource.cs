@@ -1,5 +1,6 @@
 using SongsOfConquest.Client.Chat;
 using SongsOfConquestAccess.Adapters;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -24,8 +25,11 @@ namespace SongsOfConquestAccess.Screens
         private static readonly ScreenSource<ChatButtonBehavior> Button =
             ScreenSource<ChatButtonBehavior>.From(SceneSubContainers.ResolveInitializable<ChatButtonBehavior>);
 
+        [Scoped(ContextPart.Subject)]
         private static ChatAdapter _adapter;
+        [Scoped(ContextPart.Subject)]
         private static ChatWindowBehavior _window;
+        [Scoped(ContextPart.Subject)]
         private static ChatButtonBehavior _button;
 
         /// <summary>The adapter over the chat the game has now, or null where the game has none (a

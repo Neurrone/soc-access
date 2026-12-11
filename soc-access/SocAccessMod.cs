@@ -25,9 +25,11 @@ namespace SongsOfConquestAccess
         public const string PluginGuid = "songs.of.conquest.access";
         public const string PluginName = "Songs of Conquest Access";
 
+        [ModOwned("the mod itself")]
         public static SocAccessMod Instance { get; private set; }
 
         private readonly ModHost _host;
+        [ModOwned("the mod's log")]
         private ManualLogSource Logger;
 
         public SocAccessMod(ModHost host)
@@ -46,28 +48,45 @@ namespace SongsOfConquestAccess
             return _host.StartCoroutine(routine);
         }
 
+        [ModOwned("the mod's patches")]
         private Harmony _harmony;
+        [ModOwned("the screen reader backend")]
         private SpeechService _speechService;
+        [ModOwned("the mod's event wiring")]
         private SpeechEventAnnouncer _speechEventAnnouncer;
+        [ModOwned("the mod's event wiring")]
         private BufferEventRecorder _bufferEventRecorder;
+        [ModOwned("the review buffers; what they hold is judged at ReviewBufferManager")]
         private ReviewBufferManager _reviewBufferManager;
+        [ModOwned("the review buffer keys")]
         private ReviewBufferController _reviewBufferController;
         private AdventureMapScannerState _adventureMapScannerState;
+        [ModOwned("the mod's screen stack")]
         private ScreenManager _screenManager;
+        [ModOwned("the one navigator; what it keeps is judged at GraphNavigator")]
         private GraphNavigator _navigator;
+        [ModOwned("the keys the person is pressing")]
         private AccessibilityInputRouter _inputRouter;
+        [ModOwned("the game's localization handler, re-read every frame")]
         private ILocalizationHandler _localizationHandler;
+        [ModOwned("the dev server's routes")]
         private ModRoutes _modRoutes;
+        [ModOwned("whether the screen reader came up")]
         private bool _speechAvailable;
+        [ModOwned("the ready line, said once per load")]
         private bool _announcedReady;
+        [ModOwned("a warning logged once")]
         private bool _reportedLocalizationUnavailable;
         // Mod-owned state that outlives every menu: whether the game was at the main menu on the
         // previous frame, so the adventure's buffers are cleared once on arrival there.
         private readonly Adapters.MainMenuArrival _mainMenuArrival = new Adapters.MainMenuArrival();
         // Whose game the mod is describing, read from the game at the top of every frame
         // (adapter-lifetime-plan.md, Phase 7), and the stores keyed on it.
+        [ModOwned("the reader of the context")]
         private Adapters.GameContextReader _contextReader;
+        [ModOwned("the context itself, read from the game every frame")]
         private GameContext _context = GameContext.None;
+        [ModOwned("the stores; what each holds is keyed on the context")]
         private ContextScopes _scopes;
 
         public void Start()

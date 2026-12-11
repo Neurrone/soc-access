@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Reflection;
 using HarmonyLib;
 using Zenject;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
 {
@@ -10,6 +11,7 @@ namespace SongsOfConquestAccess.Adapters
     /// installer container. Each adapter resolves its own <see cref="FieldInfo"/> handles once and
     /// passes them here; the by-name overloads are for the objects whose runtime type the mod cannot
     /// name at compile time, and they cache one handle per type and name.</summary>
+    [ModOwned("reflection handles, the same for every game")]
     public static class Reflect
     {
         private static readonly Dictionary<Type, Dictionary<string, FieldInfo>> FieldHandles =

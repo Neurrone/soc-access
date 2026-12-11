@@ -16,18 +16,25 @@ namespace SongsOfConquestAccess.Scopes
 
         /// <summary>The battle and the local side in it (<see cref="GameContext.BattleSide"/>).</summary>
         BattleSide,
+
+        /// <summary>What an adapter slot's key names - the menu object, its subject and, where the
+        /// screen asks, the player - or a game object the state is keyed on and compares on every read
+        /// (an adapter's list identity, a pooled row, the adapter a grid was built over). It goes when
+        /// that object goes, so it is as wrong after a hand-over as the slot's key lets it be.</summary>
+        Subject,
     }
 
     /// <summary>
     /// STATE KEPT FOR ONE CONTEXT, NAMED AT ITS DECLARATION (AGENTS.md, Screen Resolution): the field
-    /// remembers the context it was filled in and compares it against <c>SocAccessMod.Context</c>
-    /// every time it is read, or holds only a <see cref="PlayerScope{T}"/> or
-    /// <see cref="BattleScope{T}"/>. <c>StateLintTests</c> refuses a mutable static field, or a
+    /// remembers the context it was filled in - or an object that moves with it, such as the adapter
+    /// built once per battle - and compares it every time it is read, or holds only a
+    /// <see cref="PlayerScope{T}"/> or <see cref="BattleScope{T}"/>. On a type, the mark covers every
+    /// field the type declares and every readonly field that holds one. <c>StateLintTests</c> refuses a mutable static field, or a
     /// mutable field on a screen or on a singleton the mod owns, that carries neither this mark nor
     /// <see cref="ModOwnedAttribute"/>.
     /// </summary>
     [AttributeUsage(
-        AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Event,
+        AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Event | AttributeTargets.Class | AttributeTargets.Struct,
         AllowMultiple = false,
         Inherited = false)]
     public sealed class ScopedAttribute : Attribute
@@ -44,10 +51,12 @@ namespace SongsOfConquestAccess.Scopes
     /// STATE THAT BELONGS TO THE PERSON OR TO THE MOD, NOT TO ANY GAME, TEAM OR BATTLE (AGENTS.md,
     /// Screen Resolution): settings, keybinds, custom scanner slots, bookmarks on disk, and the mod's
     /// own machinery - a handle on a native resource, the speech plumbing, a reflection handle, a
-    /// frame stamp. The reason says why a hand-over, a new game or a new battle cannot make it wrong.
+    /// frame stamp, a said-text baseline. The reason says why a hand-over, a new game or a new battle
+    /// cannot make it wrong. On a type, the mark covers every field the type declares and every
+    /// readonly field that holds one.
     /// </summary>
     [AttributeUsage(
-        AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Event,
+        AttributeTargets.Field | AttributeTargets.Property | AttributeTargets.Event | AttributeTargets.Class | AttributeTargets.Struct,
         AllowMultiple = false,
         Inherited = false)]
     public sealed class ModOwnedAttribute : Attribute

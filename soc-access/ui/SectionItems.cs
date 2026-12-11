@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI
 {
@@ -15,6 +16,7 @@ namespace SongsOfConquestAccess.UI
     /// A screen holds one as a readonly field: what has already been reported is mod-owned state that
     /// outlives any one menu instance, and there is no reset hook for it to want.
     /// </summary>
+    [ModOwned("which sections have been reported once")]
     public sealed class SectionItems
     {
         private readonly string _owner;

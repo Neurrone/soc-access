@@ -20,6 +20,7 @@ using SongsOfConquest.Common.Research;
 using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.UI;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
 {
@@ -80,6 +81,7 @@ namespace SongsOfConquestAccess.Adapters
         // every read of either pool. Static and never reset on purpose: it is bounded by the two
         // pool types the menu has, and it holds reflection handles off game types that outlive any
         // menu, any screen and any reload - no game object and no per-menu state.
+        [ModOwned("reflection handles, the same for every game")]
         private static readonly Dictionary<Type, PropertyInfo> ActiveEntriesByPoolType =
             new Dictionary<Type, PropertyInfo>();
 

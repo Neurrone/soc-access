@@ -7,6 +7,7 @@ using SongsOfConquest.Common.Localization;
 using SongsOfConquestAccess.Localization;
 using TMPro;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
 {
@@ -43,6 +44,7 @@ namespace SongsOfConquestAccess.Adapters
     /// Teardown destroys both BY NAME, from the live parents, because after a hot reload the old
     /// load's types are not this one's and nothing else identifies what the mod put there.
     /// </summary>
+    [ModOwned("the mod's own entries drawn into the game's menus")]
     public static class ModOptionsEntries
     {
         /// <summary>The main menu's clone of the corner button. Distinctive, because teardown finds

@@ -1,7 +1,9 @@
 using SongsOfConquestAccess.Speech;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Events
 {
+    [ModOwned("the mod's event wiring")]
     public sealed class SpeechEventAnnouncer
     {
         private bool _attached;

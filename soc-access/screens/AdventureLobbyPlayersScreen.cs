@@ -8,6 +8,7 @@ using SongsOfConquestAccess.Speech;
 using SongsOfConquestAccess.UI;
 using SongsOfConquestAccess.UI.Graph;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -85,6 +86,7 @@ namespace SongsOfConquestAccess.Screens
         // holds no state, which would move the whole row's keys mid-redraw and collapse two rows onto
         // one. The text is the one the rows have always had, the drawn list being the map's first N
         // slots in team order.
+        [ModOwned("row key strings by index, the same for every lobby")]
         private readonly Dictionary<int, string> _rowKeys = new Dictionary<int, string>();
 
         /// <summary>The lobby page, off the lobby navigator (<see cref="LobbySources"/>).</summary>

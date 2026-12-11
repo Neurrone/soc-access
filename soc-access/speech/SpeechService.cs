@@ -3,9 +3,11 @@ using System.Collections.Generic;
 using System.IO;
 using BepInEx;
 using BepInEx.Logging;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Speech
 {
+    [ModOwned("the screen reader backend")]
     public sealed class SpeechService : IDisposable
     {
         private readonly ManualLogSource _logger;

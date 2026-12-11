@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using SongsOfConquestAccess.Audio.Synth;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Audio
 {
@@ -12,6 +13,7 @@ namespace SongsOfConquestAccess.Audio
     /// on the AudioSource, so a cue always sounds the same regardless of engine mixer
     /// state; the offsets are quantised before rendering to keep the clip cache bounded.
     /// </summary>
+    [ModOwned("the mod's own audio voices, disposed in Stop")]
     public static class SynthCuePlayer
     {
         private const int VoiceCount = 8;

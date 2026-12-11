@@ -11,6 +11,7 @@ using SongsOfConquestAccess.Speech;
 using SongsOfConquestAccess.Speech.Spatial;
 using SongsOfConquestAccess.UI;
 using SongsOfConquestAccess.UI.Graph;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -56,6 +57,7 @@ namespace SongsOfConquestAccess.Screens
         /// <summary>The window this screen reads, or null when it is not open. Written by
         /// <see cref="Open"/>: the screen is registered once and lives for the whole mod load.
         /// </summary>
+        [ModOwned("the mod's own dialog")]
         private ModDialog _dialog;
 
         private readonly MenuFormNodes _rows = new MenuFormNodes("mod-options");

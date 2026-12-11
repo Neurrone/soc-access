@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI
 {
@@ -10,6 +11,7 @@ namespace SongsOfConquestAccess.UI
     /// The table is held by ONE owner - a screen, or a node group instance - as a readonly field, so
     /// the object handed back for a key is that owner's own and lives exactly as long as it does.
     /// </summary>
+    [ModOwned("node identity markers, minted once per owner")]
     public sealed class MarkerTable
     {
         private readonly Dictionary<string, object> _markers = new Dictionary<string, object>();

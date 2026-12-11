@@ -1,6 +1,7 @@
 using System;
 using SongsOfConquest.Common.Localization;
 using SongsOfConquestAccess.Adapters;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -48,6 +49,7 @@ namespace SongsOfConquestAccess.Screens
     /// constructor that throws leaves the slot empty, with the key recorded so it is not retried
     /// every frame.
     /// </summary>
+    [Scoped(ContextPart.Subject)]
     public sealed class SubjectSlot<TAdapter> where TAdapter : class
     {
         private readonly bool _trackPresence;

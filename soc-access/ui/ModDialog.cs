@@ -17,6 +17,7 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using Zenject;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI
 {
@@ -60,6 +61,7 @@ namespace SongsOfConquestAccess.UI
         /// <summary>The raycast target behind one dialog.</summary>
         public const string BlockerName = "SocAccessModDialogBlocker";
 
+        [ModOwned("the mod's own dialogs")]
         private static readonly List<ModDialog> Stack = new List<ModDialog>();
 
         private readonly List<Tab> _tabs = new List<Tab>();

@@ -5,6 +5,7 @@ using ModIOBrowser;
 using ModIO.Util;
 using ModIOBrowser.Implementation;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -271,6 +272,7 @@ namespace SongsOfConquestAccess.Screens
                 }
             }
 
+            [ModOwned("a warning logged once")]
             private static bool _warned;
 
             private static void WarnOnce(string message)

@@ -7,6 +7,7 @@ using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Screens;
 using SongsOfConquestAccess.Speech;
 using SongsOfConquestAccess.UI.Graph;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI
 {
@@ -36,35 +37,46 @@ namespace SongsOfConquestAccess.UI
     {
         private readonly Dictionary<GraphScreen, GraphState> _states = new Dictionary<GraphScreen, GraphState>();
 
+        [ModOwned("the screen the navigator is attached to")]
         private GraphScreen _screen;
         private GraphState _state;
+        [ModOwned("the graph being navigated, built every frame")]
         private KeyGraph _graph;
 
         // Whether the attached screen has had an Update of its own yet (HasTicked).
+        [ModOwned("a frame baseline")]
         private bool _ticked;
 
         // What the differ last read out, by identity and by node (the node carries the parent chain
         // the next readout is diffed against).
+        [ModOwned("a said-text baseline")]
         private ControlId _lastSpokenKey;
+        [ModOwned("a said-text baseline")]
         private GraphNode _lastSpokenNode;
 
 
         // A requested landing, applied on the next EnsureFocus - and kept across the frames a branch
         // takes to open where the control asked for is inside a collapsed one (see FocusRequest).
+        [ModOwned("a cursor intent")]
         private FocusRequest _pendingFocus;
 
         // Whether the landing asked for is to be READ even where the cursor is already on it, and
         // what is said in front of it. Cleared with the request that carries them.
+        [ModOwned("a cursor intent")]
         private bool _pendingArrival;
+        [ModOwned("a cursor intent")]
         private string _pendingArrivalLabel;
 
         // The live-part watch: the focus it is baselined against, and the last resolved text of each
         // effective announcement part (index-parallel, with nulls where a part is not live).
+        [ModOwned("a said-text baseline: the live watch")]
         private ControlId _liveKey;
+        [ModOwned("a said-text baseline: the live watch")]
         private readonly List<string> _liveValues = new List<string>();
 
         // The node the player last activated, until the cursor moves: its availability flipping
         // afterwards is the consequence of the press and is not read by the watch.
+        [ModOwned("the node the person last pressed, until the cursor moves")]
         private ControlId _actedKey;
 
         // What the player is holding, if anything. Owned here because the carry keys are dispatched
@@ -74,14 +86,20 @@ namespace SongsOfConquestAccess.UI
 
         // What the UI review buffer currently holds: the control it was filled from, the readout it was
         // filled at, and the lines themselves.
+        [ModOwned("the UI review buffer, filled from the focused control")]
         private ControlId _bufferKey;
+        [ModOwned("the UI review buffer, filled from the focused control")]
         private string _bufferReadout;
+        [ModOwned("the UI review buffer, filled from the focused control")]
         private List<string> _bufferLines;
 
         // Which control the game is currently being made to look focused on (its tooltip drawn), and
         // the node whose blur hook undoes it. Kept by id: the graph is rebuilt every frame.
+        [ModOwned("where the game's highlight was put")]
         private ControlId _visualKey;
+        [ModOwned("where the game's highlight was put")]
         private GraphNode _visualNode;
+        [ModOwned("where the game's highlight was put")]
         private object _visualAim;
 
         /// <summary>

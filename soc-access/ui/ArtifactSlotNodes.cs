@@ -7,6 +7,7 @@ using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.UI.Graph;
 using DropResult = SongsOfConquestAccess.UI.Graph.DropResult;
 using NativeDropResult = SongsOfConquestAccess.Adapters.DropResult;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI
 {
@@ -63,6 +64,7 @@ namespace SongsOfConquestAccess.UI
         /// On a hit the contributor re-adds the same declarations: the context, the row and the
         /// positions are the builder's business and still run every frame.
         /// </summary>
+        [Scoped(ContextPart.Subject)]
         public sealed class Column
         {
             private object _equipmentSlots;

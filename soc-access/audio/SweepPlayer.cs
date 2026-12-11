@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Audio
 {
@@ -46,6 +47,7 @@ namespace SongsOfConquestAccess.Audio
     /// driven from a ticker rather than PlayDelayed because the voice pool steals pending
     /// delayed voices once a sweep gets busy.
     /// </summary>
+    [ModOwned("the mod's own sweep audio, disposed in Stop")]
     public static class SweepPlayer
     {
         /// <summary>The sweep aims to finish inside this window, within the gap bounds.</summary>

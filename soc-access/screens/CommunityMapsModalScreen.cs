@@ -5,6 +5,7 @@ using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Speech;
 using SongsOfConquestAccess.UI;
 using SongsOfConquestAccess.UI.Graph;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -55,10 +56,12 @@ namespace SongsOfConquestAccess.Screens
 
         // The five-digit code as it was last spoken, so typing echoes the digit that changed rather
         // than the whole box. Mod-owned announcement state, which outlives the panel.
+        [ModOwned("a said-text baseline")]
         private string _lastCode;
 
         // The last heading spoken, so a modal that walks from panel to panel UNDER ONE GAME OBJECT
         // still says where it has arrived. Mod-owned announcement state, which outlives the panel.
+        [ModOwned("a said-text baseline")]
         private string _spokenTitle;
 
         /// <summary>Whichever of mod.io's popups is drawn, in the order the walk in

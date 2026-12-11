@@ -9,6 +9,7 @@ using SongsOfConquestAccess.Screens;
 using SongsOfConquestAccess.Speech;
 using SongsOfConquestAccess.UI.Graph;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI
 {
@@ -34,6 +35,7 @@ namespace SongsOfConquestAccess.UI
     /// binding chip and a "+" - so <see cref="BuildRows"/> stops where the table begins and the
     /// category captions there become the table's row-group regions rather than empty read-only rows.
     /// </summary>
+    [Scoped(ContextPart.Subject)]
     public sealed class MenuFormNodes
     {
         /// <summary>How many fine steps one coarse slider step is worth.</summary>

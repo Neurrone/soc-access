@@ -12,6 +12,7 @@ using SongsOfConquestAccess.Localization;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
 {
@@ -38,6 +39,7 @@ namespace SongsOfConquestAccess.Adapters
         // The browser's own list item and progress tab are named by fields rather than by properties,
         // and every mod of every band is read through several of them on every build. The handle for
         // each (type, name) is resolved once, misses among them.
+        [ModOwned("reflection handles, the same for every game")]
         private static readonly Dictionary<Type, Dictionary<string, FieldInfo>> FieldHandles =
             new Dictionary<Type, Dictionary<string, FieldInfo>>();
 

@@ -21,6 +21,7 @@ using SongsOfConquestAccess.Speech;
 using SongsOfConquestAccess.UI;
 using SongsOfConquestAccess.UI.Graph;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -102,11 +103,15 @@ namespace SongsOfConquestAccess.Screens
 
         // The hex cursor, built over the battle it walks. Rebuilt when the slot is pointed at a
         // DIFFERENT battle and kept otherwise, so a dialog covering the battlefield does not move it.
+        [Scoped(ContextPart.Battle)]
         private CombatHexGrid _grid;
+        [Scoped(ContextPart.Battle)]
         private CombatAdapter _gridAdapter;
+        [Scoped(ContextPart.Battle)]
         private CombatAdapter _battleStateAdapter;
         private readonly CombatTroopCycle _localActingTroopCycle = new CombatTroopCycle();
         private readonly CombatTroopCycle _enemyActingTroopCycle = new CombatTroopCycle();
+        [Scoped(ContextPart.Battle)]
         private int _lastCycleCurrentTroopId = -1;
 
         // The tile's inspect tooltip is the game's whole details capture and the graph is rebuilt for
@@ -114,19 +119,30 @@ namespace SongsOfConquestAccess.Screens
         // the widget engine's focus commit composed it. The key is the cursor's state AND the board's,
         // so a troop that steps onto the tile, is hurt on it or dies on it under a still cursor is
         // read afresh.
+        [Scoped(ContextPart.Battle)]
         private Vector2Int _tooltipTile;
+        [Scoped(ContextPart.Battle)]
         private bool _tooltipInspecting;
+        [Scoped(ContextPart.Battle)]
         private CombatTargetingMode _tooltipTargeting;
+        [Scoped(ContextPart.Battle)]
         private int _tooltipTroopId = -1;
+        [Scoped(ContextPart.Battle)]
         private int _tooltipTroopHealthLost;
+        [Scoped(ContextPart.Battle)]
         private int _tooltipTroopStatusCount;
+        [Scoped(ContextPart.Battle)]
         private int _tooltipTurn;
+        [Scoped(ContextPart.Battle)]
         private Vector2Int _tooltipCurrentTroopTile;
+        [Scoped(ContextPart.Battle)]
         private Tooltip _tooltip;
+        [Scoped(ContextPart.Battle)]
         private bool _tooltipRead;
 
         // The targeting instruction, watched passively: baselined wherever it is spoken, so only an
         // instruction the game REPLACED under a still cursor is announced.
+        [ModOwned("a said-text baseline")]
         private string _instruction;
 
         // THE BATTLE FINDS ITSELF: the scene installer is the battle (see BattleSources). One

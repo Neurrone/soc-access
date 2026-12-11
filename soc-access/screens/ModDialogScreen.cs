@@ -4,6 +4,7 @@ using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.UI;
 using SongsOfConquestAccess.UI.Graph;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -24,9 +25,11 @@ namespace SongsOfConquestAccess.Screens
     public sealed class ModDialogScreen : GraphScreen
     {
         private readonly string _key;
+        [ModOwned("the mod's own dialog")]
         private string _title;
         private readonly Action<ModDialogScreen> _draw;
         private readonly Func<bool> _cancel;
+        [ModOwned("the mod's own dialog")]
         private readonly ModDialog _dialog;
         private readonly MenuFormNodes _rows;
 

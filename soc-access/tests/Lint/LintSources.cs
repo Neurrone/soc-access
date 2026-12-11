@@ -542,6 +542,7 @@ namespace SongsOfConquestAccess.Tests.Lint
         public static readonly HashSet<string> Armed = new HashSet<string>(StringComparer.Ordinal)
         {
             "hook-called-members.allow",
+            "kept-state.allow",
             "patch-statics.allow",
             "patches.allow",
             "scene-scans.allow",

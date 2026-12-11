@@ -14,6 +14,7 @@ using SongsOfConquest.Common.Localization;
 using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Events;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess
 {
@@ -26,6 +27,7 @@ namespace SongsOfConquestAccess
         // holds - which is the personas' name KEYS and world positions, never their names: the game
         // changes language without a restart, so a conversation opened in one language is spoken in
         // whichever is current when a focus is read.
+        [Scoped(ContextPart.Subject)]
         private static readonly ConditionalWeakTable<AdventureDialogueCameraManager, ConversationTargets> DialogueTargets =
             new ConditionalWeakTable<AdventureDialogueCameraManager, ConversationTargets>();
 

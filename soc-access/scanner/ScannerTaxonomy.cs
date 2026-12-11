@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Scanner
 {
@@ -9,6 +10,7 @@ namespace SongsOfConquestAccess.Scanner
     /// snapshot construction never depends on localized text; the label resolver
     /// runs at speech time.
     /// </summary>
+    [ModOwned("the scanner's category tree, the same for every player")]
     public sealed class ScannerTaxonomy
     {
         private readonly List<ScannerCategoryDefinition> _categories;

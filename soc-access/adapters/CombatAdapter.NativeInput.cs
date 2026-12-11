@@ -8,6 +8,7 @@ using SongsOfConquest.Client.UI;
 using SongsOfConquestAccess.UI;
 using Unity.Mathematics;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
 {
@@ -32,6 +33,7 @@ namespace SongsOfConquestAccess.Adapters
         // The claim is per battle and the adapter IS the battle, but the prefix has no adapter to
         // ask: the owner is held statically as the one battle that can be running, and the pointer
         // watch, Dispose, ClearNativeTooltip and Reset all let go of it.
+        [Scoped(ContextPart.Subject)]
         private static CombatAdapter _hoverOwner;
 
         /// <summary>Whether the keyboard cursor owns the game's hover. The interception prefix on

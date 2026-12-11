@@ -1,9 +1,11 @@
 using System.Collections.Generic;
 using System.Linq;
 using SongsOfConquestAccess.Localization;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Speech.Spatial
 {
+    [ModOwned("an announcement group's definition, built once at start")]
     public sealed class AnnouncementGroupDefinition
     {
         private readonly Dictionary<string, AnnouncementElementDefinition> _elementsByKey;

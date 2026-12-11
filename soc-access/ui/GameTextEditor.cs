@@ -4,6 +4,7 @@ using SongsOfConquest.Client.UI;
 using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Speech;
 using UnityEngine.InputSystem;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI
 {
@@ -33,6 +34,7 @@ namespace SongsOfConquestAccess.UI
     /// Reload-safe by owning nothing: no events subscribed, no objects added to the scene, and the
     /// screen abandons a live edit when it loses focus or is popped.
     /// </summary>
+    [ModOwned("the field the person is typing in")]
     public sealed class GameTextEditor
     {
         // How long the field is given to report that it took the keyboard. TMP activates on its own

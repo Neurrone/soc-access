@@ -6,6 +6,7 @@ using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.UI;
 using SongsOfConquestAccess.UI.Graph;
 using UnityEngine;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -50,6 +51,7 @@ namespace SongsOfConquestAccess.Screens
         // (CampaignMapSelectMenu.HandleDifficultyChanged re-clicks the selected button and the
         // information view never clears _map), the screen therefore never goes inactive, and an
         // intent nobody consumed would be waiting for the next campaign map opened.
+        [ModOwned("a cursor intent")]
         private bool _focusDifficultyAfterNextRebuild;
 
         // A subject of its own for the details line, kept across rebuilds so the reconciler seats the

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SongsOfConquestAccess.UI.Graph;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI
 {
@@ -16,6 +17,7 @@ namespace SongsOfConquestAccess.UI
     ///
     /// It is held by the SCREEN, as a readonly field, because adapters may hold no graph concepts.
     /// </summary>
+    [Scoped(ContextPart.Subject)]
     public sealed class NodeMemo
     {
         private object _source;

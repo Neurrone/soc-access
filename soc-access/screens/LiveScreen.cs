@@ -1,4 +1,5 @@
 using SongsOfConquestAccess.Adapters;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -28,6 +29,7 @@ namespace SongsOfConquestAccess.Screens
         // Built on the first SyncLive rather than in the constructor, because what it keys on is
         // asked of the subclass (TracksPresence, TracksLanguage), and a virtual call from a base
         // constructor would reach a subclass whose own fields are not yet assigned.
+        [Scoped(ContextPart.Subject)]
         private SubjectSlot<TAdapter> _slot;
 
         /// <summary>What the screen is reading now, or null. Written only by <see cref="SyncLive"/>
