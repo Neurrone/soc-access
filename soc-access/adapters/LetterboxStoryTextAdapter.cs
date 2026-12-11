@@ -37,6 +37,9 @@ namespace SongsOfConquestAccess.Adapters
         private static readonly AccessTools.FieldRef<LetterboxStoryText, Coroutine> TypeRoutineRef =
             AccessTools.FieldRefAccess<LetterboxStoryText, Coroutine>("_typeRoutine");
 
+        private static readonly AccessTools.FieldRef<LetterboxStoryText, Lavapotion.Utilities.Async> LoreAsyncRef =
+            AccessTools.FieldRefAccess<LetterboxStoryText, Lavapotion.Utilities.Async>("_loreAsync");
+
         private static readonly MethodInfo AbortCurrentStateMethod =
             AccessTools.Method(typeof(LetterboxStoryText), "AbortCurrentState");
 
@@ -50,6 +53,14 @@ namespace SongsOfConquestAccess.Adapters
         public object SourceKey
         {
             get { return _storyText; }
+        }
+
+        /// <summary>The line's own token, the subject the story text's letterbox source is keyed on
+        /// (adapter-lifetime-plan.md): <c>Show</c> assigns a fresh <c>Async</c> for every line, over a
+        /// band that is still up as well, and the hide clears it. One field read.</summary>
+        public static object OpeningOf(LetterboxStoryText storyText)
+        {
+            return storyText != null ? LoreAsyncRef(storyText) : null;
         }
 
         public string Title

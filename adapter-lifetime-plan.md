@@ -310,6 +310,14 @@ state that presence is enough and why), delete what the table lists, run the two
   adapter constructor under 0.001 ms; builds 0.016-0.026 ms. Found, the game's: the custom
   message, the first time it is shown after a hint popup, draws its prefab's placeholder text
   ("Pouch of gold", "button") and its buttons do not answer; the next `Show` draws correctly.
+  Story text: the lore panel and the letterbox take presence, language and their own
+  `_loreAsync` (`OpeningOf`) on their `AdaptedSource`, as the dialogue did in batch 3: the next
+  line is shown over a panel or band that is still up. The node keeps its key, so the cursor stays
+  and the live watch reads the new line exactly as before (nothing else is said: the screen has
+  no name). Nothing deleted. Verified for both: tree identical to the old build's, a line shown
+  over the open one (new adapter, the same speech as the old build: the panel's line through the
+  live watch, the letterbox popping and arriving again because it fades between lines), closed and
+  reopened, German and back, hot reload with it open. Constructors 0.0001 ms; builds 0.012 ms.
   Hostile join: the mass-move text's language key
   (`_massMoveLanguage`, `4b51e1c1`) is deleted, its probe flag kept; the screen's slot has built
   one adapter per language since batch 1. Verified on a join-stage encounter: tree identical to

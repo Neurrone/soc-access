@@ -45,6 +45,14 @@ namespace SongsOfConquestAccess.Adapters
             get { return _storyText; }
         }
 
+        /// <summary>The line's own token, the subject the story text's lore source is keyed on
+        /// (adapter-lifetime-plan.md): <c>Show</c> assigns a fresh <c>Async</c> for every line, over a
+        /// panel that is still up as well, and <c>ForceHide</c> clears it. One field read.</summary>
+        public static object OpeningOf(StoryText storyText)
+        {
+            return storyText != null ? LoreAsyncRef(storyText) : null;
+        }
+
         public string Title
         {
             get { return IsTitleVisible() ? SpokenLines.Clean(GetText(TitleTextRef)) : string.Empty; }

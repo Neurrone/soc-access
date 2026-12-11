@@ -38,15 +38,26 @@ namespace SongsOfConquestAccess.Screens
         // container and adapted once per object: the letterbox band, the lore panel and the dialogue
         // menu. The page belongs to whichever is drawing now, asked in the order the detector's own
         // handlers used to write them.
+        //
+        // One adapter per line and per language (adapter-lifetime-plan.md, Phase 3), keyed on the
+        // line's own token: the game shows the next line over a band or panel that is still up.
+        // The node keeps its key, so the cursor stays and the live watch reads the new line as it
+        // did on the one adapter.
         private readonly AdaptedSource<ILetterboxStoryText, IStoryTextAdapter> _letterbox =
             new AdaptedSource<ILetterboxStoryText, IStoryTextAdapter>(
                 LazyMenus.FromScene<ILetterboxStoryText>(LoadedScenes.AdventureScene),
-                storyText => new LetterboxStoryTextAdapter((LetterboxStoryText)storyText));
+                storyText => new LetterboxStoryTextAdapter((LetterboxStoryText)storyText),
+                trackPresence: true,
+                trackLanguage: true,
+                subject: storyText => LetterboxStoryTextAdapter.OpeningOf(storyText as LetterboxStoryText));
 
         private readonly AdaptedSource<IStoryText, IStoryTextAdapter> _storyText =
             new AdaptedSource<IStoryText, IStoryTextAdapter>(
                 LazyMenus.FromScene<IStoryText>(LoadedScenes.AdventureScene),
-                storyText => new StoryTextAdapter((StoryText)storyText));
+                storyText => new StoryTextAdapter((StoryText)storyText),
+                trackPresence: true,
+                trackLanguage: true,
+                subject: storyText => StoryTextAdapter.OpeningOf(storyText as StoryText));
 
         // One adapter per dialogue and per language (adapter-lifetime-plan.md, Phase 3), keyed on
         // the dialogue's own token: a dialogue queued behind another starts on the frame the first
