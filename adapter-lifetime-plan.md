@@ -804,6 +804,19 @@ Cancel said "Cancelled." and put the cursor on the wielder; with the menu up, a 
 arrived on the map with no "Cancelled." and no forced landing; no exception logged. Map build
 unchanged. Not player-facing.
 
+Done (move: story camera and bookmark identity) 2026-12-12. `StoryCameraFocusPatches` compares
+its dedupe key's game with the context's game (`GameContext.Game`) instead of the facade the hooked
+camera manager or trigger hands it; both statics are marked `[Scoped(Game)]`, and the weak
+reference and the `Reset` stay (the patch rule). The bookmark identity is left as it is, by
+judgement: it is not kept state but the on-disk name of the game the context names, recomputed from
+the running game's facade at each bookmark gesture and never cached, and since the cursor move each
+player's grid loads its own file (the team is half the name), so there is nothing for it to go
+stale against; caching it per player would only save a hash per keypress. Allow list 21 to 19. In-game on the `test` save:
+the dedupe's publish path invoked from `/eval` with a probe target said "Camera focuses on the area
+around Probe at 48, 19." once and swallowed the repeat, its game was the context's; after the save
+was loaded again the same focus was said again; no exception logged. Not player-facing. No real
+story trigger was run (none is reachable on demand on this save).
+
 Effort estimated at three to four days: the context, stores and lint about one; the moves about
 one and a half; in-game runs the rest. Each move is its own commit with its in-game check.
 

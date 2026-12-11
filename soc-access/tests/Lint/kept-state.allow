@@ -11,8 +11,6 @@
 
 
 
-soc-access/patches/StoryCameraFocusPatches.cs | 1 | static StoryCameraFocusPatches.LastEmittedFocus | story-camera
-soc-access/patches/StoryCameraFocusPatches.cs | 1 | static StoryCameraFocusPatches.LastEmittedFocusGame | story-camera
 
 
 

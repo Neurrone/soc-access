@@ -31,13 +31,15 @@ namespace SongsOfConquestAccess
         private static readonly ConditionalWeakTable<AdventureDialogueCameraManager, ConversationTargets> DialogueTargets =
             new ConditionalWeakTable<AdventureDialogueCameraManager, ConversationTargets>();
 
+        // The last focus announced, and the game it was announced in: the context's game
+        // (GameContext.Game, the one reading of which game is running), held weakly, and compared
+        // with the context's game whenever a focus is published. Quitting, loading a save or leaving
+        // a mission mid-series never runs the completion postfix, and a replay's first story camera
+        // focus computes the same key as the one the abandoned run announced, so it was swallowed.
+        [Scoped(ContextPart.Game)]
         private static StoryCameraFocusKey LastEmittedFocus;
 
-        // The adventure game the key above was set in, held weakly as the scanner state holds it:
-        // the client's adventure facade IS the running game (GameContext.Game),
-        // bound AsSingle per game session. Quitting, loading a save or leaving a mission mid-series
-        // never runs the completion postfix, and a replay's first story camera focus computes the
-        // same key as the one the abandoned run announced, so it was swallowed.
+        [Scoped(ContextPart.Game)]
         private static readonly WeakReference LastEmittedFocusGame = new WeakReference(null);
 
         private static readonly FieldInfo DialogueFacadeField =
@@ -195,12 +197,13 @@ namespace SongsOfConquestAccess
             }
 
             // The dedupe key describes ONE adventure game: another game is another run of the same
-            // story, whose first focus computes the same key. An unknown game (null) leaves the key
-            // alone, as the scanner state's Rebind does.
-            if (facade != null && !ReferenceEquals(facade, LastEmittedFocusGame.Target))
+            // story, whose first focus computes the same key. No game readable leaves the key alone,
+            // as the context's stores do.
+            object game = SocAccessMod.Instance != null ? SocAccessMod.Instance.Context.Game : null;
+            if (game != null && !ReferenceEquals(game, LastEmittedFocusGame.Target))
             {
                 LastEmittedFocus = null;
-                LastEmittedFocusGame.Target = facade;
+                LastEmittedFocusGame.Target = game;
             }
 
             StoryCameraFocusKey key = StoryCameraFocusKey.Create(kind, reference, targetList);
