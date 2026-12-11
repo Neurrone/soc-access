@@ -275,6 +275,12 @@ state that presence is enough and why), delete what the table lists, run the two
   adapter that keeps the outgoing rows' skip list. Verified wood → castle → settlement, quarry →
   quarry, farmhouse → farmhouse (the cursor moves, the name is not repeated because it has not
   moved), same entity again silent, hot reload with it open clean.
+  Done (leftovers) 2026-12-11. Hostile join: the mass-move text's language key
+  (`_massMoveLanguage`, `4b51e1c1`) is deleted, its probe flag kept; the screen's slot has built
+  one adapter per language since batch 1. Verified on a join-stage encounter: tree identical to
+  the old build's, a new adapter on German and back with the text read again, hot reload with it
+  open clean (the text stays English in German: the game's tooltip keeps the wording it was
+  given).
 
 **Phase 4 — navigator kept state follows the subject.** `SubjectChanged` drops it; revert the
 three `KeepStateOnPop` conditionals to constants; delete `CombatScreen`'s `ScreenClosed` call.
