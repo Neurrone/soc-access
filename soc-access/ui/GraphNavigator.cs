@@ -35,10 +35,19 @@ namespace SongsOfConquestAccess.UI
     /// </summary>
     public sealed partial class GraphNavigator
     {
+        // The cursor kept for each screen: dropped when the screen closes or its slot names another
+        // subject (ForgetState), which for a screen describing the player's own things includes the
+        // player. A screen that keeps one per player keeps it in the player's store instead
+        // (PlayerGraphStates), so these are never another player's.
+        [Scoped(ContextPart.Subject)]
         private readonly Dictionary<GraphScreen, GraphState> _states = new Dictionary<GraphScreen, GraphState>();
 
         [ModOwned("the screen the navigator is attached to")]
         private GraphScreen _screen;
+
+        // The attached screen's kept state, from one of the two above; compared with the player's own
+        // every frame for a screen that keeps one per player (StateFollowedThePlayer).
+        [Scoped(ContextPart.Subject)]
         private GraphState _state;
         [ModOwned("the graph being navigated, built every frame")]
         private KeyGraph _graph;
@@ -94,8 +103,10 @@ namespace SongsOfConquestAccess.UI
         [Scoped(ContextPart.Turn)]
         private GameContext _carryContext;
 
-        // What the UI review buffer currently holds: the control it was filled from, the readout it was
-        // filled at, and the lines themselves.
+        // What the UI review buffer currently holds: the buffer itself (the player's own while a game
+        // is readable), the control it was filled from, the readout it was filled at, and the lines.
+        [ModOwned("the UI review buffer, filled from the focused control")]
+        private ReviewBuffer _bufferTarget;
         [ModOwned("the UI review buffer, filled from the focused control")]
         private ControlId _bufferKey;
         [ModOwned("the UI review buffer, filled from the focused control")]
@@ -326,10 +337,11 @@ namespace SongsOfConquestAccess.UI
                 return;
             }
 
-            if (!_states.TryGetValue(screen, out _state))
+            Dictionary<GraphScreen, GraphState> states = StatesFor(screen) ?? _states;
+            if (!states.TryGetValue(screen, out _state))
             {
                 _state = new GraphState();
-                _states.Add(screen, _state);
+                states.Add(screen, _state);
             }
 
             GraphScreen built = screen;
@@ -341,7 +353,7 @@ namespace SongsOfConquestAccess.UI
         /// <c>KeepStateOnPop</c> decides, read back.</summary>
         public bool HasState(GraphScreen screen)
         {
-            return screen != null && _states.ContainsKey(screen);
+            return screen != null && (StatesFor(screen) ?? _states).ContainsKey(screen);
         }
 
         /// <summary>Where the cursor kept for this screen stands, whether or not the navigator is on
@@ -349,7 +361,7 @@ namespace SongsOfConquestAccess.UI
         public ControlId KeptFocus(GraphScreen screen)
         {
             GraphState state;
-            return screen != null && _states.TryGetValue(screen, out state) ? state.CurKey : null;
+            return screen != null && (StatesFor(screen) ?? _states).TryGetValue(screen, out state) ? state.CurKey : null;
         }
 
         /// <summary>Forget a closed screen's cursor, so re-opening it starts at the top - and with it
@@ -362,6 +374,7 @@ namespace SongsOfConquestAccess.UI
             }
 
             _states.Remove(screen);
+            StatesFor(screen)?.Remove(screen);
             if (_pendingFocus != null && ReferenceEquals(_pendingFocus.Owner, screen))
             {
                 _pendingFocus = null;
@@ -662,9 +675,51 @@ namespace SongsOfConquestAccess.UI
         public void Update()
         {
             CarryFollowedTheTurn();
+            StateFollowedThePlayer();
             TypeAheadTick();
             EnsureFocus();
             _ticked = true;
+        }
+
+        /// <summary>The kept states <paramref name="screen"/>'s cursor lives in: the player's own for a
+        /// screen that keeps one per player (<see cref="GraphScreen.KeepsStatePerPlayer"/>), null
+        /// for such a screen while no player is readable (the frames between two scenes), and the
+        /// navigator's own for every other screen.</summary>
+        private Dictionary<GraphScreen, GraphState> StatesFor(GraphScreen screen)
+        {
+            if (screen == null || !screen.KeepsStatePerPlayer)
+            {
+                return _states;
+            }
+
+            PlayerGraphStates player = SocAccessMod.Instance == null ? null : SocAccessMod.Instance.ForPlayer<PlayerGraphStates>();
+            return player == null ? null : player.States;
+        }
+
+        /// <summary>
+        /// A screen that keeps its cursor per player is handed to another player without leaving the
+        /// stack (a hot-seat hand-over on the map): the navigator moves onto the incoming player's
+        /// kept state, or a fresh one, exactly as arriving on the screen does - the arrival is read
+        /// in full - and the outgoing player's stays in their store for their next turn. A frame with
+        /// no player readable changes nothing.
+        /// </summary>
+        private void StateFollowedThePlayer()
+        {
+            if (_screen == null || !_screen.KeepsStatePerPlayer)
+            {
+                return;
+            }
+
+            Dictionary<GraphScreen, GraphState> states = StatesFor(_screen);
+            GraphState kept;
+            if (states == null || (states.TryGetValue(_screen, out kept) && ReferenceEquals(kept, _state)))
+            {
+                return;
+            }
+
+            GraphScreen screen = _screen;
+            _screen = null;
+            Attach(screen);
         }
 
         /// <summary>Whether this screen has had a frame of its own: false from the moment it is
@@ -824,15 +879,21 @@ namespace SongsOfConquestAccess.UI
             }
 
             string readout = GraphAnnouncer.LeafText(node);
-            if (_bufferKey != null && _bufferKey.Equals(node.Id) && string.Equals(_bufferReadout, readout))
+            ReviewBuffer target = buffers.BufferFor(ReviewBufferKind.Ui);
+            if (_bufferKey != null
+                && _bufferKey.Equals(node.Id)
+                && string.Equals(_bufferReadout, readout)
+                && ReferenceEquals(_bufferTarget, target))
             {
                 return;
             }
 
+            bool sameTarget = ReferenceEquals(_bufferTarget, target);
+            _bufferTarget = target;
             _bufferKey = node.Id;
             _bufferReadout = readout;
             List<string> lines = BufferLines(node);
-            if (Same(_bufferLines, lines))
+            if (sameTarget && Same(_bufferLines, lines))
             {
                 return;
             }
@@ -1540,5 +1601,16 @@ namespace SongsOfConquestAccess.UI
 
             SpeechPipeline.Output(new SpeechRequest(text, interrupt));
         }
+    }
+
+    /// <summary>The cursors one player keeps on the screens that keep one per player
+    /// (<see cref="GraphScreen.KeepsStatePerPlayer"/>: the adventure map), held in their
+    /// <see cref="PlayerScope{T}"/> (adapter-lifetime-plan.md, Phase 7). A hand-over moves the
+    /// navigator onto the incoming player's, handing back finds the first player's where they left
+    /// it, and another game drops them all.</summary>
+    [Scoped(ContextPart.Player)]
+    public sealed class PlayerGraphStates
+    {
+        public readonly Dictionary<GraphScreen, GraphState> States = new Dictionary<GraphScreen, GraphState>();
     }
 }

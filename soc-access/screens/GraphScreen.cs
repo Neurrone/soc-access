@@ -33,6 +33,17 @@ namespace SongsOfConquestAccess.Screens
             return _markers.For(key);
         }
 
+        /// <summary>Whether the navigator keeps this screen's cursor PER PLAYER, in the player's store
+        /// (adapter-lifetime-plan.md, Phase 7): a screen whose stack position outlives a hot-seat
+        /// hand-over and whose stops are the player's own, so the incoming player starts at the
+        /// landing and the outgoing one finds their place again on their next turn. Off by default:
+        /// a screen that describes the player's things otherwise starts over when its slot names
+        /// another player.</summary>
+        public virtual bool KeepsStatePerPlayer
+        {
+            get { return false; }
+        }
+
         /// <summary>Where focus lands on first arrival, as a Tab-stop key; null starts at the graph's
         /// own start node.</summary>
         public virtual object InitialFocusStop

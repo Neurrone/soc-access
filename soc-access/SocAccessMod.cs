@@ -98,7 +98,8 @@ namespace SongsOfConquestAccess
             SpeechPipeline.Initialize(_speechService);
             _reviewBufferManager = new ReviewBufferManager(
                 () => ForBattle<BattleCombatEvents>()?.Buffer,
-                () => ForPlayer<PlayerNotifications>()?.Buffer);
+                () => ForPlayer<PlayerNotifications>()?.Buffer,
+                () => ForPlayer<PlayerLastSpoken>()?.Buffer);
             _reviewBufferController = new ReviewBufferController(_reviewBufferManager);
             _contextReader = new Adapters.GameContextReader();
             _scopes = new ContextScopes();

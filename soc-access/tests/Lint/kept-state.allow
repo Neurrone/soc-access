@@ -11,26 +11,13 @@
 
 soc-access/bookmarks/AdventureBeaconArming.cs | 1 | static AdventureBeaconArming.Armed | beacons
 
-soc-access/buffers/ReviewBufferManager.cs | 1 | ReviewBufferManager._buffers | last-spoken
 
 soc-access/patches/StoryCameraFocusPatches.cs | 1 | static StoryCameraFocusPatches.LastEmittedFocus | story-camera
 soc-access/patches/StoryCameraFocusPatches.cs | 1 | static StoryCameraFocusPatches.LastEmittedFocusGame | story-camera
 
 
-soc-access/screens/AdventureMapScreen.cs | 1 | AdventureMapScreen._grid | cursor, scanner, beacons
-soc-access/screens/AdventureMapScreen.cs | 1 | AdventureMapScreen._gridAdapter | cursor, scanner, beacons
 soc-access/screens/AdventureMapScreen.cs | 1 | AdventureMapScreen._inTeleportMode | teleport
-soc-access/screens/AdventureMapScreen.cs | 1 | AdventureMapScreen._tile | cursor
-soc-access/screens/AdventureMapScreen.cs | 1 | AdventureMapScreen._tileLanguage | cursor
-soc-access/screens/AdventureMapScreen.cs | 1 | AdventureMapScreen._tileRead | cursor
-soc-access/screens/AdventureMapScreen.cs | 1 | AdventureMapScreen._tileTile | cursor
-soc-access/screens/AdventureMapScreen.cs | 1 | AdventureMapScreen._tooltip | cursor
-soc-access/screens/AdventureMapScreen.cs | 1 | AdventureMapScreen._tooltipLanguage | cursor
-soc-access/screens/AdventureMapScreen.cs | 1 | AdventureMapScreen._tooltipRead | cursor
-soc-access/screens/AdventureMapScreen.cs | 1 | AdventureMapScreen._tooltipTile | cursor
 
-soc-access/ui/GraphNavigator.cs | 1 | GraphNavigator._state | cursor
-soc-access/ui/GraphNavigator.cs | 1 | GraphNavigator._states | cursor
 
 soc-access/ui/graph/Carry.cs | 1 | static CarryState.CancelAction | engine
 soc-access/ui/graph/Carry.cs | 1 | static CarryState.DropAction | engine

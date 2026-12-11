@@ -124,12 +124,16 @@ namespace SongsOfConquestAccess.Screens
         /// far as the navigator is concerned.</summary>
         public static readonly ControlId MapNodeId = ControlId.Structural("adventure-map:tile");
 
-        // The tile cursor, built over the adapter it walks. Rebuilt when the slot is pointed at a
-        // DIFFERENT adventure and kept otherwise, so a dialog covering the map does not move the
-        // cursor: the map is only deactivated by the story gap and the loading screen, and it keeps
-        // its state across both.
-        private AdventureMapGrid _grid;
-        private AdventureMapAdapter _gridAdapter;
+        // The cursor used while the map is up but no player can be read (a frame between scenes):
+        // keyed, like a player's, on the adapter it was built over.
+        [Scoped(ContextPart.Subject)]
+        private readonly PlayerMapCursor _noPlayerCursor = new PlayerMapCursor();
+
+        // The grid the screen last worked with, compared with the player's own every time the grid is
+        // asked for: another player's (a hand-over) falls silent, and the tile read for it is
+        // dropped.
+        [Scoped(ContextPart.Player)]
+        private AdventureMapGrid _liveGrid;
 
         // Whether the map is the screen the player is on rather than one under a menu. The baseline
         // for the HUD announcements: a container the game hides while a menu covers the map is not
@@ -159,20 +163,29 @@ namespace SongsOfConquestAccess.Screens
 
         // The tile tooltip is expensive to compose (the game's whole details capture) and the graph
         // is rebuilt every frame, so it is composed once per tile, which is exactly as often as the
-        // widget engine's focus commit composed it.
+        // widget engine's focus commit composed it. Dropped whenever the grid in use changes (Grid),
+        // which is how it stays the player's.
+        [Scoped(ContextPart.Player)]
         private Vector2Int _tooltipTile;
+        [Scoped(ContextPart.Player)]
         private Tooltip _tooltip;
+        [Scoped(ContextPart.Player)]
         private bool _tooltipRead;
+        [Scoped(ContextPart.Player)]
         private ILanguageDefinition _tooltipLanguage;
 
         // The tile itself is the same story: reading one still runs the game's shortest-path query
         // for an interactable entity standing on it, on top of everything the adapter reads about
         // the tile, and the focused node's label resolves it about twice a frame. It is read once
         // per tile and kept until the cursor moves or the map changes under it, which is what the
-        // event listener's hook below reports.
+        // event listener's hook below reports, or the grid in use changes (Grid).
+        [Scoped(ContextPart.Player)]
         private Vector2Int _tileTile;
+        [Scoped(ContextPart.Player)]
         private AdventureMapTile _tile;
+        [Scoped(ContextPart.Player)]
         private bool _tileRead;
+        [Scoped(ContextPart.Player)]
         private ILanguageDefinition _tileLanguage;
 
         // THE ADVENTURE FINDS ITSELF: the view installer is a component on the adventure scene's
@@ -198,35 +211,52 @@ namespace SongsOfConquestAccess.Screens
             return new AdventureMapAdapter(installer, RevealedRegistry);
         }
 
-        /// <summary>The cursor is built over one adventure: a new one gets a new grid, and the audio
-        /// and overlay of the old one are let go with it.</summary>
+        /// <summary>The team in control's cursor (<see cref="PlayerMapCursor"/>), built over one adventure:
+        /// a new one gets a new grid, and the audio and overlay of the old one are let go with it. The
+        /// grid in use changing - a new grid, or another player's at a hand-over - silences the one
+        /// before it and drops the tile read for it.</summary>
         private AdventureMapGrid Grid()
         {
-            if (_grid != null && ReferenceEquals(_gridAdapter, Live))
+            PlayerMapCursor cursor = SocAccessMod.Instance?.ForPlayer<PlayerMapCursor>() ?? _noPlayerCursor;
+            if (cursor.Grid == null || !ReferenceEquals(cursor.Adapter, Live))
             {
-                return _grid;
+                if (cursor.Grid != null)
+                {
+                    cursor.Grid.HideOverlay();
+                    cursor.Grid.DisposeAudio();
+                }
+
+                cursor.Adapter = Live;
+                cursor.Grid = Live == null ? null : new AdventureMapGrid(Live, ReadMapTile);
+                // A new adventure has said nothing yet, teleport mode included. Quitting with the
+                // teleport menu up leaves the flag standing, and the next adventure's first update
+                // read that as the menu having just closed: the cursor was moved to the selected
+                // wielder and the focus forced onto the map.
+                _inTeleportMode = false;
             }
 
-            if (_grid != null)
+            if (!ReferenceEquals(cursor.Grid, _liveGrid))
             {
-                _grid.HideOverlay();
-                _grid.DisposeAudio();
+                // The outgoing player's beacons point at their bookmarks: silent, not destroyed, so
+                // they sound again on that player's next turn.
+                _liveGrid?.SetBeaconAudible(false);
+                _liveGrid = cursor.Grid;
+                // A grid puts back the beacons the player had armed over this game's bookmarks, and
+                // the one built for the map returning from a battle is built before the map is the
+                // screen being read. What the beacons may be heard at is the screen's answer, so it
+                // is given here rather than waited for.
+                _liveGrid?.SetBeaconAudible(_isTopScreen);
+                InvalidateTile();
             }
 
-            _gridAdapter = Live;
-            _grid = Live == null ? null : new AdventureMapGrid(Live, ReadMapTile);
-            // A grid puts back the beacons the player had armed over this game's bookmarks, and the
-            // one built for the map returning from a battle is built before the map is the screen
-            // being read. What the beacons may be heard at is the screen's answer, so it is given
-            // here rather than waited for.
-            _grid?.SetBeaconAudible(_isTopScreen);
-            // A new adventure has said nothing yet, teleport mode included. Quitting with the
-            // teleport menu up leaves the flag standing, and the next adventure's first update read
-            // that as the menu having just closed: the cursor was moved to the selected wielder and
-            // the focus forced onto the map.
-            _inTeleportMode = false;
-            InvalidateTile();
-            return _grid;
+            return cursor.Grid;
+        }
+
+        /// <summary>The map's cursor is the player's own: a hand-over moves the navigator onto the
+        /// incoming player's place on the map and HUD, and handing back returns the first player's.</summary>
+        public override bool KeepsStatePerPlayer
+        {
+            get { return true; }
         }
 
         public override string Key

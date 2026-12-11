@@ -10,6 +10,7 @@ using SongsOfConquestAccess.Bookmarks;
 using SongsOfConquestAccess.Input;
 using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Scanner;
+using SongsOfConquestAccess.Scopes;
 using SongsOfConquestAccess.Speech;
 using SongsOfConquestAccess.Speech.Spatial;
 using UnityEngine;
@@ -954,6 +955,35 @@ namespace SongsOfConquestAccess.UI
             }
 
             return false;
+        }
+    }
+
+    /// <summary>
+    /// ONE PLAYER'S TILE CURSOR, held in their <see cref="PlayerScope{T}"/>
+    /// (adapter-lifetime-plan.md, Phase 7; owner decision 1 in multiplayer-plan.md): the grid -
+    /// the cursor's tile, the scanner's position, the jump anchor, the look-around radius and the
+    /// beacons sounding - and the adapter it was built over. Rebuilt when the slot is pointed at a
+    /// DIFFERENT adventure and kept otherwise, so a dialog covering the map does not move the
+    /// cursor: the map is only deactivated by the story gap and the loading screen, and it keeps
+    /// its state across both. A hot-seat hand-over moves to the incoming player's cursor and
+    /// handing back finds the first player's where they left it; another game disposes them all.
+    /// </summary>
+    [Scoped(ContextPart.Player)]
+    public sealed class PlayerMapCursor : IDisposable
+    {
+        public AdventureMapGrid Grid;
+        public AdventureMapAdapter Adapter;
+
+        public void Dispose()
+        {
+            AdventureMapGrid grid = Grid;
+            Grid = null;
+            Adapter = null;
+            if (grid != null)
+            {
+                grid.HideOverlay();
+                grid.DisposeAudio();
+            }
         }
     }
 }

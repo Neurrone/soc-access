@@ -13,6 +13,8 @@
 - Fixed the campaigns on the Community Campaigns page disappearing after the game's language is changed
 - Fixed a troop picked up on the adventure map's troop bar staying picked up after the turn ended
 - Fixed hot-seat players being able to review each other's adventure map notifications
+- Fixed loading a save while on a panel of the adventure map, such as the troops, starting the loaded game on that panel; it now starts on the map
+- In hot-seat games, each player's map cursor, scanner position and UI review buffer are now their own and are where the player left them on their next turn
 
 ## V1.0.2
 

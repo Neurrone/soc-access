@@ -745,6 +745,33 @@ nothing was announced (the baseline: 89 known entities), a rally point spawned b
 was announced "Revealed Rally point" and entered the revealed list; no exception logged. Not
 player-facing in single-player. NOT verified: a hand-over (`multiplayer-plan.md` A3).
 
+Done (move: cursor, scanner, last spoken) 2026-12-12, per owner decisions 1 and 2 in
+`multiplayer-plan.md`. The map's tile cursor is the player's `PlayerMapCursor` entry
+(`ui/AdventureMapGrid.cs`, `[Scoped(Player)]`, disposable): the grid - the cursor's tile, the
+scanner's position, the jump anchor, the look-around radius, the beacons sounding - and the adapter
+it was built over, rebuilt over a new adapter as before. `AdventureMapScreen.Grid()` asks the store
+for it and compares it with the grid it last used (`_liveGrid`): another player's falls silent (not
+destroyed, so it sounds again on that player's turn) and the tile and tooltip memos are dropped,
+which is how those memos stay the player's (`[Scoped(Player)]`). A frame with no player readable
+uses a cursor of the screen's own, keyed on the adapter. The navigator keeps the map's cursor per
+player: `GraphScreen.KeepsStatePerPlayer` (the map only) puts its `GraphState` in the player's
+`PlayerGraphStates` entry, and `StateFollowedThePlayer` re-attaches the navigator to the incoming
+player's (or a fresh) state when the entry changes under the focused map, reading the arrival as
+any arrival is read; every other screen's state stays in `_states`, now `[Scoped(Subject)]` with
+`_state`, since those screens either describe no player or track the player through their slot and
+start over (Phase 7 foundation). The "last spoken" (UI) review buffer is the player's
+`PlayerLastSpoken` entry while a game is readable and the manager's own otherwise
+(`ReviewBufferManager._buffers` is `ModOwned` for that and the tests); the navigator's buffer memo
+also remembers the buffer it filled, so a switch refills it from the focused control. Allow list
+36 to 23 (`screen-state.allow`: `_grid`, `_gridAdapter` replaced by `_liveGrid`). In-game on the
+`test` save: the map tree with the cursor walked three tiles and the scanner moved one category,
+and with the troop bar focused, was identical between the old and new DLLs swapped by hot reload;
+the player's cursor read (51, 23), the UI buffer was the player's and reviewed the tile; a hot
+reload landed on the map; a save loaded with the troop bar focused now lands on the map (the old
+build kept the troop bar focused across the load, from the previous game); no exception logged.
+Map build 0.22 ms, the navigator's per-frame update 0.04 ms. Player-facing: changelog V1.1 (the
+load). NOT verified: a hand-over (`multiplayer-plan.md` A3); a manual battle is in the closing run.
+
 Effort estimated at three to four days: the context, stores and lint about one; the moves about
 one and a half; in-game runs the rest. Each move is its own commit with its in-game check.
 
