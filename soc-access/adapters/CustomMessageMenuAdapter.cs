@@ -28,6 +28,15 @@ namespace SongsOfConquestAccess.Adapters
             get { return _menu; }
         }
 
+        /// <summary>The message's own token, the subject the message dialog's custom message source
+        /// is keyed on (adapter-lifetime-plan.md): <c>Show</c> assigns a fresh <c>Async</c> for every
+        /// message and <c>Hide</c> clears it, and the menu system hides the open one and shows the
+        /// next inside one call. One field read.</summary>
+        public static object OpeningOf(CustomMessageMenu menu)
+        {
+            return menu != null ? AsyncField.GetValue(menu) : null;
+        }
+
         public string Title
         {
             get

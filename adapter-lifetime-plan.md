@@ -297,6 +297,19 @@ state that presence is enough and why), delete what the table lists, run the two
   cursor kept, no game mouse-instruction line in the German tooltips), hot reload with it open
   (tree identical but for the cursor, which goes back to the landing as Phase 2 found);
   `Adapt` 0.08 ms first, 0.003 ms mean; build 0.26-0.48 ms.
+  Message dialog: the map message and the custom message take presence, language and their own
+  `_async` (`OpeningOf`) on their `AdaptedSource`, because `ShowHintPopup` and
+  `ShowCustomMessageMenu` start with `HideAll`, so one message replaces another inside one call;
+  the mini menu's confirm popup takes presence and language with no token, as the project's
+  confirm popup did in Phase 2 (`Show` refuses while it is open). Nothing deleted (the three
+  adapters keep no cache across frames). Player-facing fix: a message replacing another used to
+  keep the old adapter and say nothing; it now says the new title, the cursor staying where it
+  was (Phase 4 would seat it on the body). Verified for each: tree identical to the old build's,
+  two subjects (closed and reopened with other text: the new text, arrival on the body), German
+  and back with the cursor on a button (new adapter, cursor kept), hot reload with it open. Each
+  adapter constructor under 0.001 ms; builds 0.016-0.026 ms. Found, the game's: the custom
+  message, the first time it is shown after a hint popup, draws its prefab's placeholder text
+  ("Pouch of gold", "button") and its buttons do not answer; the next `Show` draws correctly.
   Hostile join: the mass-move text's language key
   (`_massMoveLanguage`, `4b51e1c1`) is deleted, its probe flag kept; the screen's slot has built
   one adapter per language since batch 1. Verified on a join-stage encounter: tree identical to

@@ -88,10 +88,17 @@ namespace SongsOfConquestAccess.Screens
         // Dispose lets go of is the submit handler, and Adapt below puts it back every time the slot
         // takes the adapter. The three project-container sources track presence and language
         // (adapter-lifetime-plan.md, Phase 2), so each opening of those popups gets a new adapter.
+        //
+        // One adapter per message and per language (adapter-lifetime-plan.md, Phase 3), keyed on
+        // the message's own token: the menu system hides the open message and shows the next
+        // inside one call, which presence cannot see.
         private readonly AdaptedSource<IMapMessagePopup, IMessageDialogAdapter> _mapMessage =
             new AdaptedSource<IMapMessagePopup, IMessageDialogAdapter>(
                 LazyMenus.FromScene<IMapMessagePopup>(LoadedScenes.AdventureScene),
-                popup => new MapMessagePopupAdapter((MapMessagePopup)popup));
+                popup => new MapMessagePopupAdapter((MapMessagePopup)popup),
+                trackPresence: true,
+                trackLanguage: true,
+                subject: popup => MapMessagePopupAdapter.OpeningOf(popup as MapMessagePopup));
 
         // One adapter per event and per language (adapter-lifetime-plan.md, Phase 3), keyed on the
         // event's own token: Open does not refuse over an event that is still up.
@@ -103,10 +110,14 @@ namespace SongsOfConquestAccess.Screens
                 trackLanguage: true,
                 subject: menu => RandomEventMenuAdapter.OpeningOf(menu as RandomEventMenu));
 
+        // Keyed as the map message is, for the same reason.
         private readonly AdaptedSource<ICustomMessageMenu, IMessageDialogAdapter> _customMessage =
             new AdaptedSource<ICustomMessageMenu, IMessageDialogAdapter>(
                 LazyMenus.FromScene<ICustomMessageMenu>(LoadedScenes.AdventureScene),
-                menu => new CustomMessageMenuAdapter((CustomMessageMenu)menu));
+                menu => new CustomMessageMenuAdapter((CustomMessageMenu)menu),
+                trackPresence: true,
+                trackLanguage: true,
+                subject: menu => CustomMessageMenuAdapter.OpeningOf(menu as CustomMessageMenu));
 
         private readonly AdaptedSource<IPopupMenu, IMessageDialogAdapter> _popupMenu =
             new AdaptedSource<IPopupMenu, IMessageDialogAdapter>(
@@ -125,7 +136,8 @@ namespace SongsOfConquestAccess.Screens
         // The map entity mini menu owns a ConfirmPopup of its own, off the project container: its
         // action row shows it for an action that RequiresConfirmation (selling a building,
         // MiniMenuActions.HandleActionClicked). A serialized field of a serialized field, so the
-        // owner's memo covers it.
+        // owner's memo covers it. Presence and language as the project's confirm popup: Show refuses
+        // while the popup is open, so presence sees every opening.
         private readonly AdaptedSource<ConfirmPopup, IMessageDialogAdapter> _miniMenuConfirmPopup =
             new AdaptedSource<ConfirmPopup, IMessageDialogAdapter>(
                 ScreenSource<ConfirmPopup>.FromOwner(
@@ -137,7 +149,9 @@ namespace SongsOfConquestAccess.Screens
                         MiniMenuActions actions = MiniMenuActionsRef(menu);
                         return actions != null ? MiniMenuConfirmPopupRef(actions) : null;
                     }),
-                popup => new ConfirmPopupAdapter(popup));
+                popup => new ConfirmPopupAdapter(popup),
+                trackPresence: true,
+                trackLanguage: true);
 
         private readonly AdaptedSource<ISystemPopup, IMessageDialogAdapter> _systemPopup =
             new AdaptedSource<ISystemPopup, IMessageDialogAdapter>(

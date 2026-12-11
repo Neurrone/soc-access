@@ -23,6 +23,8 @@ namespace SongsOfConquestAccess.Adapters
             AccessTools.FieldRefAccess<MapMessagePopup, UIButton>("_okButton");
         private static readonly AccessTools.FieldRef<MapMessagePopup, UISelectionLayer> SelectionLayerRef =
             AccessTools.FieldRefAccess<MapMessagePopup, UISelectionLayer>("_selectionLayer");
+        private static readonly AccessTools.FieldRef<MapMessagePopup, Lavapotion.Utilities.Async> AsyncRef =
+            AccessTools.FieldRefAccess<MapMessagePopup, Lavapotion.Utilities.Async>("_async");
 
         private readonly MapMessagePopup _popup;
 
@@ -34,6 +36,15 @@ namespace SongsOfConquestAccess.Adapters
         public object SourceKey
         {
             get { return _popup; }
+        }
+
+        /// <summary>The message's own token, the subject the message dialog's map message source is
+        /// keyed on (adapter-lifetime-plan.md): <c>Show</c> assigns a fresh <c>Async</c> for every
+        /// message and <c>Hide</c> clears it, and the menu system hides the open one and shows the
+        /// next inside one call (<c>ShowHintPopup</c> starts with <c>HideAll</c>). One field read.</summary>
+        public static object OpeningOf(MapMessagePopup popup)
+        {
+            return popup != null ? AsyncRef(popup) : null;
         }
 
         public string Title

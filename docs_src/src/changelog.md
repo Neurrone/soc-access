@@ -4,6 +4,7 @@
 
 - Fixed tutorial slideshows reading the previous page's text when moving to a page
 - Fixed the main menu or adventure map being announced just before the bug reporter opens
+- Fixed a map hint or scripted message that replaces another one being silent; its title is now announced
 
 ## V1.0.2
 
