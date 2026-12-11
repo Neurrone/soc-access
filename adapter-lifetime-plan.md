@@ -447,7 +447,15 @@ lobby, campaign and community-maps adapters.
   (`CustomCampaignSelectMenuBehavior.HandleLanguageChanged`), and `CustomCampaignSelectAdapter`'s
   entry list is keyed on the child and active counts, which the new cards match, so it keeps the
   destroyed ones; it needs an identity in its key.
-
+  Done (main menu) 2026-12-11: the main menu, the changelog and the switch version popup,
+  presence and language ON, no tokens: each shows the same thing on every opening, read from the
+  game each frame. The main menu stays present under the changelog and the popup, so closing
+  either keeps its adapter. Nothing to delete: none of the three had a language guard. Verified:
+  trees identical to the old build's; German and back with the cursor moved on each (new
+  adapter, cursor kept, labels follow); hot reload over each, trees identical; the popup closed
+  and reopened (new adapter, cursor back on its button); no exception logged. `Adapt` under
+  0.01 ms mean (first under 0.14 ms); builds: main menu 0.06-0.09 ms, changelog 0.62-0.86 (155
+  lines), popup 0.02.
 **Phase 6 — the lint**, then remove this file's "What gets deleted" rows as they land.
 
 **Phase 7 — state outside adapters: one context, one rule** (added 2026-12-10, owner-approved,

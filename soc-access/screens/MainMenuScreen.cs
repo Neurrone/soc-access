@@ -62,6 +62,19 @@ namespace SongsOfConquestAccess.Screens
                     MainMenuSources.BuildInfo.Current));
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 5). No
+        /// subject token: the menu is the same for every visit, and what it shows (Continue, the
+        /// foldouts) is read from the game every frame.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "main-menu"; }

@@ -29,6 +29,20 @@ namespace SongsOfConquestAccess.Screens
             return new ChangelogAdapter((ReadURL)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 5): the
+        /// window lives in the scene every main-menu page is loaded over, so the same object opens and
+        /// closes for the whole stay. No subject token: there is one changelog, its text read from the
+        /// game every frame.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "changelog"; }

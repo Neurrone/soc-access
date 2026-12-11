@@ -30,6 +30,19 @@ namespace SongsOfConquestAccess.Screens
             return new SwitchVersionPopupAdapter((SwitchBetaBranchPopup)menu);
         }
 
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 5): the
+        /// popup is held by the version button in the scene every main-menu page is loaded over. No
+        /// subject token: it offers the same branches every time.</summary>
+        protected override bool TracksPresence
+        {
+            get { return true; }
+        }
+
+        protected override bool TracksLanguage
+        {
+            get { return true; }
+        }
+
         public override string Key
         {
             get { return "switch-version"; }
