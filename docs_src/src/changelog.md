@@ -8,6 +8,7 @@
 - Fixed a menu shown again over itself, such as the hire menu or a kingdom overview, keeping the cursor where it was; it now starts where a fresh opening does
 - Fixed a map hint or scripted message that replaces another one leaving the cursor on the old message's button; it now starts on the new message's text
 - Fixed Tab into a map entity's actions landing on the action last used on another entity
+- Fixed a town or settlement opening on the Draft or Upgrade button after the previous one was closed from one of its troop pages; it now opens at the top
 
 ## V1.0.2
 

@@ -60,20 +60,22 @@ namespace SongsOfConquestAccess.Screens
             return new DefenceMenuAdapter((DefenceMenu)menu);
         }
 
-        /// <summary>One adapter per settlement and per language (adapter-lifetime-plan.md, Phase 3).
-        /// Presence is NOT tracked: the defence panel this adapter reads goes away under every troop
-        /// sub-page, and a sub-page covering the menu is not a new subject. The settlement is the
-        /// subject token instead; the adapter keeps nothing about one opening of a settlement.
+        /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phases 3 and
+        /// 4). Presence is NOT tracked: the defence panel this adapter reads goes away under every
+        /// troop sub-page, and a sub-page covering the menu is not a new subject, so the cursor comes
+        /// back to the Draft or Upgrade button it left from. The menu's own opening is the subject
+        /// token instead, which also tells two settlements apart.
         /// </summary>
         protected override bool TracksLanguage
         {
             get { return true; }
         }
 
-        /// <summary>The settlement the one defence menu is showing.</summary>
+        /// <summary>The opening of the one defence menu: closing it while one of its sub-pages is up
+        /// and opening it again starts at the top.</summary>
         protected override object SubjectToken(object menu)
         {
-            return DefenceMenuAdapter.EntityOf((DefenceMenu)menu);
+            return DefenceMenuAdapter.OpeningOf((DefenceMenu)menu);
         }
 
         public override string Key
@@ -112,16 +114,12 @@ namespace SongsOfConquestAccess.Screens
         }
 
         /// <summary>A sub-page covers the defence menu rather than closing it, and the cursor comes
-        /// back to the control that opened it - but only then. Read from the game at the pop, which is
-        /// the same tick the defence panel went away: the two places that deactivate it
-        /// (<c>DefenceMenu.HandlePurchaseTroopsClicked</c>, <c>HandleUpgradeTroopsClicked</c>) show
-        /// the sub-page in the same call, so the menu still standing with one of its own pages drawn
-        /// is what tells a cover apart from a close. The menu closing takes the cursor with it, so the
-        /// next settlement starts at the top rather than on the slot the last one was left on.
+        /// back to the control that opened it. The next opening drops what was kept: it is a new
+        /// subject token (<see cref="SubjectToken"/>), so the next settlement starts at the top.
         /// </summary>
         public override bool KeepStateOnPop
         {
-            get { return Live != null && (Live.IsDraftPresent() || Live.IsUpgradePresent()); }
+            get { return true; }
         }
 
         public override void Build(GraphBuilder builder)

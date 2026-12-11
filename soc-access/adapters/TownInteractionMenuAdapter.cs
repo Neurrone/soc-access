@@ -473,6 +473,15 @@ namespace SongsOfConquestAccess.Adapters
             return pool != null ? pool.MapEntity : null;
         }
 
+        /// <summary>The menu's own per-opening token, the subject the settlement screen's slot is keyed
+        /// on (adapter-lifetime-plan.md): <c>Show</c> assigns a fresh <c>Async</c> and <c>Close</c>
+        /// clears it, so it moves with every opening and never while a troop sub-page covers the
+        /// landing page. One field read.</summary>
+        public static object OpeningOf(TownInteractionMenu menu)
+        {
+            return Reflect.Get<object>(menu, AsyncField);
+        }
+
         /// <summary>The menu object is up AND it is still about a building that exists: the landing
         /// page, the draft page and the upgrade page are all pages of THIS town, so a town that has
         /// gone takes all three with it.</summary>

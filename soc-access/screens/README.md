@@ -83,4 +83,7 @@ Their layers are declared for the dev server's listing only, and are never compa
 `DefenceMenuScreen`: a dialog COVERS those by layer rather than deactivating them, and the four
 things that do deactivate the map and the battlefield - a story sequence, a claimed battle, the
 game's UI blocker fading in over a session being abandoned, and the loading screen - are gaps the
-player comes back from to where they were.
+player comes back from to where they were. What is kept is dropped when the screen's subject changes
+(`LiveScreen.StartOver`): another town or battle, or a menu shown again over itself starts at the
+top. The map opts out (`ForgetsStateOnNewSubject`), because a manual battle reloads its scene for
+the same game.

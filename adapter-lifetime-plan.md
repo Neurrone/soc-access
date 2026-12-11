@@ -347,6 +347,45 @@ state that presence is enough and why), delete what the table lists, run the two
 
 **Phase 4 — navigator kept state follows the subject.** `SubjectChanged` drops it; revert the
 three `KeepStateOnPop` conditionals to constants; delete `CombatScreen`'s `ScreenClosed` call.
+  Done 2026-12-11. `LiveScreen.StartOver` runs on every `SubjectChanged`: it says the new name
+  while the page is focused AND still drawn (a token that moves as the menu closes, as an opening
+  token does, says nothing), then `GraphNavigator.ForgetState` drops the cursor, every Tab-stop's
+  remembered position, the expanded groups and any pending landing - in place for the focused
+  screen (the subject can be seen to change inside a build the graph is running, so the state
+  object is emptied, never replaced), as `ScreenClosed` for any other. `RestartsOnNewSubject` and
+  the tutorials' two overrides are gone; the mini menu's in-place redraw calls `StartOver`, which
+  also clears the action position remembered on the pooled buttons. There were two conditionals,
+  not three: settlement and defence `KeepStateOnPop` are constant `true` again, and their token is
+  now the menu's own opening (`OpeningOf`, `_async`) instead of the map entity, so the same town
+  reopened also starts at the top while Draft and Upgrade, which do not touch `_async`, still
+  return to their button. `CombatScreen`'s `ScreenClosed` is deleted (a new battle is a new
+  installer, so the slot's change drops it). Two things the plan did not foresee: the map opts
+  out (`ForgetsStateOnNewSubject` false), because a manual battle reloads the adventure scene and
+  the map's installer with it for the same game, and the old build kept the map's cursor across
+  it; and a cast screen's slot now tells a language rebuild from a new subject - `SubjectSlot`
+  is passed the language even when it does not key on it, and a menu object replaced on the call
+  the language moved, with the token unchanged, is `LanguageChanged` (the Phase 2 finding).
+  Verified on the `test` save, each finding reproduced on the old build first: Crowpoint closed
+  from its Draft page, Hazelpoint opened on Draft before and on the portrait after; the same town
+  closed from Upgrade and reopened, the portrait; Draft and Back, Upgrade and Back, still on their
+  buttons, and the defence menu's Draft and Back on Draft; the defence menu with the cursor on the
+  garrison, closed, the other town's opened on its landing; the hire menu shown again over itself
+  with the cursor on Defence: before silent and kept, after the selected wielder read; the troop
+  overview hidden and shown in one eval with the cursor on a troop row: before on another town's
+  row through the pooled entry, after on the first town; a hint over a hint and a custom message
+  over a custom message with the cursor on a button: before on the button, after on the new body;
+  the mini menu redrawn from a quarry (cursor on Sell) to the lumbermill: Tab before on Sell,
+  after on Upgrade; a tutorial replaced in place with the cursor on OK, on the new body. German
+  and back with the cursor moved on the hire menu, the troop overview, the settlement landing, the
+  Draft page and the hint (a cast screen: a new adapter each switch, cursor kept, only the focused
+  row's live parts re-spoken). Two manual battles and a quick battle: the map's cursor on the
+  second army row before and after each, as on the old build; the second battle opened on the
+  board although the first ended on the attacker's portrait. Hot reload with the defence menu and
+  the settlement open: tree identical but for the cursor back on the landing (Phase 2's finding);
+  no exception logged. Settlement build 0.13 ms; `ScreenManager.Tick` 0.53-0.86 ms on the town.
+  Not verified: a defence menu closed from its Draft page (its landing IS Draft, so the two
+  outcomes read the same), the platform user menu, a language switch over the story text and the
+  troop management pages' other hosts.
 
 **Phase 5 — menu scenes and lobby.** Language ON; delete the per-site language guards in the
 lobby, campaign and community-maps adapters.

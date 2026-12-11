@@ -101,6 +101,15 @@ namespace SongsOfConquestAccess.Adapters
             return Reflect.Get<IMapEntity>(menu, MapEntityField);
         }
 
+        /// <summary>The menu's own per-opening token, the subject the defence screen's slot is keyed on
+        /// (adapter-lifetime-plan.md): <c>Show</c> assigns a fresh <c>Async</c> and <c>Close</c>
+        /// clears it, so it moves with every opening and never while a troop sub-page covers the
+        /// defence panel. One field read.</summary>
+        public static object OpeningOf(DefenceMenu menu)
+        {
+            return Reflect.Get<object>(menu, AsyncField);
+        }
+
         /// <summary>The menu's own LANDING page is drawn: the page this adapter reads. A troop
         /// sub-page over it is a page of its own (<c>IsDraftPresent</c>, <c>IsUpgradePresent</c>),
         /// read by <c>TroopManagementScreenBase</c> through the host interface.</summary>
