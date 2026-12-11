@@ -14,6 +14,7 @@ using SongsOfConquest.Common.Localization;
 using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Scanner;
+using SongsOfConquestAccess.Scopes;
 using UnityEngine;
 
 namespace SongsOfConquestAccess.Events
@@ -27,28 +28,17 @@ namespace SongsOfConquestAccess.Events
         private readonly IFogManager _fogManager;
         // The team in control's revealed list, asked for at every write (a PlayerScope entry).
         private readonly Func<AdventureMapRevealedRegistry> _revealedRegistry;
-        private readonly Dictionary<int, bool> _lastVisibleNonLocalCommanders = new Dictionary<int, bool>();
-        private readonly Dictionary<int, bool> _announcedVisibleNonLocalCommanders = new Dictionary<int, bool>();
-        private readonly PendingAnnouncementLedger _pendingDiscoveries = new PendingAnnouncementLedger();
-        private readonly PendingAnnouncementLedger _pendingHiddenWielders = new PendingAnnouncementLedger();
-        private readonly HashSet<int> _discoveredMapEntityIds = new HashSet<int>();
-        // What each found entity's NAME IS MADE OF, never the name itself: the game changes language
-        // without a restart, and remembering the words meant every already-found object read
-        // differently after a switch, counted as changed, and was announced again as a new find.
-        // See AdventureMapEntityLabel.GetMapEntityNameSignature.
-        private readonly Dictionary<int, string> _discoveredMapEntityNameSignaturesById = new Dictionary<int, string>();
         private readonly HashSet<int> _knownLocalCommanderIds = new HashSet<int>();
         private readonly HashSet<int> _seenNonLocalCommanderIds = new HashSet<int>();
         private readonly List<int> _staleNonLocalCommanderIds = new List<int>();
-        private int _lastExplorationLength = -1;
-        // The team the memory above belongs to. Every discovery decision is the TEAM IN CONTROL's -
-        // the exploration, the fog and the scouting detail all come from it - and in hot seat the
-        // map changes hands without the listener being rebuilt, so the team is read from the game
-        // and the baseline retaken whenever it changes (SyncDiscoveryTeam).
-        private int _discoveryTeamId = -1;
-        private long _lastDiscoverySweepKey;
-        private bool _hasDiscoverySweepKey;
         private bool _attached;
+
+        // The memory used where no player is readable (no mod, no game): never a player's.
+        private readonly DiscoveryMemory _noPlayerMemory = new DiscoveryMemory();
+
+        // The memory of the frame it was asked for, so a sweep over every entity asks the store once.
+        private DiscoveryMemory _memory;
+        private int _memoryFrame = -1;
 
         public AdventureMapEventListener(
             IClientAdventureFacade facade,
@@ -187,14 +177,7 @@ namespace SongsOfConquestAccess.Events
                         new Action(HandleFogUpdated));
             }
 
-            ClearPendingDiscoveries();
-            _lastExplorationLength = -1;
-            _discoveryTeamId = -1;
-            _hasDiscoverySweepKey = false;
-            _lastVisibleNonLocalCommanders.Clear();
-            _announcedVisibleNonLocalCommanders.Clear();
-            _discoveredMapEntityIds.Clear();
-            _discoveredMapEntityNameSignaturesById.Clear();
+            // The player's memory is theirs, not this listener's: the next Attach takes it afresh.
             _knownLocalCommanderIds.Clear();
             OnMapChanged = null;
             _attached = false;
@@ -202,8 +185,25 @@ namespace SongsOfConquestAccess.Events
 
         public void Update()
         {
-            SyncDiscoveryTeam();
+            EnsureDiscoveryBaseline();
             FlushPendingDiscoveriesIfReady();
+        }
+
+        /// <summary>The team in control's memory of what has been found (<see cref="DiscoveryMemory"/>),
+        /// asked of the store once a frame.</summary>
+        private DiscoveryMemory Memory
+        {
+            get
+            {
+                int frame = Time.frameCount;
+                if (_memory == null || frame != _memoryFrame)
+                {
+                    _memory = SocAccessMod.Instance?.ForPlayer<DiscoveryMemory>() ?? _noPlayerMemory;
+                    _memoryFrame = frame;
+                }
+
+                return _memory;
+            }
         }
 
         private void CaptureKnownLocalCommanders()
@@ -422,7 +422,7 @@ namespace SongsOfConquestAccess.Events
         private void HandleMapEntityCreated(int entityId)
         {
             RaiseMapChanged();
-            SyncDiscoveryTeam();
+            EnsureDiscoveryBaseline();
             IMapEntity entity = _facade != null && _facade.MapEntities != null
                 ? _facade.MapEntities.Get(entityId)
                 : null;
@@ -435,11 +435,11 @@ namespace SongsOfConquestAccess.Events
         private void HandleFogUpdated()
         {
             RaiseMapChanged();
-            SyncDiscoveryTeam();
+            EnsureDiscoveryBaseline();
             int explorationLength = GetLocalExplorationLength();
-            if (explorationLength <= 0 || _lastExplorationLength != explorationLength)
+            if (explorationLength <= 0 || Memory.LastExplorationLength != explorationLength)
             {
-                _lastExplorationLength = explorationLength;
+                Memory.LastExplorationLength = explorationLength;
                 RefreshMapEntityDiscoveryBaseline();
                 RefreshNonLocalCommanderVisibilityBaseline();
                 return;
@@ -453,42 +453,36 @@ namespace SongsOfConquestAccess.Events
             }
         }
 
+        /// <summary>"What is known now is not news": the team in control's memory emptied and taken
+        /// again from their own fog. <see cref="Attach"/> takes it for whoever holds the map, so
+        /// whatever the game revealed while the map was off the stack (a story, a battle) is
+        /// silent.</summary>
         private void CaptureDiscoveryBaseline()
         {
-            _discoveryTeamId = GetLocalTeamId();
-            _lastExplorationLength = GetLocalExplorationLength();
+            DiscoveryMemory memory = Memory;
+            memory.Clear();
+            memory.LastExplorationLength = GetLocalExplorationLength();
             RefreshMapEntityDiscoveryBaseline();
             RefreshNonLocalCommanderVisibilityBaseline();
+            memory.Baselined = true;
         }
 
         /// <summary>
-        /// THE MEMORY OF WHAT HAS BEEN FOUND BELONGS TO THE TEAM IN CONTROL, not to the listener. In
-        /// hot seat the map is handed from one player to the next without the listener being
-        /// rebuilt, and everything a discovery is decided from - the exploration array, the fog, the
-        /// scouting detail an entity's name comes from - is read for whichever team is in control.
-        /// Carrying one player's memory into the other's turn told the incoming player about every
-        /// object the outgoing one had not yet found, and silenced the ones they had.
-        ///
-        /// So the team is read from the game and, when it changes, the memory is emptied and taken
-        /// again from the new player's own fog - the same baseline <see cref="Attach"/> takes, whose
-        /// meaning is "what is known now is not news". What the incoming player already sees is
-        /// silent, what they find afterwards is announced, and handing the map back takes their
-        /// predecessor's baseline again in exactly the same way.
+        /// THE MEMORY OF WHAT HAS BEEN FOUND BELONGS TO THE TEAM IN CONTROL, not to the listener: it
+        /// is the player's <see cref="DiscoveryMemory"/>, kept per game and team. In hot seat the map
+        /// is handed from one player to the next without the listener being rebuilt, and everything
+        /// a discovery is decided from - the exploration array, the fog, the scouting detail an
+        /// entity's name comes from - is read for whichever team is in control. A player whose memory
+        /// has never been taken gets it taken now from their own fog, so what the incoming player
+        /// already sees is silent and what they find afterwards is announced; handing the map back
+        /// finds the first player's memory where they left it.
         /// </summary>
-        private void SyncDiscoveryTeam()
+        private void EnsureDiscoveryBaseline()
         {
-            int teamId = GetLocalTeamId();
-            if (teamId == _discoveryTeamId)
+            if (_attached && !Memory.Baselined)
             {
-                return;
+                CaptureDiscoveryBaseline();
             }
-
-            ClearPendingDiscoveries();
-            _discoveredMapEntityIds.Clear();
-            _discoveredMapEntityNameSignaturesById.Clear();
-            _lastVisibleNonLocalCommanders.Clear();
-            _announcedVisibleNonLocalCommanders.Clear();
-            CaptureDiscoveryBaseline();
         }
 
         private void RefreshMapEntityDiscoveryBaseline()
@@ -513,8 +507,8 @@ namespace SongsOfConquestAccess.Events
 
                 if (IsMapEntityKnown(entity))
                 {
-                    _discoveredMapEntityIds.Add(entity.Id);
-                    _discoveredMapEntityNameSignaturesById[entity.Id] = GetMapEntityNameSignature(entity);
+                    Memory.DiscoveredMapEntityIds.Add(entity.Id);
+                    Memory.DiscoveredMapEntityNameSignaturesById[entity.Id] = GetMapEntityNameSignature(entity);
                 }
             }
         }
@@ -541,7 +535,7 @@ namespace SongsOfConquestAccess.Events
         /// </summary>
         private void InvalidateDiscoverySweep()
         {
-            _hasDiscoverySweepKey = false;
+            Memory.HasDiscoverySweepKey = false;
         }
 
         private bool AddKnownMapEntityDiscoveries()
@@ -552,13 +546,13 @@ namespace SongsOfConquestAccess.Events
             }
 
             long sweepKey = GetDiscoverySweepKey();
-            if (_hasDiscoverySweepKey && sweepKey == _lastDiscoverySweepKey)
+            if (Memory.HasDiscoverySweepKey && sweepKey == Memory.LastDiscoverySweepKey)
             {
                 return false;
             }
 
-            _lastDiscoverySweepKey = sweepKey;
-            _hasDiscoverySweepKey = true;
+            Memory.LastDiscoverySweepKey = sweepKey;
+            Memory.HasDiscoverySweepKey = true;
 
             IEnumerable<IMapEntity> entities = _facade.MapEntities.All;
             if (entities == null)
@@ -592,10 +586,10 @@ namespace SongsOfConquestAccess.Events
             // and still named from the same things is not news, whatever language the words are in,
             // and reading the name is the expensive half.
             string signature = GetMapEntityNameSignature(entity);
-            bool alreadyDiscovered = _discoveredMapEntityIds.Contains(entity.Id);
+            bool alreadyDiscovered = Memory.DiscoveredMapEntityIds.Contains(entity.Id);
             string previousSignature;
             if (alreadyDiscovered
-                && _discoveredMapEntityNameSignaturesById.TryGetValue(entity.Id, out previousSignature))
+                && Memory.DiscoveredMapEntityNameSignaturesById.TryGetValue(entity.Id, out previousSignature))
             {
                 if (string.Equals(previousSignature, signature, StringComparison.Ordinal))
                 {
@@ -609,7 +603,7 @@ namespace SongsOfConquestAccess.Events
                 if (AdventureMapEntityLabel.NamesTheSame(
                     _facade, _selectionHandler, _localizationHandler, entity, previousSignature, signature))
                 {
-                    _discoveredMapEntityNameSignaturesById[entity.Id] = signature;
+                    Memory.DiscoveredMapEntityNameSignaturesById[entity.Id] = signature;
                     return false;
                 }
             }
@@ -620,8 +614,8 @@ namespace SongsOfConquestAccess.Events
                 return false;
             }
 
-            _discoveredMapEntityIds.Add(entity.Id);
-            _discoveredMapEntityNameSignaturesById[entity.Id] = signature;
+            Memory.DiscoveredMapEntityIds.Add(entity.Id);
+            Memory.DiscoveredMapEntityNameSignaturesById[entity.Id] = signature;
             string discoveryKey = EntityDiscoveryKey(entity.Id);
             if (alreadyDiscovered)
             {
@@ -755,19 +749,19 @@ namespace SongsOfConquestAccess.Events
 
             bool visible = IsPointVisible(commander.Position);
             bool wasVisible;
-            _lastVisibleNonLocalCommanders.TryGetValue(commander.Id, out wasVisible);
-            _lastVisibleNonLocalCommanders[commander.Id] = visible;
+            Memory.LastVisibleNonLocalCommanders.TryGetValue(commander.Id, out wasVisible);
+            Memory.LastVisibleNonLocalCommanders[commander.Id] = visible;
             bool announcedVisible;
-            if (!_announcedVisibleNonLocalCommanders.TryGetValue(commander.Id, out announcedVisible))
+            if (!Memory.AnnouncedVisibleNonLocalCommanders.TryGetValue(commander.Id, out announcedVisible))
             {
                 announcedVisible = wasVisible;
-                _announcedVisibleNonLocalCommanders[commander.Id] = visible;
+                Memory.AnnouncedVisibleNonLocalCommanders[commander.Id] = visible;
             }
 
             string discoveryKey = CommanderDiscoveryKey(commander.Id);
             if (!announceTransitions)
             {
-                _announcedVisibleNonLocalCommanders[commander.Id] = visible;
+                Memory.AnnouncedVisibleNonLocalCommanders[commander.Id] = visible;
                 return false;
             }
 
@@ -809,7 +803,7 @@ namespace SongsOfConquestAccess.Events
         {
             List<int> stale = _staleNonLocalCommanderIds;
             stale.Clear();
-            foreach (int commanderId in _lastVisibleNonLocalCommanders.Keys)
+            foreach (int commanderId in Memory.LastVisibleNonLocalCommanders.Keys)
             {
                 if (seen == null || !seen.Contains(commanderId))
                 {
@@ -826,8 +820,8 @@ namespace SongsOfConquestAccess.Events
         private void ForgetNonLocalCommanderVisibility(int commanderId)
         {
             string discoveryKey = CommanderDiscoveryKey(commanderId);
-            _lastVisibleNonLocalCommanders.Remove(commanderId);
-            _announcedVisibleNonLocalCommanders.Remove(commanderId);
+            Memory.LastVisibleNonLocalCommanders.Remove(commanderId);
+            Memory.AnnouncedVisibleNonLocalCommanders.Remove(commanderId);
             RemovePendingDiscovery(discoveryKey);
             RemovePendingHiddenWielder(discoveryKey);
             RevealedRegistry?.Remove(discoveryKey);
@@ -845,12 +839,12 @@ namespace SongsOfConquestAccess.Events
             int stableReference,
             AdventureMapRevealedKind kind)
         {
-            if (!_pendingDiscoveries.Add(objectKey, label))
+            if (!Memory.PendingDiscoveries.Add(objectKey, label))
             {
                 return false;
             }
 
-            _pendingDiscoveries.SetEntry(
+            Memory.PendingDiscoveries.SetEntry(
                 objectKey,
                 new PendingRevealedEntry(objectKey, label, position, stableReference, kind));
             return true;
@@ -858,35 +852,35 @@ namespace SongsOfConquestAccess.Events
 
         private bool RemovePendingDiscovery(string objectKey)
         {
-            return _pendingDiscoveries.Remove(objectKey);
+            return Memory.PendingDiscoveries.Remove(objectKey);
         }
 
         private bool AddPendingHiddenWielder(string objectKey, string label)
         {
-            return _pendingHiddenWielders.Add(objectKey, label);
+            return Memory.PendingHiddenWielders.Add(objectKey, label);
         }
 
         private bool RemovePendingHiddenWielder(string objectKey)
         {
-            return _pendingHiddenWielders.Remove(objectKey);
+            return Memory.PendingHiddenWielders.Remove(objectKey);
         }
 
         private void FlushPendingDiscoveriesIfReady()
         {
-            if ((_pendingDiscoveries.IsEmpty && _pendingHiddenWielders.IsEmpty)
+            if ((Memory.PendingDiscoveries.IsEmpty && Memory.PendingHiddenWielders.IsEmpty)
                 || IsMovementInProgress())
             {
                 return;
             }
 
             RevalidatePendingMapEntityDiscoveries();
-            if (_pendingDiscoveries.IsEmpty && _pendingHiddenWielders.IsEmpty)
+            if (Memory.PendingDiscoveries.IsEmpty && Memory.PendingHiddenWielders.IsEmpty)
             {
                 return;
             }
 
-            List<string> discoveredItems = _pendingDiscoveries.BuildItems();
-            List<string> hiddenWielders = _pendingHiddenWielders.BuildItems();
+            List<string> discoveredItems = Memory.PendingDiscoveries.BuildItems();
+            List<string> hiddenWielders = Memory.PendingHiddenWielders.BuildItems();
             AddPendingDiscoveriesToRevealedRegistry();
             ApplyFlushedCommanderVisibilityStates();
             ClearPendingDiscoveries();
@@ -903,12 +897,12 @@ namespace SongsOfConquestAccess.Events
 
         private void RevalidatePendingMapEntityDiscoveries()
         {
-            IReadOnlyList<string> keys = _pendingDiscoveries.KeyOrder;
+            IReadOnlyList<string> keys = Memory.PendingDiscoveries.KeyOrder;
             for (int i = keys.Count - 1; i >= 0; i--)
             {
                 string key = keys[i];
                 PendingRevealedEntry entry;
-                if (!_pendingDiscoveries.TryGetEntry(key, out entry)
+                if (!Memory.PendingDiscoveries.TryGetEntry(key, out entry)
                     || entry.Kind != AdventureMapRevealedKind.MapEntity)
                 {
                     continue;
@@ -924,8 +918,8 @@ namespace SongsOfConquestAccess.Events
                         out revealTile))
                 {
                     RemovePendingDiscovery(key);
-                    _discoveredMapEntityIds.Remove(entry.StableReference);
-                    _discoveredMapEntityNameSignaturesById.Remove(entry.StableReference);
+                    Memory.DiscoveredMapEntityIds.Remove(entry.StableReference);
+                    Memory.DiscoveredMapEntityNameSignaturesById.Remove(entry.StableReference);
                     continue;
                 }
 
@@ -933,7 +927,7 @@ namespace SongsOfConquestAccess.Events
                 bool labelChanged = !string.IsNullOrWhiteSpace(label) && !LabelsMatch(entry.Label, label);
                 if (revealTile != entry.Position || labelChanged)
                 {
-                    _pendingDiscoveries.SetEntry(key, new PendingRevealedEntry(
+                    Memory.PendingDiscoveries.SetEntry(key, new PendingRevealedEntry(
                         entry.Key,
                         labelChanged ? label : entry.Label,
                         revealTile,
@@ -943,10 +937,10 @@ namespace SongsOfConquestAccess.Events
 
                 if (labelChanged)
                 {
-                    _pendingDiscoveries.ReplaceLabel(key, label);
+                    Memory.PendingDiscoveries.ReplaceLabel(key, label);
                     // The queued find is spoken with the name as it reads now, so what it is named
                     // from now is what the next sweep must compare against.
-                    _discoveredMapEntityNameSignaturesById[entry.StableReference] =
+                    Memory.DiscoveredMapEntityNameSignaturesById[entry.StableReference] =
                         GetMapEntityNameSignature(entity);
                 }
             }
@@ -954,8 +948,8 @@ namespace SongsOfConquestAccess.Events
 
         private void ClearPendingDiscoveries()
         {
-            _pendingDiscoveries.Clear();
-            _pendingHiddenWielders.Clear();
+            Memory.PendingDiscoveries.Clear();
+            Memory.PendingHiddenWielders.Clear();
         }
 
         private void AddPendingDiscoveriesToRevealedRegistry()
@@ -968,11 +962,11 @@ namespace SongsOfConquestAccess.Events
                 return;
             }
 
-            IReadOnlyList<string> keys = _pendingDiscoveries.KeyOrder;
+            IReadOnlyList<string> keys = Memory.PendingDiscoveries.KeyOrder;
             for (int i = 0; i < keys.Count; i++)
             {
                 PendingRevealedEntry entry;
-                if (!_pendingDiscoveries.TryGetEntry(keys[i], out entry))
+                if (!Memory.PendingDiscoveries.TryGetEntry(keys[i], out entry))
                 {
                     continue;
                 }
@@ -987,23 +981,23 @@ namespace SongsOfConquestAccess.Events
 
         private void ApplyFlushedCommanderVisibilityStates()
         {
-            IReadOnlyList<string> keys = _pendingDiscoveries.KeyOrder;
+            IReadOnlyList<string> keys = Memory.PendingDiscoveries.KeyOrder;
             for (int i = 0; i < keys.Count; i++)
             {
                 PendingRevealedEntry entry;
-                if (_pendingDiscoveries.TryGetEntry(keys[i], out entry)
+                if (Memory.PendingDiscoveries.TryGetEntry(keys[i], out entry)
                     && entry.Kind == AdventureMapRevealedKind.Wielder
                     && TryParseCommanderDiscoveryKey(entry.Key, out int commanderId))
                 {
-                    _announcedVisibleNonLocalCommanders[commanderId] = true;
+                    Memory.AnnouncedVisibleNonLocalCommanders[commanderId] = true;
                 }
             }
 
-            foreach (string key in _pendingHiddenWielders.KeyOrder)
+            foreach (string key in Memory.PendingHiddenWielders.KeyOrder)
             {
                 if (TryParseCommanderDiscoveryKey(key, out int commanderId))
                 {
-                    _announcedVisibleNonLocalCommanders[commanderId] = false;
+                    Memory.AnnouncedVisibleNonLocalCommanders[commanderId] = false;
                 }
             }
         }
@@ -1145,13 +1139,57 @@ namespace SongsOfConquestAccess.Events
         }
 
         /// <summary>
+        /// What ONE PLAYER has found, held in their <see cref="PlayerScope{T}"/>
+        /// (adapter-lifetime-plan.md, Phase 7): the entities they know and what each one's name is made
+        /// of, which other wielders they can see and which of those were announced, the finds and
+        /// departures not yet spoken, and the sweep's key. A hot-seat hand-over moves to the incoming
+        /// player's memory, another game drops them all.
+        /// </summary>
+        [Scoped(ContextPart.Player)]
+        public sealed class DiscoveryMemory
+        {
+            public readonly Dictionary<int, bool> LastVisibleNonLocalCommanders = new Dictionary<int, bool>();
+            public readonly Dictionary<int, bool> AnnouncedVisibleNonLocalCommanders = new Dictionary<int, bool>();
+            public readonly PendingAnnouncementLedger PendingDiscoveries = new PendingAnnouncementLedger();
+            public readonly PendingAnnouncementLedger PendingHiddenWielders = new PendingAnnouncementLedger();
+            public readonly HashSet<int> DiscoveredMapEntityIds = new HashSet<int>();
+
+            // What each found entity's NAME IS MADE OF, never the name itself: the game changes
+            // language without a restart, and remembering the words meant every already-found object
+            // read differently after a switch, counted as changed, and was announced again as a new
+            // find. See AdventureMapEntityLabel.GetMapEntityNameSignature.
+            public readonly Dictionary<int, string> DiscoveredMapEntityNameSignaturesById = new Dictionary<int, string>();
+
+            public int LastExplorationLength = -1;
+            public long LastDiscoverySweepKey;
+            public bool HasDiscoverySweepKey;
+
+            // Whether the baseline has been taken for this player: until it is, everything they see
+            // would be news.
+            public bool Baselined;
+
+            public void Clear()
+            {
+                LastVisibleNonLocalCommanders.Clear();
+                AnnouncedVisibleNonLocalCommanders.Clear();
+                PendingDiscoveries.Clear();
+                PendingHiddenWielders.Clear();
+                DiscoveredMapEntityIds.Clear();
+                DiscoveredMapEntityNameSignaturesById.Clear();
+                LastExplorationLength = -1;
+                HasDiscoverySweepKey = false;
+                Baselined = false;
+            }
+        }
+
+        /// <summary>
         /// One queue of announcements waiting for movement to finish: a line per distinct label
         /// with how many objects carry it, in the order the labels first appeared, and the object
         /// keys that contributed so one can be withdrawn again before the queue is spoken. The
         /// listener keeps two, one for what was revealed and one for the wielders that went out of
         /// sight, and a key never belongs to both at once.
         /// </summary>
-        private sealed class PendingAnnouncementLedger
+        public sealed class PendingAnnouncementLedger
         {
             private readonly Dictionary<string, DiscoveryCount> _countsByLabel =
                 new Dictionary<string, DiscoveryCount>(StringComparer.OrdinalIgnoreCase);
@@ -1323,7 +1361,7 @@ namespace SongsOfConquestAccess.Events
             public int Count;
         }
 
-        private struct PendingRevealedEntry
+        public struct PendingRevealedEntry
         {
             public PendingRevealedEntry(
                 string key,

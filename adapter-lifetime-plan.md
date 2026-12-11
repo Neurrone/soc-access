@@ -730,6 +730,21 @@ the player's list and notifications were empty and the store held one player; ho
 map, no exception logged. Player-facing (hot-seat): changelog V1.1. NOT verified: a hand-over
 (`multiplayer-plan.md` A3).
 
+Done (move: discovery baseline) 2026-12-12. What the map's event listener remembered of what has
+been found (the known entities and what each one's name is made of, which other wielders are
+seen and which were announced, the finds and departures not yet spoken, the exploration length
+and the sweep key) is the player's `AdventureMapEventListener.DiscoveryMemory` entry
+(`[Scoped(Player)]`), asked of the store once a frame. Its team watcher (`SyncDiscoveryTeam`,
+`_discoveryTeamId`) is gone: a player whose memory has no baseline yet gets one taken from their
+own fog on the next update or event, so the incoming player's view is not news and handing back
+finds the first player's memory as they left it. `Attach` still empties and retakes the memory of
+whoever holds the map, as before, so a story or a battle that revealed something while the map was
+off the stack stays silent; `Detach` leaves the player's memory alone. Not allow-listed (the lint
+cannot see into the adapter's listener). In-game on the `test` save: after a hot reload on the map
+nothing was announced (the baseline: 89 known entities), a rally point spawned beside the wielder
+was announced "Revealed Rally point" and entered the revealed list; no exception logged. Not
+player-facing in single-player. NOT verified: a hand-over (`multiplayer-plan.md` A3).
+
 Effort estimated at three to four days: the context, stores and lint about one; the moves about
 one and a half; in-game runs the rest. Each move is its own commit with its in-game check.
 
