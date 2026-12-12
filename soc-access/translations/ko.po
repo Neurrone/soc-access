@@ -255,6 +255,11 @@ msgctxt "Events.ModError"
 msgid "Mod error: {0}"
 msgstr "모드 오류: {0}"
 
+#. Events.PlayerTurn
+msgctxt "Events.PlayerTurn"
+msgid "{0}'s turn"
+msgstr "{0}의 차례"
+
 #. Events.RecruitedWielder
 msgctxt "Events.RecruitedWielder"
 msgid "Recruited wielder {0}"

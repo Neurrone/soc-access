@@ -148,6 +148,8 @@ namespace SongsOfConquestAccess.Adapters
         // adapter over them does and is released in Dispose - never on the screen, which outlives
         // every adventure the game loads (AGENTS.md, Screen Resolution).
         private AdventureMapEventListener _eventListener;
+        private IAdventureMenuProvider<AdventureNewRoundPopup> _newRoundPopupProvider;
+        private bool _newRoundPopupProbed;
 
         // What LogFailureOnce has already said, so it says each thing once. Per adapter, so it needs
         // no reset: the adapter dies with the adventure.
@@ -261,9 +263,24 @@ namespace SongsOfConquestAccess.Adapters
                 _humanAdventureControllerFacade,
                 _localizationHandler,
                 _fogManager,
-                _revealedRegistry);
+                _revealedRegistry,
+                NewRoundPopup);
             _eventListener.OnMapChanged = onMapChanged;
             _eventListener.Attach();
+        }
+
+        /// <summary>The new-round popup if the game has built it, through its provider, which is
+        /// resolved once; <c>TryGet</c> never builds the popup.</summary>
+        private AdventureNewRoundPopup NewRoundPopup()
+        {
+            if (!_newRoundPopupProbed)
+            {
+                _newRoundPopupProbed = true;
+                _newRoundPopupProvider = Reflect.Resolve<IAdventureMenuProvider<AdventureNewRoundPopup>>(_container);
+            }
+
+            AdventureNewRoundPopup popup;
+            return _newRoundPopupProvider != null && _newRoundPopupProvider.TryGet(out popup) ? popup : null;
         }
 
         /// <summary>Pump the listener's per-frame half, from the screen's <c>OnUpdate</c>.</summary>

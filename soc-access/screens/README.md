@@ -55,6 +55,7 @@ order, which is how combat covers the map.
 | 26 | `SpellbookScreen` | over the map and the battlefield alike |
 | 28 | `PostBattleResultScreen` | the battle result, over what raised the battle |
 | 30 | `ClaimMenuScreen` | raised by the battle result, over it |
+| 30 | `HandOverPopupScreen` | the hot-seat hand-over, over the map until it is confirmed |
 | 30 | `WorldChoiceMenuScreen`, `HostileJoinMenuScreen` | a story follow-up over the map |
 | 30 | `LevelUpScreen` | raised after a battle, over its result |
 | 30 | `PlayerStatsScreen` | over the panels it is opened from |

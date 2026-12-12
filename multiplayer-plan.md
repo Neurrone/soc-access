@@ -233,6 +233,56 @@ from the keyboard.
   hold that back until the popup is confirmed. `mp-allies` shows no popup, so per owner decision
   3 the mod adds the player's name there (A6).
 
+**Done 2026-12-12.** Design:
+- `HandOverPopupScreen` (layer 30) over `adapters/HandOverPopup.cs`. The popup is a lazy
+  adventure menu (`AdventureMenuSystemInstaller` binds `IAdventureMenuProvider<AdventureNewRoundPopup>`),
+  so it resolves through `LazyMenus.FromScene`; present while the popup and its strict container
+  are active (the timed popup draws its other container and has no screen). Its name is the
+  popup's drawn texts ("Your turn, Neurrone (1)"; the name text is hidden where the game gives
+  none) and its one node is the Confirm button, clicked natively (`OnClicked` is `Hide`). Escape
+  stays the game's (`UI.Cancel`). `AdventureNotificationPatches` still skips the confirm-required
+  popup, as its event's comment always said: a modal popup is a screen, not a notification.
+- Holding the map back: the game raises the incoming player's selection
+  (`SelectionHandler.HandleNewTurn`) and the fog update in the same `OnNewTurn` dispatch that
+  shows the popup, before the mod's next tick. `AdventureMapEventListener` now holds "Selected
+  wielder", "Revealed" and "no longer visible" when the turn has moved since the map last ran its
+  Update and the game has more than one living local human team, and says them at the map's next
+  Update, which only runs while the map is the top screen, so after the confirm. Single-player
+  and online with one human never hold. (Holding the pending discoveries instead lost B's
+  "Revealed": they were written into the outgoing player's memory, because the context is read
+  before the game's dispatch; the built event is held instead.)
+- Naming where the game does not: the listener subscribes to `Commands.OnNewTurn` (after the
+  game's own handlers, so the popup is already shown) and, at a local human's turn in a game with
+  more than one, says `Events.PlayerTurn` ("{0}'s turn", 13 translations) with the name from the
+  game's `IPlatformNameManager.GetName`, unless the confirm-required popup is up.
+- Build 0.007 to 0.010 ms (popup screen, `/eval` recipe, several runs).
+
+Run 2026-12-12 (muted, `/input`, `/speech`, `/screens`, `/gui/graph`):
+- `mp-rivals` fresh load, A ends turn: after the Unused Movement dialog closes, "Your turn,
+  Neurrone (1)", "Confirm, button"; stack `AdventureMapScreen > HandOverPopupScreen`; nothing of
+  B's map. Enter (`ui_left_click`): "Adventure map", "Selected wielder Aleah Ardashir", "Revealed
+  Rosehaven, 2 Small Build Site, 2 Treasure Trove, and Old Camp", "Map, Aleah Ardashir, friendly,
+  selected, ..." once; `LocalTeamInControlId` 1.
+- B ends turn, the AI plays: "Resources, ..." (A0 bug 4), "Round 2", "Your turn, Neurrone",
+  "Confirm, button". Enter: "Adventure map", "Selected wielder P'Cha, the Hermit", "Map, P'Cha,
+  ..." once, then the game's autosave "Game saved". In an earlier run of the same hand-over
+  "Map, Aleah Ardashir, enemy, ..." and A's "Revealed Bonerest, ..." were said DURING the AI's
+  turn, before the popup: the AI turn belongs to the first local team in the context (A0.1), A3.
+- `mp-allies`: A to B "Neurrone (1)'s turn", "Selected wielder Li Jinhai", the map line; B to A
+  through the AI "Round 2", "Neurrone's turn", "Selected wielder Cheekham Stormcaller", the map
+  line. No popup either way.
+- `mp-rivals` with turn timers on (`SetMapSettings` by `/eval`): the timed popup, "Your turn"
+  (the patch, as before), "Neurrone (1)'s turn", "Selected wielder Aleah Ardashir", "Revealed
+  ...", the map line; no screen pushed.
+- Single-player (`test`, campaign): End Turn, the AI turns, "Round 21"; one local human team, so
+  nothing is held or added.
+- Online against one AI (New Beginnings, simultaneous turns, timers off): Ready, "Round 2", "Your
+  turn" as in A0.6; no hand-over screen, no name line.
+- Not verified: a physical Escape on the popup (needs `/key`); the first hand-over of a session
+  whose popup the preloader has not built yet (the popup would then be shown after the listener
+  ran and the name could be said twice); a popup without a name (online, strict turns, timers
+  off: the screen would read "Your turn" alone).
+
 ### A2. Host settings: the button and the menu
 
 The button beside End Turn (`EndTurnHUD.Settings.MultiplayerOptionsButtons`) and the menu it

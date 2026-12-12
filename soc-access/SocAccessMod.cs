@@ -305,6 +305,7 @@ namespace SongsOfConquestAccess
             screens.Register(new SpellbookScreen());
             screens.Register(new PostBattleResultScreen());
             screens.Register(new ClaimMenuScreen());
+            screens.Register(new HandOverPopupScreen());
             screens.Register(new WorldChoiceMenuScreen());
             screens.Register(new WorldConfirmMenuScreen());
             screens.Register(new HostileJoinMenuScreen());

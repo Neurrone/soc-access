@@ -4,6 +4,7 @@ using Lavapotion.Networking;
 using SongsOfConquest.Client.Adventure;
 using SongsOfConquest.Client.Gamestate;
 using SongsOfConquest.Client.Gamestate.Facade;
+using SongsOfConquest.Client.UI;
 using SongsOfConquest.Common.Adventure;
 using SongsOfConquest.Common.Details;
 using SongsOfConquest.Common.Entities;
@@ -16,6 +17,7 @@ using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Scanner;
 using SongsOfConquestAccess.Scopes;
 using UnityEngine;
+using Zenject;
 
 namespace SongsOfConquestAccess.Events
 {
@@ -28,6 +30,16 @@ namespace SongsOfConquestAccess.Events
         private readonly IFogManager _fogManager;
         // The team in control's revealed list, asked for at every write (a PlayerScope entry).
         private readonly Func<AdventureMapRevealedRegistry> _revealedRegistry;
+        // The new-round popup, if the game has built it: whether it waits for a confirm says whether
+        // the game names the incoming player itself.
+        private readonly Func<AdventureNewRoundPopup> _newRoundPopup;
+        private IPlatformNameManager _platformNames;
+        // The turn the map last saw in Update, and what was said for the turn that started since,
+        // held until it next runs. Update runs only while the map is the top screen, so a hand-over
+        // popup over it holds the incoming player's "Selected wielder" and "Revealed" until the
+        // popup is confirmed (multiplayer-plan.md A1).
+        private int _turnSeen;
+        private readonly List<IAccessibilityEvent> _held = new List<IAccessibilityEvent>();
         private readonly HashSet<int> _knownLocalCommanderIds = new HashSet<int>();
         private readonly HashSet<int> _seenNonLocalCommanderIds = new HashSet<int>();
         private readonly List<int> _staleNonLocalCommanderIds = new List<int>();
@@ -46,7 +58,8 @@ namespace SongsOfConquestAccess.Events
             IHumanAdventureControllerFacade humanAdventureControllerFacade,
             ILocalizationHandler localizationHandler,
             IFogManager fogManager,
-            Func<AdventureMapRevealedRegistry> revealedRegistry = null)
+            Func<AdventureMapRevealedRegistry> revealedRegistry = null,
+            Func<AdventureNewRoundPopup> newRoundPopup = null)
         {
             _facade = facade;
             _selectionHandler = selectionHandler;
@@ -54,6 +67,7 @@ namespace SongsOfConquestAccess.Events
             _localizationHandler = localizationHandler;
             _fogManager = fogManager;
             _revealedRegistry = revealedRegistry;
+            _newRoundPopup = newRoundPopup;
         }
 
         /// <summary>Raised for every change the map listens to, before the listener decides whether the
@@ -108,7 +122,13 @@ namespace SongsOfConquestAccess.Events
                     (Action<int>)Delegate.Combine(
                         _facade.Commands.OnMapEntityCreated,
                         new Action<int>(HandleMapEntityCreated));
+                _facade.Commands.OnNewTurn =
+                    (Action<OnNewTurnPayload>)Delegate.Combine(
+                        _facade.Commands.OnNewTurn,
+                        new Action<OnNewTurnPayload>(HandleNewTurn));
             }
+
+            _turnSeen = CurrentTurn();
 
             if (_fogManager != null)
             {
@@ -167,7 +187,13 @@ namespace SongsOfConquestAccess.Events
                     (Action<int>)Delegate.Remove(
                         _facade.Commands.OnMapEntityCreated,
                         new Action<int>(HandleMapEntityCreated));
+                _facade.Commands.OnNewTurn =
+                    (Action<OnNewTurnPayload>)Delegate.Remove(
+                        _facade.Commands.OnNewTurn,
+                        new Action<OnNewTurnPayload>(HandleNewTurn));
             }
+
+            _held.Clear();
 
             if (_fogManager != null)
             {
@@ -185,6 +211,17 @@ namespace SongsOfConquestAccess.Events
 
         public void Update()
         {
+            _turnSeen = CurrentTurn();
+            if (_held.Count > 0)
+            {
+                IAccessibilityEvent[] held = _held.ToArray();
+                _held.Clear();
+                for (int i = 0; i < held.Length; i++)
+                {
+                    AccessibilityEventBus.Publish(held[i]);
+                }
+            }
+
             EnsureDiscoveryBaseline();
             FlushPendingDiscoveriesIfReady();
         }
@@ -276,11 +313,81 @@ namespace SongsOfConquestAccess.Events
 
             if (payload.SelectedCommander != null)
             {
-                AccessibilityEventBus.Publish(new MapWielderSelectedEvent(
+                // The selection the game makes as a new turn starts comes before the hand-over popup
+                // is shown (PublishForTurn).
+                PublishForTurn(new MapWielderSelectedEvent(
                     payload.SelectedCommander.Id,
                     GetCommanderName(payload.SelectedCommander),
                     payload.SelectedCommander.Position));
             }
+        }
+
+        /// <summary>A local human's turn has started in a game with more than one: name the incoming
+        /// player where the game does not (owner decision 3). The confirm-required popup names them
+        /// itself and is read by its screen; it is shown earlier in this same dispatch, so it is
+        /// already up when this runs. The timed popup and an allies' hand-over name no one.</summary>
+        private void HandleNewTurn(OnNewTurnPayload payload)
+        {
+            IClientTeamFacade teams = _facade != null ? _facade.Teams : null;
+            if (teams == null || !teams.IsCurrentLocal || LocalHumanTeamCount() < 2)
+            {
+                return;
+            }
+
+            AdventureNewRoundPopup popup = _newRoundPopup != null ? _newRoundPopup() : null;
+            if (popup != null && HandOverPopup.IsAwaitingConfirm(popup))
+            {
+                return;
+            }
+
+            if (_platformNames == null && ProjectContext.HasInstance && ProjectContext.Instance.Container != null)
+            {
+                _platformNames = ProjectContext.Instance.Container.TryResolve<IPlatformNameManager>();
+            }
+
+            ITeamState team = teams.LocalTeamInControl;
+            string name = _platformNames != null && team != null ? _platformNames.GetName(team) : null;
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                AccessibilityEventBus.Publish(new PlayerTurnEvent(name));
+            }
+        }
+
+        /// <summary>Say what the map says for the player in control, unless a turn has started in a
+        /// game with more than one local human and the map has not run since: then it waits for the
+        /// map's next Update, which a hand-over popup on top of the map holds back until it is
+        /// confirmed. Single-player and online with one human are never held.</summary>
+        private void PublishForTurn(IAccessibilityEvent accessibilityEvent)
+        {
+            if (CurrentTurn() != _turnSeen && LocalHumanTeamCount() > 1)
+            {
+                _held.Add(accessibilityEvent);
+                return;
+            }
+
+            AccessibilityEventBus.Publish(accessibilityEvent);
+        }
+
+        private int CurrentTurn()
+        {
+            return _facade != null && _facade.Teams != null ? _facade.Teams.CurrentTurn : -1;
+        }
+
+        /// <summary>The living teams a local human plays: more than one only in hot-seat.</summary>
+        private int LocalHumanTeamCount()
+        {
+            IClientTeamFacade teams = _facade != null ? _facade.Teams : null;
+            ITeamState[] all = teams != null ? teams.All : null;
+            int count = 0;
+            for (int i = 0; all != null && i < all.Length; i++)
+            {
+                if (all[i] != null && all[i].IsAlive && teams.GetIsLocalAndHuman(all[i].Id))
+                {
+                    count++;
+                }
+            }
+
+            return count;
         }
 
         private void HandleMapEntityChanged(MapEntityChangedPayload payload)
@@ -886,12 +993,12 @@ namespace SongsOfConquestAccess.Events
             ClearPendingDiscoveries();
             if (discoveredItems.Count != 0)
             {
-                AccessibilityEventBus.Publish(new MapDiscoveryRevealedEvent(discoveredItems));
+                PublishForTurn(new MapDiscoveryRevealedEvent(discoveredItems));
             }
 
             if (hiddenWielders.Count != 0)
             {
-                AccessibilityEventBus.Publish(new MapWieldersNoLongerVisibleEvent(hiddenWielders));
+                PublishForTurn(new MapWieldersNoLongerVisibleEvent(hiddenWielders));
             }
         }
 

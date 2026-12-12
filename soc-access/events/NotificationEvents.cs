@@ -129,6 +129,25 @@ namespace SongsOfConquestAccess.Events
         }
     }
 
+    // A local human's turn has started in a hot-seat game where the game itself names no one: the
+    // timed new-round popup, or a hand-over between allies, which shows no popup at all
+    // (multiplayer-plan.md A1, owner decision 3). The name is the one the game draws for the player.
+    public sealed class PlayerTurnEvent : IAccessibilityEvent
+    {
+        public PlayerTurnEvent(string playerName)
+        {
+            PlayerName = playerName ?? string.Empty;
+        }
+
+        public string Kind { get { return AccessibilityEvents.Notification.AdventureNewTurn; } }
+        public string PlayerName { get; private set; }
+
+        public string GetSpeechText()
+        {
+            return ModText.Get(ModStrings.Events.PlayerTurn, PlayerName);
+        }
+    }
+
     // World-lore panel notification from AdventureMenuSystem.ShowWorldNotification(...).
     // Used for larger map-entity messages and denied interactions that display
     // localized header/body/effects text in the world lore panel.

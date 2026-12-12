@@ -16,6 +16,7 @@
 - Fixed loading a save while on a panel of the adventure map, such as the troops, starting the loaded game on that panel; it now starts on the map
 - In hot-seat games, each player's map cursor, scanner position and UI review buffer are now their own and are where the player left them on their next turn
 - Bookmark beacons that were on are now off after loading a save; turn them on again in the loaded game
+- In hot-seat games, the hand-over between players is announced with the incoming player's name, and the "Your turn" popup can be confirmed with Enter; the incoming player's map is read only once it is confirmed
 
 ## V1.0.2
 

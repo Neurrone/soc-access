@@ -265,6 +265,11 @@ msgctxt "Events.ModError"
 msgid "Mod error: {0}"
 msgstr "Erro do mod: {0}"
 
+#. Events.PlayerTurn
+msgctxt "Events.PlayerTurn"
+msgid "{0}'s turn"
+msgstr "Vez de {0}"
+
 #. Events.RecruitedWielder
 msgctxt "Events.RecruitedWielder"
 msgid "Recruited wielder {0}"
