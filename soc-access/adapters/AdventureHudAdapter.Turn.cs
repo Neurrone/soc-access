@@ -35,10 +35,14 @@ namespace SongsOfConquestAccess.Adapters
     /// </summary>
     public sealed partial class AdventureHudAdapter
     {
+        /// <summary>Read from the end-turn container alone, not from the HUD handler's
+        /// <c>IsVisible</c>: on another team's turn the game hides the HUD "all except" the turn
+        /// queue and the end-turn button (<c>SetHUDStateForLocalPlayer</c>), which clears
+        /// <c>IsVisible</c> while both stay drawn, and the button leaving the graph there moved the
+        /// cursor off it at every End Turn.</summary>
         public bool IsEndTurnButtonVisible()
         {
-            return IsAdventureHudVisible()
-                && HudGroupVisible(HudStateSettings != null ? HudStateSettings.EndTurnContainer : null)
+            return HudGroupVisible(HudStateSettings != null ? HudStateSettings.EndTurnContainer : null)
                 && MenuButtonAdapterBase.IsButtonDrawn(EndTurnSettings != null ? EndTurnSettings.EndTurnButton : null);
         }
 
@@ -118,8 +122,7 @@ namespace SongsOfConquestAccess.Adapters
 
         public bool IsRoundTextVisible()
         {
-            return IsAdventureHudVisible()
-                && HudGroupVisible(HudStateSettings != null ? HudStateSettings.TeamQueueContainer : null)
+            return HudGroupVisible(HudStateSettings != null ? HudStateSettings.TeamQueueContainer : null)
                 && !string.IsNullOrWhiteSpace(RoundTextLabel);
         }
 

@@ -212,6 +212,16 @@ Accessibility bugs found (not fixed):
    Arleon1Hideout, RootsHillSiege, SmallSettlementSiege, water2, water4, Woods7): left as found.
 4. After End Turn (hot-seat) or Ready (online), focus lands on another stop and speaks it
    ("Resources, Celestial Ore 3, Celestial Ore, 6 of 6"; "Towns, Fox Crossing, button").
+   Fixed 2026-12-12: on another team's turn the game hides its HUD "all except" the turn queue
+   and the End Turn button (`AdventureHUDStateHandler.SetHUDStateForLocalPlayer`), which clears
+   `IsVisible` while both stay drawn; the End Turn and round nodes asked `IsVisible` and left the
+   graph, so the cursor fell onto the stop above. They now ask only their containers. Verified:
+   `test` End Turn, focus stays on End Turn through the AI turns ("Round 21"); online Ready says
+   "Ready – Waiting for all players ... unavailable", focus stays, "Round 2", "Your turn";
+   `mp-rivals` both hand-overs with no HUD line. During the AI turn the first player's kept
+   cursor is now re-read as "Turn order, Hold on... button, unavailable" (the AI turn is the
+   first local team's in the context, A3). At the hand-over the camera's jump to the incoming
+   wielder still moves that player's cursor to the map (`MapCameraFocusEvent`), as designed.
 5. Lobby: Add AI says nothing and focus moves to "Remove AI" unannounced; after Set Ready focus
    jumps to "Game settings, button, unavailable"; picking team 1 in the team list speaks the old
    value first ("Team, combo box, 2, Belonging to Team 2", then "1").

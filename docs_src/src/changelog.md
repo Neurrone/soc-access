@@ -21,6 +21,7 @@
 - Fixed Add AI in the game lobby saying nothing; the button's new name, Remove AI, is now read
 - Fixed changing a player's team, faction or other setting in the game lobby reading the old value before the new one
 - Fixed Set Ready and Cancel Ready in the online lobby moving the cursor to Game settings; it now stays on the button
+- Fixed the cursor leaving the End Turn button for another panel, such as Resources, while other players take their turns
 
 ## V1.0.2
 
