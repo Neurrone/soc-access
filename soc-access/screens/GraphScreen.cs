@@ -64,6 +64,18 @@ namespace SongsOfConquestAccess.Screens
         }
 
         /// <summary>
+        /// Frames the navigator may hold this screen's arrival back, asked when the screen is arrived
+        /// on: while the focused control's readout is unchanged and the frames last, nothing is said,
+        /// and the arrival is read as soon as the readout changes. For a page the player returns to
+        /// from a list that set one of its values through the game's server, which redraws the value
+        /// a few frames later; without it the old value was read first. 0, the default, holds nothing.
+        /// </summary>
+        public virtual int ArrivalHoldFrames
+        {
+            get { return 0; }
+        }
+
+        /// <summary>
         /// Whether the screen takes an action the navigator has no meaning of its own for - asked
         /// AFTER its own set, so a screen can never take a navigation key away from it. The claim is
         /// asked before the press, as every claim is: an action nobody claims stays the game's.

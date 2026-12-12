@@ -215,6 +215,14 @@ Accessibility bugs found (not fixed):
 5. Lobby: Add AI says nothing and focus moves to "Remove AI" unannounced; after Set Ready focus
    jumps to "Game settings, button, unavailable"; picking team 1 in the team list speaks the old
    value first ("Team, combo box, 2, Belonging to Team 2", then "1").
+   Fixed 2026-12-12 (online lobby, Haven): Add AI and Remove AI share a column and the cell's
+   name is now watched, so Add AI says "Remove AI". Set Ready and Cancel Ready are two buttons
+   the game swaps; they are now one node ("lobby:ready"), so the press says "Cancel Ready" / "Set
+   Ready" and focus stays. A pick in the icon dropdown goes to the lobby server and the row is
+   redrawn a few frames later; the dropdown now tells the lobby page, which asks the navigator to
+   hold its arrival (new `GraphScreen.ArrivalHoldFrames`, up to 60 frames while the readout is
+   unchanged), so team 1 to 2 said "Online Conquest", "Players, table, Team, combo box, 2,
+   Belonging to Team 2, 1 of 4" and nothing else.
 6. "New chat message" spoken in hot-seat for lines the player cannot open (above).
 7. The hand-over speaks the incoming player's map before the popup is confirmed, never speaks
    the popup, and Enter cannot close it (A1).

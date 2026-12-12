@@ -18,6 +18,9 @@
 - Bookmark beacons that were on are now off after loading a save; turn them on again in the loaded game
 - Fixed the threat level of an army on the adventure map being read as "Threat Level Threat Level towards ..."
 - Fixed a woods battlefield description reading "impassable cells and impassable cells block the top"
+- Fixed Add AI in the game lobby saying nothing; the button's new name, Remove AI, is now read
+- Fixed changing a player's team, faction or other setting in the game lobby reading the old value before the new one
+- Fixed Set Ready and Cancel Ready in the online lobby moving the cursor to Game settings; it now stays on the button
 
 ## V1.0.2
 

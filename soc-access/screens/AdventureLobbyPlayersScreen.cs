@@ -152,6 +152,25 @@ namespace SongsOfConquestAccess.Screens
             get { return Live != null && Live.IsInteractive(); }
         }
 
+        // Mod-owned: the frame a value was last picked in the icon dropdown over this page.
+        [ModOwned("a cursor intent: the frame a dropdown pick was made")]
+        private int _pickFrame = -1000000;
+
+        /// <summary>The icon dropdown says a value other than the row's own was picked. The game
+        /// sends the pick to its lobby server and redraws the row's button only when the answer
+        /// comes back, a few frames after the dropdown has gone.</summary>
+        public void ValuePicked()
+        {
+            _pickFrame = Time.frameCount;
+        }
+
+        /// <summary>Returning from a pick, the cell's arrival waits up to a second for the row to
+        /// show the value picked, so it is not read with the old one first.</summary>
+        public override int ArrivalHoldFrames
+        {
+            get { return Time.frameCount - _pickFrame < 10 ? 60 : 0; }
+        }
+
         public override IMenuButtonAdapter BackButton
         {
             get { return Live != null ? Live.BackButton : null; }
@@ -389,6 +408,9 @@ namespace SongsOfConquestAccess.Screens
                 () => it.Activate(),
                 () => it.IsEnabled,
                 it.Tooltip);
+            // Watched: Add AI and Remove AI share a column, so adding an AI leaves the cursor on the
+            // same cell, and its new name is what says it worked.
+            vtable.Announcements[0].Live = true;
             cells.Add(new GraphSheet.SheetCell(column, 0, Cell(vtable, slot, it)));
             lefts.Add(DrawnOrder.LeftOf(it.Button));
         }
@@ -415,8 +437,7 @@ namespace SongsOfConquestAccess.Screens
             AddMapPreview(builder);
             AddMixedFactions(builder);
             AddGameSettings(builder);
-            AddLobbyButton(builder, "lobby:set-ready", Live.GetSetReadyButton());
-            AddLobbyButton(builder, "lobby:set-not-ready", Live.GetSetNotReadyButton());
+            AddReadyButton(builder);
             AddLobbyButton(builder, "lobby:start-game", Live.GetStartGameButton());
             AddChatButton(builder);
         }
@@ -588,6 +609,33 @@ namespace SongsOfConquestAccess.Screens
                 it.Tooltip);
             vtable.OnFocusVisual = it.Focus;
             builder.AddItem(new DrawnNode(ControlId.For(it.Button, key), vtable, it.Button));
+        }
+
+        /// <summary>Set Ready and Cancel Ready are two buttons the game swaps in one place; they are
+        /// one node, so pressing one leaves the cursor on the other and its name is said, rather than
+        /// the cursor falling onto the control above.</summary>
+        private void AddReadyButton(GraphBuilder builder)
+        {
+            AdventureLobbyPlayersAdapter.LobbyButtonItem item = Live.GetSetReadyButton();
+            if (item == null || !item.IsVisible || item.Button == null)
+            {
+                item = Live.GetSetNotReadyButton();
+            }
+
+            if (item == null || !item.IsVisible || item.Button == null)
+            {
+                return;
+            }
+
+            AdventureLobbyPlayersAdapter.LobbyButtonItem it = item;
+            NodeVtable vtable = GraphNodes.Button(
+                () => it.Label,
+                () => it.Activate(),
+                () => it.IsEnabled,
+                it.Tooltip);
+            vtable.Announcements[0].Live = true;
+            vtable.OnFocusVisual = it.Focus;
+            builder.AddItem(new DrawnNode(ControlId.For(Marker("ready"), "lobby:ready"), vtable, it.Button));
         }
 
         private void AddPanelButton(

@@ -63,6 +63,13 @@ namespace SongsOfConquestAccess.UI
         [ModOwned("a said-text baseline")]
         private GraphNode _lastSpokenNode;
 
+        // An arrival held back for the screen (GraphScreen.ArrivalHoldFrames): the readout it would
+        // have said when the hold began, and the frame the hold gives up at. Reset by Attach.
+        [ModOwned("a said-text baseline")]
+        private string _holdText;
+        [ModOwned("a frame baseline")]
+        private int _holdUntil;
+
 
         // A requested landing, applied on the next EnsureFocus - and kept across the frames a branch
         // takes to open where the control asked for is inside a collapsed one (see FocusRequest).
@@ -322,6 +329,7 @@ namespace SongsOfConquestAccess.UI
             ClearSearch();
             _lastSpokenKey = null;
             _lastSpokenNode = null;
+            _holdText = null;
             _actedKey = null;
             _liveKey = null;
             _liveValues.Clear();
@@ -806,6 +814,11 @@ namespace SongsOfConquestAccess.UI
             // asked for is not where the player is going, and is not said.
             bool inFlight = OwnPendingFocus != null;
             bool moved = arrived || _lastSpokenKey == null || !_lastSpokenKey.Equals(node.Id);
+            if (moved && !inFlight && _lastSpokenKey == null && HoldingArrival(node))
+            {
+                return;
+            }
+
             if (moved && !inFlight && RecoveredWhileLeaving())
             {
                 // The control the player was on vanished because the page is being switched off (a
@@ -830,6 +843,29 @@ namespace SongsOfConquestAccess.UI
 
             FillBuffer(node);
             WatchLive(node);
+        }
+
+        // Whether the arrival on this screen is still being held back: the screen asked for a hold
+        // when it was arrived on (a value picked in a dropdown it opened, which the game applies a
+        // few frames later), and the readout has not changed since and the frames are not used up.
+        // Nothing is said, buffered or baselined while it holds, so the arrival reads the new value.
+        private bool HoldingArrival(GraphNode node)
+        {
+            string text = GraphAnnouncer.LeafText(node);
+            if (_holdText == null)
+            {
+                int frames = _screen.ArrivalHoldFrames;
+                if (frames <= 0)
+                {
+                    return false;
+                }
+
+                _holdText = text;
+                _holdUntil = UnityEngine.Time.frameCount + frames;
+                return true;
+            }
+
+            return UnityEngine.Time.frameCount < _holdUntil && string.Equals(text, _holdText);
         }
 
         // Whether the cursor stands on a node it was RECOVERED onto rather than moved to: the node

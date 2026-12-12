@@ -127,7 +127,7 @@ namespace SongsOfConquestAccess.Screens
                 NodeVtable vtable = GraphNodes.Choice(
                     () => it.Label,
                     () => it.IsCurrentValue,
-                    () => it.Activate(),
+                    () => Pick(it),
                     () => it.IsEnabled,
                     null,
                     it.Tooltip);
@@ -141,6 +141,20 @@ namespace SongsOfConquestAccess.Screens
             builder.AddItem(new SyntheticNode(
                 ControlId.For(_cancelKey, "icon-dropdown:cancel"),
                 CancelRow()));
+        }
+
+        /// <summary>The game's own click on the entry, and - for a value other than the row's own -
+        /// word to the lobby page that the row will be redrawn with it shortly.</summary>
+        private static void Pick(AdventureLobbyIconDropdownAdapter.OptionItem item)
+        {
+            bool changes = !item.IsCurrentValue;
+            if (item.Activate() && changes)
+            {
+                AdventureLobbyPlayersScreen lobby = SocAccessMod.Instance == null
+                    ? null
+                    : SocAccessMod.Instance.ScreenManager.Registered<AdventureLobbyPlayersScreen>();
+                lobby?.ValuePicked();
+            }
         }
 
         private NodeVtable CancelRow()
