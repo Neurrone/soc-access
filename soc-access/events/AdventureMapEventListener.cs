@@ -329,7 +329,7 @@ namespace SongsOfConquestAccess.Events
         private void HandleNewTurn(OnNewTurnPayload payload)
         {
             IClientTeamFacade teams = _facade != null ? _facade.Teams : null;
-            if (teams == null || !teams.IsCurrentLocal || LocalHumanTeamCount() < 2)
+            if (!NamesTheTurn(_facade))
             {
                 return;
             }
@@ -373,10 +373,25 @@ namespace SongsOfConquestAccess.Events
             return _facade != null && _facade.Teams != null ? _facade.Teams.CurrentTurn : -1;
         }
 
-        /// <summary>The living teams a local human plays: more than one only in hot-seat.</summary>
+        /// <summary>Whether a turn starting now is a local human's in a game with more than one, the
+        /// turn the listener names the incoming player for (unless the confirm-required popup is up,
+        /// which names them itself). Read from the game, so the new-round popup's patch can ask it
+        /// too: there the game's timed "Your turn" is left unsaid, because the name follows it.</summary>
+        public static bool NamesTheTurn(IClientAdventureFacade facade)
+        {
+            IClientTeamFacade teams = facade != null ? facade.Teams : null;
+            return teams != null && teams.IsCurrentLocal && LocalHumanTeamCount(facade) > 1;
+        }
+
         private int LocalHumanTeamCount()
         {
-            IClientTeamFacade teams = _facade != null ? _facade.Teams : null;
+            return LocalHumanTeamCount(_facade);
+        }
+
+        /// <summary>The living teams a local human plays: more than one only in hot-seat.</summary>
+        private static int LocalHumanTeamCount(IClientAdventureFacade facade)
+        {
+            IClientTeamFacade teams = facade != null ? facade.Teams : null;
             ITeamState[] all = teams != null ? teams.All : null;
             int count = 0;
             for (int i = 0; all != null && i < all.Length; i++)

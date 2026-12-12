@@ -115,6 +115,15 @@ namespace SongsOfConquestAccess
                 return;
             }
 
+            // In hot-seat the map's listener names the incoming player in this same dispatch
+            // ("Neurrone (1)'s turn"), which says more than the popup's "Your turn" (owner decision
+            // 2026-12-12). Asked of the game now, not of anything the mod remembers.
+            SocAccessMod mod = SocAccessMod.Instance;
+            if (mod != null && AdventureMapEventListener.NamesTheTurn(mod.Context.Game as SongsOfConquest.Client.Gamestate.IClientAdventureFacade))
+            {
+                return;
+            }
+
             string text = SpokenLines.Clean(GetVisibleText(__instance));
             if (string.IsNullOrWhiteSpace(text))
             {

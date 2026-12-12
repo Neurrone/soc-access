@@ -241,6 +241,7 @@ Accessibility bugs found (not fixed):
    unchanged), so team 1 to 2 said "Online Conquest", "Players, table, Team, combo box, 2,
    Belonging to Team 2, 1 of 4" and nothing else.
 6. "New chat message" spoken in hot-seat for lines the player cannot open (above).
+   Owner decision 2026-12-12: this is the game's behaviour for AI chat lines and stays as it is.
 7. The hand-over speaks the incoming player's map before the popup is confirmed, never speaks
    the popup, and Enter cannot close it (A1).
 8. AI-turn sightings attributed to the first local player (above, A3).
@@ -317,6 +318,16 @@ Run 2026-12-12 (muted, `/input`, `/speech`, `/screens`, `/gui/graph`):
   whose popup the preloader has not built yet (the popup would then be shown after the listener
   ran and the name could be said twice); a popup without a name (online, strict turns, timers
   off: the screen would read "Your turn" alone).
+
+Follow-up 2026-12-12 (owner decision): with turn timers on, the timed popup's "Your turn" (the
+`AdventureNewRoundPopup.Show` patch) was followed by the listener's "{0}'s turn". The patch now
+leaves "Your turn" unsaid when the listener names the turn, asked of the game in the same dispatch
+(`AdventureMapEventListener.NamesTheTurn`: a local human's turn with more than one living local
+human team), not of anything the mod keeps. `mp-rivals` timers on: A to B "Neurrone (1)'s turn",
+"Selected wielder Aleah Ardashir", ...; B to A through the AI "Round 2", "Neurrone's turn", ...
+Regressions: `test` End Turn still "Round 21" (no popup line); online against one AI still "Round
+2", "Your turn". The "(1)" in "Neurrone (1)" is the game's duplicate-name marker
+(`PlatformNameManager`); owner: not a bug.
 
 ### A2. Host settings: the button and the menu
 
