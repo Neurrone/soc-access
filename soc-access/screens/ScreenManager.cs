@@ -360,10 +360,42 @@ namespace SongsOfConquestAccess.Screens
             }
 
             GraphScreen graph = current as GraphScreen;
-            if (graph != null)
+            int settle = graph != null ? ArrivalSettleFrames(graph) : 0;
+            if (graph != null && settle > 0 && navigator != null)
+            {
+                // The name waits with the arrival and is said by the navigator, or not at all.
+                navigator.SettleArrival(settle);
+            }
+            else if (graph != null && !ArrivesSilently(graph))
             {
                 // Queued, not interrupting: the focused control's readout follows it.
                 Safe(graph.SayName, graph, "SayName");
+            }
+        }
+
+        private static int ArrivalSettleFrames(GraphScreen graph)
+        {
+            try
+            {
+                return graph.ArrivalSettleFrames;
+            }
+            catch (Exception exception)
+            {
+                SocAccessMod.Instance?.LogWarning("ScreenManager: " + graph.Key + ".ArrivalSettleFrames threw: " + exception);
+                return 0;
+            }
+        }
+
+        private static bool ArrivesSilently(GraphScreen graph)
+        {
+            try
+            {
+                return graph.ArrivesSilently;
+            }
+            catch (Exception exception)
+            {
+                SocAccessMod.Instance?.LogWarning("ScreenManager: " + graph.Key + ".ArrivesSilently threw: " + exception);
+                return false;
             }
         }
 

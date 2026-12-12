@@ -64,6 +64,31 @@ namespace SongsOfConquestAccess.Screens
         }
 
         /// <summary>
+        /// Whether arriving on the screen now is no one's to hear: the screen comes back on top at a
+        /// moment its page belongs to nobody at the keyboard (the map in the frame a hot-seat turn has
+        /// already passed to the next player, or on a turn that is no one's). Asked when the screen is
+        /// focused and when its cursor is first seated: while true neither its name nor the arrival
+        /// is said, the cursor is adopted silently, and the live watch takes its baseline without a
+        /// word. False, the default, for every screen that is always the person's.
+        /// </summary>
+        public virtual bool ArrivesSilently
+        {
+            get { return false; }
+        }
+
+        /// <summary>
+        /// Frames this screen's name and arrival wait when it is focused, asked at that moment: a page
+        /// closed over it may have started something the game finishes a frame later (the Unused
+        /// Movement dialog's Confirm ends the turn on the frame after it closes), and what the screen
+        /// is owed then is asked again (<see cref="ArrivesSilently"/>) once the frames are up. 0, the
+        /// default, says both at once.
+        /// </summary>
+        public virtual int ArrivalSettleFrames
+        {
+            get { return 0; }
+        }
+
+        /// <summary>
         /// Frames the navigator may hold this screen's arrival back, asked when the screen is arrived
         /// on: while the focused control's readout is unchanged and the frames last, nothing is said,
         /// and the arrival is read as soon as the readout changes. For a page the player returns to

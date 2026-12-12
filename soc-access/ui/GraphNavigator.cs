@@ -70,6 +70,11 @@ namespace SongsOfConquestAccess.UI
         [ModOwned("a frame baseline")]
         private int _holdUntil;
 
+        // A return to the screen whose name and arrival wait a few frames (GraphScreen.ArrivalSettleFrames):
+        // the frame they are said at, 0 when none waits. Reset by Attach, which drops the name with it.
+        [ModOwned("a frame baseline")]
+        private int _settleUntil;
+
 
         // A requested landing, applied on the next EnsureFocus - and kept across the frames a branch
         // takes to open where the control asked for is inside a collapsed one (see FocusRequest).
@@ -325,6 +330,7 @@ namespace SongsOfConquestAccess.UI
 
             _screen = screen;
             _ticked = false;
+            _settleUntil = 0;
             CarryFollowedThePage();
             ClearSearch();
             _lastSpokenKey = null;
@@ -471,6 +477,18 @@ namespace SongsOfConquestAccess.UI
             _bufferLines = null;
             _liveKey = null;
             _liveValues.Clear();
+        }
+
+        /// <summary>
+        /// The screen just focused says its name with its arrival, <paramref name="frames"/> frames
+        /// from now, instead of at once (<see cref="GraphScreen.ArrivalSettleFrames"/>): the page the
+        /// player closed may have started something the game finishes a frame later, which can make
+        /// the arrival no one's (<see cref="GraphScreen.ArrivesSilently"/>), and then neither is said.
+        /// Another screen or another player's state attached meanwhile drops the name.
+        /// </summary>
+        public void SettleArrival(int frames)
+        {
+            _settleUntil = UnityEngine.Time.frameCount + frames;
         }
 
         /// <summary>Give up the cursor entirely; the next EnsureFocus seats it again.</summary>
@@ -817,6 +835,29 @@ namespace SongsOfConquestAccess.UI
             if (moved && !inFlight && _lastSpokenKey == null && HoldingArrival(node))
             {
                 return;
+            }
+
+            if (_settleUntil > 0 && moved && !inFlight && _lastSpokenKey == null)
+            {
+                if (Settling())
+                {
+                    return;
+                }
+
+                _settleUntil = 0;
+                if (!ArrivesSilently())
+                {
+                    _screen.SayName();
+                }
+            }
+
+            if (moved && !inFlight && _lastSpokenKey == null && ArrivesSilently())
+            {
+                // An arrival nobody at the keyboard is owed (GraphScreen.ArrivesSilently): adopted
+                // without a word, so the readout is not said for the page's next owner either.
+                _lastSpokenKey = node.Id;
+                _lastSpokenNode = node;
+                moved = false;
             }
 
             if (moved && !inFlight && RecoveredWhileLeaving())
@@ -1498,6 +1539,25 @@ namespace SongsOfConquestAccess.UI
             DrawnNode drawn = node == null ? null : node.Declared as DrawnNode;
             UnityEngine.Component component = drawn == null ? null : drawn.DrawnBy as UnityEngine.Component;
             return component == null || component.gameObject.activeInHierarchy;
+        }
+
+        // Kept out of EnsureFocus, as HoldingArrival is: offline tests run it without Unity's clock.
+        private bool Settling()
+        {
+            return UnityEngine.Time.frameCount < _settleUntil;
+        }
+
+        private bool ArrivesSilently()
+        {
+            try
+            {
+                return _screen != null && _screen.ArrivesSilently;
+            }
+            catch (Exception e)
+            {
+                SocAccessMod.Instance?.LogWarning("GraphNavigator: ArrivesSilently threw: " + e);
+                return false;
+            }
         }
 
         private bool Workable()

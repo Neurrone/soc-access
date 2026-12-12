@@ -451,6 +451,13 @@ namespace SongsOfConquestAccess.Events
             AccessibilityEventBus.Publish(accessibilityEvent);
         }
 
+        /// <summary>Whether a turn has started since the map last ran its Update: the hand-over the
+        /// map's next Update says the held lines of.</summary>
+        public bool HasUnseenTurn
+        {
+            get { return _attached && CurrentTurn() != _turnSeen; }
+        }
+
         private int CurrentTurn()
         {
             return _facade != null && _facade.Teams != null ? _facade.Teams.CurrentTurn : -1;

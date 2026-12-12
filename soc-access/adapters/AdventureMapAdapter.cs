@@ -283,6 +283,13 @@ namespace SongsOfConquestAccess.Adapters
             return _newRoundPopupProvider != null && _newRoundPopupProvider.TryGet(out popup) ? popup : null;
         }
 
+        /// <summary>Whether a turn has started since the map last ran (the listener's
+        /// <see cref="AdventureMapEventListener.HasUnseenTurn"/>).</summary>
+        public bool HasUnseenTurn
+        {
+            get { return _eventListener != null && _eventListener.HasUnseenTurn; }
+        }
+
         /// <summary>Pump the listener's per-frame half, from the screen's <c>OnUpdate</c>.</summary>
         public void UpdateEvents()
         {

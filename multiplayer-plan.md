@@ -586,6 +586,33 @@ turn's start when no selection was said that turn. After (same fixture, Quick Ba
 Battle): "Round 2", "Your turn, Neurrone", "Confirm, button", Confirm: "Adventure map", "Selected
 wielder P'Cha, the Hermit", "Turn order, End Turn (E), ...", "Game saved". Map build 0.22-0.58 ms.
 
+Fix (2026-12-12), End Turn re-read before the hand-over, and the "unavailable" after it: the Unused
+Movement dialog's Confirm closes the dialog a frame before the game's callback ends the turn
+(`CommonEndTurnProvider.TryEndTurn` runs `SetReadyToEndTurn` in the popup's `Wait`), so the map
+came back on top while the turn was still the outgoing player's and said its name and the kept
+End Turn focus; the navigator had forgotten the press (`Attach` drops the acted control), so the
+button turning "Hold on..., unavailable" on the AI's turn was said too. Before (A's End Turn,
+Confirm): "Adventure map", "Turn order, End Turn (E), button, A wielder has unused movement...",
+"Your turn, Neurrone (1)", "Confirm, button"; and B to the AI said "unavailable". A screen may now
+say it arrives silently (`GraphScreen.ArrivesSilently`: the map, while the context does not name
+the player the game names now) and may settle its arrival a few frames
+(`GraphScreen.ArrivalSettleFrames`: the map, 3 frames, with more than one living local human and
+no unseen turn); the name and arrival are then said by the navigator, or neither. After: A's
+Confirm says only "Your turn, Neurrone (1)", "Confirm, button"; Confirm: "Adventure map",
+"Selected wielder Aleah Ardashir", "Map, Aleah ..."; B to the AI to A says only "Round 4", "Your
+turn, Neurrone", "Confirm, button"; Cancel on the dialog still says "Adventure map" and End Turn.
+The same silence covers the map's return from a battle the AI fought on its turn between rivals
+(before: "Map, 40, 34, Grass." from no one's cursor).
+Bug 4 is not fully done. The game disables End Turn on every non-local turn, single-player too
+(`EndTurnHUD.Tick`: interactable only when `_isCurrentLocal && CanInteract`), and does not hide it.
+Single-player `test` says no "unavailable" only because its AI turns finish within one frame
+(turn 95 to 100 between two frames, after "Adventure map", "Turn order, End Turn (E), ..."), so
+the focused button never shows disabled to the mod. `mp-allies`, where the AI's turn is now
+narrated to B: Confirm said "Bjorn Oakbreaker moved to 45, 50", "Adventure map", "Turn order,
+Hold on... button, unavailable" (the turn had passed, so the arrival was read in full). Online
+(A0.6, A4): "Ready – Waiting for all players ..., Cancel End Turn", "unavailable", unchanged.
+Question for the owner below.
+
 ### A4. Turn timers
 
 Owner's spec (2026-12-10):

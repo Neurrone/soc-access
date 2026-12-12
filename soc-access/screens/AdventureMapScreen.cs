@@ -258,6 +258,32 @@ namespace SongsOfConquestAccess.Screens
             get { return true; }
         }
 
+        /// <summary>The map coming back on top while the frame's context does not name the player the
+        /// game names now (<see cref="GameContextReader.NamesThePlayerNow"/>) is no one's: the turn has
+        /// passed in the game's dispatch since the frame began, or it is a turn that is no one's (an
+        /// AI's turn between rivals, returning from a battle the AI fought). The incoming player's
+        /// arrival is read in full once the context names them.</summary>
+        public override bool ArrivesSilently
+        {
+            get { return !GameContextReader.NamesThePlayerNow(SocAccessMod.Instance?.Context); }
+        }
+
+        /// <summary>With more than one living local human, the map's return within a turn waits three
+        /// frames: the Unused Movement dialog closes a frame before the game's own callback ends the
+        /// turn, and the outgoing player's End Turn was read again just before the hand-over
+        /// (multiplayer-plan.md A3). Not a return onto a turn that has already started unseen (the
+        /// hand-over popup confirmed), whose held lines follow the name at once. Single-player and
+        /// online with one human say it at once.</summary>
+        public override int ArrivalSettleFrames
+        {
+            get
+            {
+                IClientAdventureFacade game = SocAccessMod.Instance != null ? SocAccessMod.Instance.Context.Game as IClientAdventureFacade : null;
+                AdventureMapAdapter live = Live;
+                return GameContextReader.LocalHumanTeamCount(game) > 1 && live != null && !live.HasUnseenTurn ? 3 : 0;
+            }
+        }
+
         public override string Key
         {
             get { return "adventure-map"; }
