@@ -826,6 +826,30 @@ troop cycles follow the side whose turn it is, not a fixed local side. Hot-seat 
 4. Open: the placement hand-over ("Place defender troops") names no player, and whether the
    winner should also be said in the result page's header line; both are owner questions.
 
+**Bugs from the A5 run, checked 2026-12-12 (no code change).**
+1. "No battle-result line when a battle ends." What is heard: the post-battle page's header, the
+   page's name, right after the last kill. `test` (manual, then Auto Battle): "... Archers deals 116
+   ranged damage to 1 enemy Footman at 4.5, 7, killing 1", "Battlefield, 1, 4, Movement Cost: 3,
+   Backslash moves", "Victory!", "Attacker, Cecilia Stoutheart, ..."; the owner's v1.0.2 online log the
+   same with "Defeat!"; `mp-rivals-battle`, both sides on Auto Battle: "... killing 1", "Defeat!",
+   "Attacker, Aleah Ardashir (Neurrone (1)), Defeat! ...". So single-player is not silent and nothing
+   regressed. The narrator's own result line (`BattleResultEvent`, "Victory"/"Defeat"/"Draw") has
+   never been heard: `BattleGameOverCommand` sets `IsBattleActive` false before `BattleResultCommand`
+   reaches the client, so `CombatAdapter.IsPresent` is already false and `CombatEventNarrator.HandleResponse`
+   drops the response (the gate is as old as the adapter). Making it speak would say the result twice
+   in single-player ("Victory", "Victory!"); owner question: remove it, or speak it in hot-seat only
+   (where the page's header is the map team's, not the winner's). Seen at the same moment, a stray
+   "Battlefield, x, y, ..." re-read of the board cursor just before the result (all three runs).
+2. "You can't a..." was the end of the acting troop's readout: "acting, 6 Sheng Mandate Guard, ...
+   Reach +1 Melee Range You can't attack this troop" (the owner's log, first battle of the session).
+   The last sentence is the game's own troop tooltip line (`InspectBattleTroopDetails`:
+   "Battle/InspectTroop/AttackPreview/CantAttack", drawn on a local turn for any troop the acting troop
+   cannot attack, its own included), not cut by the mod: the next line in that log was the owner's
+   Next enemy key (`combat_next_enemy_troop`, interrupting), which stopped the long readout at its
+   last words. Reproduced in `test`: "acting, 15 Shield of Order, ... Shielded +50% Ranged Resistance
+   You can't attack this troop", complete in `/speech`. Owner question: leave the game's line off a
+   friendly troop's readout?
+
 ### A6. Allies
 
 Mostly verification; fix what fails.
@@ -835,6 +859,48 @@ Mostly verification; fix what fails.
   player menu shows the ally; the AI defeats one ally (or `/eval` surrender) and "partner
   defeated" is spoken; claimed beacons notifications; win and loss screens for the team.
 
+**Run 2026-12-12 (acceptance, done).** `mp-allies` from the Hotseat tab, muted, `/input` for every
+key, `/speech`, `/gui/graph`, `DevProbe.Players()`; fixtures by `/eval` on unsaved sessions only.
+- Players menu (A's turn): "Players", "Allies, Neurrone, Team 1, green", the ally a group "Neurrone
+  (1), group, Team 1, dark red, friendly"; Right: the ally's treasury line, "Resource trading with
+  Neurrone (1)", "Trade towns/settlements with Neurrone (1)"; "Enemies, Skylark, Team 3, red, enemy,
+  Fair AI". B's turn lists A as the ally group in the same way.
+- Send resources: "Send resources to Neurrone (1), Gold, button, 500, 1 of 6", Enter twice moved
+  1000 gold (team 0 9000, team 1 11000; the ally's row read "Gold 11,000" after). The press says
+  nothing, and the game shows nothing for a transfer either way (`SendResourcesToAllyCommand` only
+  withdraws and adds; the receiver's resource bar glows only for the team in control), so nothing is
+  heard on the receiver's turn.
+- Gift a town: with one town, "Gift towns/settlements to Neurrone (1), Camp, Lostward, button, Can't
+  gift last town, unavailable". The AI's Elk's Retreat was claimed for A (`ClaimMapEntityCommand`), then
+  Lostward gifted: "Gift Camp to Neurrone (1)", "Are you sure?", Confirm, back on the Players menu; the
+  sender hears nothing. B's turn: "Neurrone (1) gifted you Lostward! (Round 1)", "Neurrone (1)'s turn",
+  "Selected wielder Li Jinhai", the map line; the line is in B's notifications and not A's. The other
+  way (B gifts Lotus Gate on B's turn): nothing during the AI's turn (narrated to B), then "Round 2",
+  "Neurrone gifted you Lotus Gate! (Round 1)", "Neurrone's turn", ...; in A's store only. The game
+  posts the line only for a town originally the gifter's (`NotificationHUDListener` keys it on the
+  original owner, which a gift between partners moves to the receiver): the claimed AI town gifted
+  first gave no line at all. The game's text names the RECEIVER ("Neurrone (1) gifted you" to
+  Neurrone (1)): the name is `ClaimedTeamId`'s, already the receiver's; the game's, not changed.
+- Beacons (win condition, 3 of 5): A claimed three by `/eval`: "Claimed Beacon of Power" each, the
+  game's beacon tutorial ("BEACONS OF POWER", OK), then "You claimed a Beacon of Power. You will win in
+  3 rounds unless someone stops you! (Round 1)"; B's turn: "Neurrone claimed a Beacon of Power. You
+  will win in 3 rounds unless someone stops you! (Round 1)", "Neurrone (1)'s turn", ..., in B's store.
+- An ally defeated (`KillTeamCommand` on B during A's turn): "Defeat", "Neurrone (1) was defeated
+  (Round 2)". "Partner defeated" is not reachable in hot-seat: `ReactiveAdventureMenuSystem.HandleTeamKilled`
+  shows the centered "Defeat" for any local human's defeat while another local human lives, and the
+  partner line only for a partner who is not a local human.
+- Win: the AI team killed: "Completed Objective: Defeat all enemies (1/1)", "Skylark was defeated",
+  "Victory", "Successful Objectives, Defeat all enemies (1/1)", then Statistics, Main Menu, Load game.
+  Loss (fresh load, B then A killed): "Defeat", "Neurrone (1) was defeated"; "Neurrone was defeated",
+  "Defeat", "Failed Objectives, Claim Beacons of Power (0/3)".
+- Fixed (e2589364): the first opening of the Players menu after a load said "Enemies, Neurrone, Team 1,
+  green, 1 of 3" for the ally: the rows were ordered by drawn top, which is the previous layout until
+  the canvas rebuilds; now by the sibling index `AdventurePlayerMenu.Show` sets. After: "Allies,
+  Neurrone, Team 1, green, 1 of 2". Build 0.04-0.12 ms. V1.1 changelog line (single-player allies too).
+- Found, not fixed: on the receiver's turn the game's notification is said before the mod's "{0}'s
+  turn" (the HUD reloads its entries inside the same turn dispatch, before the listener that names
+  the player); owner question whether the name should come first.
+
 ### A7. Save and resume a hot-seat game
 
 - A0 (2026-12-12): `POST /loadsave <name>` loads a hot-seat save from a running hot-seat
@@ -842,6 +908,35 @@ Mostly verification; fix what fails.
 - Acceptance: save `mp-rivals` mid-turn through the pause menu, quit to the main menu, load it
   with "Load as hotseat" through the mod's load screen, play a hand-over. The lobby step for a
   loaded game, if there is one, read in full.
+
+**Run 2026-12-12 (acceptance, done, no code change).** Muted, `/input` for every key:
+- `mp-rivals` loaded, turn timers on by `/eval` (base 150 s, per wielder and town 0). A ended,
+  "Neurrone (1)'s turn", "Selected wielder Aleah Ardashir", the map line, "2 minutes 30 seconds
+  remaining". On B's turn: Kingdom, Game Menu, Save Game ("Saved as Hotseat game", the three hot-seat
+  saves listed, "Save Game, editable, New_Save_..."); the name set to `mp-rivals-a7` by `/eval` (the box
+  takes the game's keyboard), Save: "Game saved", "Adventure map". `mp-rivals-a7` is a new hot-seat
+  save (round 1, B's turn, timers on); nothing was saved over.
+- Game Menu, Quit to Main Menu, "Are you sure?", Confirm; the main menu. Load Game, Hotseat tab,
+  "mp-rivals-a7, button, Saturday, December 12, 2026 6:48 PM, 1 of 13", Enter "selected"; details
+  "Haven, ... Hotseat, Players: 3, Round: 1. Play time: 5 minutes, 59 seconds."; buttons "Delete",
+  "Load as online", "Load", "Cancel". The game draws no "Load as hotseat": in the Hotseat tab its
+  `LoadGameButton` reads "Load". Load: there is NO lobby step for a hot-seat load; straight to the
+  loading page (tip, "Loading progress, 100 percent", "PRESS ANY KEY TO CONTINUE"), Enter on the
+  prompt: "Adventure map", "Map, Aleah Ardashir, friendly, selected, ..." - B's turn resumed.
+- After the load every per-player store started empty, as A3 said (B's revealed, beacons and
+  notifications empty, cursor on Aleah). Nothing names whose turn it is after the load: the game
+  shows no popup, and the map line is the first thing said (owner question below).
+- Timer after the load: the server reset the turn to 150 s ("Map settings updated, turn timer reset
+  to 150"); the first line was "2 minutes remaining", said when the first periodic sync (every 10 s)
+  reached the map after the loading page; Ctrl+T said nothing before it. B ended the turn, the AI
+  played: "Round 2", "Neurrone's turn", "Selected wielder P'Cha, the Hermit", the map line, "2 minutes
+  30 seconds remaining", "Game saved".
+- Timers off by `/eval`, A ended: "Your turn, Neurrone (1)", "Confirm, button"; Confirm: "Adventure
+  map", "Selected wielder Aleah Ardashir", B's kept End Turn focus, "Game saved". Stores: each
+  player's own, nothing of the other's.
+- Not verified: "Load as online" (Part B, B8); a physical key on the loading page.
+- Owner question: should the mod name the player whose turn a loaded hot-seat game resumes on
+  ("{0}'s turn", as at a hand-over the game does not name)? Today the first line is the map's.
 
 ### A8. Player documentation
 
