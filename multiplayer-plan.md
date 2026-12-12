@@ -251,6 +251,13 @@ Accessibility bugs found (not fixed):
     battle (A4).
 11. The "Unused Movement" dialog lists its heading last ("Unused Movement, 1 of 4" after the
     buttons) and lands on the body, "2 of 4".
+    Not fixed 2026-12-12, owner question: this is every headed message dialog, not this one.
+    Restart Mission's confirm reads the same ("Are you sure?", body "2 of 4"); MessageDialogScreen
+    declares the heading first and lands on the body by design (ES2's three-part contract: the
+    heading is said as the screen name, then the body). Up from the body reaches the heading,
+    "1 of 4". The heading is listed last only in `/gui/graph`, whose order is the engine's
+    down-walk from the start node (`KeyGraph.ComputeOrder`). Landing on the heading instead
+    would change every dialog.
 
 ### A1. Hand-over popup
 
