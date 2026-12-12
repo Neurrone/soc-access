@@ -365,6 +365,15 @@ turn timers and the hotkey, the host settings menu. Extended in B10.
   without the launcher's environment, so both copies would ask for 8772. A loader config key
   for the port fixes that; it is a loader change and needs a game restart. One copy runs with
   speech muted.
+  **Port: done (2026-12-12, `3cc3737f`).** `[Dev] devPort` in the loader config
+  (`SOCACCESS_DEV_PORT` still overrides it), `run-game.ps1 -Port` and `wait-game.ps1 -Port`.
+  Run in the game: `run-game.ps1 -NoSpeech -Port 8773` answered on 8773 (`wait-game.ps1 menu
+  -Port 8773` in 22 s), 8772 refused the connection, and the log said "Dev server listening on
+  http://127.0.0.1:8773/"; `POST /quit` to 8773 ended it. The config keeps `devPort = 8773`
+  after that run, but the next `run-game.ps1` without `-Port` writes 8772 back: it answered on
+  8772, 8773 refused, and the log named 8772. Not changed: `run-game.ps1` refuses to launch
+  while any `SongsOfConquest` process runs, so two copies on one machine still cannot both be
+  started through it; the second must be launched another way.
 - A fixture: an online game between the two copies on the smallest map, saved as
   `mp-online` (host side).
 
