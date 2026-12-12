@@ -576,7 +576,7 @@ namespace SongsOfConquestAccess.Dev
                 json.WriteValue(mod == null ? null : mod.Context.ToString());
                 IClientAdventureFacade facade = mod == null ? null : mod.Context.Game as IClientAdventureFacade;
                 json.WritePropertyName("gameTeam");
-                json.WriteValue(GameContextReader.TeamOf(facade));
+                json.WriteValue(mod != null && mod.ContextReader != null ? mod.ContextReader.TeamOf(facade) : GameContextReader.TeamOf(facade, null));
                 json.WritePropertyName("isCurrentLocal");
                 json.WriteValue(facade != null && facade.Teams != null && facade.Teams.IsCurrentLocal);
                 if (mod == null || mod.Scopes == null)

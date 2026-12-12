@@ -98,8 +98,8 @@ namespace SongsOfConquestAccess
             SpeechPipeline.Initialize(_speechService);
             _reviewBufferManager = new ReviewBufferManager(
                 () => ForBattle<BattleCombatEvents>()?.Buffer,
-                () => ForPlayer<PlayerNotifications>()?.Buffer,
-                () => ForPlayer<PlayerLastSpoken>()?.Buffer);
+                () => ForPlayerNow<PlayerNotifications>()?.Buffer,
+                () => ForPlayerNow<PlayerLastSpoken>()?.Buffer);
             _reviewBufferController = new ReviewBufferController(_reviewBufferManager);
             _contextReader = new Adapters.GameContextReader();
             _scopes = new ContextScopes();
@@ -374,6 +374,13 @@ namespace SongsOfConquestAccess
             get { return _context; }
         }
 
+        /// <summary>The reader of the context, for a handler inside the game's own dispatch that asks
+        /// whether the frame's context still says what the game says now.</summary>
+        public Adapters.GameContextReader ContextReader
+        {
+            get { return _contextReader; }
+        }
+
         /// <summary>The stores keyed on the context: one entry per game and team, one per battle.</summary>
         public ContextScopes Scopes
         {
@@ -385,6 +392,35 @@ namespace SongsOfConquestAccess
         public T ForPlayer<T>() where T : class, new()
         {
             return _scopes != null ? _scopes.Player<T>().For(_context) : null;
+        }
+
+        /// <summary>
+        /// The entry of type <typeparamref name="T"/> of the player the game names NOW, which is the
+        /// frame's context except inside the game's own turn dispatch, before the next frame's context
+        /// is read: what the dispatch says for the incoming player (a notification raised as their turn
+        /// starts) is kept in their buffer, not the outgoing player's (seen 2026-12-12: the survivor's
+        /// "Updated Objective" landed in the store of the player defeated during the AI's turn). For
+        /// the review buffers, which record a line as it is said.
+        /// </summary>
+        public T ForPlayerNow<T>() where T : class, new()
+        {
+            if (_scopes == null)
+            {
+                return null;
+            }
+
+            GameContext context = _context;
+            SongsOfConquest.Client.Gamestate.IClientAdventureFacade game = context.Game as SongsOfConquest.Client.Gamestate.IClientAdventureFacade;
+            if (game != null && _contextReader != null)
+            {
+                int team = _contextReader.TeamOf(game);
+                if (team != context.Team)
+                {
+                    context = context.With(game, team, context.Turn, context.Battle, context.BattleSide);
+                }
+            }
+
+            return _scopes.Player<T>().For(context);
         }
 
         /// <summary>The current battle's entry of type <typeparamref name="T"/>, or null outside a

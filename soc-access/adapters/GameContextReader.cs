@@ -1,5 +1,8 @@
 using System;
+using System.Reflection;
+using HarmonyLib;
 using Lavapotion.Networking;
+using SongsOfConquest.Client.Adventure;
 using SongsOfConquest.Client.Adventure.View;
 using SongsOfConquest.Client.Battle;
 using SongsOfConquest.Client.Gamestate;
@@ -23,8 +26,9 @@ namespace SongsOfConquestAccess.Adapters
     /// unloads the adventure scene, answers with the same facade (verified 2026-12-11), while a new
     /// game, a loaded save, a restart and the next campaign mission each answer with another.
     ///
-    /// THE TEAM is the facade's <c>Teams.LocalTeamInControlId</c>, except on a non-local turn in a
-    /// game with more than one local human, which is no one's (<see cref="TeamOf"/>); THE TURN its <c>Teams.CurrentTurn</c>, THE BATTLE the battle scene's
+    /// THE TEAM is the facade's <c>Teams.LocalTeamInControlId</c> on a local team's turn; on another
+    /// team's turn no one's while local human enemies remain, else the local team whose view the game
+    /// shows (<see cref="TeamOf(IClientAdventureFacade, IFogManager)"/>); THE TURN its <c>Teams.CurrentTurn</c>, THE BATTLE the battle scene's
     /// installer (one per fight), THE SIDE the battle facade's <c>Teams.LocalTeamIdInControl</c>, -1
     /// when the battle has no local side.
     ///
@@ -41,6 +45,7 @@ namespace SongsOfConquestAccess.Adapters
         // with a new installer for every scene load, so these follow the game, never a hook.
         private AdventureViewInstaller _adventureInstaller;
         private IClientAdventureFacade _adventureGame;
+        private IFogManager _adventureFog;
         private BattleSceneInstaller _battleInstaller;
         private IClientAdventureFacade _battleGame;
         private IClientBattleFacade _battleFacade;
@@ -52,7 +57,9 @@ namespace SongsOfConquestAccess.Adapters
             if (!ReferenceEquals(adventure, _adventureInstaller))
             {
                 _adventureInstaller = adventure;
-                _adventureGame = adventure != null ? GameOf(Reflect.InstallerContainer(adventure)) : null;
+                DiContainer container = adventure != null ? Reflect.InstallerContainer(adventure) : null;
+                _adventureGame = GameOf(container);
+                _adventureFog = Reflect.Resolve<IFogManager>(container);
             }
 
             BattleSceneInstaller battle = BattleSources.Scene.Current;
@@ -66,6 +73,13 @@ namespace SongsOfConquestAccess.Adapters
 
             IClientAdventureFacade game = _adventureGame ?? _battleGame;
             return previous.With(game, TeamOf(game), TurnOf(game), battle, SideOf(battle != null ? _battleFacade : null));
+        }
+
+        /// <summary>The team in control of <paramref name="game"/> as the game treats it now, with the
+        /// adventure scene's fog read when the game is the one that scene was loaded for.</summary>
+        public int TeamOf(IClientAdventureFacade game)
+        {
+            return TeamOf(game, game != null && ReferenceEquals(game, _adventureGame) ? _adventureFog : null);
         }
 
         /// <summary>The adventure facade of the game a scene was loaded for, or null.</summary>
@@ -91,24 +105,29 @@ namespace SongsOfConquestAccess.Adapters
 
         /// <summary>
         /// THE TEAM IN CONTROL AS THE GAME ITSELF TREATS IT: the local team whose turn it is; on another
-        /// team's turn, the one local team when there is only one (single-player, online with one
-        /// human: the player whose map it stays, as it always was), and no one in a game with more
-        /// than one local human (hot-seat), defeated ones counted: the fog the game draws through an
-        /// AI's turn is the last local player's even when that player was defeated in it, so a
-        /// hot-seat game whose other humans are out is still no one's on an AI's turn (seen
-        /// 2026-12-12: the second player's town taken during the AI's turn, and the first player, the
-        /// only one left, was told everything the AI's turn showed through the defeated player's fog).
-        /// There the game hands control to none of them: it
-        /// hides every local player's HUD but the turn queue (<c>AdventureHUDStateHandler</c>), its
-        /// input refuses them, and the fog it draws is the last local player's, kept from their turn
-        /// (<c>FogManager.HandleNewTurn</c> moves it only to a local team), while
-        /// <c>LocalTeamInControlId</c> falls back to the FIRST local team whoever played last
-        /// (multiplayer-plan.md A0.1, A3). Naming either human would keep what the AI's turn shows
-        /// as theirs and speak it to the person at the keyboard. Public so an event handler running
-        /// inside the game's dispatch, before the next frame's context is read, can ask whether the
-        /// context still says what the game says.
+        /// team's turn (an AI's, or a remote player's), the game's own rule for whose view it shows
+        /// (multiplayer-plan.md A3, 2026-12-12 follow-up):
+        /// - NO ONE'S while local human ENEMIES remain (<c>Teams.IsThereLocalHumanEnemies</c>: living
+        ///   local humans not in partnership): that is when the game stops following the AI's wielders
+        ///   with the camera (<c>CommanderCameraFollower.ShouldCameraFollowCommander</c>), hides every
+        ///   local player's HUD but the turn queue and refuses their input. The view it draws is a
+        ///   human's who is not the next at the keyboard, so nothing it shows is anyone's to keep.
+        /// - else THE LOCAL TEAM WHOSE VIEW THE GAME SHOWS: the fog team, which
+        ///   <c>FogManager.HandleNewTurn</c> moves only to a living local team whose turn starts and
+        ///   keeps through every other team's turn. In single-player and online with one human that is
+        ///   the one local team, as it always was; with allies, the last ally who played; with the other
+        ///   humans defeated, the last local player whose turn started, even when that player was
+        ///   defeated in this turn - it stays so until the survivor's own turn moves the fog. A manual
+        ///   battle reloads the adventure scene and the new fog starts on the FIRST local team
+        ///   (<c>FogManager.Initialize</c>); while the adventure scene is unloaded, and wherever the fog
+        ///   cannot be read, <c>LocalTeamInControlId</c> answers, which falls back to that same first
+        ///   local team.
+        /// <c>LocalTeamInControlId</c> alone falls back to the FIRST local team on any non-local turn
+        /// (A0.1), which is not the view the game shows. Public so an event handler running inside the
+        /// game's dispatch, before the next frame's context is read, can ask whether the context still
+        /// says what the game says.
         /// </summary>
-        public static int TeamOf(IClientAdventureFacade game)
+        public static int TeamOf(IClientAdventureFacade game, IFogManager fog)
         {
             try
             {
@@ -117,12 +136,18 @@ namespace SongsOfConquestAccess.Adapters
                     return GameContext.NoTeam;
                 }
 
-                if (!game.Teams.IsCurrentLocal && LocalHumanTeamCount(game, livingOnly: false) > 1)
+                if (game.Teams.IsCurrentLocal)
+                {
+                    return game.Teams.LocalTeamInControlId;
+                }
+
+                if (game.Teams.IsThereLocalHumanEnemies())
                 {
                     return GameContext.NoTeam;
                 }
 
-                return game.Teams.LocalTeamInControlId;
+                int fogTeam = FogTeam(fog);
+                return fogTeam >= 0 && game.Teams.GetIsLocal(fogTeam) ? fogTeam : game.Teams.LocalTeamInControlId;
             }
             catch (Exception exception)
             {
@@ -131,11 +156,26 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
+        // The fog manager's private team: the team whose fog it draws.
+        private static readonly FieldInfo FogTeamField = AccessTools.Field(typeof(FogManager), "_currentFogTeam");
+
+        /// <summary>The team whose view the fog draws, or -1 where it cannot be read.</summary>
+        private static int FogTeam(IFogManager fog)
+        {
+            FogManager manager = fog as FogManager;
+            if (manager == null || FogTeamField == null)
+            {
+                return -1;
+            }
+
+            return (int)FogTeamField.GetValue(manager);
+        }
+
         /// <summary>
         /// Whether <paramref name="context"/> names a player, and the one the game names now. False
         /// inside the game's own turn dispatch, which runs before the next frame's context is read,
         /// so what the dispatch raises for the incoming player would land on the outgoing player's
-        /// state; and false on a turn that is no one's (<see cref="TeamOf"/>). True where no game is
+        /// state; and false on a turn that is no one's (<see cref="TeamOf(IClientAdventureFacade, IFogManager)"/>). True where no game is
         /// readable, which is not a player's to guard.
         /// </summary>
         public static bool NamesThePlayerNow(GameContext context)
@@ -146,24 +186,20 @@ namespace SongsOfConquestAccess.Adapters
                 return true;
             }
 
-            return context.Team != GameContext.NoTeam && TeamOf(game) == context.Team;
+            GameContextReader reader = SocAccessMod.Instance != null ? SocAccessMod.Instance.ContextReader : null;
+            int team = reader != null ? reader.TeamOf(game) : TeamOf(game, null);
+            return context.Team != GameContext.NoTeam && team == context.Team;
         }
 
         /// <summary>The living teams a local human plays: more than one only in hot-seat.</summary>
         public static int LocalHumanTeamCount(IClientAdventureFacade game)
-        {
-            return LocalHumanTeamCount(game, livingOnly: true);
-        }
-
-        /// <summary>The teams a local human plays, with or without the defeated.</summary>
-        public static int LocalHumanTeamCount(IClientAdventureFacade game, bool livingOnly)
         {
             IClientTeamFacade teams = game != null ? game.Teams : null;
             ITeamState[] all = teams != null ? teams.All : null;
             int count = 0;
             for (int i = 0; all != null && i < all.Length; i++)
             {
-                if (all[i] != null && (all[i].IsAlive || !livingOnly) && teams.GetIsLocalAndHuman(all[i].Id))
+                if (all[i] != null && all[i].IsAlive && teams.GetIsLocalAndHuman(all[i].Id))
                 {
                     count++;
                 }

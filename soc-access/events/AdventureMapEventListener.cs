@@ -1238,11 +1238,21 @@ namespace SongsOfConquestAccess.Events
             return _facade.Level.GetExplorationForTeam(localTeamId);
         }
 
+        /// <summary>The team whose map this is: the frame's context team where it names this game
+        /// (the view the game shows, <c>GameContextReader.TeamOf</c>), else the game's own team in
+        /// control. Every use runs where the context names the team the game names
+        /// (<see cref="ContextNamesTheGamesTeam"/>) or takes a baseline.</summary>
         private int GetLocalTeamId()
         {
             if (_facade == null || _facade.Teams == null)
             {
                 return -1;
+            }
+
+            GameContext context = SocAccessMod.Instance != null ? SocAccessMod.Instance.Context : null;
+            if (context != null && ReferenceEquals(context.Game, _facade))
+            {
+                return context.Team;
             }
 
             return _facade.Teams.LocalTeamInControlId;

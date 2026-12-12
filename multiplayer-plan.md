@@ -550,6 +550,32 @@ so an AI ally's wielders stay not the player's. After: "Revealed Aleah Ardashir"
 Ardashir no longer visible"; in `mp-rivals-battle` B is told "Revealed ... P'Cha, the Hermit".
 Map build 0.22-0.58 ms.
 
+Fix (2026-12-12), whose an AI's turn is, by the game's rule: an AI's turn belonged to no one
+whenever more than one human was local. The game shows an AI's turn through the fog of
+`FogManager._currentFogTeam` (the first local team at load, moved by `HandleNewTurn` only to an
+alive local team whose turn starts) and hides it only while local humans are enemies
+(`ClientTeamFacade.IsThereLocalHumanEnemies`, living humans not in partnership). The context
+(`GameContextReader.TeamOf`) now follows it: a local turn is the team in control's; an AI's turn
+is no one's while local humans are enemies, else the fog team's (or the team in control's where
+the fog cannot be read). The map listener's team is the context's, and the two review buffers
+record a line for the player the game names now (`SocAccessMod.ForPlayerNow`), so what the turn
+dispatch says for the incoming player is not kept by the outgoing one. After:
+- `mp-allies`: B ends turn next to the AI's Bjorn Oakbreaker; the AI's turn is narrated to B live
+  ("Bjorn Oakbreaker moved to 45, 50", "moved to 43, 50", "moved to 40, 47", "Revealed Small Build
+  Site", ...), then "Round 2", "Neurrone's turn", "Selected wielder Cheekham Stormcaller"; context
+  team 1 through the AI's turn, 0 from A's.
+- `mp-rivals`, B defeated by the game's `KillTeamCommand` (scratch `/eval`, not saved) on the AI's
+  turn: the turn read team -1 while B lived, then team 1 (the fog stays on B's view, as the game
+  draws it): "Defeat", "Neurrone (1) was defeated", B's "Revealed Peasant hut"; then A's turn
+  "Selected wielder P'Cha, the Hermit", "Round 3", "Updated Objective: Defeat all enemies (1/2)".
+  Before the buffer change B's store had kept A's "Updated Objective" and "was defeated"; after,
+  A's notifications hold "Updated Objective ...", "Neurrone (1) was defeated", "Game saved" and B's
+  only "Defeat", "Neurrone (1) was defeated".
+- `mp-rivals` unchanged: the AI's turn reads team -1 and says nothing but "Round 4", "Your turn,
+  Neurrone", "Confirm, button".
+Not done: a rivals save with one human defeated under a new name (the defeat was made by `/eval`
+and not saved).
+
 ### A4. Turn timers
 
 Owner's spec (2026-12-10):

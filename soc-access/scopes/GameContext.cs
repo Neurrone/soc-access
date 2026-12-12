@@ -39,10 +39,11 @@ namespace SongsOfConquestAccess.Scopes
         /// where no game is readable, which is never taken as a change of game.</summary>
         public object Game { get; }
 
-        /// <summary>The adventure team in control (<c>Teams.LocalTeamInControlId</c>): the local team
-        /// whose turn it is, else the first local team; but <see cref="NoTeam"/> on another team's turn
-        /// in a game with more than one local human, defeated ones counted (an AI's turn in hot-seat), which the game
-        /// gives to none of them (<c>GameContextReader.TeamOf</c>). Changes at a hot-seat hand-over.</summary>
+        /// <summary>The adventure team in control: the local team whose turn it is; on another team's
+        /// turn <see cref="NoTeam"/> while local human enemies remain (an AI's turn in a hot-seat game
+        /// between rivals), which the game gives to none of them, else the local team whose view the
+        /// game shows, its fog team (<c>GameContextReader.TeamOf</c>). Changes at a hot-seat
+        /// hand-over.</summary>
         public int Team { get; }
 
         /// <summary>The game's turn counter (<c>Teams.CurrentTurn</c>), which moves on at every
