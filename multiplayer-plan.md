@@ -280,6 +280,10 @@ Accessibility bugs found (not fixed):
     "1 of 4". The heading is listed last only in `/gui/graph`, whose order is the engine's
     down-walk from the start node (`KeyGraph.ComputeOrder`). Landing on the heading instead
     would change every dialog.
+    Owner decision 2026-12-12: message dialogs keep starting on the body, with the heading said as
+    the screen name; closed as not a bug. Also by owner decision: returning from a child screen
+    repeats the parent's screen name (heard here as "Multiplayer settings" after a pick in the
+    forced quick battle list), and that stays.
 
 ### A1. Hand-over popup
 
