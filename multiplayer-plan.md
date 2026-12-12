@@ -792,6 +792,39 @@ troop cycles follow the side whose turn it is, not a fixed local side. Hot-seat 
   After: "Attacker, Aleah Ardashir (Neurrone (1)), Defeat! Aleah Ardashir ...", "Defender, P'Cha,
   the Hermit (Neurrone), Victory! ...". Single-player and quick battles read as before ("Victory!",
   "Attacker, Cecilia Stoutheart, Offence ..."). Result page build 0.06-0.09 ms.
+- Backslash on an enemy no troop can reach (2026-12-12, no code, question for the owner): the game
+  has no denied feedback for it. `BattleCursorManager` sets the default cursor and the click plays
+  no sound and shows nothing; a ranged troop out of range shows "Outside Range" in the hover (the
+  game's preview text, which the mod already reads) and its click is silent too. Single-player
+  (`test`) is the same: Backslash on unreachable Faey Spirits said nothing. Mod wording waits for
+  the owner.
+
+**Run 2026-12-12 (acceptance, done).** Muted, `/input` for every key, `/speech`, `/gui/graph`:
+1. `mp-rivals-battle`, timers off (guard 109 killed, Aleah teleported beside P'Cha, Backslash
+   twice): B's placement "Troop placement", the attacker line; carry "Dragging 5 Musketeers. Enter
+   to drop, Escape to cancel.", "Dropped 5 Musketeers"; Ready, "Place defender troops"; Ready,
+   "Ready to battle"; Manual Battle, "Combat". On B's turns the acting and enemy cycles, inspect
+   ("Inspecting 2 enemy Chelun") and the threat key ("Attack range: 3 Shamans at 9.5, 1.") were
+   B's; on A's turns A's ("Inspecting 5 enemy Musketeers", "Attack range: 5 Musketeers at 3,
+   0."). The four fixes above as noted.
+2. Again with timers on (`SetMapSettings`, `TurnTimesEnabled`): "Combat", "Neurrone (1)'s turn",
+   "Battlefield, acting, 5 Musketeers ...", "1 minute 30 seconds remaining"; each End Turn said
+   the incoming player at a side change only, then the timer. A put on Auto Battle: A's turns said
+   no name and no timer; B was named after "Round 2". B on Auto Battle to the end: "Defeat!",
+   attacker row "Defeat!", defender row "Victory!"; Accept, "Adventure map", "Map, P'Cha, the
+   Hermit, enemy, 40, 43, ...", "9 minutes 30 seconds remaining".
+3. Regressions. `test`: manual battle (Backslash fix as above, AI turns worded for the player, no
+   name), Auto Battle to "Victory!" and Accept to "Adventure map"; a quick battle to "Victory!".
+   Online against one AI (Haven): a manual battle with no player name, Backslash moved and
+   attacked in one press, Auto Battle to "Defeat!" with no outcome on the rows; Ready(E), "Round
+   2", "Your turn". `mp-rivals` A3: A's bookmark 1 and beacon armed, a teleport said "Revealed Mud
+   Huts, ..."; End Turn, Confirm: "Your turn, Neurrone (1)", "Confirm, button"; A's beacons not
+   audible; B: "Adventure map", "Selected wielder Aleah Ardashir", "Map, Aleah Ardashir, ...", B's
+   revealed list empty, B's beacons none; B ends, the AI plays, "Round 2", "Your turn, Neurrone",
+   Confirm: "Selected wielder P'Cha, the Hermit", A's kept focus, "Game saved"; A's beacon 1
+   audible again and A's 23 revealed keys intact.
+4. Open: the placement hand-over ("Place defender troops") names no player, and whether the
+   winner should also be said in the result page's header line; both are owner questions.
 
 ### A6. Allies
 
