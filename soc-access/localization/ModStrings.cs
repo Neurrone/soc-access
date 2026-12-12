@@ -13,6 +13,10 @@
             public static readonly ModString Quantity = new ModString("Common.Quantity", "quantity");
             public static readonly ModString ResourceAmount = new ModString("Common.ResourceAmount", "{0} {1}");
             public static readonly ModPluralString TileCount = new ModPluralString("Common.TileCount", "{0} tile", "{0} tiles");
+            public static readonly ModPluralString Minutes = new ModPluralString("Common.Minutes", "{0} minute", "{0} minutes");
+            public static readonly ModPluralString Seconds = new ModPluralString("Common.Seconds", "{0} second", "{0} seconds");
+            /// <summary>A time of whole minutes and seconds: the two plurals above, minutes first.</summary>
+            public static readonly ModString MinutesAndSeconds = new ModString("Common.MinutesAndSeconds", "{0} {1}");
             public static readonly ModString Sentence = new ModString("Common.Sentence", "{0}.");
             public static readonly ModString SentenceSeparator = new ModString("Common.SentenceSeparator", "{0}. {1}");
             public static readonly ModString ClauseSeparator = new ModString("Common.ClauseSeparator", "{0}; {1}");
@@ -222,6 +226,8 @@
             public static readonly ModString StoryCameraFocusMapEntity = new ModString("Events.StoryCameraFocusMapEntity", "map entity");
             public static readonly ModString StoryCameraFocusTargetAt = new ModString("Events.StoryCameraFocusTargetAt", "{0} at {1}");
             public static readonly ModString StoryCameraFocusTile = new ModString("Events.StoryCameraFocusTile", "tile");
+            /// <summary>A turn timer's time left (multiplayer-plan.md A4): at a turn's start, at each warning and on the key.</summary>
+            public static readonly ModString TimeRemaining = new ModString("Events.TimeRemaining", "{0} remaining");
             public static readonly ModString Wielder = new ModString("Events.Wielder", "wielder");
             public static readonly ModString WieldersNoLongerVisible = new ModString("Events.WieldersNoLongerVisible", "{0} no longer visible");
             public static readonly ModString WielderMoved = new ModString("Events.WielderMoved", "{0} moved to {1}");
@@ -470,6 +476,7 @@
             public static readonly ModString ScannerSpeakDistanceAndDirection = new ModString("Actions.ScannerSpeakDistanceAndDirection", "Scanner Result Distance And Direction");
             public static readonly ModString SonarSweep = new ModString("Actions.SonarSweep", "Play Sonar Sweep");
             public static readonly ModString SpeakBookmarkDirection = new ModString("Actions.SpeakBookmarkDirection", "Speak Direction To Bookmark {0}");
+            public static readonly ModString SpeakTimeLeft = new ModString("Actions.SpeakTimeLeft", "Speak Turn Time Left");
             public static readonly ModString SummarizeReachableEntities = new ModString("Actions.SummarizeReachableEntities", "Summarize Reachable Entities");
             public static readonly ModString SummarizeEnemyResources = new ModString("Actions.SummarizeEnemyResources", "Summarize Enemy Essence");
             public static readonly ModString SummarizeResources = new ModString("Actions.SummarizeResources", "Summarize Resources");
@@ -947,6 +954,8 @@
             public static readonly ModString TileTeleportHint = new ModString("Screens.TileTeleportHint", "{0} teleports");
             public static readonly ModString TileTradeHint = new ModString("Screens.TileTradeHint", "{0} trades");
             public static readonly ModString TileVisitHint = new ModString("Screens.TileVisitHint", "{0} visits");
+            /// <summary>The row holding a turn timer's time left, on the map, in combat and before a battle.</summary>
+            public static readonly ModString TimeLeft = new ModString("Screens.TimeLeft", "Time left: {0}");
             public static readonly ModString Tier = new ModString("Screens.Tier", "Tier");
             public static readonly ModString TownStatus = new ModString("Screens.TownStatus", "Town status");
             public static readonly ModString TownStatusRounds = new ModString("Screens.TownStatusRounds", "{0}: {1} rounds complete, {2} rounds remaining");

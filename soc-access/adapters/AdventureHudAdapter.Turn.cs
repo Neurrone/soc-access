@@ -182,6 +182,49 @@ namespace SongsOfConquestAccess.Adapters
             NativeSelectionUtility.Select(MultiplayerSettingsButton);
         }
 
+        /// <summary>The map's turn timer (multiplayer-plan.md A4), over the game's countdown HUD, a
+        /// child of the end-turn HUD: found once per adapter, the miss kept too (single-player and a
+        /// game with one human have none; the HUD destroys itself there).</summary>
+        public AdventureTurnTimer TurnTimer
+        {
+            get
+            {
+                if (!_turnTimerProbed)
+                {
+                    _turnTimerProbed = true;
+                    AdventureTurnTimerHUD hud = FindTurnTimerHud();
+                    _turnTimer = hud != null ? new AdventureTurnTimer(Facade, hud) : null;
+                }
+
+                return _turnTimer;
+            }
+        }
+
+        /// <summary>The countdown HUD under the end-turn HUD's object, looked for from the End Turn
+        /// button upwards: the first ancestor whose subtree holds it.</summary>
+        private AdventureTurnTimerHUD FindTurnTimerHud()
+        {
+            Component button = EndTurnSettings != null ? EndTurnSettings.EndTurnButton : null;
+            Transform at = button != null ? button.transform : null;
+            for (int depth = 0; at != null && depth < 6; depth++, at = at.parent)
+            {
+                AdventureTurnTimerHUD hud = at.GetComponentInChildren<AdventureTurnTimerHUD>(true);
+                if (hud != null)
+                {
+                    return hud;
+                }
+            }
+
+            return null;
+        }
+
+        /// <summary>Let go of what the turn timer attached to the game.</summary>
+        public void Dispose()
+        {
+            _turnTimer?.Dispose();
+            _turnTimer = null;
+        }
+
         public bool IsRoundTextVisible()
         {
             return HudGroupVisible(HudStateSettings != null ? HudStateSettings.TeamQueueContainer : null)

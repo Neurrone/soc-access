@@ -949,9 +949,14 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The one button in the bottom right corner, a stop of its own with no name: the
         /// button says what it is.</summary>
-        private static void BuildEndTurn(GraphBuilder builder, BattleHudAdapter hud)
+        private void BuildEndTurn(GraphBuilder builder, BattleHudAdapter hud)
         {
-            if (!hud.IsEndTurnButtonVisible())
+            bool endTurnDrawn = hud.IsEndTurnButtonVisible();
+            // The turn timer's time left, beside End Turn as the game draws it, while one runs for the
+            // acting side (multiplayer-plan.md A4).
+            BattleTurnTimer timer = Live.TurnTimer;
+            bool timed = timer != null && timer.SecondsLeft() >= 0;
+            if (!endTurnDrawn && !timed)
             {
                 return;
             }
@@ -960,12 +965,18 @@ namespace SongsOfConquestAccess.Screens
             GraphNodes.SyntheticButton(
                 builder,
                 "combat:end-turn",
-                true,
+                endTurnDrawn,
                 () => hud.EndTurnButtonLabel,
                 () => hud.ClickEndTurnButton(),
                 hud.IsEndTurnButtonEnabled,
                 hud.EndTurnButtonTooltip,
                 hud.FocusEndTurnButton);
+            if (timed)
+            {
+                builder.AddItem(new SyntheticNode(
+                    ControlId.Structural("combat:time-left"),
+                    GraphNodes.Text(() => TurnTimerText.Row(timer.SecondsLeft()))));
+            }
         }
 
         // ---- shared node plumbing ----

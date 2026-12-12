@@ -5472,3 +5472,53 @@ msgctxt "Scanner.TerrainUnreachableCells_2"
 msgid "unreachable ground, {0} cells"
 msgstr "niedostępny teren, {0} pól"
 
+#. Common.Minutes_0
+msgctxt "Common.Minutes_0"
+msgid "{0} minute"
+msgstr "{0} minuta"
+
+#. Common.Minutes_1
+msgctxt "Common.Minutes_1"
+msgid "{0} minutes"
+msgstr "{0} minuty"
+
+#. Common.Minutes_2
+msgctxt "Common.Minutes_2"
+msgid "{0} minutes"
+msgstr "{0} minut"
+
+#. Common.Seconds_0
+msgctxt "Common.Seconds_0"
+msgid "{0} second"
+msgstr "{0} sekunda"
+
+#. Common.Seconds_1
+msgctxt "Common.Seconds_1"
+msgid "{0} seconds"
+msgstr "{0} sekundy"
+
+#. Common.Seconds_2
+msgctxt "Common.Seconds_2"
+msgid "{0} seconds"
+msgstr "{0} sekund"
+
+#. Common.MinutesAndSeconds
+msgctxt "Common.MinutesAndSeconds"
+msgid "{0} {1}"
+msgstr "{0} {1}"
+
+#. Events.TimeRemaining
+msgctxt "Events.TimeRemaining"
+msgid "{0} remaining"
+msgstr "Pozostały czas: {0}"
+
+#. Screens.TimeLeft
+msgctxt "Screens.TimeLeft"
+msgid "Time left: {0}"
+msgstr "Czas do końca tury: {0}"
+
+#. Actions.SpeakTimeLeft
+msgctxt "Actions.SpeakTimeLeft"
+msgid "Speak Turn Time Left"
+msgstr "Odczytaj pozostały czas tury"
+

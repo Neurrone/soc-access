@@ -136,6 +136,7 @@ namespace SongsOfConquestAccess.Input
                 AccessibilityActions.NextSettlement,
                 AccessibilityActions.SummarizeReachableEntities,
                 AccessibilityActions.SummarizeResources,
+                AccessibilityActions.SpeakTimeLeft,
                 AccessibilityActions.DescribePosition,
                 AccessibilityActions.SonarSweep,
                 AccessibilityActions.ScannerLookAround,

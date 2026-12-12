@@ -477,6 +477,92 @@ namespace SongsOfConquestAccess.Dev
             public bool Impassable { get; set; }
         }
 
+        /// <summary>The three turn timers (multiplayer-plan.md A4): each one's seconds left for the
+        /// player (-1 for none running, null where its page is not up), and the time-left key's answer.
+        /// </summary>
+        public static string TurnTimers()
+        {
+            return Guarded(json =>
+            {
+                ScreenManager screens = SocAccessMod.Instance != null ? SocAccessMod.Instance.ScreenManager : null;
+                PreBattleMenuScreen preBattle = screens != null ? screens.Get<PreBattleMenuScreen>() : null;
+                CombatScreen combat = screens != null ? screens.Get<CombatScreen>() : null;
+                AdventureMapScreen map = screens != null ? screens.Get<AdventureMapScreen>() : null;
+                WriteTimer(json, "preBattle", preBattle != null ? preBattle.Live : null);
+                WriteTimer(json, "combat", combat != null && combat.Live != null ? combat.Live.TurnTimer : null);
+                WriteTimer(json, "map", map != null && map.Live != null && map.Live.Hud != null ? map.Live.Hud.TurnTimer : null);
+                json.WritePropertyName("key");
+                json.WriteValue(TurnTimerAnnouncer.SecondsLeft(screens));
+            });
+        }
+
+        private static void WriteTimer(JsonTextWriter json, string name, ITurnTimer timer)
+        {
+            json.WritePropertyName(name);
+            if (timer == null)
+            {
+                json.WriteNull();
+                return;
+            }
+
+            json.WriteValue(timer.SecondsLeft());
+        }
+
+        /// <summary>Every binding of the game's own input asset on a key (the path's last part, such
+        /// as <c>t</c>), with the composite it belongs to and that composite's other parts: what a
+        /// mod chord on that key is checked against.</summary>
+        public static string GameBindings(string key)
+        {
+            return Guarded(json =>
+            {
+                object manager = SongsOfConquest.Client.InputManagement.InputManagerStaticAccessUnsafe.Current;
+                UnityEngine.InputSystem.InputActionAsset asset = manager == null ? null
+                    : HarmonyLib.AccessTools.Field(manager.GetType(), "_actions")?.GetValue(manager) as UnityEngine.InputSystem.InputActionAsset;
+                json.WritePropertyName("bindings");
+                json.WriteStartArray();
+                if (asset != null)
+                {
+                    string suffix = "/" + key.ToLowerInvariant();
+                    foreach (UnityEngine.InputSystem.InputActionMap map in asset.actionMaps)
+                    {
+                        foreach (UnityEngine.InputSystem.InputAction action in map.actions)
+                        {
+                            var bindings = action.bindings;
+                            for (int i = 0; i < bindings.Count; i++)
+                            {
+                                string path = bindings[i].effectivePath ?? string.Empty;
+                                if (!path.StartsWith("<Keyboard>", StringComparison.Ordinal)
+                                    || !path.ToLowerInvariant().EndsWith(suffix, StringComparison.Ordinal))
+                                {
+                                    continue;
+                                }
+
+                                List<string> parts = new List<string>();
+                                if (bindings[i].isPartOfComposite)
+                                {
+                                    int start = i;
+                                    while (start > 0 && !bindings[start].isComposite)
+                                    {
+                                        start--;
+                                    }
+
+                                    for (int j = start; j < bindings.Count && (j == start || bindings[j].isPartOfComposite); j++)
+                                    {
+                                        parts.Add(bindings[j].name + "=" + bindings[j].effectivePath);
+                                    }
+                                }
+
+                                json.WriteValue(map.name + "/" + action.name + ": " + path
+                                    + (parts.Count > 0 ? " in " + string.Join(", ", parts.ToArray()) : string.Empty));
+                            }
+                        }
+                    }
+                }
+
+                json.WriteEndArray();
+            });
+        }
+
         /// <summary>Every player's per-player state (multiplayer-plan.md A3): the context, the team the
         /// game names, and per team in each store the revealed keys, armed beacon slots, cursor tile and
         /// scanner category index, the map's kept focus, the last lines of the notifications and

@@ -44,6 +44,11 @@ msgctxt "Common.ResourceAmount"
 msgid "{0} {1}"
 msgstr ""
 
+#. Common.MinutesAndSeconds
+msgctxt "Common.MinutesAndSeconds"
+msgid "{0} {1}"
+msgstr ""
+
 #. Common.Sentence
 msgctxt "Common.Sentence"
 msgid "{0}."
@@ -557,6 +562,11 @@ msgstr ""
 #. Events.StoryCameraFocusTile
 msgctxt "Events.StoryCameraFocusTile"
 msgid "tile"
+msgstr ""
+
+#. Events.TimeRemaining
+msgctxt "Events.TimeRemaining"
+msgid "{0} remaining"
 msgstr ""
 
 #. Events.Wielder
@@ -1607,6 +1617,11 @@ msgstr ""
 #. Actions.SpeakBookmarkDirection
 msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"
+msgstr ""
+
+#. Actions.SpeakTimeLeft
+msgctxt "Actions.SpeakTimeLeft"
+msgid "Speak Turn Time Left"
 msgstr ""
 
 #. Actions.SummarizeReachableEntities
@@ -3644,6 +3659,11 @@ msgctxt "Screens.TileVisitHint"
 msgid "{0} visits"
 msgstr ""
 
+#. Screens.TimeLeft
+msgctxt "Screens.TimeLeft"
+msgid "Time left: {0}"
+msgstr ""
+
 #. Screens.Tier
 msgctxt "Screens.Tier"
 msgid "Tier"
@@ -4417,6 +4437,36 @@ msgstr ""
 #. Common.TileCount_2
 msgctxt "Common.TileCount_2"
 msgid "{0} tiles"
+msgstr ""
+
+#. Common.Minutes_0
+msgctxt "Common.Minutes_0"
+msgid "{0} minute"
+msgstr ""
+
+#. Common.Minutes_1
+msgctxt "Common.Minutes_1"
+msgid "{0} minutes"
+msgstr ""
+
+#. Common.Minutes_2
+msgctxt "Common.Minutes_2"
+msgid "{0} minutes"
+msgstr ""
+
+#. Common.Seconds_0
+msgctxt "Common.Seconds_0"
+msgid "{0} second"
+msgstr ""
+
+#. Common.Seconds_1
+msgctxt "Common.Seconds_1"
+msgid "{0} seconds"
+msgstr ""
+
+#. Common.Seconds_2
+msgctxt "Common.Seconds_2"
+msgid "{0} seconds"
 msgstr ""
 
 #. Battlefield.ObstacleRock_0

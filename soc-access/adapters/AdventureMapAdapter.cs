@@ -303,6 +303,7 @@ namespace SongsOfConquestAccess.Adapters
         {
             DetachEvents();
             ClearFocusedTileOverlay();
+            Hud?.Dispose();
         }
 
         /// <summary>

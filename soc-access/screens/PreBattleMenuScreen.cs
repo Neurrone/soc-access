@@ -471,7 +471,10 @@ namespace SongsOfConquestAccess.Screens
             AddButton(drawn, "ready", Live.IsReadyButtonVisible(), Live.ReadyButton,
                 () => Live.ReadyButtonLabel, () => Live.Ready(),
                 Live.IsReadyButtonEnabled, () => Live.ReadyButtonTooltip, Live.FocusReadyButton);
-            if (drawn.Count == 0)
+            // The page's countdown, after the buttons it ends in (multiplayer-plan.md A4).
+            PreBattleMenuAdapter live = Live;
+            bool timed = live.SecondsLeft() >= 0;
+            if (drawn.Count == 0 && !timed)
             {
                 return;
             }
@@ -481,6 +484,13 @@ namespace SongsOfConquestAccess.Screens
             for (int i = 0; i < drawn.Count; i++)
             {
                 builder.AddItem(drawn[i].Value);
+            }
+
+            if (timed)
+            {
+                builder.AddItem(new SyntheticNode(
+                    ControlId.Structural("pre-battle:time-left"),
+                    GraphNodes.Text(() => TurnTimerText.Row(live.SecondsLeft()))));
             }
         }
 

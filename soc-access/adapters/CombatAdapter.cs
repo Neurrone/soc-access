@@ -327,6 +327,7 @@ namespace SongsOfConquestAccess.Adapters
             _spellsLookup = spellsLookup;
             _abilityUtility = abilityUtility;
             Hud = new BattleHudAdapter(container, facade, localization);
+            TurnTimer = new BattleTurnTimer(container, facade);
             _pointToWorldMethod = cartographyConverter != null
                 ? AccessTools.Method(cartographyConverter.GetType(), "PointToWorld", new[] { typeof(int2), typeof(int) })
                 : null;
@@ -365,6 +366,9 @@ namespace SongsOfConquestAccess.Adapters
         }
 
         public BattleHudAdapter Hud { get; private set; }
+
+        /// <summary>The battle's turn timer (multiplayer-plan.md A4).</summary>
+        public BattleTurnTimer TurnTimer { get; private set; }
 
         /// <summary>The layout this battle is fought on, as
         /// <see cref="Battlefields.BattlefieldDescriptions"/> names it. <c>GetMap</c> is on

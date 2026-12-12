@@ -38,6 +38,11 @@ namespace SongsOfConquestAccess.Input
         public static readonly InputAction SummarizeEnemyResources = OneShot("summarize_enemy_resources", ModStrings.Actions.SummarizeEnemyResources, InputClaimScope.Screen)
             .AddBinding(new KeyboardBinding(Key.R, alt: true));
 
+        /// <summary>Ctrl+T, the time left on the turn timer, on the map, in combat and before a battle;
+        /// silent with no timer (multiplayer-plan.md A4, owner decision 5).</summary>
+        public static readonly InputAction SpeakTimeLeft = OneShot("speak_time_left", ModStrings.Actions.SpeakTimeLeft, InputClaimScope.Screen)
+            .AddBinding(new KeyboardBinding(Key.T, ctrl: true));
+
         public static readonly InputAction PreviousBuffer = OneShot("previous_buffer", ModStrings.Actions.PreviousBuffer, InputClaimScope.Screen)
             .AddBinding(new KeyboardBinding(Key.LeftArrow, ctrl: true));
 
@@ -60,6 +65,7 @@ namespace SongsOfConquestAccess.Input
         {
             SummarizeResources,
             SummarizeEnemyResources,
+            SpeakTimeLeft,
             PreviousBuffer,
             NextBuffer,
             PreviousBufferLine,

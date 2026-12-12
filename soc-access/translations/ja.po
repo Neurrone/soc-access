@@ -4762,3 +4762,33 @@ msgctxt "Scanner.TerrainUnreachableCells_0"
 msgid "unreachable ground, {0} cell"
 msgstr "到達不能地形、{0} タイル"
 
+#. Common.Minutes_0
+msgctxt "Common.Minutes_0"
+msgid "{0} minute"
+msgstr "{0}分"
+
+#. Common.Seconds_0
+msgctxt "Common.Seconds_0"
+msgid "{0} second"
+msgstr "{0}秒"
+
+#. Common.MinutesAndSeconds
+msgctxt "Common.MinutesAndSeconds"
+msgid "{0} {1}"
+msgstr "{0}{1}"
+
+#. Events.TimeRemaining
+msgctxt "Events.TimeRemaining"
+msgid "{0} remaining"
+msgstr "残り{0}"
+
+#. Screens.TimeLeft
+msgctxt "Screens.TimeLeft"
+msgid "Time left: {0}"
+msgstr "残り時間: {0}"
+
+#. Actions.SpeakTimeLeft
+msgctxt "Actions.SpeakTimeLeft"
+msgid "Speak Turn Time Left"
+msgstr "ターンの残り時間を読み上げ"
+

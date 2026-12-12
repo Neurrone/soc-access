@@ -130,6 +130,8 @@ namespace SongsOfConquestAccess.Adapters
         private EndTurnHUD _endTurnHud;
         private static readonly MethodInfo EndTurnUpdateTooltipMethod = AccessTools.Method(typeof(EndTurnHUD), "UpdateTooltip");
         private TeamQueueHUDBehaviour _teamQueueHud;
+        private AdventureTurnTimer _turnTimer;
+        private bool _turnTimerProbed;
         // Each of these resolvers ends in a Zenject resolve whose miss is a thrown-and-caught
         // exception, a whole-scene scan, or both, so a session whose panel is absent would pay it
         // on every read; the flag makes the miss cost one lookup. Safe as a per-adapter answer

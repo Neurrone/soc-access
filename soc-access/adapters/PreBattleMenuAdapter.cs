@@ -31,7 +31,7 @@ using UnityEngine.UI;
 
 namespace SongsOfConquestAccess.Adapters
 {
-    public sealed class PreBattleMenuAdapter : IPresent, IDisposable
+    public sealed class PreBattleMenuAdapter : IPresent, IDisposable, ITurnTimer
     {
         private static readonly FieldInfo GridContainerField = AccessTools.Field(typeof(PreBattleMenu), "_gridContainer");
         private static readonly FieldInfo MainContainerField = AccessTools.Field(typeof(PreBattleMenu), "_mainContainer");
@@ -55,6 +55,9 @@ namespace SongsOfConquestAccess.Adapters
         private static readonly FieldInfo DeploymentMenuField = AccessTools.Field(typeof(PreBattleMenu), "_deploymentMenu");
         private static readonly FieldInfo MapFormatField = AccessTools.Field(typeof(PreBattleMenu), "_mapFormat");
         private static readonly FieldInfo StateMachineField = AccessTools.Field(typeof(PreBattleMenu), "_stateMachine");
+        private static readonly FieldInfo ActiveTimerField = AccessTools.Field(typeof(PreBattleMenu), "_activeTimer");
+        private static readonly FieldInfo TimerHudField = AccessTools.Field(typeof(PreBattleMenu), "_timerHUD");
+        private static readonly FieldInfo RemainingTimeField = AccessTools.Field(typeof(_8_UILayer.ClientView.FillTimerHUD), "_remainingTime");
         private static readonly FieldInfo AdventureBattleMenuSettingsField =
             AccessTools.Field(typeof(AdventureBattleMenuInstaller), "_settings");
         private static readonly FieldInfo BattleMenuSettingsField =
@@ -100,6 +103,11 @@ namespace SongsOfConquestAccess.Adapters
         private bool _warnedUnknownRegion;
         private PropertyInfo _currentStateProperty;
         private bool _currentStateProbed;
+        // The page's countdown (multiplayer-plan.md A4): each phase the game starts one for is its own
+        // coroutine object, counted here so the countdown state can tell them apart.
+        private readonly TurnCountdown _countdown = new TurnCountdown();
+        private object _countdownTimer;
+        private long _countdownGeneration;
 
         private enum BattleParticipantSide
         {
@@ -592,6 +600,37 @@ namespace SongsOfConquestAccess.Adapters
             deployment.OnChanged =
                 (Action<OnChangedPayload>)Delegate.Remove(deployment.OnChanged, _deploymentChangedHandler);
             _deploymentChangedHandler = null;
+        }
+
+        /// <summary>
+        /// The countdown the page runs with turn timers on (<c>PreBattleMenu.StartTimer</c>): 40 seconds
+        /// for each phase - each side's placement and "Ready to battle" - after which the game presses a
+        /// button itself (Ready, Withdraw or Quick Battle, <c>InitiateDelayedFinalize</c>). Running while
+        /// the page holds the coroutine (<c>_activeTimer</c>, cleared by every button); the seconds are
+        /// the ones its fill timer draws from (<c>FillTimerHUD._remainingTime</c>).
+        /// </summary>
+        public int SecondsLeft()
+        {
+            object timer = ActiveTimerField != null ? ActiveTimerField.GetValue(_menu) : null;
+            Component hud = timer != null ? Reflect.Get<Component>(_menu, TimerHudField) : null;
+            if (hud == null || RemainingTimeField == null)
+            {
+                return -1;
+            }
+
+            return TurnTimerWarnings.WholeSeconds((float)RemainingTimeField.GetValue(hud));
+        }
+
+        public TurnTimerCue Poll()
+        {
+            object timer = ActiveTimerField != null ? ActiveTimerField.GetValue(_menu) : null;
+            if (timer != null && !ReferenceEquals(timer, _countdownTimer))
+            {
+                _countdownTimer = timer;
+                _countdownGeneration++;
+            }
+
+            return _countdown.Observe(_countdownGeneration, SecondsLeft());
         }
 
         public void Dispose()

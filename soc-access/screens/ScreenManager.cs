@@ -479,6 +479,12 @@ namespace SongsOfConquestAccess.Screens
                 return combatScreen != null && combatScreen.SummarizeEnemyResources();
             }
 
+            if (action.Key == AccessibilityActions.SpeakTimeLeft.Key)
+            {
+                TurnTimerAnnouncer.SpeakTimeLeft(this);
+                return true;
+            }
+
             if (_reviewBufferController != null)
             {
                 if (action.Key == AccessibilityActions.PreviousBuffer.Key)
@@ -536,6 +542,11 @@ namespace SongsOfConquestAccess.Screens
             if (action.Key == AccessibilityActions.SummarizeEnemyResources.Key)
             {
                 return Get<CombatScreen>() != null;
+            }
+
+            if (action.Key == AccessibilityActions.SpeakTimeLeft.Key)
+            {
+                return Get<AdventureMapScreen>() != null || Get<CombatScreen>() != null || Get<PreBattleMenuScreen>() != null;
             }
 
             if (IsReviewBufferAction(action))

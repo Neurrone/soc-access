@@ -360,6 +360,9 @@ namespace SongsOfConquestAccess
             // inside the tick, so a page the game has just put up is focused before any key reaches
             // it.
             _screenManager?.Tick();
+            // The turn timers speak from here, not from a screen, so their warnings go on under any
+            // page open over the map (multiplayer-plan.md A4).
+            TurnTimerAnnouncer.Tick(_screenManager);
             _inputRouter?.Update();
         }
 

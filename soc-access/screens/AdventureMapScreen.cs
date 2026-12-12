@@ -1173,6 +1173,15 @@ namespace SongsOfConquestAccess.Screens
                 builder.AddItem(new SyntheticNode(ControlId.Structural("adventure-map:multiplayer-settings"), vtable));
             }
 
+            // The turn timer's time left, while one runs for the player (multiplayer-plan.md A4).
+            AdventureTurnTimer timer = hud.TurnTimer;
+            if (timer != null && timer.SecondsLeft() >= 0)
+            {
+                builder.AddItem(new SyntheticNode(
+                    ControlId.Structural("adventure-map:time-left"),
+                    GraphNodes.Text(() => TurnTimerText.Row(timer.SecondsLeft()))));
+            }
+
             if (queueDrawn)
             {
                 builder.SetRegion("adventure-map:turn-order");

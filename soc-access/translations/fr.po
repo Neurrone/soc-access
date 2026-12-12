@@ -5117,3 +5117,43 @@ msgctxt "Scanner.TerrainUnreachableCells_1"
 msgid "unreachable ground, {0} cells"
 msgstr "terrain inaccessible, {0} cases"
 
+#. Common.Minutes_0
+msgctxt "Common.Minutes_0"
+msgid "{0} minute"
+msgstr "{0} minute"
+
+#. Common.Minutes_1
+msgctxt "Common.Minutes_1"
+msgid "{0} minutes"
+msgstr "{0} minutes"
+
+#. Common.Seconds_0
+msgctxt "Common.Seconds_0"
+msgid "{0} second"
+msgstr "{0} seconde"
+
+#. Common.Seconds_1
+msgctxt "Common.Seconds_1"
+msgid "{0} seconds"
+msgstr "{0} secondes"
+
+#. Common.MinutesAndSeconds
+msgctxt "Common.MinutesAndSeconds"
+msgid "{0} {1}"
+msgstr "{0} et {1}"
+
+#. Events.TimeRemaining
+msgctxt "Events.TimeRemaining"
+msgid "{0} remaining"
+msgstr "Il reste {0}"
+
+#. Screens.TimeLeft
+msgctxt "Screens.TimeLeft"
+msgid "Time left: {0}"
+msgstr "Temps restant : {0}"
+
+#. Actions.SpeakTimeLeft
+msgctxt "Actions.SpeakTimeLeft"
+msgid "Speak Turn Time Left"
+msgstr "Annoncer le temps restant du tour"
+

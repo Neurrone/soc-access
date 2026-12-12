@@ -569,6 +569,74 @@ The hotkey and the rows on both screens. Timers off: Ctrl+T says nothing and not
 is announced. If A0.3 found the map countdown does not run in hot-seat, the map half moves to
 Part B and only combat is tested here.
 
+**Done 2026-12-12.** Design:
+- `ui/TurnCountdown.cs`: the pure rule (`TurnTimerWarnings`: whole seconds rounded up; thresholds every
+  whole minute, 30 and 10; a threshold is reached when crossed downwards and at most one second past)
+  and the per-countdown state (`TurnCountdown.Observe(key, seconds)`: a countdown it has not seen, or
+  one that starts again after stopping, is a start; otherwise the threshold reached). Tests in
+  `tests/TurnCountdownTests.cs`.
+- Each of the three timers keeps its own countdown on its adapter (`adapters/ITurnTimer.cs`). The
+  map's `AdventureTurnTimer` (`AdventureHudAdapter.TurnTimer`, found once from the End Turn button
+  upwards, disposed with the map adapter) reads `AdventureTurnTimerHUD._timeLeft` while
+  `Teams.IsCurrentLocal`, `AdventureTurnTimerManager.IsSystemActive` and not `IsReadyToEndTurn`; a
+  new turn (round, turn, team) counts only from the server's first `AdvTurnTimerSync` for it, seen
+  through the HUD's own network client (subscribed by the adapter, released in `Dispose`), because
+  the HUD's value runs on from the previous turn until then. The battle's `BattleTurnTimer`
+  (`CombatAdapter.TurnTimer`) reads `IBattleTurnTimerManager.TimeLeftInSeconds` while its private
+  `SystemIsActive`, the battle is active and the current team is local and human; each
+  `Queue.CurrentTurn` is a countdown. The pre-battle page's: `PreBattleMenuAdapter` reads
+  `PreBattleMenu._activeTimer` (the coroutine `StartTimer` starts for each phase, cleared by every
+  button) and `FillTimerHUD._remainingTime`; each new coroutine object is a countdown.
+- `screens/TurnTimerAnnouncer.cs`, stateless, from `SocAccessMod.Update` after the screen tick:
+  polls the three whose screen is on the stack (pre-battle, combat, map, in that order) and says the
+  first cue as "{0} remaining", never interrupting. Ctrl+T (`speak_time_left`, global like Ctrl+R,
+  in the Keybinds tab's map group) says the same for the first running one, nothing without one.
+  Rows "Time left: {0}": the map's turn-order stop after the host settings button, the combat End
+  Turn stop, the pre-battle buttons stop.
+- Strings: `Common.Minutes`, `Common.Seconds` (plural), `Common.MinutesAndSeconds`,
+  `Events.TimeRemaining`, `Screens.TimeLeft`, `Actions.SpeakTimeLeft`; 13 translations, validator
+  passes.
+- Ctrl+T against the game: no game action is bound to Ctrl+T (`DevProbe.GameBindings("t")`: only
+  `Adventure/BuildMenuCycleTier` on plain T; `ModKeybindConflicts.WarnIfModShadowsGame` answers
+  none); the mod's plain T (`focus_hud_troops`, `combat_focus_timeline`) takes no Ctrl, so no clash.
+- Build: map 0.21 to 0.35 ms with the row; pre-battle 0.08 to 0.10 ms; combat 0.16 to 0.21 ms
+  (hot-seat, row drawn), 0.18 to 0.43 ms single-player; the three timers read in 0.006 ms a frame.
+  No lint allow-list entry added.
+
+Run 2026-12-12 (muted, `mp-rivals` from the Hotseat tab, timers on by `/eval` `SetMapSettings`: base
+150 s, per wielder and per town 0, battle 90 s; every key through `/input`):
+- Timers off first: Ctrl+T said nothing, no row, `DevProbe.TurnTimers()` map -1.
+- Timers switched on mid-turn (first player): "2 minutes 30 seconds remaining", then "2 minutes
+  remaining", "1 minute remaining", "30 seconds remaining", "10 seconds remaining", in order, every
+  one `interrupt=False` in the log and nothing interrupting after any of them. The game ended the turn
+  itself at 0: "Neurrone (1)'s turn", "Selected wielder Aleah Ardashir", the map line, then "2 minutes
+  30 seconds remaining". Row "Time left: 2 minutes 26 seconds, 4 of 7" in the turn-order stop; Ctrl+T
+  "2 minutes 26 seconds remaining". With the Players menu open over the map: Ctrl+T "1 minute 43
+  seconds remaining", and "1 minute remaining" came on time. End Turn: nothing of the timer during the
+  AI's turn; "Round 2", "Neurrone's turn", "Selected wielder P'Cha, the Hermit", the map line, "2
+  minutes 30 seconds remaining".
+- `mp-rivals-battle` (guard 109 removed, timers on by `/eval`), Aleah attacks P'Cha: "Troop placement",
+  the attacker line, "40 seconds remaining"; Ctrl+T "31 seconds remaining"; row "Time left: 30
+  seconds, 3 of 3" after Withdraw and Ready; "30 seconds remaining", "10 seconds remaining", Ready:
+  "Place defender troops", "40 seconds remaining", left to run: "30 seconds remaining", "10 seconds
+  remaining", the game pressed Ready itself, "Ready to battle", "40 seconds remaining" (row "Time
+  left: 37 seconds, 4 of 4" after Quick Battle). Manual Battle: "Combat", the acting troop, "1 minute
+  30 seconds remaining"; Ctrl+T "1 minute 24 seconds remaining"; row "Time left: 1 minute 24 seconds,
+  2 of 2" after End Turn. Left to run: "1 minute remaining", "30 seconds remaining", "10 seconds
+  remaining", the game ended the turn, "It is 5 Musketeers at 3, 0's turn", ..., "1 minute 30 seconds
+  remaining". End Turn: the other human's Shamans, "1 minute 30 seconds remaining" (context side 0).
+  Both sides then put on Auto Battle: no timer line on any AI-played turn; "Defeat!", Accept, and the
+  map said "1 minute 40 seconds remaining" (its timer is paused during a battle and said again after).
+- Single-player (`test`): no countdown HUD (the adapter finds none), timers off, Ctrl+T silent on
+  the map, the pre-battle page (no countdown, no row) and in a manual battle (timer -1, no row); Auto
+  Battle to "Victory!", End Turn "Round 21"; no timer line anywhere.
+- Online against one AI (New Beginnings): one human, no countdown HUD, Ctrl+T silent, no row; Ready,
+  "Ready – Waiting for all players ...", "unavailable", "Round 2", "Your turn", as in A0.6.
+- Not verified: a physical Ctrl+T (needs `/key`); the A2 menu as the way timers are switched on
+  (applies at the next round; `/eval` was used); a pre-battle countdown on a human defending during
+  an AI's turn (the page's countdown is said whoever's map turn it is); `IsReadyToEndTurn` silencing
+  the map warnings (reachable only online with simultaneous turns, Part B).
+
 ### A5. Battles between two local humans
 
 From the old plan's Phase 5, scoped by A0.4. Likely: the friendly and enemy wording and the
