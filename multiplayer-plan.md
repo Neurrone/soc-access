@@ -762,6 +762,17 @@ troop cycles follow the side whose turn it is, not a fixed local side. Hot-seat 
   After, one press: "Footmen moves to 3.5, 1", "Footmen attacks 3 enemy Faey Spirits at 4, 0",
   "Footmen deals 106 melee damage ..." (`test`); "Chelun moves to 5.5, 5", "Chelun attacks 3 enemy
   Musketeers at 4.5, 5" (hot-seat). V1.1 changelog line added. Combat build 0.16-0.44 ms.
+- Turn-boundary wording (2026-12-12, done): the narrator words an event for the local side when it
+  is queued. At a turn's end the game sends `UpdateBattleQueue` (queue head = the incoming troop),
+  then `NewBattleRound` with the round's effects, and only then `EndBattleTurn`, which makes that
+  troop current; `LocalTeamIdInControl` follows the current troop, so the round's effects were worded
+  for the side that had just acted. Rule chosen: where the side at the head of the game's queue is
+  local, it is the side the wording follows (`BattleFacadeState.LocalTeamId`); otherwise
+  `LocalTeamIdInControl` as before. With one local side nothing changes (single-player, online).
+  Before (A0): "Momentum removed from 5 enemy Musketeers" as B's turn began (B's own troops).
+  After: "Round 6", "Reloading", "Momentum removed from enemy troops" as B's turn began (A's
+  troops held it), then "It is 5 Musketeers at 3, 0's turn". Single-player AI turns stay worded for
+  the player ("Charged affects 4 enemy Knights", "Momentum affects your ranged troops").
 
 ### A6. Allies
 

@@ -1,6 +1,7 @@
 using System;
 using SongsOfConquest.Client.Battle;
 using SongsOfConquest.Common.Ai;
+using SongsOfConquest.Common.Battle;
 using SongsOfConquest.Common.Gamestate;
 
 namespace SongsOfConquestAccess.Adapters
@@ -12,7 +13,13 @@ namespace SongsOfConquestAccess.Adapters
     /// </summary>
     public static class BattleFacadeState
     {
-        /// <summary>The team the local player is playing right now; -1 when there is none.</summary>
+        /// <summary>The team the local player is playing right now; -1 when there is none.
+        /// Where both sides are local (hot-seat), it is the side whose turn the game's queue has
+        /// reached: at a turn's end the game moves its queue to the incoming troop
+        /// (<c>UpdateBattleQueueCommand</c>) and raises the new round with its effects
+        /// (<c>NewBattleRoundCommand</c>) BEFORE it makes that troop the current one
+        /// (<c>EndBattleTurnCommand</c>), and what it raises in between belongs to the incoming turn.
+        /// With one local side the answer is that side whatever the queue says.</summary>
         public static int LocalTeamId(IClientBattleFacade facade)
         {
             try
@@ -20,6 +27,12 @@ namespace SongsOfConquestAccess.Adapters
                 if (facade == null || facade.Teams == null)
                 {
                     return -1;
+                }
+
+                int queuedTeamId = QueuedTeamId(facade);
+                if (queuedTeamId >= 0 && facade.Teams.GetIsLocal(queuedTeamId))
+                {
+                    return queuedTeamId;
                 }
 
                 int localTeamId = facade.Teams.LocalTeamIdInControl;
@@ -35,6 +48,19 @@ namespace SongsOfConquestAccess.Adapters
                 LogOnce.Warn("BattleFacadeState.LocalTeamId", exception);
                 return -1;
             }
+        }
+
+        /// <summary>The team of the troop at the head of the game's battle queue; -1 when the queue
+        /// is empty or its troop is gone.</summary>
+        private static int QueuedTeamId(IClientBattleFacade facade)
+        {
+            if (facade.Queue == null || facade.Queue.Count == 0 || facade.Troops == null)
+            {
+                return -1;
+            }
+
+            IBattleTroopState troop = facade.Troops.Get(facade.Queue[0].Id);
+            return troop != null ? troop.TeamId : -1;
         }
 
         /// <summary>
