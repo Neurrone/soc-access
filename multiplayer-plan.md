@@ -348,6 +348,50 @@ time fields, plus the two online-only toggles, which are built now but tested in
   the timer toggle and one time field, close; reopen and hear the new values; confirm the game
   applied them (`MapSettings` through `/eval`).
 
+**Done 2026-12-12.** Design:
+- The map's turn-order stop gains "Multiplayer settings, button" after End Turn while the game draws
+  the button (`EndTurnHUD.Settings.MultiplayerOptionsButtons`, the drawn one of the two), read from
+  the end-turn container like End Turn (d80c2fad), not from `IsVisible`. Its name is the button's
+  tooltip; Enter is the game's click (`HandleMultiplayerOptionsClicked`).
+- `MultiplayerSettingsScreen` (layer 20, key `multiplayer-settings`) over `adapters/MultiplayerSettings.cs`.
+  The menu is a field off `EndTurnHUD.Settings`, which `EndTurnHUDInstaller` binds in a sub-container:
+  `HudSources.EndTurn` (`FromSubContainer`) and `HudSources.MultiplayerSettings` (`FromOwner`). Present
+  while the menu is active with its top canvas group faded in. The rows are the menu's serialized
+  controls read through `MenuRows`' per-row readers (now public: `Dropdown`, `Toggle`, `TimeInput`,
+  the same code the factory loops use) and drawn by `MenuFormNodes`, as the lobby's game settings:
+  forced quick battles (combo box over the game's own list), the two online-only toggles (absent in
+  hot-seat, where `Show` hides them), "Turn time limits", and the seven time fields as minutes and
+  seconds while the game shows their container. Then the menu's own note, "Settings will be applied
+  next round", which the menu draws, so no mod wording; a second stop holds Close. Escape stays the
+  game's (`UI.Cancel` on `Hide`).
+- Build: the menu 0.04 to 0.05 ms (0.14 cold); the map 0.22 to 0.41 ms with the button.
+
+Run 2026-12-12 (muted, `mp-rivals` loaded from the load menu's Hotseat tab, `/input` only for keys):
+- Tab to "Turn order, End Turn (E), button, ...", Down: "Multiplayer settings, button, 3 of 6"; Enter:
+  "Multiplayer settings", "Force quickbattles, combo box, Never, 1 of 3"; then "Turn time limits,
+  checkbox, not checked, 2 of 3", "Settings will be applied next round, 3 of 3", Close.
+- Enter on the combo box, Down, Enter: "Against neutral enemies", back on "Force quickbattles, combo
+  box, Against neutral enemies". "Turn time limits" Enter: "checked", and 14 time rows appear
+  ("Base turn time, editable, 1 minute", "... 0 seconds", "Extra time per wielder", "Extra time per
+  town", "Max time", "Time if previously timed out", "Battle turn time standard", "Battle turn time
+  if previously timed out"). Base turn time minutes: Enter "editing"; the 3 was put in the game's
+  field by `/eval` (typing needs `/key`) and the edit ended, "edited", "3". The menu's copy read
+  `ForcedAgainstNeutralTeam`, timers on, base 180.
+- Close: "Adventure map", back on the button; Enter again: "Force quickbattles, combo box, Against
+  neutral enemies", "Turn time limits, checkbox, checked", "Base turn time, editable, 3 minutes".
+- `MapSettings` before the round turned: `NeverForced`, timers off, 60. Both players and the AI ended
+  their turns ("Round 2"); the log said "Map settings updated, turn timer reset to 240" and the server
+  facade read `ForcedAgainstNeutralTeam`, timers on, 180; the client facade read the same a few
+  seconds later, and the map turn timer was counting (149 then 144 s). The second hot-seat player
+  sees the button too (both are local to the host).
+- Single-player (`test`): no button in the turn-order stop (the game draws neither copy), screen
+  inactive, nothing else changed.
+- Online against one AI (Haven, invite-only): the game hides the button (`CanShow` needs more than
+  one human team), so the two online-only toggles cannot be shown with one copy; they stay for B9.
+  The map read "Round 1", "Ready(E)", the turn queue, no settings button.
+- Not verified: the two online-only toggles in the game (B9); a physical Escape closing the menu
+  (`/key`); typing into a time field with real keys.
+
 ### A3. Per-player state in hot-seat
 
 The mechanism is built in `adapter-lifetime-plan.md` Phase 7 (2026-12-10): one context read

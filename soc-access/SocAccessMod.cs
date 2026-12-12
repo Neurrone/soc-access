@@ -1,4 +1,4 @@
-using BepInEx;
+﻿using BepInEx;
 using System;
 using System.Collections;
 using BepInEx.Logging;
@@ -306,6 +306,7 @@ namespace SongsOfConquestAccess
             screens.Register(new PostBattleResultScreen());
             screens.Register(new ClaimMenuScreen());
             screens.Register(new HandOverPopupScreen());
+            screens.Register(new MultiplayerSettingsScreen());
             screens.Register(new WorldChoiceMenuScreen());
             screens.Register(new WorldConfirmMenuScreen());
             screens.Register(new HostileJoinMenuScreen());

@@ -185,17 +185,26 @@ namespace SongsOfConquestAccess.Adapters
                     continue;
                 }
 
-                items.Add(new MenuRow(
-                    component.transform,
-                    new MenuRowTimeInput(
-                        RowKey(settings, "time-input", index++),
-                        () => TimeInputLabel(field),
-                        () => TimeInputChildField(field, TimeInputMinutesField),
-                        () => TimeInputChildField(field, TimeInputSecondsField),
-                        () => field.Active && field.Interactable,
-                        () => GameObjects.IsLive(component),
-                        () => Tooltip.ForComponent(component, settings.Localization))));
+                items.Add(TimeInput(RowKey(settings, "time-input", index++), field, settings));
             }
+        }
+
+        /// <summary>One time row read on its own, for a window that holds its time fields in
+        /// fields of its own rather than drawing them through a factory (the in-game multiplayer
+        /// settings).</summary>
+        public static MenuRow TimeInput(string key, IUITimeInputField field, MenuRowSettings settings)
+        {
+            Component component = field as Component;
+            return new MenuRow(
+                component.transform,
+                new MenuRowTimeInput(
+                    key,
+                    () => TimeInputLabel(field),
+                    () => TimeInputChildField(field, TimeInputMinutesField),
+                    () => TimeInputChildField(field, TimeInputSecondsField),
+                    () => field.Active && field.Interactable,
+                    () => GameObjects.IsLive(component),
+                    () => Tooltip.ForComponent(component, settings.Localization)));
         }
 
         /// <summary>What the time row DRAWS as its label. Read off the row's own text mesh rather than
@@ -240,23 +249,30 @@ namespace SongsOfConquestAccess.Adapters
                     continue;
                 }
 
-                items.Add(new MenuRow(
-                    component.transform,
-                    new MenuRowDropdown(
-                        RowKey(settings, "dropdown", index++),
-                        () => DropdownLabel(dropdown),
-                        () => DropdownOptions(dropdown),
-                        () => DropdownValue(dropdown),
-                        value => SetDropdownValue(dropdown, value),
-                        () => NativeSelectionUtility.Select(dropdown.GetSelectable()),
-                        () => dropdown.Active && dropdown.Interactable,
-                        () => GameObjects.IsLive(component),
-                        () => Tooltip.ForComponent(DropdownTextMesh(dropdown) ?? component, settings.Localization),
-                        () => DropdownPopup.Show(dropdown),
-                        () => DropdownPopup.Hide(dropdown),
-                        () => DropdownPopup.IsOpen(dropdown),
-                        optionIndex => DropdownPopup.FocusOption(dropdown, optionIndex))));
+                items.Add(Dropdown(RowKey(settings, "dropdown", index++), dropdown, settings));
             }
+        }
+
+        /// <summary>One dropdown row read on its own (see <see cref="TimeInput"/>).</summary>
+        public static MenuRow Dropdown(string key, IUITextMeshDropdown dropdown, MenuRowSettings settings)
+        {
+            Component component = dropdown as Component;
+            return new MenuRow(
+                component.transform,
+                new MenuRowDropdown(
+                    key,
+                    () => DropdownLabel(dropdown),
+                    () => DropdownOptions(dropdown),
+                    () => DropdownValue(dropdown),
+                    value => SetDropdownValue(dropdown, value),
+                    () => NativeSelectionUtility.Select(dropdown.GetSelectable()),
+                    () => dropdown.Active && dropdown.Interactable,
+                    () => GameObjects.IsLive(component),
+                    () => Tooltip.ForComponent(DropdownTextMesh(dropdown) ?? component, settings.Localization),
+                    () => DropdownPopup.Show(dropdown),
+                    () => DropdownPopup.Hide(dropdown),
+                    () => DropdownPopup.IsOpen(dropdown),
+                    optionIndex => DropdownPopup.FocusOption(dropdown, optionIndex)));
         }
 
         private static void AddToggles(List<MenuRow> items, IMenuFactoryCollection factory, MenuRowSettings settings)
@@ -277,18 +293,25 @@ namespace SongsOfConquestAccess.Adapters
                     continue;
                 }
 
-                items.Add(new MenuRow(
-                    component.transform,
-                    new MenuRowToggle(
-                        RowKey(settings, "toggle", index++),
-                        () => ToggleLabel(toggle),
-                        () => toggle.ToggleValue = !toggle.ToggleValue,
-                        () => toggle.ToggleValue,
-                        () => NativeSelectionUtility.Select(toggle.GetSelectable()),
-                        () => toggle.Active && toggle.Interactable,
-                        () => GameObjects.IsLive(component),
-                        () => Tooltip.ForComponent(ToggleTextMesh(toggle) ?? component, settings.Localization))));
+                items.Add(Toggle(RowKey(settings, "toggle", index++), toggle, settings));
             }
+        }
+
+        /// <summary>One toggle row read on its own (see <see cref="TimeInput"/>).</summary>
+        public static MenuRow Toggle(string key, IUIToggle toggle, MenuRowSettings settings)
+        {
+            Component component = toggle as Component;
+            return new MenuRow(
+                component.transform,
+                new MenuRowToggle(
+                    key,
+                    () => ToggleLabel(toggle),
+                    () => toggle.ToggleValue = !toggle.ToggleValue,
+                    () => toggle.ToggleValue,
+                    () => NativeSelectionUtility.Select(toggle.GetSelectable()),
+                    () => toggle.Active && toggle.Interactable,
+                    () => GameObjects.IsLive(component),
+                    () => Tooltip.ForComponent(ToggleTextMesh(toggle) ?? component, settings.Localization)));
         }
 
         private static void AddSliders(List<MenuRow> items, IMenuFactoryCollection factory, MenuRowSettings settings)

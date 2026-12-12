@@ -120,6 +120,68 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
+        /// <summary>The host's multiplayer settings button beside End Turn, the one of the game's
+        /// two (mouse and gamepad) that is drawn. The game shows it only to the host of a hot-seat or
+        /// online game with more than one human (<c>EndTurnHUD.UpdateMultiplayerSettings</c>); read
+        /// from the end-turn container like the End Turn button, not from the HUD's <c>IsVisible</c>.
+        /// </summary>
+        private UIButton MultiplayerSettingsButton
+        {
+            get
+            {
+                UIButton[] buttons = EndTurnSettings != null ? EndTurnSettings.MultiplayerOptionsButtons : null;
+                if (buttons == null
+                    || !HudGroupVisible(HudStateSettings != null ? HudStateSettings.EndTurnContainer : null))
+                {
+                    return null;
+                }
+
+                for (int i = 0; i < buttons.Length; i++)
+                {
+                    if (MenuButtonAdapterBase.IsButtonDrawn(buttons[i]))
+                    {
+                        return buttons[i];
+                    }
+                }
+
+                return null;
+            }
+        }
+
+        public bool IsMultiplayerSettingsButtonVisible()
+        {
+            return MultiplayerSettingsButton != null;
+        }
+
+        /// <summary>The button draws no text; its tooltip names it ("Multiplayer settings").</summary>
+        public string MultiplayerSettingsButtonLabel
+        {
+            get
+            {
+                UIButton button = MultiplayerSettingsButton;
+                return button != null
+                    ? TooltipLines.First(Tooltip.ForComponent(button, LocalizationHandler)) ?? string.Empty
+                    : string.Empty;
+            }
+        }
+
+        public bool IsMultiplayerSettingsButtonEnabled()
+        {
+            return MenuButtonAdapterBase.IsButtonEnabledAndDrawn(MultiplayerSettingsButton);
+        }
+
+        /// <summary>The game's own click, <c>EndTurnHUD.HandleMultiplayerOptionsClicked</c>, which
+        /// shows the menu.</summary>
+        public bool ClickMultiplayerSettingsButton()
+        {
+            return NativeSelectionUtility.Click(MultiplayerSettingsButton);
+        }
+
+        public void FocusMultiplayerSettingsButton()
+        {
+            NativeSelectionUtility.Select(MultiplayerSettingsButton);
+        }
+
         public bool IsRoundTextVisible()
         {
             return HudGroupVisible(HudStateSettings != null ? HudStateSettings.TeamQueueContainer : null)

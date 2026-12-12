@@ -45,6 +45,7 @@ order, which is how combat covers the map.
 | 20 | `MapEntityMiniMenuScreen`, `AdventurePlayerMenuScreen`, `OwnedEntitiesScreen`, `TroopOverviewScreen`, `MarketplaceScreen`, `ArtifactMarketScreen`, `TradingScreen` | an in-game panel over the map |
 | 20 | `SettlementScreen`, `DefenceMenuScreen` | a landing page, under its own sub-pages |
 | 20 | `AdventureLobbyGameSettingsScreen`, `AdventureLobbyPlayerSettingsScreen` | a lobby sub-page, over the lobby |
+| 20 | `MultiplayerSettingsScreen` | the host's in-game multiplayer settings, over the map |
 | 21 | `GiftTownPopupScreen`, `SendResourcePopupScreen` | a popup over the player menu that opens it |
 | 22 | `DraftTroopsScreen`, `UpgradeTroopsScreen` | a sub-page over the settlement, dwelling or defence page |
 | 22 | `RallyPointScreen` | a dwelling sub-page |

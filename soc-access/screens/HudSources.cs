@@ -40,6 +40,14 @@ namespace SongsOfConquestAccess.Screens
         public static readonly ScreenSource<CommanderHUD.Settings> Commander =
             ScreenSource<CommanderHUD.Settings>.FromSubContainer(LoadedScenes.AdventureScene);
 
+        /// <summary>The end-turn HUD's settings, bound in its installer's own sub-container, and the
+        /// host's multiplayer settings menu they hold (destroyed by the game outside hot-seat and
+        /// online games, which reads as a miss).</summary>
+        public static readonly ScreenSource<EndTurnHUD.Settings> EndTurn =
+            ScreenSource<EndTurnHUD.Settings>.FromSubContainer(LoadedScenes.AdventureScene);
+        public static readonly ScreenSource<MultiplayerSettingsMenu> MultiplayerSettings =
+            ScreenSource<MultiplayerSettingsMenu>.FromOwner(EndTurn, settings => settings.MultiplayerSettingsMenu);
+
         /// <summary>The player menu, which the two ally popups hang off in turn.</summary>
         public static readonly ScreenSource<AdventurePlayerMenu> PlayerMenu =
             ScreenSource<AdventurePlayerMenu>.FromOwner(Kingdom<IAdventurePlayerMenu>(), menu => menu as AdventurePlayerMenu);

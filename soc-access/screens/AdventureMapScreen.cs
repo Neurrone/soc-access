@@ -1162,6 +1162,17 @@ namespace SongsOfConquestAccess.Screens
                 builder.LandStopOn(EndTurnNodeId);
             }
 
+            // The host's multiplayer settings, drawn beside End Turn only for the host.
+            if (hud.IsMultiplayerSettingsButtonVisible())
+            {
+                NodeVtable vtable = GraphNodes.Button(
+                    () => hud.MultiplayerSettingsButtonLabel,
+                    () => hud.ClickMultiplayerSettingsButton(),
+                    hud.IsMultiplayerSettingsButtonEnabled);
+                vtable.OnFocusVisual = hud.FocusMultiplayerSettingsButton;
+                builder.AddItem(new SyntheticNode(ControlId.Structural("adventure-map:multiplayer-settings"), vtable));
+            }
+
             if (queueDrawn)
             {
                 builder.SetRegion("adventure-map:turn-order");
