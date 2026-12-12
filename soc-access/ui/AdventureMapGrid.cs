@@ -53,10 +53,17 @@ namespace SongsOfConquestAccess.UI
         private readonly Action _readTile;
 
         public AdventureMapGrid(AdventureMapAdapter adapter, Action readTile)
+            : this(adapter, readTile, null)
+        {
+        }
+
+        /// <summary>A grid whose cursor may start on <paramref name="kept"/>, the tile the player's
+        /// previous grid stood on (<see cref="AdventureMapAdapter.GetInitialTile(Vector2Int?)"/>).</summary>
+        public AdventureMapGrid(AdventureMapAdapter adapter, Action readTile, Vector2Int? kept)
         {
             _adapter = adapter;
             _readTile = readTile;
-            _cursorTile = adapter != null ? adapter.GetInitialTile() : Vector2Int.zero;
+            _cursorTile = adapter != null ? adapter.GetInitialTile(kept) : Vector2Int.zero;
             _bookmarks = new AdventureBookmarkManager(new AdventureBookmarkStore());
             _beacons = new AdventureBeaconAudio();
             HydrateBookmarks();

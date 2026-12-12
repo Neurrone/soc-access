@@ -613,6 +613,19 @@ Hold on... button, unavailable" (the turn had passed, so the arrival was read in
 (A0.6, A4): "Ready – Waiting for all players ..., Cancel End Turn", "unavailable", unchanged.
 Question for the owner below.
 
+Fix (2026-12-12), "Map, Unexplored, 32, 32." after a player's last wielder fell: a manual battle
+reloads the adventure scene, and with nothing selected and no living wielder of the team in control
+the tile cursor started on the camera's untouched centre. Before: A lost a manual battle on A's own
+turn, "Adventure map", "Map, Unexplored, 32, 32."; `mp-rivals-battle`, B's Aleah attacked P'Cha,
+both sides on Auto Battle, B lost: "Adventure map", "Map, Unexplored, 32, 32.", "P'Cha, the Hermit
+no longer visible". The cursor now keeps the tile it stood on before the battle in that case
+(`AdventureMapAdapter.GetInitialTile(kept)`, the player's previous grid's tile). After: "Adventure
+map", "Map, 42, 43, Grass.", "P'Cha, the Hermit no longer visible". The last line is kept: B's only
+wielder died, so P'Cha is no longer in B's view (the fog at the map's return still drew the view
+from before the battle, and the first fog update after it took the dead wielder's sight away). The
+return from a battle the AI fought on its turn between rivals is silent (fix above). Map build
+0.22-0.58 ms.
+
 ### A4. Turn timers
 
 Owner's spec (2026-12-10):

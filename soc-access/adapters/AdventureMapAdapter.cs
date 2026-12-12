@@ -668,6 +668,16 @@ namespace SongsOfConquestAccess.Adapters
         /// </summary>
         public Vector2Int GetInitialTile()
         {
+            return GetInitialTile(null);
+        }
+
+        /// <summary>Where the tile cursor starts, with the tile the player's cursor stood on over the
+        /// adventure before this one (a manual battle reloads the adventure scene): kept where nothing
+        /// is selected and the team in control has no living wielder for the camera to start on, which
+        /// is how a player whose last wielder fell came back to "Unexplored, 32, 32", the camera's
+        /// untouched centre (multiplayer-plan.md A3).</summary>
+        public Vector2Int GetInitialTile(Vector2Int? kept)
+        {
             try
             {
                 if (_selectionHandler == null)
@@ -687,6 +697,11 @@ namespace SongsOfConquestAccess.Adapters
                     return selectedMapEntity.Position;
                 }
 
+                if (kept.HasValue && IsWithinMap(kept.Value) && !TeamInControlHasLivingWielder())
+                {
+                    return kept.Value;
+                }
+
                 return GetCameraCenterTile();
             }
             catch (Exception exception)
@@ -694,6 +709,25 @@ namespace SongsOfConquestAccess.Adapters
                 LogFailureOnce("reading the initial tile", exception);
                 return Vector2Int.zero;
             }
+        }
+
+        private bool TeamInControlHasLivingWielder()
+        {
+            if (_facade == null || _facade.Teams == null || _facade.Commanders == null)
+            {
+                return false;
+            }
+
+            ICommanderState[] commanders = _facade.Commanders.GetForTeam(_facade.Teams.LocalTeamInControlId);
+            for (int i = 0; commanders != null && i < commanders.Length; i++)
+            {
+                if (commanders[i] != null && commanders[i].IsAlive)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         public bool TryGetSelectedWielderPosition(out Vector2Int position)

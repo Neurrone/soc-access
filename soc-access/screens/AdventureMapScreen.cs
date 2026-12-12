@@ -224,14 +224,16 @@ namespace SongsOfConquestAccess.Screens
             PlayerMapCursor cursor = SocAccessMod.Instance?.ForPlayer<PlayerMapCursor>() ?? _noPlayerCursor;
             if (cursor.Grid == null || !ReferenceEquals(cursor.Adapter, Live))
             {
+                Vector2Int? kept = null;
                 if (cursor.Grid != null)
                 {
+                    kept = cursor.Grid.CursorTile;
                     cursor.Grid.HideOverlay();
                     cursor.Grid.DisposeAudio();
                 }
 
                 cursor.Adapter = Live;
-                cursor.Grid = Live == null ? null : new AdventureMapGrid(Live, ReadMapTile);
+                cursor.Grid = Live == null ? null : new AdventureMapGrid(Live, ReadMapTile, kept);
             }
 
             if (!ReferenceEquals(cursor.Grid, _liveGrid))
