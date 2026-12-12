@@ -753,6 +753,15 @@ troop cycles follow the side whose turn it is, not a fixed local side. Hot-seat 
   (and none between the two placements); the game's result page says "Defeat!" for the map's
   team in control even when the other local player won, so the result needs the winner named;
   Backslash on an enemy out of reach moves without attacking, to compare with the mouse.
+- Backslash move-attack (2026-12-12, done): a second press was needed in single-player too. The
+  mouse's secondary click sets `MovementReason.Attack` and enters `TroopMoveToPoint`; while the troop
+  walked, the mod's attack-preview tooltip (read on focus) synchronised the native hover, whose
+  `ChangeState` cancelled the attack. The game's own `OnTick` skips the hover update in
+  `SpellBookOpen`, `TroopAttack` and `TroopMoveToPoint`; the mod's hover sync now stands aside in the
+  same states. Before: "Chelun moves to 7, 4" (hot-seat), "Shield of Order moves to 5, 2" (`test`).
+  After, one press: "Footmen moves to 3.5, 1", "Footmen attacks 3 enemy Faey Spirits at 4, 0",
+  "Footmen deals 106 melee damage ..." (`test`); "Chelun moves to 5.5, 5", "Chelun attacks 3 enemy
+  Musketeers at 4.5, 5" (hot-seat). V1.1 changelog line added. Combat build 0.16-0.44 ms.
 
 ### A6. Allies
 

@@ -167,6 +167,11 @@ namespace SongsOfConquestAccess.Adapters
         /// frame.</summary>
         private void SynchronizeNativeHoverForInput(Vector2Int point, CombatTile tile, PathNode[] path)
         {
+            if (NativeHoverUpdateStandsAside())
+            {
+                return;
+            }
+
             SetNativeCursorTile(point, path);
 
             if (_humanBattleController == null || tile == null)
@@ -271,7 +276,7 @@ namespace SongsOfConquestAccess.Adapters
         /// itself puts on the controller, so they are not swept a second time here.</summary>
         private void SynchronizeNativeHoverForPreview(Vector2Int point, CombatTile tile, PathNode[] path)
         {
-            if (tile == null)
+            if (tile == null || NativeHoverUpdateStandsAside())
             {
                 return;
             }
@@ -284,6 +289,25 @@ namespace SongsOfConquestAccess.Adapters
             }
 
             UpdateNativeAttackPreviews();
+        }
+
+        /// <summary>Whether the game's own hover update stands aside now: the mouse module's
+        /// <c>OnTick</c> does not run <c>UpdateCurrentTile</c> while the spellbook is open or a troop
+        /// is moving or attacking, so the mouse leaves the controller alone then, and so does the
+        /// keyboard's sync. A move to attack is the controller's <c>TroopMoveToPoint</c> state, which
+        /// attacks when the troop arrives; a tile read during the walk (the cursor's tooltip
+        /// recomposed as the acting troop moved) used to change the state and cancel the attack.</summary>
+        private bool NativeHoverUpdateStandsAside()
+        {
+            if (_humanBattleController == null)
+            {
+                return false;
+            }
+
+            HumanBattleController.State state = _humanBattleController.StateMachine.CurrentStateType;
+            return state == HumanBattleController.State.SpellBookOpen
+                || state == HumanBattleController.State.TroopAttack
+                || state == HumanBattleController.State.TroopMoveToPoint;
         }
 
         private bool IsNativeTileToInspect(Vector2Int point)

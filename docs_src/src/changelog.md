@@ -23,6 +23,7 @@
 - Fixed Set Ready and Cancel Ready in the online lobby moving the cursor to Game settings; it now stays on the button
 - Fixed the cursor leaving the End Turn button for another panel, such as Resources, while other players take their turns
 - Fixed troops played by Auto Battle being announced as acting, as if they were waiting for your orders
+- Fixed Backslash on an enemy your troop must walk to only moving the troop next to it; it now moves and attacks in one press, as a right click does
 
 ## V1.0.2
 
