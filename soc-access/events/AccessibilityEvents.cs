@@ -46,6 +46,7 @@
             public const string Prefix = "combat.";
 
             public const string NewTurn = "combat.turn.new";
+            public const string PlayerTurn = "combat.turn.player";
             public const string NewRound = "combat.round.new";
             public const string QueueChanged = "combat.queue.changed";
             public const string TroopMoved = "combat.troop.moved";

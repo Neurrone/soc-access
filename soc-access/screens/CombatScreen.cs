@@ -321,6 +321,7 @@ namespace SongsOfConquestAccess.Screens
             // keyboard cursor the moment the physical pointer moves.
             Live?.WatchHoverOwnership();
             WatchInstruction();
+            CombatEventNarrator.NameActingPlayerWhenSettled();
         }
 
         // ---- the graph ----

@@ -89,6 +89,26 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
+        /// <summary>Whether both sides of the battle are played on this machine: a battle between two
+        /// hot-seat players. False in single-player and online, where one side at most is local.</summary>
+        public static bool BothSidesLocal(IClientBattleFacade facade)
+        {
+            try
+            {
+                ITeamState attacker = facade != null && facade.Teams != null ? facade.Teams.AttackingTeam : null;
+                ITeamState defender = facade != null && facade.Teams != null ? facade.Teams.DefendingTeam : null;
+                return attacker != null
+                    && defender != null
+                    && facade.Teams.GetIsLocal(attacker.Id)
+                    && facade.Teams.GetIsLocal(defender.Id);
+            }
+            catch (Exception exception)
+            {
+                LogOnce.Warn("BattleFacadeState.BothSidesLocal", exception);
+                return false;
+            }
+        }
+
         /// <summary>The troop whose turn it is; -1 when no troop is acting.</summary>
         public static int CurrentTroopId(IClientBattleFacade facade)
         {

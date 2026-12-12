@@ -481,6 +481,45 @@ namespace SongsOfConquestAccess.Adapters
             return BattleFacadeState.IsLocalHumanTurn(_facade);
         }
 
+        /// <summary>The side a local human is acting for now, in a battle whose two sides are both
+        /// local (hot-seat between two humans on one machine); -1 otherwise, and -1 while the side's
+        /// turns are the AI's (Auto Battle). The side is the one the game's queue has reached
+        /// (<see cref="BattleFacadeState.LocalTeamId"/>), so a new round already names the side it
+        /// starts with. Single-player and online have one local side at most and always answer -1.</summary>
+        public int HotSeatActingSide()
+        {
+            if (!BattleFacadeState.BothSidesLocal(_facade))
+            {
+                return -1;
+            }
+
+            int side = GetLocalTeamId();
+            ITeamState team = side >= 0 ? _facade.Teams.Get(side) : null;
+            return team != null && team.AiMode == SongsOfConquest.Common.Ai.AiMode.Off ? side : -1;
+        }
+
+        // The game's player-name source, resolved once per battle, miss included.
+        private IPlatformNameManager _platformNames;
+        private bool _platformNamesProbed;
+
+        /// <summary>The name the game draws for a side's player (<c>IPlatformNameManager.GetName</c>,
+        /// which the hand-over popup and the battle HUD's player line use); null where it has none.</summary>
+        public string PlayerName(int teamId)
+        {
+            if (!_platformNamesProbed)
+            {
+                _platformNamesProbed = true;
+                _platformNames = ProjectContext.HasInstance && ProjectContext.Instance.Container != null
+                    ? ProjectContext.Instance.Container.TryResolve<IPlatformNameManager>()
+                    : null;
+            }
+
+            ITeamState team = _platformNames != null && _facade != null && _facade.Teams != null && teamId >= 0
+                ? _facade.Teams.Get(teamId)
+                : null;
+            return team != null ? _platformNames.GetName(team) : null;
+        }
+
         public string GetReadinessDiagnostic()
         {
             if (_sourceKey == null)

@@ -541,6 +541,16 @@ namespace SongsOfConquestAccess.Events.Combat
         public string GetSpeechText() { return ModText.Get(ModStrings.Combat.NewTurn, Troop.Format(includePosition: IsOnBoard)); }
     }
 
+    /// <summary>Control of a battle between two local humans has passed to another of them: the
+    /// player the game names for the acting side (hot-seat only).</summary>
+    public sealed class BattlePlayerTurnEvent : IAccessibilityEvent
+    {
+        public BattlePlayerTurnEvent(string playerName) { PlayerName = playerName ?? string.Empty; }
+        public string Kind { get { return AccessibilityEvents.Combat.PlayerTurn; } }
+        public string PlayerName { get; private set; }
+        public string GetSpeechText() { return ModText.Get(ModStrings.Events.PlayerTurn, PlayerName); }
+    }
+
     public sealed class NewRoundEvent : IAccessibilityEvent
     {
         public NewRoundEvent(int roundNumber) { RoundNumber = roundNumber; }

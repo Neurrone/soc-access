@@ -50,6 +50,9 @@ namespace SongsOfConquestAccess.Adapters
             public bool WielderEssenceCaptureActive;
             public readonly Dictionary<int, WielderEssenceGeneration> CapturedWielderEssence =
                 new Dictionary<int, WielderEssenceGeneration>();
+            /// <summary>The side whose player was last named in a battle between two local
+            /// humans; -1 until the first is.</summary>
+            public int NamedSide = -1;
         }
 
         /// <summary>The narration of the battle being fought; null outside one.</summary>
@@ -1097,6 +1100,7 @@ namespace SongsOfConquestAccess.Adapters
 
                 if (pending.Kind == CombatNarrationItemKind.NewTurn)
                 {
+                    NameActingPlayer(narration, narration.ActiveAdapter);
                     narration.CurrentTurnTroopId = pending.TroopId;
                     narration.ActiveAdapter?.RequestActingTroopFocus(pending.TroopId);
                 }
@@ -1106,7 +1110,50 @@ namespace SongsOfConquestAccess.Adapters
                 }
 
                 PublishEvent(pending.Event);
+                if (pending.Kind == CombatNarrationItemKind.NewRound)
+                {
+                    // A round opens with its own effects before its first troop's turn line, and
+                    // they are worded for the side the round starts with: its player is named here.
+                    NameActingPlayer(narration, narration.ActiveAdapter);
+                }
             }
+        }
+
+        /// <summary>
+        /// Name the incoming player where control of a battle between two local humans has passed to
+        /// the other one: the game names no one there (owner decision 3), only the troop. Read from
+        /// the game each time (<see cref="CombatAdapter.HotSeatActingSide"/>), so a turn the AI plays
+        /// for a side on Auto Battle names no one, and single-player and online never do.
+        /// </summary>
+        private static void NameActingPlayer(Narration narration, CombatAdapter adapter)
+        {
+            int side = adapter != null ? adapter.HotSeatActingSide() : -1;
+            if (side < 0 || side == narration.NamedSide)
+            {
+                return;
+            }
+
+            narration.NamedSide = side;
+            string name = SpokenLines.Clean(adapter.PlayerName(side));
+            if (!string.IsNullOrWhiteSpace(name))
+            {
+                PublishEvent(new BattlePlayerTurnEvent(name));
+            }
+        }
+
+        /// <summary>The combat screen asks this every frame, for the turns no new-turn line marks:
+        /// the battle's first turn, and the first after a reload. A turn change still waiting in
+        /// the narration is left to it, so the name is said just before that turn's line.</summary>
+        public static void NameActingPlayerWhenSettled()
+        {
+            Narration narration = State;
+            CombatAdapter adapter = GetAdapter(narration);
+            if (adapter == null || narration.FlushPendingEventsScheduled || narration.Planner.HasPendingEvents)
+            {
+                return;
+            }
+
+            NameActingPlayer(narration, adapter);
         }
 
         private static CombatNarrationSnapshot CreateNarrationSnapshot(CombatAdapter adapter)

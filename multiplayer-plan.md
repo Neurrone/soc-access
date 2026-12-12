@@ -773,6 +773,16 @@ troop cycles follow the side whose turn it is, not a fixed local side. Hot-seat 
   After: "Round 6", "Reloading", "Momentum removed from enemy troops" as B's turn began (A's
   troops held it), then "It is 5 Musketeers at 3, 0's turn". Single-player AI turns stay worded for
   the player ("Charged affects 4 enemy Knights", "Momentum affects your ranged troops").
+- Player named at a hand-over in battle (2026-12-12, done, owner decision 3): when the side a local
+  human acts for changes in a battle whose two sides are both local, "{0}'s turn"
+  (`Events.PlayerTurn`) names the incoming player (`IPlatformNameManager.GetName`), before the new
+  turn's line, or after "Round N" at a round start; also at the battle's start and after a hot
+  reload. Turns of the same side, a side on Auto Battle, single-player and online say no name (the
+  check is `BattleFacadeState.BothSidesLocal` and the side's `AiMode`). Speech: "Combat",
+  "Neurrone (1)'s turn", "Battlefield, acting, 5 Musketeers ..."; "Neurrone's turn", "It is 3
+  Shamans at 9.5, 1's turn"; "Round 7", "Neurrone (1)'s turn", "It is 5 Musketeers at 3, 0's
+  turn". With A on Auto Battle: "Round 2", "Neurrone (1)'s turn", and A's AI turns name nobody.
+  Combat build 0.16-0.44 ms; the per-frame naming check 0.0004 ms.
 
 ### A6. Allies
 
