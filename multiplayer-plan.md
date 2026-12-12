@@ -448,6 +448,38 @@ and kept as the first player's, and the first player then heard "no longer visib
 wielder they had never seen. Add a step: B ends turn, the AI moves in B's view, and nothing of
 it reaches A.
 
+Fixed 2026-12-12: an AI's turn in hot-seat is no one's. Read in the game: on a non-local turn
+`LocalTeamInControlId` falls back to the FIRST local team, while the fog the game draws is the last
+local player's (`FogManager.HandleNewTurn` moves the fog team only to a local team and keeps it
+through the AI's turn), the HUD is hidden from every local player but the turn queue, and input
+refuses them; the game gives the turn to none of them. `GameContextReader.TeamOf` now answers no
+team (`GameContext.NoTeam`) on a non-local turn when the game has more than one local human team,
+defeated ones counted (the fog stays a defeated player's through the AI's turn that defeated them:
+seen when the AI took the second player's last town and the first player, the only one left, was
+told the whole AI turn through the defeated player's fog); else `LocalTeamInControlId` as before, so
+single-player and online with one human are unchanged. With no team, no `PlayerScope` entry is
+handed out: the map uses a cursor of its own (so the last player's beacons fall silent), the
+navigator keeps the map's state of its own, the notifications buffer is none, "last spoken" is the
+manager's own. Second cause, same family: the game's turn dispatch runs before the next frame's
+context is read, so what it raised for the incoming player landed on the outgoing one's state (A's
+discovery memory diffed against B's fog at A to B, which is where B's "Revealed Rosehaven, ..." in
+A1 came from; the camera's jump to B's wielder moved A's cursor to B's wielder, so A's turn began on
+"Map, Unexplored, 50, 11."). `GameContextReader.NamesThePlayerNow(context)` asks whether the frame's
+context names a player and the one the game names now; the map's event listener leaves fog, movement,
+teleport, creation and kill events alone when it does not and owes a sweep, run the next moment the
+two agree (its Update, or the next fog update), against that player's own memory and fog; the map
+screen ignores a camera focus then (owner decision 1: a player's cursor starts their turn where they
+left it; the incoming player's first grid starts on their selected wielder anyway). A player's first
+turn is now silent where A1 heard "Revealed Rosehaven, 2 Small Build Site, ...": their own view is
+their baseline, as the Phase 7 design says. Map build 0.22 ms (0.45 cold); the team rule on a
+non-local turn 0.0004 ms a frame. Single-player `test` End Turn before and after: "Adventure map",
+"Turn order, End Turn (E), button, ...", "Round 21", identical. In `mp-rivals`: during the AI's turn
+the context read team -1 (also with the second player defeated); the AI's Giandra Stormspire moved
+into B's view during the AI's turn and nothing was said; B heard "Revealed Giandra Stormspire" on
+B's own next turn; the AI then attacked B (quick battle, "Defeat!") and A's next turn said only
+"Adventure map", "Turn order, End Turn (E), button, ...", nothing about Giandra, and A's memory held
+no wielder.
+
 ### A4. Turn timers
 
 Owner's spec (2026-12-10):

@@ -44,6 +44,11 @@ namespace SongsOfConquestAccess.Events
         private readonly HashSet<int> _seenNonLocalCommanderIds = new HashSet<int>();
         private readonly List<int> _staleNonLocalCommanderIds = new List<int>();
         private bool _attached;
+        // A change the game made while the context did not name the team the game names - inside the
+        // game's own turn dispatch, before the next frame's context is read, or on a turn that is no
+        // one's (GameContextReader.TeamOf) - was left alone; the next moment the two agree looks
+        // at the whole map again for whoever holds it then.
+        private bool _sweepOwed;
 
         // The memory used where no player is readable (no mod, no game): never a player's.
         private readonly DiscoveryMemory _noPlayerMemory = new DiscoveryMemory();
@@ -222,8 +227,54 @@ namespace SongsOfConquestAccess.Events
                 }
             }
 
+            if (!ContextNamesTheGamesTeam())
+            {
+                return;
+            }
+
+            if (_sweepOwed)
+            {
+                SweepForDiscoveries();
+                return;
+            }
+
             EnsureDiscoveryBaseline();
             FlushPendingDiscoveriesIfReady();
+        }
+
+        /// <summary>
+        /// Whether the memory the store hands out now is the one the game's own state names: the
+        /// frame's context has the team the game has in control now. Not so inside the game's turn
+        /// dispatch, which runs before the next frame's context is read, so the outgoing player's
+        /// memory would take the incoming player's view; and not so on a turn that is no one's (an
+        /// AI's turn in hot-seat), whose view is the last player's fog and belongs to no one at the
+        /// keyboard. Where no game is readable the listener keeps its own memory, as before.
+        /// </summary>
+        private bool ContextNamesTheGamesTeam()
+        {
+            SocAccessMod mod = SocAccessMod.Instance;
+            if (mod == null || GameContextReader.NamesThePlayerNow(mod.Context))
+            {
+                return true;
+            }
+
+            _sweepOwed = true;
+            return false;
+        }
+
+        /// <summary>The whole map looked at again for whoever holds it, against their own memory,
+        /// after changes that were left alone while the context was not theirs.</summary>
+        private void SweepForDiscoveries()
+        {
+            _sweepOwed = false;
+            EnsureDiscoveryBaseline();
+            Memory.LastExplorationLength = GetLocalExplorationLength();
+            bool added = AddKnownMapEntityDiscoveries();
+            added = RefreshNonLocalCommanderVisibility(announceTransitions: true) || added;
+            if (added)
+            {
+                FlushPendingDiscoveriesIfReady();
+            }
         }
 
         /// <summary>The team in control's memory of what has been found (<see cref="DiscoveryMemory"/>),
@@ -280,14 +331,14 @@ namespace SongsOfConquestAccess.Events
         {
             RaiseMapChanged();
             KillCommanderCommand.Response killed = response as KillCommanderCommand.Response;
-            if (killed != null)
+            if (killed != null && ContextNamesTheGamesTeam())
             {
                 ForgetNonLocalCommanderVisibility(killed.CommanderId);
                 return;
             }
 
             RemoveCommanderCommand.Response removed = response as RemoveCommanderCommand.Response;
-            if (removed != null)
+            if (removed != null && ContextNamesTheGamesTeam())
             {
                 ForgetNonLocalCommanderVisibility(removed.CommanderId);
                 return;
@@ -380,29 +431,12 @@ namespace SongsOfConquestAccess.Events
         public static bool NamesTheTurn(IClientAdventureFacade facade)
         {
             IClientTeamFacade teams = facade != null ? facade.Teams : null;
-            return teams != null && teams.IsCurrentLocal && LocalHumanTeamCount(facade) > 1;
+            return teams != null && teams.IsCurrentLocal && GameContextReader.LocalHumanTeamCount(facade) > 1;
         }
 
         private int LocalHumanTeamCount()
         {
-            return LocalHumanTeamCount(_facade);
-        }
-
-        /// <summary>The living teams a local human plays: more than one only in hot-seat.</summary>
-        private static int LocalHumanTeamCount(IClientAdventureFacade facade)
-        {
-            IClientTeamFacade teams = facade != null ? facade.Teams : null;
-            ITeamState[] all = teams != null ? teams.All : null;
-            int count = 0;
-            for (int i = 0; all != null && i < all.Length; i++)
-            {
-                if (all[i] != null && all[i].IsAlive && teams.GetIsLocalAndHuman(all[i].Id))
-                {
-                    count++;
-                }
-            }
-
-            return count;
+            return GameContextReader.LocalHumanTeamCount(_facade);
         }
 
         private void HandleMapEntityChanged(MapEntityChangedPayload payload)
@@ -475,7 +509,7 @@ namespace SongsOfConquestAccess.Events
             // TeleportCommanderCommand also raises OnCommanderMoved, but marks
             // that payload cameraIgnore so camera-follow systems do not treat it
             // as ordinary path movement. Teleports are published separately.
-            if (payload.cameraIgnore)
+            if (payload.cameraIgnore || !ContextNamesTheGamesTeam())
             {
                 return;
             }
@@ -511,7 +545,7 @@ namespace SongsOfConquestAccess.Events
             ICommanderState commander = response != null && _facade != null && _facade.Commanders != null
                 ? _facade.Commanders.Get(response.CommanderId)
                 : null;
-            if (commander == null)
+            if (commander == null || !ContextNamesTheGamesTeam())
             {
                 return;
             }
@@ -544,6 +578,11 @@ namespace SongsOfConquestAccess.Events
         private void HandleMapEntityCreated(int entityId)
         {
             RaiseMapChanged();
+            if (!ContextNamesTheGamesTeam())
+            {
+                return;
+            }
+
             EnsureDiscoveryBaseline();
             IMapEntity entity = _facade != null && _facade.MapEntities != null
                 ? _facade.MapEntities.Get(entityId)
@@ -557,6 +596,12 @@ namespace SongsOfConquestAccess.Events
         private void HandleFogUpdated()
         {
             RaiseMapChanged();
+            if (!ContextNamesTheGamesTeam())
+            {
+                return;
+            }
+
+            _sweepOwed = false;
             EnsureDiscoveryBaseline();
             int explorationLength = GetLocalExplorationLength();
             if (explorationLength <= 0 || Memory.LastExplorationLength != explorationLength)

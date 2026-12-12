@@ -477,6 +477,82 @@ namespace SongsOfConquestAccess.Dev
             public bool Impassable { get; set; }
         }
 
+        /// <summary>Every player's per-player state (multiplayer-plan.md A3): the context, the team the
+        /// game names, and per team in each store the revealed keys, armed beacon slots, cursor tile and
+        /// scanner category index, the map's kept focus, the last lines of the notifications and
+        /// last-spoken buffers, and the discovery memory's sizes.</summary>
+        public static string Players()
+        {
+            return Guarded(json =>
+            {
+                SocAccessMod mod = SocAccessMod.Instance;
+                json.WritePropertyName("context");
+                json.WriteValue(mod == null ? null : mod.Context.ToString());
+                IClientAdventureFacade facade = mod == null ? null : mod.Context.Game as IClientAdventureFacade;
+                json.WritePropertyName("gameTeam");
+                json.WriteValue(GameContextReader.TeamOf(facade));
+                json.WritePropertyName("isCurrentLocal");
+                json.WriteValue(facade != null && facade.Teams != null && facade.Teams.IsCurrentLocal);
+                if (mod == null || mod.Scopes == null)
+                {
+                    return;
+                }
+
+                WriteTeams(json, "revealed", mod.Scopes.Player<SongsOfConquestAccess.Scanner.AdventureMapRevealedRegistry>(), r =>
+                    string.Join(", ", System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(r.Entries(), e => e.Key))));
+                WriteTeams(json, "beacons", mod.Scopes.Player<SongsOfConquestAccess.Bookmarks.AdventureBeaconArming>(), a =>
+                    string.Join(", ", System.Linq.Enumerable.ToArray((HashSet<string>)PrivateField(a, "_armed"))));
+                WriteTeams(json, "cursor", mod.Scopes.Player<SongsOfConquestAccess.UI.PlayerMapCursor>(), c =>
+                    c.Grid == null ? "no grid" : c.Grid.CursorTile + " category " + PrivateField(PrivateField(c.Grid, "_scanner"), "_categoryIndex")
+                    + " beacons audible " + PrivateField(PrivateField(c.Grid, "_beacons"), "_isAudible"));
+                WriteTeams(json, "focus", mod.Scopes.Player<SongsOfConquestAccess.UI.PlayerGraphStates>(), g =>
+                    string.Join(", ", System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(g.States, kv => kv.Key.Key + "=" + kv.Value.CurKey))));
+                WriteTeams(json, "notifications", mod.Scopes.Player<SongsOfConquestAccess.Buffers.PlayerNotifications>(), n => Tail(n.Buffer));
+                WriteTeams(json, "lastSpoken", mod.Scopes.Player<SongsOfConquestAccess.Buffers.PlayerLastSpoken>(), l => Tail(l.Buffer));
+                WriteTeams(json, "discovery", mod.Scopes.Player<SongsOfConquestAccess.Events.AdventureMapEventListener.DiscoveryMemory>(), d =>
+                    "entities " + d.DiscoveredMapEntityIds.Count + ", visible wielders "
+                    + string.Join(" ", System.Linq.Enumerable.ToArray(System.Linq.Enumerable.Select(
+                        System.Linq.Enumerable.Where(d.LastVisibleNonLocalCommanders, kv => kv.Value), kv => kv.Key.ToString()))));
+            });
+        }
+
+        private static void WriteTeams<T>(JsonTextWriter json, string name, SongsOfConquestAccess.Scopes.PlayerScope<T> scope, Func<T, string> describe) where T : class
+        {
+            json.WritePropertyName(name);
+            json.WriteStartObject();
+            Dictionary<int, T> byTeam = (Dictionary<int, T>)PrivateField(scope, "_byTeam");
+            foreach (KeyValuePair<int, T> entry in byTeam)
+            {
+                json.WritePropertyName(entry.Key.ToString(CultureInfo.InvariantCulture));
+                string text;
+                try
+                {
+                    text = describe(entry.Value);
+                }
+                catch (Exception e)
+                {
+                    text = "error: " + e.Message;
+                }
+
+                json.WriteValue(text);
+            }
+
+            json.WriteEndObject();
+        }
+
+        private static string Tail(SongsOfConquestAccess.Buffers.ReviewBuffer buffer)
+        {
+            List<string> lines = (List<string>)PrivateField(buffer, "_lines");
+            int from = Math.Max(0, lines.Count - 4);
+            return lines.Count + ": " + string.Join(" | ", lines.GetRange(from, lines.Count - from).ToArray());
+        }
+
+        private static object PrivateField(object target, string name)
+        {
+            System.Reflection.FieldInfo field = target.GetType().GetField(name, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            return field == null ? null : field.GetValue(target);
+        }
+
         private static string Guarded(Action<JsonTextWriter> body)
         {
             try

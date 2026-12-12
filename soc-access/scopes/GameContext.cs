@@ -40,7 +40,9 @@ namespace SongsOfConquestAccess.Scopes
         public object Game { get; }
 
         /// <summary>The adventure team in control (<c>Teams.LocalTeamInControlId</c>): the local team
-        /// whose turn it is, else the first local team. Changes at a hot-seat hand-over.</summary>
+        /// whose turn it is, else the first local team; but <see cref="NoTeam"/> on another team's turn
+        /// in a game with more than one local human, defeated ones counted (an AI's turn in hot-seat), which the game
+        /// gives to none of them (<c>GameContextReader.TeamOf</c>). Changes at a hot-seat hand-over.</summary>
         public int Team { get; }
 
         /// <summary>The game's turn counter (<c>Teams.CurrentTurn</c>), which moves on at every

@@ -1570,7 +1570,16 @@ namespace SongsOfConquestAccess.Screens
             MapCameraFocusEvent cameraFocus = accessibilityEvent as MapCameraFocusEvent;
             if (cameraFocus != null)
             {
-                MoveCursor(cameraFocus.Tile, announce: true);
+                // The camera's jump to the incoming player's wielder at a hot-seat hand-over is raised
+                // inside the game's turn dispatch, before this frame's context names that player, and
+                // on the way back through an AI's turn, which is no one's: it would move the outgoing
+                // player's cursor, or no one's. A player's cursor starts their turn where they left it
+                // (multiplayer-plan.md owner decision 1).
+                if (GameContextReader.NamesThePlayerNow(SocAccessMod.Instance?.Context))
+                {
+                    MoveCursor(cameraFocus.Tile, announce: true);
+                }
+
                 return;
             }
 
