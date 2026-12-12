@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Text;
 using System;
 using SongsOfConquest.Client;
@@ -32,9 +32,6 @@ namespace SongsOfConquestAccess.Adapters
         private readonly List<string> _headers = new List<string>();
         private ILocalizationHandler _localization;
         private ResourceType? _pendingResourceIconType;
-        // The heading-only row just captured (a left-right row with nothing on the right), while it
-        // is still the last line: the next line may repeat it (see Add).
-        private string _lastHeading;
 
         public IEnumerable<DetailsSidePanelDescription> AllSidePanels
         {
@@ -233,7 +230,23 @@ namespace SongsOfConquestAccess.Adapters
 
         public void AddTextLeftRight(string leftText, string rightText)
         {
+            // The threat level block (AdventureHostileTownDetails.DrawThreatLevel) draws its
+            // "Threat Level" heading as a bare left-right row over "Threat Level towards Cecilia",
+            // which was heard "Threat Level Threat Level towards Cecilia". Nothing else draws that
+            // heading through a details drawer, so only that row is dropped.
+            if (string.IsNullOrWhiteSpace(rightText) && IsThreatLevelHeading(leftText))
+            {
+                return;
+            }
+
             AddRow(leftText, rightText);
+        }
+
+        private bool IsThreatLevelHeading(string text)
+        {
+            return _localization != null
+                && !string.IsNullOrWhiteSpace(text)
+                && string.Equals(text, _localization.GetText("Commanders/Tooltip/ThreatLevelLabel"), StringComparison.Ordinal);
         }
 
         public IUITextMesh AddSingleTextWithBackground(string text)
@@ -325,31 +338,10 @@ namespace SongsOfConquestAccess.Adapters
 
         private void Add(string value)
         {
-            if (string.IsNullOrWhiteSpace(value))
+            if (!string.IsNullOrWhiteSpace(value))
             {
-                return;
+                _parts.Add(value);
             }
-
-            // A heading drawn over a line that opens with the same words is said once: the threat
-            // level block draws "Threat Level" over "Threat Level towards Cecilia"
-            // (AdventureHostileTownDetails.DrawThreatLevel), which was heard "Threat Level Threat
-            // Level towards Cecilia".
-            if (_lastHeading != null && RepeatsHeading(value, _lastHeading))
-            {
-                _parts.RemoveAt(_parts.Count - 1);
-            }
-
-            _lastHeading = null;
-            _parts.Add(value);
-        }
-
-        private static bool RepeatsHeading(string value, string heading)
-        {
-            string line = SongsOfConquestAccess.UI.SpokenLines.Clean(value);
-            string head = SongsOfConquestAccess.UI.SpokenLines.Clean(heading).TrimEnd(':');
-            return head.Length > 0
-                && line.Length > head.Length
-                && line.StartsWith(head, StringComparison.CurrentCultureIgnoreCase);
         }
 
         private void AddRow(string leftText, string rightText)
@@ -360,13 +352,9 @@ namespace SongsOfConquestAccess.Adapters
             {
                 Add(left.TrimEnd(':') + ": " + right);
             }
-            else if (!string.IsNullOrWhiteSpace(left))
-            {
-                Add(left);
-                _lastHeading = left;
-            }
             else
             {
+                Add(left);
                 Add(right);
             }
         }
@@ -399,8 +387,6 @@ namespace SongsOfConquestAccess.Adapters
             }
 
             int previousIndex = _parts.Count - 1;
-            // A merge below rewrites the last line, which is then no longer a bare heading.
-            _lastHeading = null;
             if (previousIndex >= 0 && IsCostHeader(_parts[previousIndex]))
             {
                 _parts[previousIndex] = _parts[previousIndex].TrimEnd(':') + ": " + row;

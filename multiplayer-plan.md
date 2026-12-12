@@ -207,6 +207,11 @@ Accessibility bugs found (not fixed):
    (`AdventureHostileTownDetails.DrawThreatLevel`); the details capture now drops a heading-only
    row when the next line opens with it. Verified on a hostile spawned beside Cecilia in `test`:
    "A band of Arleon troops Threat Level towards Cecilia Simple Troops ...".
+   Narrowed 2026-12-12 (owner): the general rule touched every tooltip; it is undone. The details
+   capture now drops only the game's own threat-level heading row (`Commanders/Tooltip/ThreatLevelLabel`
+   drawn as a bare left-right row, which only `DrawThreatLevel` draws through a details drawer).
+   `test`, a hostile spawned beside Cecilia: "A band of Arleon troops, neutral, 52, 21, Grass, fog.
+   A band of Arleon troops Threat Level towards Cecilia Simple Troops 5 Horned Ones ...".
 3. Battlefield description for this layout: "impassable cells and impassable cells block the
    top".
    Fixed 2026-12-12: authored text, not composition. `Battle_Woods/Woods6` joined two impassable
