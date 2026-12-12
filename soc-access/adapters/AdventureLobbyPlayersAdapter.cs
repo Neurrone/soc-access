@@ -170,6 +170,24 @@ namespace SongsOfConquestAccess.Adapters
         /// game switches its canvas group off wholesale while one of its own windows is up (measured
         /// 2026-09-06 with the game settings window open: alpha 1, interactable false) - which turns
         /// every control on the page unavailable at once.</summary>
+        // The frame a value other than a row's own was last picked in the icon dropdown over this
+        // page. Per menu: the pick belongs to this lobby and is dropped with it.
+        private int _pickFrame = -1000000;
+
+        /// <summary>The icon dropdown says a value other than the row's own was picked. The game
+        /// sends the pick to its lobby server and redraws the row's button only when the answer
+        /// comes back, a few frames after the dropdown has gone.</summary>
+        public void ValuePicked()
+        {
+            _pickFrame = Time.frameCount;
+        }
+
+        /// <summary>Whether a value was picked within the last <paramref name="frames"/> frames.</summary>
+        public bool PickedWithin(int frames)
+        {
+            return Time.frameCount - _pickFrame < frames;
+        }
+
         public bool IsInteractive()
         {
             CanvasGroup canvasGroup = _menu != null ? CanvasGroupRef(_menu) : null;

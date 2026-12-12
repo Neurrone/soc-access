@@ -252,6 +252,11 @@ Accessibility bugs found (not fixed):
    hold its arrival (new `GraphScreen.ArrivalHoldFrames`, up to 60 frames while the readout is
    unchanged), so team 1 to 2 said "Online Conquest", "Players, table, Team, combo box, 2,
    Belonging to Team 2, 1 of 4" and nothing else.
+   Moved 2026-12-12 (owner): the pick frame was a screen field with a `screen-state.allow` entry;
+   it is per-menu state, so it now lives on `AdventureLobbyPlayersAdapter` (`ValuePicked`,
+   `PickedWithin`), which lives as long as the lobby menu, and the roster entry is gone. Online
+   lobby on Haven, team 1 to 2: "2, Team Belonging to Team 2, 2 of 5", Enter: "Online Conquest",
+   "Players, table, Team, combo box, 2, Belonging to Team 2, 1 of 4" and nothing else.
 6. "New chat message" spoken in hot-seat for lines the player cannot open (above).
    Owner decision 2026-12-12: this is the game's behaviour for AI chat lines and stays as it is.
 7. The hand-over speaks the incoming player's map before the popup is confirmed, never speaks

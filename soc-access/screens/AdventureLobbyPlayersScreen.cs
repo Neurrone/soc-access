@@ -152,23 +152,12 @@ namespace SongsOfConquestAccess.Screens
             get { return Live != null && Live.IsInteractive(); }
         }
 
-        // Mod-owned: the frame a value was last picked in the icon dropdown over this page.
-        [ModOwned("a cursor intent: the frame a dropdown pick was made")]
-        private int _pickFrame = -1000000;
-
-        /// <summary>The icon dropdown says a value other than the row's own was picked. The game
-        /// sends the pick to its lobby server and redraws the row's button only when the answer
-        /// comes back, a few frames after the dropdown has gone.</summary>
-        public void ValuePicked()
-        {
-            _pickFrame = Time.frameCount;
-        }
-
-        /// <summary>Returning from a pick, the cell's arrival waits up to a second for the row to
-        /// show the value picked, so it is not read with the old one first.</summary>
+        /// <summary>Returning from a pick (<see cref="AdventureLobbyPlayersAdapter.ValuePicked"/>),
+        /// the cell's arrival waits up to a second for the row to show the value picked, so it is not
+        /// read with the old one first.</summary>
         public override int ArrivalHoldFrames
         {
-            get { return Time.frameCount - _pickFrame < 10 ? 60 : 0; }
+            get { return Live != null && Live.PickedWithin(10) ? 60 : 0; }
         }
 
         public override IMenuButtonAdapter BackButton

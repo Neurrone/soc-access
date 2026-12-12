@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using SongsOfConquest.Client.Adventure.Menu.Lobby;
 using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.UI;
@@ -153,7 +153,10 @@ namespace SongsOfConquestAccess.Screens
                 AdventureLobbyPlayersScreen lobby = SocAccessMod.Instance == null
                     ? null
                     : SocAccessMod.Instance.ScreenManager.Registered<AdventureLobbyPlayersScreen>();
-                lobby?.ValuePicked();
+                if (lobby != null && lobby.Live != null)
+                {
+                    lobby.Live.ValuePicked();
+                }
             }
         }
 

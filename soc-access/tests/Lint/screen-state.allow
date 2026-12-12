@@ -10,7 +10,6 @@ soc-access/screens/AdventureLobbyChallengeMapSelectScreen.cs | 1 | private reado
 soc-access/screens/AdventureLobbyMapSelectScreen.cs | 1 | private readonly SheetSnapshot _table = new SheetSnapshot(); | memo
 
 soc-access/screens/AdventureLobbyPlayersScreen.cs | 1 | private readonly SheetSnapshot _table = new SheetSnapshot(); | memo
-soc-access/screens/AdventureLobbyPlayersScreen.cs | 1 | private int _pickFrame = -1000000; | cursor
 
 soc-access/screens/AdventureMapScreen.cs | 1 | private AdventureMapAdapter _teleportSaidFor; | baseline
 soc-access/screens/AdventureMapScreen.cs | 1 | private AdventureMapGrid _liveGrid; | cursor
