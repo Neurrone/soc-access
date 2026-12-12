@@ -26,6 +26,39 @@ work with allies, recover when someone disconnects, and save and resume the game
   performance section asks for in the commit message.
 - New spoken text goes through `ModStrings` with all 13 translations and a passing validator.
 
+## Status (2026-12-12)
+
+**Part A is done.** A0 to A8 were each run in the game and their results are written under the
+items below (commits `16fcd41e` to `f89aacea`). Hot-seat is fully accessible: the hand-over
+popup (A1), host settings (A2), per-player state with AI turns following the game's own rule
+(A3), turn timers on the map, before a battle and in combat (A4), battles between two local
+players (A5), allies (A6), hot-seat save and load (A7), and the player page
+`docs_src/src/multiplayer.md` with one V1.1 changelog headline (A8). Bugs found along the way
+were fixed or decided by the owner; each note sits under the item that found it. B0's port
+setting is done too.
+
+**Outstanding, all needing a second copy (Part B):**
+- B0: the `mp-online` fixture; launching the second copy (see B0 for the one-machine limits).
+- B1 to B10 as written below.
+- Carried over from Part A, never reachable with one copy:
+  - the two online-only host toggles in the A2 menu (B9: the game hides the settings button
+    with only one human, even online);
+  - timer warnings stopping once the player presses Ready (A4's `IsReadyToEndTurn` check,
+    online with simultaneous turns);
+  - "Load as online" (B8);
+  - the online regression with two humans for every Part A item (Risks).
+- Never verified with physical keys (agents use `/input`, never `/key`): Escape on the
+  hand-over popup and on the host settings menu, a real Ctrl+T, typing into a time field. The
+  owner checks these by hand, or a Part B run does with the owner's go-ahead.
+- `docs_src/src/known-issues.md` still calls multiplayer experimental and says the new-round
+  confirmation screen does not work; A1 fixed that. The line is in the owner's voice and is left
+  for the owner to reword.
+
+**Rules learned in Part A** (they apply to Part B): multiplayer-only fixes get no V1.1 changelog
+line, since for players multiplayer support is new (one headline exists; B10 extends the page);
+a fix that changes single-player gets a line. Agents never use worktree isolation (it fetches
+over SSH and prompts the owner's YubiKey). One agent uses the game at a time.
+
 ## What the code says, and what the running game confirmed
 
 Confirmed in the running game (2026-12-10):
@@ -1023,7 +1056,15 @@ builds without errors.
   while any `SongsOfConquest` process runs, so two copies on one machine still cannot both be
   started through it; the second must be launched another way.
 - A fixture: an online game between the two copies on the smallest map, saved as
-  `mp-online` (host side).
+  `mp-online` (host side). Haven (64x64) served for every hot-seat fixture.
+- Setup to settle first (2026-12-12): where the second copy runs (another PC, or this one) and
+  how it is launched. On one machine, the second copy is launched by hand with `devPort` set in
+  its own `BepInEx/config/songs.of.conquest.access.cfg` (a separate install folder, or the same
+  folder only if the config is changed between launches), then driven at its own port; it runs
+  muted (`SOCACCESS_NO_SPEECH=1` or `POST /mute`). On another PC, the dev server binds
+  127.0.0.1 only, so an agent here can drive it only through something on that PC; settle how
+  before B1. Steam normally will not run one game twice under one account, so the second copy needs
+  its own account (verify when setting up).
 
 ### B1. Disconnect menu
 
