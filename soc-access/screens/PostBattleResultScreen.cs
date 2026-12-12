@@ -205,9 +205,18 @@ namespace SongsOfConquestAccess.Screens
         {
             CommanderHudPortraitAdapter portrait = attacker ? Live.AttackerCommanderPortrait : Live.DefenderCommanderPortrait;
             string key = attacker ? "attacker-commander" : "defender-commander";
-            Func<string> name = () => portrait != null
+            Func<string> drawnName = () => portrait != null
                 ? portrait.Name
                 : (attacker ? Live.AttackerCommanderText : Live.DefenderCommanderText);
+            // Between two hot-seat players the header is the outcome of the map's player in
+            // control only, so each commander carries its own side's outcome as the game words it.
+            Func<string> name = () =>
+            {
+                string outcome = Live.BothSidesLocalHumans ? Live.OutcomeText(attacker) : null;
+                return string.IsNullOrWhiteSpace(outcome)
+                    ? drawnName()
+                    : ModText.Get(ModStrings.Screens.CommanderOutcome, drawnName(), outcome);
+            };
             Tooltip tooltip = portrait != null
                 ? Portrait.BuildNativeTooltip(() => portrait.TooltipTarget, portrait.Localization, portrait.RefreshTooltip)
                 : null;

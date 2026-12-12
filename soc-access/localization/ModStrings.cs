@@ -741,6 +741,9 @@
             public static readonly ModString AttackerPortrait = new ModString("Screens.AttackerPortrait", "Attacker portrait");
             public static readonly ModString Audio = new ModString("Screens.Audio", "Audio");
             public static readonly ModString AudioGlossary = new ModString("Screens.AudioGlossary", "Audio glossary");
+            /// <summary>A commander on the battle result page of a battle between two hot-seat players,
+            /// then the game's own outcome header for that commander's side ("Victory!", "Defeat!").</summary>
+            public static readonly ModString CommanderOutcome = new ModString("Screens.CommanderOutcome", "{0}, {1}");
             /// <summary>What the audio glossary's table is called on the way into it.</summary>
             public static readonly ModString Cues = new ModString("Screens.Cues", "Cues");
             public static readonly ModString Available = new ModString("Screens.Available", "Available");

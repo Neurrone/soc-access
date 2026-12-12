@@ -3861,6 +3861,11 @@ msgctxt "Screens.AudioGlossary"
 msgid "Audio glossary"
 msgstr "Glossario audio"
 
+#. Screens.CommanderOutcome
+msgctxt "Screens.CommanderOutcome"
+msgid "{0}, {1}"
+msgstr "{0}, {1}"
+
 #. Screens.Cues
 msgctxt "Screens.Cues"
 msgid "Cues"

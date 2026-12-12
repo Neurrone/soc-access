@@ -4,11 +4,14 @@ using System.Reflection;
 using System.Text;
 using HarmonyLib;
 using SongsOfConquest.Client.Adventure.UI;
+using SongsOfConquest.Client.Gamestate;
+using SongsOfConquest.Client.Gamestate.Facade;
 using SongsOfConquest.Client.Menu;
 using SongsOfConquest.Client.UI;
 using SongsOfConquest.Common.Battle;
 using SongsOfConquest.Common.Details;
 using SongsOfConquest.Common.Localization;
+using SongsOfConquest.Common.Statistics;
 using SongsOfConquestAccess.Speech;
 using SongsOfConquestAccess.UI;
 using UnityEngine;
@@ -21,6 +24,7 @@ namespace SongsOfConquestAccess.Adapters
 
         private static readonly FieldInfo AdventureBattleMenuSettingsField = AccessTools.Field(typeof(AdventureBattleMenu), "_settings");
         private static readonly FieldInfo PostBattleMenuResultField = AccessTools.Field(typeof(PostBattleMenu), "_result");
+        private static readonly FieldInfo AdventureFacadeField = AccessTools.Field(typeof(PostBattleMenu), "_adventureFacade");
         private static readonly FieldInfo HeaderTextField = AccessTools.Field(typeof(PostBattleMenu), "_headerText");
         private static readonly FieldInfo AttackerNameField = AccessTools.Field(typeof(PostBattleMenu), "_attackerName");
         private static readonly FieldInfo DefenderNameField = AccessTools.Field(typeof(PostBattleMenu), "_defenderName");
@@ -400,6 +404,45 @@ namespace SongsOfConquestAccess.Adapters
         private IBattleResult GetResult()
         {
             return ResultOf(_menu);
+        }
+
+        /// <summary>Whether both sides of the battle are teams a human plays on this machine
+        /// (hot-seat). The game's header is the outcome of the map's team in control
+        /// (<c>PostBattleMenu.Show</c> reads <c>LocalTeamInControlId</c>), which there says nothing
+        /// of who won for the other player at the same keyboard.</summary>
+        public bool BothSidesLocalHumans
+        {
+            get
+            {
+                IBattleResult result = GetResult();
+                IClientAdventureFacade facade = Reflect.Get<IClientAdventureFacade>(_menu, AdventureFacadeField);
+                IClientTeamFacade teams = facade != null ? facade.Teams : null;
+                return result != null
+                    && result.Statistics != null
+                    && result.Statistics.Attacker != null
+                    && result.Statistics.Defender != null
+                    && teams != null
+                    && teams.GetIsLocalAndHuman(result.Statistics.Attacker.TeamId)
+                    && teams.GetIsLocalAndHuman(result.Statistics.Defender.TeamId);
+            }
+        }
+
+        /// <summary>The header the game draws for an outcome ("Victory!", "Defeat!"), for one side of
+        /// the battle; null for an outcome the game has no header text for.</summary>
+        public string OutcomeText(bool attacker)
+        {
+            IBattleResult result = GetResult();
+            IBattleTeamStatistics side = result != null && result.Statistics != null
+                ? (attacker ? result.Statistics.Attacker : result.Statistics.Defender)
+                : null;
+            if (side == null
+                || _localization == null
+                || (side.Outcome != BattleOutcome.Victory && side.Outcome != BattleOutcome.Defeat))
+            {
+                return null;
+            }
+
+            return SpokenLines.Clean(_localization.GetText("Adventure/AdventurePostBattleMenu/Header/" + side.Outcome));
         }
 
         /// <summary>The battle the page is showing: <c>PostBattleMenu.Show</c> assigns a new result

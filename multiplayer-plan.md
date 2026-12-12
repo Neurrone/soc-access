@@ -783,6 +783,15 @@ troop cycles follow the side whose turn it is, not a fixed local side. Hot-seat 
   Shamans at 9.5, 1's turn"; "Round 7", "Neurrone (1)'s turn", "It is 5 Musketeers at 3, 0's
   turn". With A on Auto Battle: "Round 2", "Neurrone (1)'s turn", and A's AI turns name nobody.
   Combat build 0.16-0.44 ms; the per-frame naming check 0.0004 ms.
+- Result page winner (2026-12-12, done): `PostBattleMenu.Show` draws its header for the map's team
+  in control, so B heard "Defeat!" when A won. Where both sides are local humans, each commander row
+  now carries the game's own header text for that side ("Victory!" or "Defeat!",
+  `Adventure/AdventurePostBattleMenu/Header/{Outcome}`; Draw and the others have no text and add
+  nothing), through `Screens.CommanderOutcome` "{0}, {1}". The header line itself is the game's and
+  stays. Before: "Defeat!", "Attacker, Aleah Ardashir (Neurrone (1)), Aleah Ardashir Offence ...".
+  After: "Attacker, Aleah Ardashir (Neurrone (1)), Defeat! Aleah Ardashir ...", "Defender, P'Cha,
+  the Hermit (Neurrone), Victory! ...". Single-player and quick battles read as before ("Victory!",
+  "Attacker, Cecilia Stoutheart, Offence ..."). Result page build 0.06-0.09 ms.
 
 ### A6. Allies
 
