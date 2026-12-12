@@ -541,6 +541,15 @@ and acting troop position use it. After: hot-seat AI against B, B on Auto Battle
 "acting, ..." readout; single-player `test`, Peradine against a neutral army, Auto Battle: "It is 13
 Militia at 0, 0's turn", no "acting", "Victory", Accept, "Adventure map". Combat build 0.11-0.12 ms.
 
+Fix (2026-12-12), the other human's wielders taken as the player's own: the map listener counted
+every local team's wielders as the map's own (`GetIsLocal`), so in `mp-rivals` B's Aleah teleported
+into A's view by `/eval` on A's turn said "Aleah Ardashir teleported to 17, 47", and teleported away
+"Aleah Ardashir teleported to 50, 11", "Unexplored, 50, 11." (B's position told to A). Own wielders
+are now the team in control's or a local partner's; a game with one local team answers as before,
+so an AI ally's wielders stay not the player's. After: "Revealed Aleah Ardashir", then "Aleah
+Ardashir no longer visible"; in `mp-rivals-battle` B is told "Revealed ... P'Cha, the Hermit".
+Map build 0.22-0.58 ms.
+
 ### A4. Turn timers
 
 Owner's spec (2026-12-10):

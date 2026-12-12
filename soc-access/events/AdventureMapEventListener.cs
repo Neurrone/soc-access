@@ -1276,12 +1276,23 @@ namespace SongsOfConquestAccess.Events
             return _fogManager != null && _fogManager.IsVisible(tile);
         }
 
+        /// <summary>
+        /// Whether the wielder is the map's own: the team in control's, or a local partner's (a hot-seat
+        /// ally). Not every local team's: in a hot-seat game between rivals the other human's wielders
+        /// are an enemy's, revealed and lost from view like any other (multiplayer-plan.md A3). A
+        /// game with one local team answers as before, so an AI ally's wielders stay not the map's own.
+        /// </summary>
         private bool IsLocalCommander(ICommanderState commander)
         {
-            return commander != null
-                && _facade != null
-                && _facade.Teams != null
-                && _facade.Teams.GetIsLocal(commander.TeamId);
+            if (commander == null || _facade == null || _facade.Teams == null)
+            {
+                return false;
+            }
+
+            int team = GetLocalTeamId();
+            return team >= 0
+                && _facade.Teams.GetIsLocal(commander.TeamId)
+                && (commander.TeamId == team || _facade.Teams.IsInPartnership(team, commander.TeamId));
         }
 
         private string GetCommanderName(ICommanderState commander)
