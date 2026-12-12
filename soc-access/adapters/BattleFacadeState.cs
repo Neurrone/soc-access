@@ -1,5 +1,7 @@
 using System;
 using SongsOfConquest.Client.Battle;
+using SongsOfConquest.Common.Ai;
+using SongsOfConquest.Common.Gamestate;
 
 namespace SongsOfConquestAccess.Adapters
 {
@@ -32,6 +34,32 @@ namespace SongsOfConquestAccess.Adapters
             {
                 LogOnce.Warn("BattleFacadeState.LocalTeamId", exception);
                 return -1;
+            }
+        }
+
+        /// <summary>
+        /// Whether a local HUMAN is acting now, as the game itself asks it before it lets the player
+        /// move, end the turn or draw the path (<c>HumanBattleController</c>, <c>BattleEndTurnHUD</c>,
+        /// <c>BattlePathManager</c>): the current side is local AND its AI mode is off. Auto Battle
+        /// turns the local side's AI mode to <c>AutoBattle</c>, so from then on the side is the AI's
+        /// to play although it stays local.
+        /// </summary>
+        public static bool IsLocalHumanTurn(IClientBattleFacade facade)
+        {
+            try
+            {
+                if (facade == null || facade.Teams == null || !facade.Teams.IsCurrentLocal)
+                {
+                    return false;
+                }
+
+                ITeamState current = facade.Teams.Current;
+                return current != null && current.AiMode == AiMode.Off;
+            }
+            catch (Exception exception)
+            {
+                LogOnce.Warn("BattleFacadeState.IsLocalHumanTurn", exception);
+                return false;
             }
         }
 

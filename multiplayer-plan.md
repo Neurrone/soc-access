@@ -529,6 +529,18 @@ Not verified: a physical Escape or real key (`/key`); a hot reload during an AI'
 a forced turn end by the turn timer (owner: the Unused Movement popup is enough); the second
 player's kingdom overviews other than Building Overview and Players.
 
+Fix (2026-12-12), an Auto Battle side read as acting: the combat cursor said "acting, 5 Musketeers,
+..." on troop turns the AI played for a human who had pressed Auto Battle, in hot-seat and in
+single-player alike, because the mod took any local side's turn as the player's
+(`IsCurrentLocal`). The game's own test for a human acting is `Teams.IsCurrentLocal &&
+Teams.Current.AiMode == AiMode.Off` (`HumanBattleController`, `BattleEndTurnHUD`,
+`BattlePathManager`), and Auto Battle sets the side's `AiMode` to `AutoBattle`;
+`BattleFacadeState.IsLocalHumanTurn` reads it, and the combat adapter's local turn, acting troops
+and acting troop position use it. After: hot-seat AI against B, B on Auto Battle, and
+`mp-rivals-battle` with both sides on Auto Battle: "It is 5 Musketeers at 10, 0's turn" and no
+"acting, ..." readout; single-player `test`, Peradine against a neutral army, Auto Battle: "It is 13
+Militia at 0, 0's turn", no "acting", "Victory", Accept, "Adventure map". Combat build 0.11-0.12 ms.
+
 ### A4. Turn timers
 
 Owner's spec (2026-12-10):

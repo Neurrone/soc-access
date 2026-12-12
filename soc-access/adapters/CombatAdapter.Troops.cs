@@ -432,7 +432,7 @@ namespace SongsOfConquestAccess.Adapters
                     || _facade.Queue == null
                     || _facade.Troops == null
                     || _facade.Teams == null
-                    || !_facade.Teams.IsCurrentLocal
+                    || !BattleFacadeState.IsLocalHumanTurn(_facade)
                     || _facade.Queue.Count <= 0)
                 {
                     return troopIds;
@@ -483,7 +483,7 @@ namespace SongsOfConquestAccess.Adapters
                 return false;
             }
 
-            if (requireLocalCurrentTurn && !_facade.Teams.IsCurrentLocal)
+            if (requireLocalCurrentTurn && !BattleFacadeState.IsLocalHumanTurn(_facade))
             {
                 return false;
             }

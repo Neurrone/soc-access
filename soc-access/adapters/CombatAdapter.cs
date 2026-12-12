@@ -474,17 +474,11 @@ namespace SongsOfConquestAccess.Adapters
             return BattleFacadeState.CurrentTroopId(_facade);
         }
 
+        /// <summary>Whether a local human is acting: the side is local and not played by the AI
+        /// (Auto Battle hands a local side to the AI; <see cref="BattleFacadeState.IsLocalHumanTurn"/>).</summary>
         public bool IsLocalTurn()
         {
-            try
-            {
-                return _facade != null && _facade.Teams != null && _facade.Teams.IsCurrentLocal;
-            }
-            catch (Exception exception)
-            {
-                _faults.Report("IsLocalTurn", exception);
-                return false;
-            }
+            return BattleFacadeState.IsLocalHumanTurn(_facade);
         }
 
         public string GetReadinessDiagnostic()
