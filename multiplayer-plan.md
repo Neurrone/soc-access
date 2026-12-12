@@ -734,6 +734,11 @@ Run 2026-12-12 (muted, `mp-rivals` from the Hotseat tab, timers on by `/eval` `S
   an AI's turn (the page's countdown is said whoever's map turn it is); `IsReadyToEndTurn` silencing
   the map warnings (reachable only online with simultaneous turns, Part B).
 
+Owner decisions (2026-12-12), no code change: (1) the pre-battle countdown is announced also when a
+human defends during an AI's map turn; (2) the start line, the warnings and Ctrl+T all keep the
+"{0} remaining" wording; (3) the map timer's time is said again whenever its countdown restarts
+(after a battle, a hot reload, or timers switched on mid-turn).
+
 ### A5. Battles between two local humans
 
 From the old plan's Phase 5, scoped by A0.4. Likely: the friendly and enemy wording and the
