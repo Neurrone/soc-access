@@ -936,7 +936,7 @@ key, `/speech`, `/gui/graph`, `DevProbe.Players()`; fixtures by `/eval` on unsav
   drew "Defeat" on A's screen and the mod said "Defeat", "Neurrone (1) was defeated (Round 1)". The
   game's text, so it stays; no code change.
 - Fixed 2026-12-12 (owner: match the game), a send said nothing. The game answers the sender's
-  press with a sound and an amount it draws over the popup for two seconds ("-500" sent, "+500"
+  press with a sound and an amount it draws over the popup for two seconds ("-500" sent, "500"
   asked for: `SendResourcePopup.SendResourcesToTeam` instantiates an `AddResourceTextAnimation`
   under the popup in the click), and the receiver gets nothing. The press now says that drawn text,
   read from the animation the click created (the popup's animations compared before and after the
@@ -945,8 +945,9 @@ key, `/speech`, `/gui/graph`, `DevProbe.Players()`; fixtures by `/eval` on unsav
   `mp-allies`, A to B: Gold Enter "-500", Enter "-500"; Celestial Ore Enter "-1" twice, the third
   "-1", "Not enough of this resource"; a fourth press silent (unavailable). Before: nothing on any
   press. Popup build 0.036-0.041 ms. The receiver hears nothing, as before. V1.1 changelog line
-  (single-player AI allies use the same popup). Not run: asking an AI ally for resources (no
-  fixture has an AI partner); the request press takes the same path.
+  (single-player AI allies use the same popup). Asking an AI ally (a new unsaved hot-seat game on
+  Haven, the AI moved to team 1 in the lobby): Gold "500", then the ally's watched stock "9500";
+  again "500", "9000"; Celestial Ore "1", "2"; "1", "1"; "1", "Not enough of this resource".
 
 ### A7. Save and resume a hot-seat game
 
@@ -990,6 +991,14 @@ key, `/speech`, `/gui/graph`, `DevProbe.Players()`; fixtures by `/eval` on unsav
 
 A multiplayer page in `docs_src/src/`: hot-seat, what follows each player and what is shared,
 turn timers and the hotkey, the host settings menu. Extended in B10.
+
+**Done 2026-12-12.** `docs_src/src/multiplayer.md`, after Combat in `SUMMARY.md`: Hot-Seat Games
+(Handing Over, Whose Turn It Is, What Belongs to Each Player, AI Turns, Turn Timers, Host Settings,
+Battles Between Two Players, Allies, Saving and Loading) and Online Games (works where it matches
+hot-seat; chat, pings, spectating and disconnects not covered yet). Every key named was checked
+against `AccessibilityActions` (Ctrl+T, Enter, Tab, Right, the troop keys) or the existing pages
+for the game's own (E, F6). One V1.1 headline line in the changelog. `mdbook build docs_src`
+builds without errors.
 
 ---
 

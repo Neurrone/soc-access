@@ -9,6 +9,7 @@
 - [Scanner](scanner.md)
 - [Troop Management](troop-management.md)
 - [Combat](combat.md)
+- [Multiplayer](multiplayer.md)
 - [Audio](audio.md)
 - [Mod settings](mod-settings.md)
 - [Changelog](changelog.md)

@@ -2,6 +2,7 @@
 
 ## V1.1
 
+- Multiplayer support: hot-seat games are fully accessible, and online games are playable where they work the same way as hot-seat games. See the Multiplayer chapter
 - Fixed tutorial slideshows reading the previous page's text when moving to a page
 - Fixed the main menu or adventure map being announced just before the bug reporter opens
 - Fixed a map hint or scripted message that replaces another one being silent; its title is now announced
