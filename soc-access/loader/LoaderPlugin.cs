@@ -32,7 +32,11 @@ namespace SongsOfConquestAccess.Loader
             LoaderLog.Install(Logger.LogInfo, Logger.LogWarning, Logger.LogError);
             string pluginDirectory = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
             var devServer = Config.Bind("Dev", "devServer", false,
-                "Enable the loopback developer HTTP server on http://127.0.0.1:8772. Development only; leave off to play.");
+                "Enable the loopback developer HTTP server on http://127.0.0.1, port devPort. Development only; leave off to play.");
+            var devPort = Config.Bind("Dev", "devPort", DevServer.DefaultPort,
+                "Development only: the port the developer HTTP server listens on, so a second copy of "
+                    + "the game can run its own. The SOCACCESS_DEV_PORT environment variable overrides "
+                    + "it. A value outside 1 to 65535 is logged and the default 8772 is used.");
             var maxFrameRate = Config.Bind("Performance", "maxFrameRate", 0,
                 "Development only: cap the frame rate to this many frames per second, to cut the CPU "
                     + "the game burns in a virtual machine with no GPU acceleration. 0 disables the "
@@ -55,7 +59,7 @@ namespace SongsOfConquestAccess.Loader
             _dev = new DevServer(this);
             _mods = new ModLoader(this, _dev, pluginDirectory);
             _dev.Mods = _mods;
-            _dev.Start(devServer.Value);
+            _dev.Start(devServer.Value, devPort.Value);
             _mods.Load();
         }
 

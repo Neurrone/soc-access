@@ -7,13 +7,17 @@ param(
     # Boot straight into a saved game, skipping the main menu. The value is the save's name
     # (not a file path), matched case-insensitively; empty is not accepted here, but POST
     # /loadsave with an empty body takes the most recent save.
-    [string]$LoadSave
+    [string]$LoadSave,
+    # The dev server's port, written to the config as devPort; 8772 unless a second copy needs
+    # its own.
+    [ValidateRange(1, 65535)]
+    [int]$Port = 8772
 )
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$devUrl = 'http://127.0.0.1:8772'
-$devPort = 8772
+$devUrl = "http://127.0.0.1:$Port"
+$devPort = $Port
 $lockPath = Join-Path $env:TEMP 'socaccess-run-game.lock'
 
 if ($LoadSave -and $NoDev) {
@@ -23,7 +27,7 @@ if ($LoadSave -and $NoDev) {
 
 # --- one game at a time -------------------------------------------------------------------
 # Two copies of the game fight over one dev port, and the loser wins silently: the second
-# game's loader finds 8772 taken, logs it, and carries on without a dev server - so every
+# game's loader finds the port taken, logs it, and carries on without a dev server - so every
 # request an agent then makes is answered by the FIRST game, whose state has nothing to do with
 # what the test just did. That failure looks like a mod bug and takes an hour to disbelieve. So
 # a launch refuses rather than allows it, and never kills anything: a running game may be
@@ -100,6 +104,7 @@ function Set-DevSetting([string]$cfgText, [string]$name, [string]$value) {
 }
 $cfgText = if (Test-Path $cfgPath) { Get-Content $cfgPath -Raw } else { '' }
 $cfgText = Set-DevSetting $cfgText 'devServer' $(if ($NoDev) { 'false' } else { 'true' })
+$cfgText = Set-DevSetting $cfgText 'devPort' $devPort
 $cfgText = Set-DevSetting $cfgText 'muteSpeech' $(if ($NoSpeech) { 'true' } else { 'false' })
 New-Item -ItemType Directory -Force (Split-Path $cfgPath) | Out-Null
 Set-Content $cfgPath $cfgText -Encoding utf8

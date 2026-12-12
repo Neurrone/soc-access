@@ -18,7 +18,12 @@ loader remembers the answer). The environment variables
 `SOCACCESS_NO_DEV=1`, `SOCACCESS_DEV_PORT` and `SOCACCESS_NO_SPEECH=1` do the same, but only
 for a game started by hand: `SongsOfConquest.exe` hands itself to Steam, which relaunches it
 without the launcher's environment, which is why the config file is the switch. The server
-binds `http://127.0.0.1:8772` only.
+binds `http://127.0.0.1` only, on port `devPort` from the same `[Dev]` section (default 8772);
+`SOCACCESS_DEV_PORT` overrides the key, and a value outside 1 to 65535 is logged and the
+default used. `run-game.ps1 -Port N` writes `devPort` (8772 when omitted), and `wait-game.ps1
+-Port N`, `crop-shot.ps1 -DevUrl` and `dump-battlefields.ps1 -DevUrl` talk to that port; this
+is how a second copy of the game gets a server of its own. Read at start: a change needs a
+game restart.
 
 `maxFrameRate = N` under `[Performance]` in the same file caps the game at N frames per second
 (0, the default, leaves the game alone), re-asserted every frame because the game's own
@@ -256,7 +261,7 @@ script refuses to launch over a running one and never kills anything; `POST /qui
 (the process is gone about 6 s later). A Steam install (recognised by its app manifest) is
 launched through `steam://rungameid/867210`; a GOG install starts the executable. Never start
 `SongsOfConquest.exe` by hand on a Steam install: it boots BepInEx, the loader and the mod,
-answers on 8772, then the game's own Steam check (`RestartAppIfNecessary` in
+answers on the dev port, then the game's own Steam check (`RestartAppIfNecessary` in
 `Bitwave.Platform.Steam`) asks Steam to relaunch it and exits, and that relaunch was seen to
 fail. The Steam-launched process is a full Steam session: the DLCs the account owns read as
 owned (`IAddonManager.OwnsAddons`).

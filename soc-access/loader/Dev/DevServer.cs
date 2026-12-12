@@ -43,7 +43,7 @@ namespace SongsOfConquestAccess.Loader.Dev
         public const string DisableEnv = "SOCACCESS_NO_DEV";
         public const string PortEnv = "SOCACCESS_DEV_PORT";
 
-        private const int DefaultPort = 8772;
+        public const int DefaultPort = 8772;
         private const int ScreenshotTimeoutMilliseconds = 5000;
 
         private const int DefaultWaitMilliseconds = 5000;
@@ -111,8 +111,9 @@ namespace SongsOfConquestAccess.Loader.Dev
 
         /// <summary>Bring up the HTTP front end. The queue and the registry work either way, so
         /// leaving the server off only takes away the remote control, not the mod. Off unless the
-        /// devServer config setting opts in; SOCACCESS_NO_DEV=1 forces it off regardless.</summary>
-        public void Start(bool enabled)
+        /// devServer config setting opts in; SOCACCESS_NO_DEV=1 forces it off regardless. The port
+        /// is SOCACCESS_DEV_PORT when set, else the devPort config setting.</summary>
+        public void Start(bool enabled, int configuredPort)
         {
             if (!enabled)
             {
@@ -133,12 +134,7 @@ namespace SongsOfConquestAccess.Loader.Dev
             _logTap = new BepInExLogTap(_log);
             BepInEx.Logging.Logger.Listeners.Add(_logTap);
 
-            int port = DefaultPort;
-            string configuredPort = Environment.GetEnvironmentVariable(PortEnv);
-            if (!string.IsNullOrEmpty(configuredPort))
-            {
-                int.TryParse(configuredPort, out port);
-            }
+            int port = ResolvePort(Environment.GetEnvironmentVariable(PortEnv), configuredPort);
 
             try
             {
@@ -151,6 +147,27 @@ namespace SongsOfConquestAccess.Loader.Dev
                 LoaderLog.Error("Dev server failed to start: " + e);
                 _http = null;
             }
+        }
+
+        /// <summary>The port to listen on: the environment variable when set, else the config
+        /// setting, else the default. A value that is not a port is logged and skipped.</summary>
+        private static int ResolvePort(string environmentPort, int configuredPort)
+        {
+            if (!string.IsNullOrEmpty(environmentPort))
+            {
+                int port;
+                if (int.TryParse(environmentPort.Trim(), out port) && IsPort(port)) return port;
+                LoaderLog.Warn(PortEnv + " is not a port from 1 to 65535 and was ignored: " + environmentPort);
+            }
+
+            if (IsPort(configuredPort)) return configuredPort;
+            LoaderLog.Warn("Dev/devPort is not a port from 1 to 65535; using " + DefaultPort + ": " + configuredPort);
+            return DefaultPort;
+        }
+
+        private static bool IsPort(int port)
+        {
+            return port >= 1 && port <= 65535;
         }
 
         /// <summary>Whether the listener is up, which is the one place the dev server's config

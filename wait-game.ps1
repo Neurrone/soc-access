@@ -26,10 +26,13 @@ param(
     [ValidateSet('menu', 'loading', 'ingame', 'combat', 'dialog', 'lobby')]
     [string]$State,
 
-    [int]$TimeoutSec = 120
+    [int]$TimeoutSec = 120,
+
+    # The dev server's port: run-game.ps1 -Port.
+    [int]$Port = 8772
 )
 
-$devUrl = 'http://127.0.0.1:8772'
+$devUrl = "http://127.0.0.1:$Port"
 $pollSeconds = 0.3
 $startupGraceSeconds = 20
 
