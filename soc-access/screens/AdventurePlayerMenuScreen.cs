@@ -23,7 +23,7 @@ namespace SongsOfConquestAccess.Screens
     /// celestial ore) - then an "Enemies" caption and one row per enemy. Both captions are drawn only
     /// while the local player HAS a partner, and the game places them by SIBLING INDEX as it sorts
     /// the rows (<c>AdventurePlayerMenu.Show</c> puts your own partnership first, then orders by
-    /// partnership and team), so the captions and the rows are interleaved by their DRAWN TOP on
+    /// partnership and team), so the captions and the rows are interleaved by their SIBLING INDEX on
     /// every build rather than by the order the entries are enumerated in.
     ///
     /// WHY A GROUP. The band and the row's buttons belong to the row, and neither survived being read
@@ -165,17 +165,17 @@ namespace SongsOfConquestAccess.Screens
                 AdventurePlayerMenuAdapter.PlayerItem player = players[i];
                 if (player != null && player.Entry != null)
                 {
-                    bands.Add(new Band(null, null, player, DrawnOrder.TopOf(player.Entry)));
+                    bands.Add(new Band(null, null, player, IndexOf(player.Entry)));
                 }
             }
 
-            List<float> tops = new List<float>(bands.Count);
+            List<float> indexes = new List<float>(bands.Count);
             for (int i = 0; i < bands.Count; i++)
             {
-                tops.Add(bands[i].Top);
+                indexes.Add(bands[i].Index);
             }
 
-            DrawnOrder.SortDescending(bands, tops);
+            DrawnOrder.SortAscending(bands, indexes);
 
             ControlId first = null;
             bool captioned = false;
@@ -226,7 +226,7 @@ namespace SongsOfConquestAccess.Screens
         {
             if (caption != null && caption.IsVisible && !string.IsNullOrWhiteSpace(caption.Text))
             {
-                bands.Add(new Band(caption, regionKey, null, DrawnOrder.TopOf(caption.Component)));
+                bands.Add(new Band(caption, regionKey, null, IndexOf(caption.Component)));
             }
         }
 
@@ -415,24 +415,33 @@ namespace SongsOfConquestAccess.Screens
 
         // ---- shared helpers ----
 
+        /// <summary>Where the menu put a caption or a row among its siblings. <c>AdventurePlayerMenu.Show</c>
+        /// sets every sibling index itself and the layout draws them in that order, but only once the
+        /// canvas rebuilds its layout, so the drawn tops of the frame the menu opens are the previous
+        /// opening's: the first opening after a load read "Enemies" over an ally.</summary>
+        private static float IndexOf(Component component)
+        {
+            return component != null && component.transform != null ? component.transform.GetSiblingIndex() : int.MaxValue;
+        }
+
         // One line of the menu as it is drawn: either one of the two captions or one player's row.
         private struct Band
         {
             public readonly AdventurePlayerMenuAdapter.CaptionItem Caption;
             public readonly string RegionKey;
             public readonly AdventurePlayerMenuAdapter.PlayerItem Player;
-            public readonly float Top;
+            public readonly float Index;
 
             public Band(
                 AdventurePlayerMenuAdapter.CaptionItem caption,
                 string regionKey,
                 AdventurePlayerMenuAdapter.PlayerItem player,
-                float top)
+                float index)
             {
                 Caption = caption;
                 RegionKey = regionKey;
                 Player = player;
-                Top = top;
+                Index = index;
             }
         }
     }

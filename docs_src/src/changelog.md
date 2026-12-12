@@ -24,6 +24,7 @@
 - Fixed the cursor leaving the End Turn button for another panel, such as Resources, while other players take their turns
 - Fixed troops played by Auto Battle being announced as acting, as if they were waiting for your orders
 - Fixed Backslash on an enemy your troop must walk to only moving the troop next to it; it now moves and attacks in one press, as a right click does
+- Fixed the Players menu sometimes listing an ally under Enemies, or players out of order, when it is first opened after loading a game
 
 ## V1.0.2
 
