@@ -197,6 +197,11 @@ Contradictions with the table and the items:
 Accessibility bugs found (not fixed):
 1. Pre-battle commander lines speak raw markup: "Aleah Ardashir<color=#787670>\n(Neurrone
    (1))</color>" (attacker and defender, hostile battles too); the post-battle page strips it.
+   Fixed 2026-12-12: the adapter read the name text raw; it now goes through
+   `UITextMeshTextUtility.Spoken` (`SpokenLines.Clean`). `mp-rivals-battle`: "Attacker, Aleah
+   Ardashir" newline "(Neurrone (1))", "Defender, P'Cha, the Hermit" newline "(Neurrone)".
+   Single-player names carry no markup ("Attacker, Cecilia Stoutheart" in `test`). The "(1)" is
+   the game's duplicate-name marker (`PlatformNameManager`); owner: not a bug.
 2. Map tile tooltip repeats its heading: "Threat Level Threat Level towards Aleah Risky".
    Fixed 2026-12-12: the game draws a "Threat Level" heading over "Threat Level towards X"
    (`AdventureHostileTownDetails.DrawThreatLevel`); the details capture now drops a heading-only
@@ -210,6 +215,8 @@ Accessibility bugs found (not fixed):
    tables rebuilt, lint passes; the deployed table answered the new text in the game. Eleven
    more layouts join two impassable placeholders the same way (Fight2/3/5/6, Hideout,
    Arleon1Hideout, RootsHillSiege, SmallSettlementSiege, water2, water4, Woods7): left as found.
+   The `mp-rivals-battle` fight is on Woods6 and now reads "The top is blocked by impassable
+   cells at the left and by impassable cells in the centre, with a gap between them ...".
 4. After End Turn (hot-seat) or Ready (online), focus lands on another stop and speaks it
    ("Resources, Celestial Ore 3, Celestial Ore, 6 of 6"; "Towns, Fox Crossing, button").
    Fixed 2026-12-12: on another team's turn the game hides its HUD "all except" the turn queue

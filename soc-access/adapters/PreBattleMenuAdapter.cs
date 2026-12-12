@@ -1235,7 +1235,7 @@ namespace SongsOfConquestAccess.Adapters
                 return string.Empty;
             }
 
-            return UITextMeshTextUtility.GetEffectiveText(text);
+            return UITextMeshTextUtility.Spoken(text);
         }
 
         private Tooltip GetScoutingTooltip(BattleParticipantSide side)
