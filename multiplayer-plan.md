@@ -915,6 +915,18 @@ key, `/speech`, `/gui/graph`, `DevProbe.Players()`; fixtures by `/eval` on unsav
   turn" (the HUD reloads its entries inside the same turn dispatch, before the listener that names
   the player); owner question whether the name should come first.
   Owner decision 2026-12-12: the order stays as the game raises them.
+- Fixed 2026-12-12 (owner: match the game), a send said nothing. The game answers the sender's
+  press with a sound and an amount it draws over the popup for two seconds ("-500" sent, "+500"
+  asked for: `SendResourcePopup.SendResourcesToTeam` instantiates an `AddResourceTextAnimation`
+  under the popup in the click), and the receiver gets nothing. The press now says that drawn text,
+  read from the animation the click created (the popup's animations compared before and after the
+  native click, on the press only); a refused press draws none and says nothing. The rows' own
+  values were already watched, so a send that leaves too little is followed by the game's reason.
+  `mp-allies`, A to B: Gold Enter "-500", Enter "-500"; Celestial Ore Enter "-1" twice, the third
+  "-1", "Not enough of this resource"; a fourth press silent (unavailable). Before: nothing on any
+  press. Popup build 0.036-0.041 ms. The receiver hears nothing, as before. V1.1 changelog line
+  (single-player AI allies use the same popup). Not run: asking an AI ally for resources (no
+  fixture has an AI partner); the request press takes the same path.
 
 ### A7. Save and resume a hot-seat game
 

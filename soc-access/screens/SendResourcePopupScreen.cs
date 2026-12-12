@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using SongsOfConquest.Client.Adventure;
 using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Localization;
+using SongsOfConquestAccess.Speech;
 using SongsOfConquestAccess.UI;
 using SongsOfConquestAccess.UI.Graph;
 using UnityEngine;
@@ -143,9 +144,11 @@ namespace SongsOfConquestAccess.Screens
                 SendResourcePopupAdapter.ResourceItem it = resource;
                 // No tooltip section: the native tooltip is where the reason and the ally's stock
                 // come from, and the parts already say all of it (a section would say it twice).
+                // The press says the amount the popup draws for the transfer, as the game shows it
+                // with its sound; the receiving ally is told nothing, as the game tells them nothing.
                 NodeVtable vtable = GraphNodes.Button(
                     () => it.Name,
-                    () => it.Activate(),
+                    () => Speak(it.ActivateAndReadChange()),
                     () => it.IsEnabled,
                     (Tooltip)null);
                 vtable.Announcements.Add(GraphNodes.ValuePart(() => it.Amount));
@@ -153,6 +156,14 @@ namespace SongsOfConquestAccess.Screens
                 vtable.Announcements.Add(GraphNodes.ValuePart(() => it.OtherTeamAmount));
                 vtable.OnFocusVisual = it.Focus;
                 builder.AddItem(new DrawnNode(ControlId.For(it.Component, Id(it)), vtable, it.Component));
+            }
+        }
+
+        private static void Speak(string text)
+        {
+            if (!string.IsNullOrWhiteSpace(text))
+            {
+                SpeechPipeline.Output(new SpeechRequest(text, interrupt: false));
             }
         }
 

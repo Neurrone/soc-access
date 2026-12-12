@@ -44,6 +44,7 @@ namespace SongsOfConquestAccess.Adapters
         private static readonly FieldInfo SendTextField = AccessTools.Field(typeof(SendResourcePopup), "_sendText");
         private static readonly FieldInfo RequestTextField = AccessTools.Field(typeof(SendResourcePopup), "_requestText");
         private static readonly FieldInfo RequestButtonsContainerField = AccessTools.Field(typeof(SendResourcePopup), "_requestButtonsContainer");
+        private static readonly FieldInfo ChangeTextField = AccessTools.Field(typeof(AddResourceTextAnimation), "_text");
 
         private readonly SendResourcePopup _popup;
         private readonly ILocalizationHandler _localization;
@@ -152,6 +153,25 @@ namespace SongsOfConquestAccess.Adapters
         private ResourceItem BuildRequestItem(ResourceType type, FieldInfo buttonField, FieldInfo tooltipButtonField)
         {
             return new ResourceItem(this, SendResourceAction.Request, type, Reflect.Get<UIButton>(_popup, buttonField), Reflect.Get<UIButton>(_popup, tooltipButtonField));
+        }
+
+        /// <summary>The amount animations the popup is drawing over itself, one per recent press
+        /// (<c>SendResourcePopup.SendResourcesToTeam</c> instantiates one under the popup and it
+        /// destroys itself after two seconds). Walked when a button is pressed, never per frame.</summary>
+        private HashSet<AddResourceTextAnimation> FindChangeAnimations()
+        {
+            HashSet<AddResourceTextAnimation> found = new HashSet<AddResourceTextAnimation>();
+            if (_popup == null)
+            {
+                return found;
+            }
+
+            foreach (AddResourceTextAnimation animation in ((Component)_popup).GetComponentsInChildren<AddResourceTextAnimation>(false))
+            {
+                found.Add(animation);
+            }
+
+            return found;
         }
 
         private string GetResourceName(ResourceType type)
@@ -264,6 +284,30 @@ namespace SongsOfConquestAccess.Adapters
             public bool Activate()
             {
                 return NativeSelectionUtility.Click(_button);
+            }
+
+            /// <summary>Press the button natively and answer the amount the popup draws for the
+            /// transfer ("-500" sent, "+500" asked for): the text of the animation the game's click
+            /// handler starts over the popup in the same call. Empty where the game refused the press
+            /// and drew nothing.</summary>
+            public string ActivateAndReadChange()
+            {
+                if (_adapter == null)
+                {
+                    return string.Empty;
+                }
+
+                HashSet<AddResourceTextAnimation> before = _adapter.FindChangeAnimations();
+                Activate();
+                foreach (AddResourceTextAnimation animation in _adapter.FindChangeAnimations())
+                {
+                    if (!before.Contains(animation))
+                    {
+                        return UITextMeshTextUtility.Spoken(Reflect.Get<IUITextMesh>(animation, ChangeTextField));
+                    }
+                }
+
+                return string.Empty;
             }
 
             // The tooltip as the game wrote it, one drawn line at a time. Captured ONCE per item:

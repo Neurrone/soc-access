@@ -25,6 +25,7 @@
 - Fixed troops played by Auto Battle being announced as acting, as if they were waiting for your orders
 - Fixed Backslash on an enemy your troop must walk to only moving the troop next to it; it now moves and attacks in one press, as a right click does
 - Fixed the Players menu sometimes listing an ally under Enemies, or players out of order, when it is first opened after loading a game
+- Sending resources to an ally, or asking an AI ally for them, now says the amount moved, such as "-500", as the game shows it
 
 ## V1.0.2
 
