@@ -1061,44 +1061,6 @@ namespace SongsOfConquestAccess.Events.Combat
         }
     }
 
-    public sealed class BattleResultEvent : IAccessibilityEvent
-    {
-        public BattleResultEvent(int localTeamId, BattleOutcome localOutcome, int attackerTeamId, BattleOutcome attackerOutcome, int defenderTeamId, BattleOutcome defenderOutcome)
-        {
-            LocalTeamId = localTeamId;
-            LocalOutcome = localOutcome;
-            AttackerTeamId = attackerTeamId;
-            AttackerOutcome = attackerOutcome;
-            DefenderTeamId = defenderTeamId;
-            DefenderOutcome = defenderOutcome;
-        }
-
-        public string Kind { get { return AccessibilityEvents.Combat.BattleResult; } }
-        public int LocalTeamId { get; private set; }
-        public BattleOutcome LocalOutcome { get; private set; }
-        public int AttackerTeamId { get; private set; }
-        public BattleOutcome AttackerOutcome { get; private set; }
-        public int DefenderTeamId { get; private set; }
-        public BattleOutcome DefenderOutcome { get; private set; }
-
-        public string GetSpeechText()
-        {
-            switch (LocalOutcome)
-            {
-                case BattleOutcome.Victory:
-                    return ModText.Get(ModStrings.Combat.Victory);
-                case BattleOutcome.Defeat:
-                    return ModText.Get(ModStrings.Combat.Defeat);
-                case BattleOutcome.Draw:
-                    return ModText.Get(ModStrings.Combat.Draw);
-                case BattleOutcome.Walkover:
-                    return ModText.Get(ModStrings.Combat.Walkover);
-                default:
-                    return ModText.Get(ModStrings.Combat.BattleOver);
-            }
-        }
-    }
-
     public sealed class HudNotificationEvent : IAccessibilityEvent
     {
         // Native combat HUD popups that share BattleHUDNotificationManager or NotificationPanel

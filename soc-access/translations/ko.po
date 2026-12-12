@@ -1680,11 +1680,6 @@ msgctxt "Combat.AttackVerbSpearwall"
 msgid "makes a spearwall attack against"
 msgstr "창벽 공격"
 
-#. Combat.BattleOver
-msgctxt "Combat.BattleOver"
-msgid "Battle over"
-msgstr "전투 종료"
-
 #. Combat.BlindFury
 msgctxt "Combat.BlindFury"
 msgid "blind fury"
@@ -1754,11 +1749,6 @@ msgstr "{0} 파괴됨"
 msgctxt "Combat.DestructionEssence"
 msgid "destruction"
 msgstr "파괴"
-
-#. Combat.Draw
-msgctxt "Combat.Draw"
-msgid "Draw"
-msgstr "무승부"
 
 #. Combat.Effect
 msgctxt "Combat.Effect"
@@ -1969,11 +1959,6 @@ msgstr "알 수 없는 부대"
 msgctxt "Combat.Victory"
 msgid "Victory"
 msgstr "승리"
-
-#. Combat.Walkover
-msgctxt "Combat.Walkover"
-msgid "Walkover"
-msgstr "부전승"
 
 #. Combat.Wielder
 msgctxt "Combat.Wielder"

@@ -536,7 +536,6 @@
             public static readonly ModString AllMeleeTroops = new ModString("Combat.AllMeleeTroops", "all melee troops");
             public static readonly ModString AllRangedTroops = new ModString("Combat.AllRangedTroops", "all ranged troops");
             public static readonly ModString AllTroops = new ModString("Combat.AllTroops", "all troops");
-            public static readonly ModString BattleOver = new ModString("Combat.BattleOver", "Battle over");
             public static readonly ModString BlindFury = new ModString("Combat.BlindFury", "blind fury");
             public static readonly ModString BurrowsUp = new ModString("Combat.BurrowsUp", "{0} burrows up");
             public static readonly ModString CastsSpell = new ModString("Combat.CastsSpell", "{0} casts {1}");
@@ -551,7 +550,6 @@
             public static readonly ModString Defeat = new ModString("Combat.Defeat", "Defeat");
             public static readonly ModString Destroyed = new ModString("Combat.Destroyed", "{0} destroyed");
             public static readonly ModString DestructionEssence = new ModString("Combat.DestructionEssence", "destruction");
-            public static readonly ModString Draw = new ModString("Combat.Draw", "Draw");
             public static readonly ModString Effect = new ModString("Combat.Effect", "effect");
             public static readonly ModString EnemyMeleeTroops = new ModString("Combat.EnemyMeleeTroops", "enemy melee troops");
             public static readonly ModString EnemyCommander = new ModString("Combat.EnemyCommander", "enemy {0}");
@@ -598,7 +596,6 @@
             public static readonly ModString UnknownTarget = new ModString("Combat.UnknownTarget", "unknown target");
             public static readonly ModString UnknownTroop = new ModString("Combat.UnknownTroop", "unknown troop");
             public static readonly ModString Victory = new ModString("Combat.Victory", "Victory");
-            public static readonly ModString Walkover = new ModString("Combat.Walkover", "Walkover");
             public static readonly ModString Wielder = new ModString("Combat.Wielder", "wielder");
             public static readonly ModString WielderEssenceGenerated = new ModString("Combat.WielderEssenceGenerated", "{0}: {1}");
             public static readonly ModString YourMeleeTroops = new ModString("Combat.YourMeleeTroops", "your melee troops");

@@ -1710,11 +1710,6 @@ msgctxt "Combat.AttackVerbSpearwall"
 msgid "makes a spearwall attack against"
 msgstr "виконує атаку стіною списів проти"
 
-#. Combat.BattleOver
-msgctxt "Combat.BattleOver"
-msgid "Battle over"
-msgstr "Бій завершено"
-
 #. Combat.BlindFury
 msgctxt "Combat.BlindFury"
 msgid "blind fury"
@@ -1784,11 +1779,6 @@ msgstr "{0} знищено"
 msgctxt "Combat.DestructionEssence"
 msgid "destruction"
 msgstr "руйнування"
-
-#. Combat.Draw
-msgctxt "Combat.Draw"
-msgid "Draw"
-msgstr "Нічия"
 
 #. Combat.Effect
 msgctxt "Combat.Effect"
@@ -1999,11 +1989,6 @@ msgstr "невідомий загін"
 msgctxt "Combat.Victory"
 msgid "Victory"
 msgstr "Перемога"
-
-#. Combat.Walkover
-msgctxt "Combat.Walkover"
-msgid "Walkover"
-msgstr "Перемога без бою"
 
 #. Combat.Wielder
 msgctxt "Combat.Wielder"

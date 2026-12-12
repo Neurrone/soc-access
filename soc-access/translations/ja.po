@@ -1680,11 +1680,6 @@ msgctxt "Combat.AttackVerbSpearwall"
 msgid "makes a spearwall attack against"
 msgstr "槍壁攻撃"
 
-#. Combat.BattleOver
-msgctxt "Combat.BattleOver"
-msgid "Battle over"
-msgstr "戦闘終了"
-
 #. Combat.BlindFury
 msgctxt "Combat.BlindFury"
 msgid "blind fury"
@@ -1754,11 +1749,6 @@ msgstr "{0}が破壊された"
 msgctxt "Combat.DestructionEssence"
 msgid "destruction"
 msgstr "破壊"
-
-#. Combat.Draw
-msgctxt "Combat.Draw"
-msgid "Draw"
-msgstr "引き分け"
 
 #. Combat.Effect
 msgctxt "Combat.Effect"
@@ -1969,11 +1959,6 @@ msgstr "不明な部隊"
 msgctxt "Combat.Victory"
 msgid "Victory"
 msgstr "勝利"
-
-#. Combat.Walkover
-msgctxt "Combat.Walkover"
-msgid "Walkover"
-msgstr "不戦勝"
 
 #. Combat.Wielder
 msgctxt "Combat.Wielder"

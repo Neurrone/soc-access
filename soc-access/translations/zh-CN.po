@@ -1680,11 +1680,6 @@ msgctxt "Combat.AttackVerbSpearwall"
 msgid "makes a spearwall attack against"
 msgstr "进行矛墙攻击"
 
-#. Combat.BattleOver
-msgctxt "Combat.BattleOver"
-msgid "Battle over"
-msgstr "战斗结束"
-
 #. Combat.BlindFury
 msgctxt "Combat.BlindFury"
 msgid "blind fury"
@@ -1754,11 +1749,6 @@ msgstr "{0}已摧毁"
 msgctxt "Combat.DestructionEssence"
 msgid "destruction"
 msgstr "毁灭"
-
-#. Combat.Draw
-msgctxt "Combat.Draw"
-msgid "Draw"
-msgstr "平局"
 
 #. Combat.Effect
 msgctxt "Combat.Effect"
@@ -1969,11 +1959,6 @@ msgstr "未知部队"
 msgctxt "Combat.Victory"
 msgid "Victory"
 msgstr "胜利"
-
-#. Combat.Walkover
-msgctxt "Combat.Walkover"
-msgid "Walkover"
-msgstr "不战而胜"
 
 #. Combat.Wielder
 msgctxt "Combat.Wielder"

@@ -1680,11 +1680,6 @@ msgctxt "Combat.AttackVerbSpearwall"
 msgid "makes a spearwall attack against"
 msgstr "mızrak duvarı saldırısı yapar"
 
-#. Combat.BattleOver
-msgctxt "Combat.BattleOver"
-msgid "Battle over"
-msgstr "Savaş bitti"
-
 #. Combat.BlindFury
 msgctxt "Combat.BlindFury"
 msgid "blind fury"
@@ -1754,11 +1749,6 @@ msgstr "{0} yok edildi"
 msgctxt "Combat.DestructionEssence"
 msgid "destruction"
 msgstr "yıkım"
-
-#. Combat.Draw
-msgctxt "Combat.Draw"
-msgid "Draw"
-msgstr "Berabere"
 
 #. Combat.Effect
 msgctxt "Combat.Effect"
@@ -1969,11 +1959,6 @@ msgstr "bilinmeyen birlik"
 msgctxt "Combat.Victory"
 msgid "Victory"
 msgstr "Zafer"
-
-#. Combat.Walkover
-msgctxt "Combat.Walkover"
-msgid "Walkover"
-msgstr "Hükmen zafer"
 
 #. Combat.Wielder
 msgctxt "Combat.Wielder"

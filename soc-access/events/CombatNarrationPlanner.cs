@@ -939,8 +939,7 @@ namespace SongsOfConquestAccess.Events
         Push,
         Ability,
         Teleport,
-        BurrowUp,
-        BattleResult
+        BurrowUp
     }
 
     public struct BacteriaTargetKey : IEquatable<BacteriaTargetKey>

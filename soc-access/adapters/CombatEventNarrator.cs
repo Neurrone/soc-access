@@ -551,13 +551,6 @@ namespace SongsOfConquestAccess.Adapters
             {
                 IBattleTroopState troop = adapter.GetTroop(burrowUp.TroopId);
                 Enqueue(CombatNarrationItem.Create(CombatNarrationItemKind.BurrowUp, new BurrowUpEvent(CreateActor(adapter, troop), burrowUp.BurrowSuccess), burrowUp.TroopId));
-                return;
-            }
-
-            BattleResultCommand.Response battleResult = response as BattleResultCommand.Response;
-            if (battleResult != null)
-            {
-                Enqueue(CombatNarrationItem.Create(CombatNarrationItemKind.BattleResult, BuildBattleResultEvent(battleResult, adapter)));
             }
         }
 
@@ -1104,10 +1097,6 @@ namespace SongsOfConquestAccess.Adapters
                     narration.CurrentTurnTroopId = pending.TroopId;
                     narration.ActiveAdapter?.RequestActingTroopFocus(pending.TroopId);
                 }
-                else if (pending.Kind == CombatNarrationItemKind.BattleResult)
-                {
-                    narration.CurrentTurnTroopId = -1;
-                }
 
                 PublishEvent(pending.Event);
                 if (pending.Kind == CombatNarrationItemKind.NewRound)
@@ -1315,24 +1304,6 @@ namespace SongsOfConquestAccess.Adapters
             }
 
             return result;
-        }
-
-        private static BattleResultEvent BuildBattleResultEvent(BattleResultCommand.Response response, CombatAdapter adapter)
-        {
-            IBattleResult result = response.Result;
-            int localTeamId = adapter.LocalTeamId;
-            if (result == null || result.Statistics == null)
-            {
-                return new BattleResultEvent(localTeamId, BattleOutcome.Inconclusive, -1, BattleOutcome.Inconclusive, -1, BattleOutcome.Inconclusive);
-            }
-
-            int attackerTeamId = result.Statistics.Attacker != null ? result.Statistics.Attacker.TeamId : -1;
-            int defenderTeamId = result.Statistics.Defender != null ? result.Statistics.Defender.TeamId : -1;
-            BattleOutcome attackerOutcome = result.Statistics.Attacker != null ? result.Statistics.Attacker.Outcome : BattleOutcome.Inconclusive;
-            BattleOutcome defenderOutcome = result.Statistics.Defender != null ? result.Statistics.Defender.Outcome : BattleOutcome.Inconclusive;
-            BattleOutcome localOutcome = attackerTeamId == localTeamId ? attackerOutcome : defenderOutcome;
-
-            return new BattleResultEvent(localTeamId, localOutcome, attackerTeamId, attackerOutcome, defenderTeamId, defenderOutcome);
         }
 
         private static bool IsBattleTroopType(string typeName)

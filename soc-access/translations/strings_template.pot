@@ -1864,11 +1864,6 @@ msgctxt "Combat.AllTroops"
 msgid "all troops"
 msgstr ""
 
-#. Combat.BattleOver
-msgctxt "Combat.BattleOver"
-msgid "Battle over"
-msgstr ""
-
 #. Combat.BlindFury
 msgctxt "Combat.BlindFury"
 msgid "blind fury"
@@ -1937,11 +1932,6 @@ msgstr ""
 #. Combat.DestructionEssence
 msgctxt "Combat.DestructionEssence"
 msgid "destruction"
-msgstr ""
-
-#. Combat.Draw
-msgctxt "Combat.Draw"
-msgid "Draw"
 msgstr ""
 
 #. Combat.Effect
@@ -2172,11 +2162,6 @@ msgstr ""
 #. Combat.Victory
 msgctxt "Combat.Victory"
 msgid "Victory"
-msgstr ""
-
-#. Combat.Walkover
-msgctxt "Combat.Walkover"
-msgid "Walkover"
 msgstr ""
 
 #. Combat.Wielder

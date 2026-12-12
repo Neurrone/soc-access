@@ -1710,11 +1710,6 @@ msgctxt "Combat.AttackVerbSpearwall"
 msgid "makes a spearwall attack against"
 msgstr "wykonuje atak ścianą włóczni przeciw"
 
-#. Combat.BattleOver
-msgctxt "Combat.BattleOver"
-msgid "Battle over"
-msgstr "Bitwa zakończona"
-
 #. Combat.BlindFury
 msgctxt "Combat.BlindFury"
 msgid "blind fury"
@@ -1784,11 +1779,6 @@ msgstr "{0} zniszczono"
 msgctxt "Combat.DestructionEssence"
 msgid "destruction"
 msgstr "zniszczenia"
-
-#. Combat.Draw
-msgctxt "Combat.Draw"
-msgid "Draw"
-msgstr "Remis"
 
 #. Combat.Effect
 msgctxt "Combat.Effect"
@@ -1999,11 +1989,6 @@ msgstr "nieznany oddział"
 msgctxt "Combat.Victory"
 msgid "Victory"
 msgstr "Zwycięstwo"
-
-#. Combat.Walkover
-msgctxt "Combat.Walkover"
-msgid "Walkover"
-msgstr "Zwycięstwo walkowerem"
 
 #. Combat.Wielder
 msgctxt "Combat.Wielder"

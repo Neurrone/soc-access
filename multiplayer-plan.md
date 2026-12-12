@@ -612,6 +612,8 @@ narrated to B: Confirm said "Bjorn Oakbreaker moved to 45, 50", "Adventure map",
 Hold on... button, unavailable" (the turn had passed, so the arrival was read in full). Online
 (A0.6, A4): "Ready – Waiting for all players ..., Cancel End Turn", "unavailable", unchanged.
 Question for the owner below.
+Owner decision 2026-12-12: End Turn read as "unavailable" during other teams' turns stays; it is the
+game's real state (`EndTurnHUD.Tick` makes it interactable only on a local player's own turn).
 
 Fix (2026-12-12), "Map, Unexplored, 32, 32." after a player's last wielder fell: a manual battle
 reloads the adventure scene, and with nothing selected and no living wielder of the team in control
@@ -798,6 +800,7 @@ troop cycles follow the side whose turn it is, not a fixed local side. Hot-seat 
   game's preview text, which the mod already reads) and its click is silent too. Single-player
   (`test`) is the same: Backslash on unreachable Faey Spirits said nothing. Mod wording waits for
   the owner.
+  Owner decision 2026-12-12: no feedback and no mod wording; the game has none.
 
 **Run 2026-12-12 (acceptance, done).** Muted, `/input` for every key, `/speech`, `/gui/graph`:
 1. `mp-rivals-battle`, timers off (guard 109 killed, Aleah teleported beside P'Cha, Backslash
@@ -825,6 +828,9 @@ troop cycles follow the side whose turn it is, not a fixed local side. Hot-seat 
    audible again and A's 23 revealed keys intact.
 4. Open: the placement hand-over ("Place defender troops") names no player, and whether the
    winner should also be said in the result page's header line; both are owner questions.
+   Owner decisions 2026-12-12: the result page's header is not changed to name the winner; the rows
+   do. No player is named at the pre-battle placement hand-over; the commander lines already name
+   each side's player.
 
 **Bugs from the A5 run, checked 2026-12-12 (no code change).**
 1. "No battle-result line when a battle ends." What is heard: the post-battle page's header, the
@@ -840,6 +846,12 @@ troop cycles follow the side whose turn it is, not a fixed local side. Hot-seat 
    in single-player ("Victory", "Victory!"); owner question: remove it, or speak it in hot-seat only
    (where the page's header is the map team's, not the winner's). Seen at the same moment, a stray
    "Battlefield, x, y, ..." re-read of the board cursor just before the result (all three runs).
+   Removed 2026-12-12 (owner): the narrator's result line and what only it used (`BattleResultEvent`,
+   its event kind and narration item, `Combat.BattleOver`, `Combat.Draw` and `Combat.Walkover`, gone
+   from the template and the 13 `.po` files; `Combat.Victory` and `Combat.Defeat` stay, the adventure
+   result page uses them). The post-battle page's header and A5's per-side rows say the result.
+   `test`, Auto Battle to the end, before and after: "... killing 6", "Victory!", "Attacker, Cecilia
+   Stoutheart, ..." (the stray board line is the next fix).
 2. "You can't a..." was the end of the acting troop's readout: "acting, 6 Sheng Mandate Guard, ...
    Reach +1 Melee Range You can't attack this troop" (the owner's log, first battle of the session).
    The last sentence is the game's own troop tooltip line (`InspectBattleTroopDetails`:
@@ -849,6 +861,8 @@ troop cycles follow the side whose turn it is, not a fixed local side. Hot-seat 
    last words. Reproduced in `test`: "acting, 15 Shield of Order, ... Shielded +50% Ranged Resistance
    You can't attack this troop", complete in `/speech`. Owner question: leave the game's line off a
    friendly troop's readout?
+   Owner decision 2026-12-12: "You can't attack this troop" is the game's own tooltip text and stays
+   in friendly troops' readouts.
 
 ### A6. Allies
 
@@ -900,6 +914,7 @@ key, `/speech`, `/gui/graph`, `DevProbe.Players()`; fixtures by `/eval` on unsav
 - Found, not fixed: on the receiver's turn the game's notification is said before the mod's "{0}'s
   turn" (the HUD reloads its entries inside the same turn dispatch, before the listener that names
   the player); owner question whether the name should come first.
+  Owner decision 2026-12-12: the order stays as the game raises them.
 
 ### A7. Save and resume a hot-seat game
 
@@ -937,6 +952,7 @@ key, `/speech`, `/gui/graph`, `DevProbe.Players()`; fixtures by `/eval` on unsav
 - Not verified: "Load as online" (Part B, B8); a physical key on the loading page.
 - Owner question: should the mod name the player whose turn a loaded hot-seat game resumes on
   ("{0}'s turn", as at a hand-over the game does not name)? Today the first line is the map's.
+  Owner decision 2026-12-12: no "{0}'s turn" line when a hot-seat save is loaded.
 
 ### A8. Player documentation
 

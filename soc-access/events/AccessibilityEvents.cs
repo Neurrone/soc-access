@@ -66,7 +66,6 @@
             public const string AbilityUsed = "combat.ability.used";
             public const string Teleport = "combat.teleport";
             public const string BurrowUp = "combat.burrow_up";
-            public const string BattleResult = "combat.battle_result";
             public const string HudNotification = "combat.hud.notification";
         }
     }
