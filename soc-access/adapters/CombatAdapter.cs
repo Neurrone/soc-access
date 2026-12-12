@@ -13,6 +13,7 @@ using SongsOfConquest.Client.Battle;
 using SongsOfConquest.Client.Battle.Facade;
 using SongsOfConquest.Client.Battle.Controller;
 using SongsOfConquest.Client.Battle.HUD;
+using SongsOfConquest.Client.Battle.Menu;
 using SongsOfConquest.Client.Battle.View;
 using SongsOfConquest.Client.InputManagement;
 using SongsOfConquest.Client.Menu.Tooltip;
@@ -185,6 +186,10 @@ namespace SongsOfConquestAccess.Adapters
         private readonly IBattleViewManager _battleViewManager;
         private readonly IBattleAttackPreviewHandler _attackPreviewHandler;
         private readonly IBattleTooltipUtility _tooltipUtility;
+        private static readonly FieldInfo BattleOverRoutineField = AccessTools.Field(typeof(BattleResultMenu), "_isPlayingBattleOverRoutine");
+        // The battle scene's result menu, found once: the game hides the battle HUD and plays its
+        // Victory or Defeat animation from it the moment the deciding blow lands.
+        private readonly BattleResultMenu _resultMenu;
         private readonly IInputManager _inputManager;
         private readonly ILocalizationHandler _localization;
         private readonly HashSet<string> _unknownCombatInstructions = new HashSet<string>(StringComparer.Ordinal);
@@ -328,6 +333,7 @@ namespace SongsOfConquestAccess.Adapters
             _abilityUtility = abilityUtility;
             Hud = new BattleHudAdapter(container, facade, localization);
             TurnTimer = new BattleTurnTimer(container, facade);
+            _resultMenu = FindResultMenu(sourceKey as Component);
             _pointToWorldMethod = cartographyConverter != null
                 ? AccessTools.Method(cartographyConverter.GetType(), "PointToWorld", new[] { typeof(int2), typeof(int) })
                 : null;
@@ -426,6 +432,29 @@ namespace SongsOfConquestAccess.Adapters
                     "CombatAdapter could not resolve " + typeName + ": " + exception.Message);
                 return null;
             }
+        }
+
+        /// <summary>Whether the game is playing the end of the battle: the deciding blow has landed,
+        /// the game has hidden the battle HUD and is showing its Victory or Defeat animation
+        /// (<c>BattleResultMenu.HandleOutcome</c> starts <c>BattleOverRoutine</c>), while the battle
+        /// itself stays active until the server's game-over command arrives; a menu already destroyed
+        /// is the scene going away after it. One field read.</summary>
+        public bool IsBattleOverShowing
+        {
+            get
+            {
+                if (ReferenceEquals(_resultMenu, null))
+                {
+                    return false;
+                }
+
+                return _resultMenu == null || Reflect.Cast<bool>(_resultMenu, BattleOverRoutineField);
+            }
+        }
+
+        private static BattleResultMenu FindResultMenu(Component sceneRoot)
+        {
+            return sceneRoot != null ? sceneRoot.GetComponentInChildren<BattleResultMenu>(true) : null;
         }
 
         public bool IsPresent()

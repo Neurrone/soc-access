@@ -852,6 +852,20 @@ troop cycles follow the side whose turn it is, not a fixed local side. Hot-seat 
    result page uses them). The post-battle page's header and A5's per-side rows say the result.
    `test`, Auto Battle to the end, before and after: "... killing 6", "Victory!", "Attacker, Cecilia
    Stoutheart, ..." (the stray board line is the next fix).
+   Fixed 2026-12-12, the stray "Battlefield, x, y, ..." just before the result (single-player too).
+   When the deciding blow lands the game hides the whole battle HUD and plays its Victory or Defeat
+   animation (`BattleResultMenu.HandleOutcome` sets `_battleHUDContainer` inactive and starts
+   `BattleOverRoutine`, which sets `_isPlayingBattleOverRoutine`), while the battle stays active until
+   the game-over command arrives, about 150 to 260 frames later. A cursor on a HUD control (where
+   Auto Battle's confirm leaves it) lost its node and fell onto the board, which was read as an
+   arrival. `CombatAdapter.IsBattleOverShowing` reads that flag every frame (the result menu found
+   once per battle under the scene root), and the combat screen is not workable while it is set
+   (`GraphScreen.IsWorkable`), so the navigator adopts the fallback silently and its live watch is
+   quiet. Traced per frame with `/wait`: `test` before, focus portrait to tile with the battle active,
+   "... killing 1", "Battlefield, 2, 2", "Victory!"; after, the same move with the flag set and
+   "... killing 6", "Victory!". `mp-rivals-battle`, both sides on Auto Battle: "... killing 1",
+   "Defeat!", "Attacker, Aleah Ardashir (Neurrone (1)), Defeat! ...". Combat build 0.17-0.56 ms.
+   V1.1 changelog line.
 2. "You can't a..." was the end of the acting troop's readout: "acting, 6 Sheng Mandate Guard, ...
    Reach +1 Melee Range You can't attack this troop" (the owner's log, first battle of the session).
    The last sentence is the game's own troop tooltip line (`InspectBattleTroopDetails`:
@@ -915,6 +929,12 @@ key, `/speech`, `/gui/graph`, `DevProbe.Players()`; fixtures by `/eval` on unsav
   turn" (the HUD reloads its entries inside the same turn dispatch, before the listener that names
   the player); owner question whether the name should come first.
   Owner decision 2026-12-12: the order stays as the game raises them.
+- Checked 2026-12-12, "Defeat" heard by the surviving player when a hot-seat ally is killed: the game
+  draws it. `ReactiveAdventureMenuSystem.HandleTeamKilled` shows the centered "Defeat"
+  (`Adventure/PostAdventureMenu/DefeatTitle`) for any local human team killed while another local
+  human lives, whoever is looking; `mp-allies`, B killed on A's turn: `CenteredNotification(Clone)`
+  drew "Defeat" on A's screen and the mod said "Defeat", "Neurrone (1) was defeated (Round 1)". The
+  game's text, so it stays; no code change.
 - Fixed 2026-12-12 (owner: match the game), a send said nothing. The game answers the sender's
   press with a sound and an amount it draws over the popup for two seconds ("-500" sent, "+500"
   asked for: `SendResourcePopup.SendResourcesToTeam` instantiates an `AddResourceTextAnimation`

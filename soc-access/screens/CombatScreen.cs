@@ -232,6 +232,15 @@ namespace SongsOfConquestAccess.Screens
             return true;
         }
 
+        /// <summary>Not while the game plays the end of the battle: it hides the whole battle HUD as
+        /// the deciding blow lands, and the cursor falling from a vanished HUD control onto the board
+        /// is the page being switched off, not somewhere the player went, so it is adopted silently.
+        /// Read from the game every frame (<see cref="CombatAdapter.IsBattleOverShowing"/>).</summary>
+        public override bool IsWorkable
+        {
+            get { return Live == null || !Live.IsBattleOverShowing; }
+        }
+
         public CombatAdapter Adapter
         {
             get { return Live; }
