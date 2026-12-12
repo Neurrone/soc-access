@@ -198,6 +198,10 @@ Accessibility bugs found (not fixed):
 1. Pre-battle commander lines speak raw markup: "Aleah Ardashir<color=#787670>\n(Neurrone
    (1))</color>" (attacker and defender, hostile battles too); the post-battle page strips it.
 2. Map tile tooltip repeats its heading: "Threat Level Threat Level towards Aleah Risky".
+   Fixed 2026-12-12: the game draws a "Threat Level" heading over "Threat Level towards X"
+   (`AdventureHostileTownDetails.DrawThreatLevel`); the details capture now drops a heading-only
+   row when the next line opens with it. Verified on a hostile spawned beside Cecilia in `test`:
+   "A band of Arleon troops Threat Level towards Cecilia Simple Troops ...".
 3. Battlefield description for this layout: "impassable cells and impassable cells block the
    top".
 4. After End Turn (hot-seat) or Ready (online), focus lands on another stop and speaks it
