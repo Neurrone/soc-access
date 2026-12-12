@@ -480,6 +480,55 @@ B's own next turn; the AI then attacked B (quick battle, "Defeat!") and A's next
 "Adventure map", "Turn order, End Turn (E), button, ...", nothing about Giandra, and A's memory held
 no wielder.
 
+**Run 2026-12-12 (acceptance, done).** `mp-rivals` by `/loadsave`, muted, `/input` for every key,
+`/speech`, `/gui/graph`, `/screens` and `DevProbe.Players()` (every per-player store by team):
+1. A: a rally point spawned beside P'Cha, "Revealed Rally point"; bookmark 1 on it ("Bookmark
+   saved"), "Beacon 1 activated"; cursor to 15, 47; scanner to Resource generators (category 2);
+   Chelun picked up on the troop bar ("Dragging Chelun, 2 / 10 ..."); End Turn, Unused Movement,
+   Confirm.
+2. Said: "Adventure map", "Turn order, End Turn (E), button, ..." (A's dialog closing, before the
+   game hands over), then "Your turn, Neurrone (1)", "Confirm, button". A's beacons silent (A's grid
+   not audible), the carry gone (`IsCarrying` false), A's cursor still 15, 47.
+3. B, after Confirm: "Adventure map", "Selected wielder Aleah Ardashir", "Map, Aleah Ardashir, ..."
+   and nothing else; B's revealed list empty, then only B's own rally point ("Revealed Rally point"
+   at 52, 9); bookmark 1, its direction and its beacon all "No bookmark".
+4. Nothing of A's said to B; B's first view is B's silent baseline (A1 heard "Revealed Rosehaven,
+   ..." here, from A's memory diffed against B's fog).
+5. B's troop bar "Musketeers, 5 / 20, ... draggable", Enter said nothing and moved nothing (no
+   carry); Building Overview "Rosehaven – City"; Players "Neurrone (1), Team 2" first, "Neurrone,
+   Team 1, green, enemy", "Holstein, ..., Fair AI"; Towns "Rosehaven"; wielder stop "Aleah Ardashir"
+   (one wielder, so no wielder-list stop, as online).
+6. B ends turn, the AI plays, "Round 2", "Your turn, Neurrone", Confirm: "Adventure map", "Selected
+   wielder P'Cha, the Hermit", "Turn order, End Turn (E), ..." (A's kept focus), "Game saved"; beacon
+   1 armed and audible again; A's revealed list only A's rally point.
+7. Notifications: B's held only B's "Revealed Rally point"; A's "Revealed Rally point", "Game
+   saved" (first and last line), nothing of B's.
+8. Tab to the map: "Map, 15, 47, Grass, ..."; next scanner item "Glimmerweave Grove, ..." in
+   Resource generators.
+9. A's "UI" buffer: "15, 47, Grass, ..." and End Turn's lines; B's held B's (Musketeers, Players,
+   Aleah) during B's turn.
+10. A to B again, reload during B's turn: the flat tree identical before and after, "Adventure map",
+   "Map, Aleah Ardashir, ..."; every store held only team 1 (B), discovery baselined from B's fog.
+Plus (fresh load): B's Aleah teleported to 40, 34 by `/eval`; in the AI's turn of round 2 Giandra
+Stormspire moved 40, 47 to 44, 40, into B's view: the turn said "unavailable" (End Turn's state on
+the kept focus, also said online), "Round 3", "Your turn, Neurrone", and B's memory took nothing;
+B's next turn said "Revealed Giandra Stormspire"; in round 3 Giandra attacked Aleah (B placed, Quick
+Battle, "Defeat!", Accept, "Adventure map", "Map, 40, 34, Grass." - no one's cursor, on the defeated
+wielder's tile); A's next turn said only "Adventure map", "Turn order, End Turn (E), ...", and A's
+memory held no wielder. Earlier the AI took B's last town in its turn ("Holstein is converting your
+City!", "Defeat", "Neurrone (1) was defeated", the game's own notices) and A was told the whole AI
+turn through B's fog; fixed above (defeated humans counted), and the AI's next turn read team -1.
+Regression: single-player `test` End Turn identical before and after; map tree and a quick battle's
+pre-battle tree identical between the old and new DLLs swapped by hot reload; Quick Battle
+"Victory!", redone as Manual Battle (context side 0, troop cycles and enemy cycle spoke, enemy
+surrender narrated, "Victory!", Accept, "Adventure map", "Map, Cecilia ..."); the `test` load from a
+hot-seat session started every store empty. Online against one AI (Haven, invite-only): Ready,
+"Ready – Waiting for all players, button, Cancel End Turn", "unavailable", "Round 2", "Your turn",
+"Game saved", as in A0.6; team 0 throughout. No exception logged.
+Not verified: a physical Escape or real key (`/key`); a hot reload during an AI's turn; `mp-allies`;
+a forced turn end by the turn timer (owner: the Unused Movement popup is enough); the second
+player's kingdom overviews other than Building Overview and Players.
+
 ### A4. Turn timers
 
 Owner's spec (2026-12-10):
