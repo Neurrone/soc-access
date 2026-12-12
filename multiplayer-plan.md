@@ -576,6 +576,16 @@ dispatch says for the incoming player is not kept by the outgoing one. After:
 Not done: a rivals save with one human defeated under a new name (the defeat was made by `/eval`
 and not saved).
 
+Fix (2026-12-12), no "Selected wielder" at A's turn after the AI fought a manual battle: the AI's
+battle reloads the adventure scene, the new scene selects the first local team's wielder as it
+loads (`DynamicAdventureSelector`), and the game raises a selection change only when the selection
+moves (`SelectionHandler.Select`), so A's hand-over had none to say. Before (Giandra attacked B's
+Aleah, manual battle, B on Auto Battle, Accept): A's Confirm said "Adventure map", "Turn order, End
+Turn (E), ...", "Game saved". The listener now names the team in control's selected wielder at a
+turn's start when no selection was said that turn. After (same fixture, Quick Battle then Manual
+Battle): "Round 2", "Your turn, Neurrone", "Confirm, button", Confirm: "Adventure map", "Selected
+wielder P'Cha, the Hermit", "Turn order, End Turn (E), ...", "Game saved". Map build 0.22-0.58 ms.
+
 ### A4. Turn timers
 
 Owner's spec (2026-12-10):

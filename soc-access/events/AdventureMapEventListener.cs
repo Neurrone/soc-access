@@ -39,6 +39,9 @@ namespace SongsOfConquestAccess.Events
         // popup over it holds the incoming player's "Selected wielder" and "Revealed" until the
         // popup is confirmed (multiplayer-plan.md A1).
         private int _turnSeen;
+        // The turn the last "Selected wielder" was published in, so a turn the game starts without a
+        // selection change still names the incoming player's wielder (HandleNewTurn).
+        private int _selectionTurn = -1;
         private readonly List<IAccessibilityEvent> _held = new List<IAccessibilityEvent>();
         private readonly HashSet<int> _knownLocalCommanderIds = new HashSet<int>();
         private readonly HashSet<int> _seenNonLocalCommanderIds = new HashSet<int>();
@@ -366,10 +369,38 @@ namespace SongsOfConquestAccess.Events
             {
                 // The selection the game makes as a new turn starts comes before the hand-over popup
                 // is shown (PublishForTurn).
-                PublishForTurn(new MapWielderSelectedEvent(
-                    payload.SelectedCommander.Id,
-                    GetCommanderName(payload.SelectedCommander),
-                    payload.SelectedCommander.Position));
+                PublishSelected(payload.SelectedCommander);
+            }
+        }
+
+        private void PublishSelected(ICommanderState commander)
+        {
+            _selectionTurn = CurrentTurn();
+            PublishForTurn(new MapWielderSelectedEvent(
+                commander.Id,
+                GetCommanderName(commander),
+                commander.Position));
+        }
+
+        /// <summary>
+        /// A local human's turn in a game with more than one has started with the incoming player's
+        /// wielder ALREADY selected, so the game raised no selection change (<c>SelectionHandler.Select</c>
+        /// invokes it only when the selection moves): a manual battle the AI fought in its turn reloads
+        /// the adventure scene, and the new scene selects the first local team's wielder as it loads
+        /// (<c>DynamicAdventureSelector</c>). The hand-over names the incoming player's wielder anyway,
+        /// as every other hand-over does. Runs after the game's own handlers, so its selection is made.
+        /// </summary>
+        private void SayUnchangedSelectionAtTurnStart()
+        {
+            if (_selectionTurn == CurrentTurn() || _selectionHandler == null)
+            {
+                return;
+            }
+
+            ICommanderState selected = _selectionHandler.SelectedCommander;
+            if (selected != null && _facade.Teams != null && selected.TeamId == _facade.Teams.LocalTeamInControlId)
+            {
+                PublishSelected(selected);
             }
         }
 
@@ -385,6 +416,7 @@ namespace SongsOfConquestAccess.Events
                 return;
             }
 
+            SayUnchangedSelectionAtTurnStart();
             AdventureNewRoundPopup popup = _newRoundPopup != null ? _newRoundPopup() : null;
             if (popup != null && HandOverPopup.IsAwaitingConfirm(popup))
             {
