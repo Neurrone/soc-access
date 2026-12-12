@@ -248,7 +248,7 @@
       "defender": "Os pontos de posicionamento do defensor descem pela borda direita."
     },
     "Battle_Woods/Woods6": {
-      "terrain": "Terreno aberto com {5,3} no centro do tabuleiro. {3,7} e {7,7} bloqueiam o alto, com uma brecha entre si na parte superior central e terreno aberto descendo por cada lado.",
+      "terrain": "Terreno aberto com {5,3} no centro do tabuleiro. No alto, à esquerda {3,7} e no centro {7,7}, com uma brecha no meio e terreno aberto descendo por cada lado.",
       "attacker": "Os pontos de posicionamento do atacante descem pela esquerda do tabuleiro.",
       "defender": "Os pontos de posicionamento do defensor descem pela direita do tabuleiro."
     },

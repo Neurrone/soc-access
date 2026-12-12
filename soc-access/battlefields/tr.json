@@ -248,7 +248,7 @@
       "defender": "Savunanın çıkış noktaları sağ kenar boyunca uzanır."
     },
     "Battle_Woods/Woods6": {
-      "terrain": "Açık arazi; savaş alanının ortasında {5,3} var. {3,7} ve {7,7} üstü kapatır; üst ortada aralarında bir boşluk, iki yanında ise açık arazi vardır.",
+      "terrain": "Açık arazi; savaş alanının ortasında {5,3} var. Üstte solda {3,7}, ortada {7,7} var; aralarında bir boşluk, iki yanında ise açık arazi vardır.",
       "attacker": "Saldıranın çıkış noktaları savaş alanının solu boyunca uzanır.",
       "defender": "Savunanın çıkış noktaları savaş alanının sağı boyunca uzanır."
     },

@@ -17,6 +17,7 @@
 - In hot-seat games, each player's map cursor, scanner position and UI review buffer are now their own and are where the player left them on their next turn
 - Bookmark beacons that were on are now off after loading a save; turn them on again in the loaded game
 - Fixed the threat level of an army on the adventure map being read as "Threat Level Threat Level towards ..."
+- Fixed a woods battlefield description reading "impassable cells and impassable cells block the top"
 
 ## V1.0.2
 

@@ -204,6 +204,12 @@ Accessibility bugs found (not fixed):
    "A band of Arleon troops Threat Level towards Cecilia Simple Troops ...".
 3. Battlefield description for this layout: "impassable cells and impassable cells block the
    top".
+   Fixed 2026-12-12: authored text, not composition. `Battle_Woods/Woods6` joined two impassable
+   placeholders with "and" (and made them the verb's subject, against PROMPT.md); every language
+   now names them by place ("The top is blocked by {3,7} at the left and by {7,7} in the centre"),
+   tables rebuilt, lint passes; the deployed table answered the new text in the game. Eleven
+   more layouts join two impassable placeholders the same way (Fight2/3/5/6, Hideout,
+   Arleon1Hideout, RootsHillSiege, SmallSettlementSiege, water2, water4, Woods7): left as found.
 4. After End Turn (hot-seat) or Ready (online), focus lands on another stop and speaks it
    ("Resources, Celestial Ore 3, Celestial Ore, 6 of 6"; "Towns, Fox Crossing, button").
 5. Lobby: Add AI says nothing and focus moves to "Remove AI" unannounced; after Set Ready focus
