@@ -46,7 +46,7 @@ From the decompiled source only (to be confirmed in A0 or in the item that uses 
 | Allies: gift town, send resources, partner notifications | yes | needs teams set in the lobby |
 | Per-player mod state (what leaks between players) | yes | only hot-seat has several humans on one machine |
 | Saving and resuming | yes, hot-seat saves | "Load as hotseat" |
-| Chat | no | the chat button is shown only online (`AdventureHUDStateHandler`) |
+| Chat | player chat no; AI and server lines yes (A0, 2026-12-12) | the chat button is shown only online (`AdventureHUDStateHandler`), but the window receives the AI's lines in hot-seat and the mod announces them |
 | Pings | no | `MinimapPingManager` is bound only when `_game.isOnline` |
 | Simultaneous turns | no | the lobby offers them only online; hidden in hot-seat's in-game menu |
 | Spectating an ally's battle | no | refused when the battling team's client is the spectator's own (failure code 4), and hot-seat is one client |
@@ -82,6 +82,140 @@ Then answer these in the running game and write the answers here:
 
 Anything that contradicts the table above changes the item it affects before work starts.
 
+**Run 2026-12-12 (done).** Driven through `/input`, `/eval`, `/speech`, `/gui/graph`, `/screens`
+only; no mod code changed.
+
+Fixtures (all on Haven, 64x64, the smallest official map with three or more slots; files in
+`%USERPROFILE%\AppData\LocalLow\Lavapotion\SongsOfConquest\Savegames\Hotseat\`):
+- `mp-rivals`: Neurrone (team 1, Rana, P'Cha at 14,49) and Neurrone (1) (team 2, Aleah Ardashir
+  at 50,11), Holstein Fair AI (team 3), slot 4 empty, timers off; hot-seat is strict turns (the
+  lobby offers no simultaneous toggle). Saved round 1, first player's turn.
+- `mp-allies`: both humans on team 1, Skylark Fair AI on team 3, timers off. Saved round 1,
+  first player's turn.
+- `mp-rivals-battle` (extra, for A5): round 4, second player's turn, Aleah at 49,36 and P'Cha
+  at 40,43, timers off. Every exit from both start areas is guarded by a "Futile" hostile, so
+  four guards were removed with `KillCommanderCommand` (ids 119, 85, 95 before the save; 109 at
+  47,36 after it, so run `KillCommanderCommand.Request(109)` again after loading). Then Aleah's
+  cursor to 43,41, Backslash twice, cursor to 40,43, Backslash twice attacks P'Cha.
+- `POST /loadsave <name>` loads a hot-seat save by name and resumes it in hot-seat
+  (`StartInfo.Mode` `SkirmishHotseat`), from a running hot-seat session; `DevProbe.Saves()` does
+  not list hot-seat saves. No hand-over popup after the load.
+
+Answers:
+1. `LocalTeamInControlId` was 0 on the first player's turn and 1 after End Turn; the adventure
+   facade (`ClientAdventureFacade`) was the same object across every turn and hand-over and a new
+   one after a load. During the AI's turn `LocalTeamInControlId` reads 0 (the first local team)
+   with `IsCurrentLocal` false, whichever human ended the turn before it, so `GameContext.Team`
+   is the first player's for the whole AI turn. `CurrentTurn` moves on at every team's turn
+   (0, 1, then 4 back at the first player after the AI).
+2. Hand-over A to B in `mp-rivals`: `/screens` showed only `adventure-map` active and focused;
+   no registered screen claims the popup. `/gui/graph` was already B's map (B's wielder, B's town
+   Rosehaven). `/speech` said "Adventure map", "Selected wielder Aleah Ardashir", B's "Revealed
+   ..." list and B's map line, all while the popup still covered the screen; nothing about the
+   popup or whose turn it is, and nothing when it closed. The popup
+   (`AdventureNewRoundPopup(Clone)/Container/StrictContainer`) draws "Your turn", the player
+   name ("Neurrone (1)") and a Confirm button. `UI.Confirm` is bound to Enter (and gamepad
+   South/East), `UI.Cancel` to Escape (and gamepad East/South), read from the `InputActions`
+   asset. On the map Enter is the mod's `ui_left_click` (consumed, so the key is hidden from the
+   game) and did not close it; `ui_back` is unclaimed on the map, so a physical Escape reaches
+   the game's `UI.Cancel` and closes it (inferred from the binding and the unclaimed key; `/key`
+   was not used). Closed in this run with `AdventureNewRoundPopup.Hide()` from `/eval`. In
+   `mp-allies` there is no popup at all, and the mod says only "Selected wielder Li Jinhai" and
+   the map line: nothing names the incoming player.
+3. Timers turned on by `/eval` with `Commands.SetMapSettings` on a copy of `MapSettings`
+   (`TurnTimesEnabled`, base 600 s, max 900 s, battle 600 s); the server applies it at once
+   ("Map settings updated, turn timer reset to 660"). The in-game host menu instead applies its
+   copy at the next round (`MultiplayerSettingsMenu.HandleNewRound`). The map countdown RUNS in
+   hot-seat: `AdventureTurnTimerHUD._timeLeft` read 640 twenty seconds later, so the
+   `AdvTurnTimerSync` messages reach the local client. The HUD draws its container only below
+   90 s. It lives at `SceneContext/UI/HUD/AdventureHUD/FactionUIController/TeamColorController/
+   EndTurnCanvas/EndTurnHUD/AdventureTurnTimerHUD`, a child of the `EndTurnHUD` that
+   `AdventureHudAdapter` already reads, so `GetComponentInChildren<AdventureTurnTimerHUD>(true)`
+   on it once per adapter finds it. The battle timer runs too: the battle container's
+   `IBattleTurnTimerManager` answered `TimeLeftInSeconds` 568 then 564 with private
+   `SystemIsActive` true (adventure battle, timers on); its HUD is
+   `SceneContext/Canvas/BattleHUD/BattleEndTurnHUD HideSlider/BattleEndTurnHUD/BattleTurnTimerHUD`.
+   Not in the plan: with timers on, every hot-seat pre-battle phase runs a 40 s countdown
+   (`PreBattleMenu.StartTimer`), and a "Ready to battle" page left idle for about a minute was
+   resolved as a quick battle (the attacker lost its army); an AI attack on a hot-seat human
+   during the AI's turn went from "Troop placement" to "Defeat!" with no input. The mod says
+   nothing about that countdown. With one human (online against an AI) the map HUD destroys
+   itself at `Start` and `IsSystemActive` is false. The fixture saves were all made with timers
+   off; only the unsaved session (and its autosave) had them on.
+4. Live battle, Neurrone (1)'s Aleah (B, attacker, Musketeers) against Neurrone's P'Cha (A,
+   defender, Chelun and Shamans), walked together over three rounds with the map cursor,
+   Backslash preview and Backslash walk. The first attempt (timers on) was lost to the pre-battle
+   countdown above; the second, from `mp-rivals-battle`, was played manually to the end over
+   7 rounds, 7 troop turns for B and 6 for A.
+   - Placement: B's page ("Troop placement", attacker commander, carry and drop worked), Ready,
+     then "Place defender troops" for A on the same page with nothing between them (the game
+     shows no hand-over there either), Ready, "Ready to battle" with Manual and Quick Battle;
+     Withdraw unavailable. `GameContext.Team` stayed 1 (B) through both placements.
+   - `GameContext.BattleSide` (the battle facade's `LocalTeamIdInControl`) was 1 on B's troop
+     turns and 0 on A's: it follows the acting side. `Team` stayed 1 for the whole battle.
+   - Narration follows the acting side: on B's turns A's troops are "3 enemy Shamans", "2 enemy
+     Chelun" and B's are unmarked; on A's turns B's are "5 enemy Musketeers" and A's unmarked;
+     the turn-order list flips the same way. Auto Battle sits on the acting side's panel.
+   - `combat_next/previous_acting_troop` cycled the acting side's troops (B's two Musketeers;
+     A's Chelun alone); `combat_next/previous_enemy_troop` cycled the other side's from both
+     sides; `read_threat` named the other side's threats on the tile ("Deadly range: 3 Shamans
+     at 9.5, 1" for B, "Attack range: 5 Musketeers at 6, 0" for A) and said nothing when there
+     were none.
+   - Wrong for the acting player: events at a turn boundary are worded for the side that just
+     acted ("Momentum removed from 5 enemy Musketeers at 3, 6" as B's own Musketeers' turn
+     began); nothing names the player when control passes between the two humans, only "It is
+     2 Chelun at 9.5, 3's turn"; Backslash on an attackable enemy out of reach only moved the
+     troop next to it ("Chelun moves to 6.5, 1") and a second press attacked, on both sides
+     (to compare with the mouse); Backslash on an enemy that cannot be reached says nothing.
+   - Result: A won, and the game's own page said "Defeat!" (`DefeatTextHeader`), drawn for the
+     map's team in control (B, the attacker); the mod read it with both commanders, xp and
+     troops lost, and Accept returned to B's map turn. The end of the battle passes through
+     `LoadingCompleteScreen` before the result.
+5. Each player's own: B's towns stop held Rosehaven and A's Bonerest; Building Overview opened
+   "Rosehaven – City" for B and "Bonerest – Camp" for A; A's wielders stop listed only A's
+   (defeated) P'Cha; the Players menu put the player in control first and marked the others
+   "enemy".
+6. An online game against one AI starts with one copy: Host online game, map, Add AI, Set Ready,
+   Start (invite-only lobby with a game code). Differences from hot-seat: `Mode` Online,
+   simultaneous turns on by default, `LocalTeamCount` 1, End Turn is "Ready(E)", the chat button
+   is in the kingdom stop, the host's first map action raised the "Multiplayer settings"
+   tutorial, and each round starts with "Round 2", "Your turn". Two rounds played; no turn timer
+   (one human). This is the regression run for every Part A item.
+
+Contradictions with the table and the items:
+- Chat in hot-seat: the chat window exists and receives the AI's server and taunt lines
+  ("[Server] Hejsan", "[All] Holstein: :)"); the mod announces "New chat message" for each, but
+  the map's chat button is hidden, so they cannot be read. The combat HUD lists a Chat button.
+  The table's "no" holds for player chat only.
+- The map countdown runs in hot-seat (the risk in A4 and the Risks section did not happen), and
+  A4 must also cover the 40 s pre-battle countdown.
+- The AI's turn belongs to the first local team in the context (answer 1), which A3 must
+  handle: the AI's movements seen through the last player's view were spoken and kept as the
+  first player's, then "Giandra Stormspire no longer visible" was said to a player who had never
+  seen her.
+
+Accessibility bugs found (not fixed):
+1. Pre-battle commander lines speak raw markup: "Aleah Ardashir<color=#787670>\n(Neurrone
+   (1))</color>" (attacker and defender, hostile battles too); the post-battle page strips it.
+2. Map tile tooltip repeats its heading: "Threat Level Threat Level towards Aleah Risky".
+3. Battlefield description for this layout: "impassable cells and impassable cells block the
+   top".
+4. After End Turn (hot-seat) or Ready (online), focus lands on another stop and speaks it
+   ("Resources, Celestial Ore 3, Celestial Ore, 6 of 6"; "Towns, Fox Crossing, button").
+5. Lobby: Add AI says nothing and focus moves to "Remove AI" unannounced; after Set Ready focus
+   jumps to "Game settings, button, unavailable"; picking team 1 in the team list speaks the old
+   value first ("Team, combo box, 2, Belonging to Team 2", then "1").
+6. "New chat message" spoken in hot-seat for lines the player cannot open (above).
+7. The hand-over speaks the incoming player's map before the popup is confirmed, never speaks
+   the popup, and Enter cannot close it (A1).
+8. AI-turn sightings attributed to the first local player (above, A3).
+9. Battle turn-boundary events worded for the previous side; Backslash attack needing a move
+   takes two presses; a refused Backslash is silent (A5).
+10. The pre-battle countdown is never announced, and an idle "Ready to battle" becomes a quick
+    battle (A4).
+11. The "Unused Movement" dialog lists its heading last ("Unused Movement, 1 of 4" after the
+    buttons) and lands on the body, "2 of 4".
+
 ### A1. Hand-over popup
 
 The confirm-required popup (`AdventureNewRoundPopup`, `requireConfirm: true`) is skipped by
@@ -93,6 +227,11 @@ from the keyboard.
 - Acceptance (`mp-rivals`): A ends turn; the mod says the popup's text with B's name; Enter
   confirms; the map comes back as B's. Repeat back to A. With timers on, the non-confirm popup
   is still spoken as today.
+- A0 (2026-12-12): `UI.Confirm` is Enter and `UI.Cancel` Escape; today Enter is consumed by the
+  map screen and never reaches the popup, Escape does. The mod already speaks the incoming
+  player's map ("Selected wielder", their "Revealed" list) while the popup is up: the screen must
+  hold that back until the popup is confirmed. `mp-allies` shows no popup, so per owner decision
+  3 the mod adds the player's name there (A6).
 
 ### A2. Host settings: the button and the menu
 
@@ -130,6 +269,12 @@ Acceptance (`mp-rivals`):
 10. A hot reload during B's turn: everything is B's afterwards (armed beacons excepted).
 Regression: single-player turn, quick and manual battle, loaded save, all trees unchanged.
 
+A0 (2026-12-12): during the AI's turn `LocalTeamInControlId` is the FIRST local team, whoever
+ended the turn before it, so the AI's moves seen through the second player's view were spoken
+and kept as the first player's, and the first player then heard "no longer visible" for a
+wielder they had never seen. Add a step: B ends turn, the AI moves in B's view, and nothing of
+it reaches A.
+
 ### A4. Turn timers
 
 Owner's spec (2026-12-10):
@@ -157,6 +302,11 @@ Design:
 - Strings: minutes and seconds (plural), their combination, "{0} remaining", the row label,
   the action name.
 
+A0 (2026-12-12): both countdowns run in hot-seat; the map HUD is a child of `EndTurnHUD` and
+holds the time in private `_timeLeft` (its container is drawn only below 90 s). Also in scope:
+the 40 s pre-battle countdown every hot-seat placement phase runs with timers on, which turned
+an idle "Ready to battle" into a quick battle; it needs the start line and warnings too.
+
 Acceptance: `mp-rivals` with timers on (set through A2), base time 2:30 and battle time 1:30.
 Capture `/speech` across a whole map turn: the start line, "2 minutes", "1 minute", "30
 seconds", "10 seconds", in order, none of them cutting off other speech. Then a manual battle
@@ -173,10 +323,17 @@ troop cycles follow the side whose turn it is, not a fixed local side. Hot-seat 
 - Acceptance (`mp-rivals`): A attacks B with manual battle; both placements; each player's
   turn says their own troops as friendly; inspect, the next and previous troop keys and the
   threat key behave from the acting player's side; the result screen.
+- A0 (2026-12-12, `mp-rivals-battle`): friendly and enemy, the troop cycles and the threat key
+  already follow the acting side (`BattleSide` tracks it). What is left: turn-boundary events
+  worded for the side that just acted; no player name when control passes between the humans
+  (and none between the two placements); the game's result page says "Defeat!" for the map's
+  team in control even when the other local player won, so the result needs the winner named;
+  Backslash on an enemy out of reach moves without attacking, to compare with the mouse.
 
 ### A6. Allies
 
 Mostly verification; fix what fails.
+- A0 (2026-12-12): the hand-over between allies has no popup and the mod names nobody.
 - Acceptance (`mp-allies`): send resources and gift a town to the ally (`SendResourcePopupScreen`,
   `GiftTownPopupScreen`); the receiving player hears the notification on their turn; the
   player menu shows the ally; the AI defeats one ally (or `/eval` surrender) and "partner
@@ -184,6 +341,8 @@ Mostly verification; fix what fails.
 
 ### A7. Save and resume a hot-seat game
 
+- A0 (2026-12-12): `POST /loadsave <name>` loads a hot-seat save from a running hot-seat
+  session and resumes it in hot-seat; `DevProbe.Saves()` does not list hot-seat saves.
 - Acceptance: save `mp-rivals` mid-turn through the pause menu, quit to the main menu, load it
   with "Load as hotseat" through the mod's load screen, play a hand-over. The lobby step for a
   loaded game, if there is one, read in full.
@@ -307,7 +466,7 @@ Extend the A8 page: chat, pings, spectating, disconnects, resuming online.
 ## Risks
 
 - A0.3 may find the map countdown never runs in a local game; the map half of A4 then waits
-  for Part B.
+  for Part B. (Did not happen: it runs, A0 2026-12-12.)
 - Most of Part B's table rows are from reading only. B-items start with their own facts step.
 - Online games must not regress from Part A: every Part A item's regression run includes an
   online lobby against an AI once Part B's setup exists, and single-player before that.
