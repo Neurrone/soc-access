@@ -1,5 +1,5 @@
 {
-  "terrain": "Open ground with {3,7} across the top. {4,2} and {4,5} lie one above the other across the middle, with a lane between them and open ground at either end.",
-  "attacker": "The attacker's spawn points run down the left edge, to the left of {4,2} and {4,5}.",
-  "defender": "The defender's spawn points run down the right edge, to the right of {4,2} and {4,5}."
+  "terrain": "Open ground with {3,7} across the top. The middle is crossed by {4,2} lower down and by {4,5} higher up, with a lane between them and open ground at either end.",
+  "attacker": "The attacker's spawn points run down the left edge, with {4,2} to their right lower down and {4,5} to their right higher up.",
+  "defender": "The defender's spawn points run down the right edge, with {4,2} to their left lower down and {4,5} to their left higher up."
 }

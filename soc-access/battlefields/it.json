@@ -13,12 +13,12 @@
       "defender": "I punti di schieramento del difensore si distribuiscono nel terzo destro, su {6,0} oltre {9,2}."
     },
     "Battle/Fight2": {
-      "terrain": "Terreno aperto a sinistra, mentre tutta la parte destra del campo, fin verso l'alto al centro e in basso al centro, è occupata da {5,0}. Buona parte del centro è occupata da {6,2} e {5,5}, con un varco tra loro.",
+      "terrain": "Terreno aperto a sinistra, mentre tutta la parte destra del campo, fin verso l'alto al centro e in basso al centro, è occupata da {5,0}. Buona parte del centro è occupata da {6,2} nella metà inferiore e da {5,5} in quella superiore, con un varco tra loro.",
       "attacker": "I punti di schieramento dell'attaccante corrono lungo il bordo sinistro.",
       "defender": "I punti di schieramento del difensore si distribuiscono nella parte destra del campo, tutti su {5,0}."
     },
     "Battle/Fight3": {
-      "terrain": "Il terreno aperto corre dal bordo inferiore fino in alto tra {3,0} a sinistra e {8,0} a destra. Il bordo sinistro è chiuso da {1,0} e {0,3}, e quello destro da {12,2}.",
+      "terrain": "Il terreno aperto corre dal bordo inferiore fino in alto tra {3,0} a sinistra e {8,0} a destra. Il bordo sinistro è chiuso da {1,0} per tutta la sua lunghezza e da {0,3} nella metà superiore, e quello destro da {12,2}.",
       "attacker": "I punti di schieramento dell'attaccante corrono lungo la parte alta del campo, sette di essi su {3,0}.",
       "defender": "I punti di schieramento del difensore riempiono la parte in basso a destra, dieci di essi su {8,0}."
     },
@@ -28,17 +28,17 @@
       "defender": "I punti di schieramento del difensore corrono lungo il bordo destro, due di essi su {10,6}."
     },
     "Battle/Fight5": {
-      "terrain": "Terreno aperto a sinistra, con {2,1} sul centro e sulla destra. La parte in alto al centro è chiusa da {5,7} e il bordo inferiore da {0,0} e {10,0}, con {5,3} tra loro al centro.",
+      "terrain": "Terreno aperto a sinistra, con {2,1} sul centro e sulla destra. La parte in alto al centro è chiusa da {5,7} e il bordo inferiore da {0,0} a sinistra e da {10,0} a destra, con {5,3} tra loro al centro.",
       "attacker": "I punti di schieramento dell'attaccante corrono lungo il bordo sinistro, uno di essi su {2,1}.",
       "defender": "I punti di schieramento del difensore si distribuiscono nel terzo destro, tutti su {2,1}."
     },
     "Battle/Fight6": {
-      "terrain": "Terreno aperto al centro, con {1,1} in basso a sinistra, {9,1} in basso a destra, {1,6} in alto a sinistra e {11,6} in alto a destra. A sinistra e a destra del centro il terreno è occupato da {3,3} e {9,4}.",
+      "terrain": "Terreno aperto al centro, con {1,1} in basso a sinistra, {9,1} in basso a destra, {1,6} in alto a sinistra e {11,6} in alto a destra. A sinistra del centro il terreno è occupato da {3,3}, a destra da {9,4}.",
       "attacker": "I punti di schieramento dell'attaccante sono raccolti al centro del campo.",
       "defender": "I punti di schieramento del difensore circondano quelli dell'attaccante, due in ogni angolo e uno in basso al centro."
     },
     "Battle/Hideout": {
-      "terrain": "Terreno aperto con {5,0} in basso al centro, {6,6} in alto al centro e {12,2} al centro a destra. L'angolo in alto a sinistra è chiuso da {3,6} e {3,7}, e vi si entra solo per {0,5}.",
+      "terrain": "Terreno aperto con {5,0} in basso al centro, {6,6} in alto al centro e {12,2} al centro a destra. L'angolo in alto a sinistra è chiuso da {3,6} più in basso e da {3,7} fino al bordo superiore, e vi si entra solo per {0,5}.",
       "attacker": "I punti di schieramento dell'attaccante corrono attraverso il centro del campo.",
       "defender": "I punti di schieramento del difensore circondano quelli dell'attaccante, due su {5,0}, due su {6,6} e cinque su {12,2}."
     },
@@ -48,12 +48,12 @@
       "defender": "I punti di schieramento del difensore si distribuiscono al centro e in alto, quattro di essi su {9,2} e due su {4,5}."
     },
     "Battle/TangledBurrow": {
-      "terrain": "Terreno aperto con {2,5} al centro a sinistra, {5,5} e {8,7} in alto al centro e {9,3} al centro a destra. Vicino al bordo inferiore si trovano {7,1} e {9,1}.",
+      "terrain": "Terreno aperto con {2,5} al centro a sinistra, {5,5} e {8,7} in alto al centro e {9,3} al centro a destra. Vicino al bordo inferiore si trovano {7,1} al centro e {9,1} a destra.",
       "attacker": "I punti di schieramento dell'attaccante si distribuiscono nel terzo sinistro, tutti su terreno pianeggiante.",
       "defender": "I punti di schieramento del difensore si distribuiscono al centro e a destra, uno su {5,5}, uno su {8,7} e uno su {9,3}."
     },
     "Battle/TrailerBattle": {
-      "terrain": "Terreno aperto al centro e a destra, con {4,4} al centro e {11,3} al centro a destra, e dirupi in alto a sinistra e in alto al centro. La parte in basso a sinistra e il bordo sinistro, dove si arriva solo per {5,3}, sono occupati da {0,0}, e gran parte del bordo superiore è chiusa da {5,8} e {9,6}.",
+      "terrain": "Terreno aperto al centro e a destra, con {4,4} al centro e {11,3} al centro a destra, e dirupi in alto a sinistra e in alto al centro. La parte in basso a sinistra e il bordo sinistro, dove si arriva solo per {5,3}, sono occupati da {0,0}, e gran parte del bordo superiore è chiusa da {5,8} a sinistra e da {9,6} a destra.",
       "attacker": "I punti di schieramento dell'attaccante si distribuiscono nella parte sinistra del campo, uno di essi su {0,0} e uno su {4,4}.",
       "defender": "I punti di schieramento del difensore si distribuiscono nella parte destra del campo, tutti su terreno aperto."
     },
@@ -113,7 +113,7 @@
       "defender": "I punti di schieramento del difensore corrono lungo il bordo destro, tre di essi su {10,5} e uno su {8,0}."
     },
     "Battle_Plains/Plains": {
-      "terrain": "Terreno aperto su tutto il campo, con {4,1} e {7,1} vicino al bordo inferiore e {6,4} al centro. In alto al centro il terreno è interrotto da {5,7}.",
+      "terrain": "Terreno aperto su tutto il campo, con {4,1} in basso a sinistra, {7,1} in basso al centro e {6,4} al centro. In alto al centro il terreno è interrotto da {5,7}.",
       "attacker": "I punti di schieramento dell'attaccante corrono lungo il bordo sinistro, tutti su terreno pianeggiante.",
       "defender": "I punti di schieramento del difensore corrono lungo il bordo destro, tutti su terreno pianeggiante."
     },
@@ -153,7 +153,7 @@
       "defender": "I punti di schieramento del difensore corrono lungo il bordo destro, uno di essi su {9,2}."
     },
     "Battle_Plains/Plains8": {
-      "terrain": "Terreno aperto con {5,2} e {7,2} in basso al centro, {5,6} e {7,6} in alto al centro, e {2,4} e {10,4} ai due lati del centro.",
+      "terrain": "Terreno aperto con {5,2} in basso al centro e {7,2} alla sua destra, {5,6} in alto al centro e {7,6} alla sua destra, e {2,4} al centro a sinistra e {10,4} al centro a destra.",
       "attacker": "I punti di schieramento dell'attaccante si distribuiscono nel terzo sinistro, tutti su terreno pianeggiante.",
       "defender": "I punti di schieramento del difensore si distribuiscono nel terzo destro, tutti su terreno pianeggiante."
     },
@@ -189,8 +189,8 @@
     },
     "Battle_Water/water2": {
       "terrain": "Terreno aperto con {3,7} attraverso la parte alta. Il centro è attraversato da {4,2} più in basso e {4,5} più in alto, con un corridoio tra loro e terreno aperto alle due estremità.",
-      "attacker": "I punti di schieramento dell'attaccante corrono lungo il bordo sinistro, a sinistra di {4,2} e {4,5}.",
-      "defender": "I punti di schieramento del difensore corrono lungo il bordo destro, a destra di {4,2} e {4,5}."
+      "attacker": "I punti di schieramento dell'attaccante corrono lungo il bordo sinistro, con {4,2} più in basso e {4,5} più in alto alla loro destra.",
+      "defender": "I punti di schieramento del difensore corrono lungo il bordo destro, con {4,2} più in basso e {4,5} più in alto alla loro sinistra."
     },
     "Battle_Water/water3": {
       "terrain": "Terreno aperto con {3,6} attraverso la parte in alto a sinistra, {6,6} attraverso quella in alto al centro e {8,6} attraverso quella in alto a destra, e nel terreno tra loro si entra solo per {6,5}. La parte bassa del campo è interrotta da {2,0} a sinistra, {8,0} al centro e {6,2} tra loro.",
@@ -198,7 +198,7 @@
       "defender": "I punti di schieramento del difensore si distribuiscono nel terzo destro."
     },
     "Battle_Water/water4": {
-      "terrain": "Terreno aperto tra {0,1} a sinistra e {10,3} a destra. {6,2} e {4,5} stanno in mezzo al campo, con un varco tra loro.",
+      "terrain": "Terreno aperto tra {0,1} a sinistra e {10,3} a destra. In mezzo al campo ci sono {6,2} più in basso e {4,5} più in alto, con un varco tra loro.",
       "attacker": "I punti di schieramento dell'attaccante corrono lungo il bordo sinistro, sei di essi su {0,1}.",
       "defender": "I punti di schieramento del difensore corrono lungo il bordo destro, sei di essi su {10,3}."
     },
@@ -218,7 +218,7 @@
       "defender": "I punti di schieramento del difensore corrono dall'alto in basso lungo la parte destra del campo."
     },
     "Battle_Water/Water8": {
-      "terrain": "Terreno aperto interrotto da {4,1} in basso al centro, {5,4} al centro e {5,6} in alto al centro, con corridoi liberi attraverso il centro e lungo il bordo superiore e quello inferiore. Al centro a sinistra e al centro a destra si trovano {3,4} e {9,4}.",
+      "terrain": "Terreno aperto interrotto da {4,1} in basso al centro, {5,4} al centro e {5,6} in alto al centro, con corridoi liberi attraverso il centro e lungo il bordo superiore e quello inferiore. Al centro a sinistra si trova {3,4} e al centro a destra {9,4}.",
       "attacker": "I punti di schieramento dell'attaccante corrono lungo la parte sinistra del campo.",
       "defender": "I punti di schieramento del difensore corrono lungo la parte destra del campo."
     },
@@ -233,7 +233,7 @@
       "defender": "I punti di schieramento del difensore corrono lungo il bordo destro, tutti su terreno pianeggiante."
     },
     "Battle_Woods/Woods3": {
-      "terrain": "Terreno aperto con {3,3} e {3,5} al centro a sinistra, {8,3} e {8,5} al centro, e {5,8} e {7,8} sul bordo superiore.",
+      "terrain": "Terreno aperto con {3,3} al centro a sinistra e {3,5} sopra, {8,3} al centro e {8,5} sopra, e {5,8} sul bordo superiore e {7,8} alla sua destra.",
       "attacker": "I punti di schieramento dell'attaccante corrono per tutta la lunghezza del bordo sinistro.",
       "defender": "I punti di schieramento del difensore corrono per tutta la lunghezza del bordo destro."
     },
@@ -253,7 +253,7 @@
       "defender": "I punti di schieramento del difensore corrono lungo la parte destra del campo."
     },
     "Battle_Woods/Woods7": {
-      "terrain": "Terreno pianeggiante su tutto il campo, con {5,7} in alto al centro e {0,4} e {12,4} sul bordo sinistro e su quello destro.",
+      "terrain": "Terreno pianeggiante su tutto il campo, con {5,7} in alto al centro, {0,4} sul bordo sinistro e {12,4} su quello destro.",
       "attacker": "I punti di schieramento dell'attaccante corrono dall'alto in basso lungo il lato sinistro.",
       "defender": "I punti di schieramento del difensore corrono dall'alto in basso lungo il lato destro."
     },
@@ -283,7 +283,7 @@
       "defender": "I punti di schieramento del difensore corrono lungo la parte destra del campo, uno su {9,6}, uno su {8,1} e uno su {10,5}."
     },
     "BattleCampaign/Arleon1Hideout": {
-      "terrain": "Terreno pianeggiante ovunque, con {6,6} in alto al centro e {5,0} in basso al centro. {3,3} e {7,3} restringono il centro, con un varco tra loro.",
+      "terrain": "Terreno pianeggiante ovunque, con {6,6} in alto al centro e {5,0} in basso al centro. Il centro è ristretto da {3,3} a sinistra e da {7,3} al centro, con un varco tra loro.",
       "attacker": "I punti di schieramento dell'attaccante corrono lungo il bordo sinistro, tutti su terreno pianeggiante.",
       "defender": "I punti di schieramento del difensore corrono lungo il bordo destro, tutti su terreno pianeggiante."
     },
@@ -308,7 +308,7 @@
       "defender": "I punti di schieramento del difensore corrono al centro a destra, tutti su {12,0}."
     },
     "BattleCampaign/RootsHillSiege": {
-      "terrain": "Tutto il campo è coperto da {0,0}, interrotto da {2,2} in basso a sinistra e {2,5} al centro a sinistra, che lasciano un corridoio lungo il bordo superiore, uno lungo il bordo inferiore e uno attraverso il centro. I corridoi superiore e inferiore finiscono al centro e solo quello centrale prosegue verso destra, dove il bordo è diviso in sacche da {11,3} e {11,5}.",
+      "terrain": "Tutto il campo è coperto da {0,0}, interrotto da {2,2} in basso a sinistra e {2,5} al centro a sinistra, che lasciano un corridoio lungo il bordo superiore, uno lungo il bordo inferiore e uno attraverso il centro. I corridoi superiore e inferiore finiscono al centro e solo quello centrale prosegue verso destra, dove il bordo è diviso in sacche da {11,3} più in basso e da {11,5} più in alto.",
       "attacker": "I punti di schieramento dell'attaccante corrono lungo il bordo sinistro.",
       "defender": "I punti di schieramento del difensore si distribuiscono nel terzo destro, tre di essi contro il bordo destro."
     },
@@ -318,7 +318,7 @@
       "defender": "I punti di schieramento del difensore si distribuiscono nella parte destra del campo, uno di essi su {8,6} e uno su {8,2}."
     },
     "BattleCampaign/WieshFight": {
-      "terrain": "Terreno aperto con {4,7} e {8,5} in alto al centro e {8,0} in basso al centro. L'angolo in basso a destra è bloccato da {11,0} e quello in alto a destra da {11,6}, e al di là ci sono dirupi lungo il bordo destro.",
+      "terrain": "Terreno aperto con {4,7} a sinistra in alto al centro, {8,5} alla sua destra e {8,0} in basso al centro. L'angolo in basso a destra è bloccato da {11,0} e quello in alto a destra da {11,6}, e al di là ci sono dirupi lungo il bordo destro.",
       "attacker": "I punti di schieramento dell'attaccante corrono lungo il bordo sinistro.",
       "defender": "I punti di schieramento del difensore corrono lungo la parte destra del campo, due di essi su {8,5} e uno su {8,0}."
     },
@@ -328,7 +328,7 @@
       "defender": "I punti di schieramento del difensore si distribuiscono al centro e a destra, sei di essi sulle torri e sui muri."
     },
     "BattleSmallSettlementSiege/SmallSettlementSiege": {
-      "terrain": "Terreno aperto a sinistra, con le torri del difensore in alto al centro e in basso al centro, le scale che salgono a ciascuna dal bordo accanto, e un muro tra loro al centro. Dietro il muro ci sono {9,5} al centro a destra e {8,0} in basso a destra. Gli angoli in alto a sinistra e in alto a destra sono chiusi da {0,8} e {11,8}.",
+      "terrain": "Terreno aperto a sinistra, con le torri del difensore in alto al centro e in basso al centro, le scale che salgono a ciascuna dal bordo accanto, e un muro tra loro al centro. Dietro il muro ci sono {9,5} al centro a destra e {8,0} in basso a destra. L'angolo in alto a sinistra è chiuso da {0,8} e quello in alto a destra da {11,8}.",
       "attacker": "I punti di schieramento dell'attaccante si distribuiscono nel terzo sinistro, su terreno aperto fuori dalle torri.",
       "defender": "I punti di schieramento del difensore riempiono il centro e la destra, due di essi sulle torri e quattro sul muro."
     },

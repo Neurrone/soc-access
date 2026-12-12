@@ -13,12 +13,12 @@
       "defender": "Savunanın çıkış noktaları sağ üçte birlik bölüme, {9,2} ötesinde kalan {6,0} üzerine yayılır."
     },
     "Battle/Fight2": {
-      "terrain": "Solda açık arazi; savaş alanının bütün sağını kaplayan ve üst orta ile alt ortaya kadar dolanan {5,0} var. {6,2} ve {5,5} ortanın büyük bölümünü doldurur, aralarında bir geçit bırakır.",
+      "terrain": "Solda açık arazi; savaş alanının bütün sağını kaplayan ve üst orta ile alt ortaya kadar dolanan {5,0} var. Ortanın büyük bölümünde, alt yarıda {6,2}, üst yarıda {5,5} var; aralarında bir geçit kalır.",
       "attacker": "Saldıranın çıkış noktaları sol kenar boyunca uzanır.",
       "defender": "Savunanın çıkış noktaları savaş alanının sağına yayılır, hepsi {5,0} üzerindedir."
     },
     "Battle/Fight3": {
-      "terrain": "Soldaki {3,0} ile sağdaki {8,0} arasında, alt kenardan yukarıya açık arazi uzanır. Sol kenar {1,0} ve {0,3} ile, sağ kenar ise {12,2} ile kapalıdır.",
+      "terrain": "Soldaki {3,0} ile sağdaki {8,0} arasında, alt kenardan yukarıya açık arazi uzanır. Sol kenar boydan boya {1,0} ile, üst yarısında ayrıca {0,3} ile, sağ kenar ise {12,2} ile kapalıdır.",
       "attacker": "Saldıranın çıkış noktaları savaş alanının üstü boyunca uzanır, yedi tanesi {3,0} üzerindedir.",
       "defender": "Savunanın çıkış noktaları sağ altı doldurur, on tanesi {8,0} üzerindedir."
     },
@@ -28,17 +28,17 @@
       "defender": "Savunanın çıkış noktaları sağ kenar boyunca uzanır, iki tanesi {10,6} üzerindedir."
     },
     "Battle/Fight5": {
-      "terrain": "Solda açık arazi; ortayı ve sağı {2,1} kaplar. Üst orta {5,7} ile, alt kenar ise {0,0} ve {10,0} ile kapalıdır; aralarında, ortada {5,3} bulunur.",
+      "terrain": "Solda açık arazi; ortayı ve sağı {2,1} kaplar. Üst orta {5,7} ile, alt kenar ise solda {0,0}, sağda {10,0} ile kapalıdır; aralarında, ortada {5,3} bulunur.",
       "attacker": "Saldıranın çıkış noktaları sol kenar boyunca uzanır, biri {2,1} üzerindedir.",
       "defender": "Savunanın çıkış noktaları sağ üçte birlik bölüme yayılır, hepsi {2,1} üzerindedir."
     },
     "Battle/Fight6": {
-      "terrain": "Ortada açık arazi; sol altta {1,1}, sağ altta {9,1}, sol üstte {1,6} ve sağ üstte {11,6} var. {3,3} ve {9,4} ortanın solunda ve sağında durur.",
+      "terrain": "Ortada açık arazi; sol altta {1,1}, sağ altta {9,1}, sol üstte {1,6} ve sağ üstte {11,6} var. Ortanın solunda {3,3}, sağında {9,4} var.",
       "attacker": "Saldıranın çıkış noktaları savaş alanının ortasında toplanmıştır.",
       "defender": "Savunanın çıkış noktaları saldıranınkileri çevreler; her köşede iki tane, alt ortada bir tane vardır."
     },
     "Battle/Hideout": {
-      "terrain": "Açık arazi; alt ortada {5,0}, üst ortada {6,6} ve orta sağda {12,2} var. Sol üst köşe {3,6} ve {3,7} ile kapalıdır; oraya yalnızca {0,5} üzerinden girilir.",
+      "terrain": "Açık arazi; alt ortada {5,0}, üst ortada {6,6} ve orta sağda {12,2} var. Sol üst köşe aşağıda {3,6} ile, üst kenara kadar da {3,7} ile kapalıdır; oraya yalnızca {0,5} üzerinden girilir.",
       "attacker": "Saldıranın çıkış noktaları savaş alanının ortası boyunca uzanır.",
       "defender": "Savunanın çıkış noktaları saldıranınkileri çevreler; iki tanesi {5,0}, iki tanesi {6,6} ve beş tanesi {12,2} üzerindedir."
     },
@@ -48,12 +48,12 @@
       "defender": "Savunanın çıkış noktaları ortaya ve üste yayılır; dört tanesi {9,2}, iki tanesi {4,5} üzerindedir."
     },
     "Battle/TangledBurrow": {
-      "terrain": "Açık arazi; orta solda {2,5}, üst orta boyunca {5,5} ve {8,7}, orta sağda ise {9,3} var. {7,1} ve {9,1} alt kenara yakın durur.",
+      "terrain": "Açık arazi; orta solda {2,5}, üst orta boyunca {5,5} ve {8,7}, orta sağda ise {9,3} var. Alt kenara yakın, ortada {7,1}, sağda {9,1} durur.",
       "attacker": "Saldıranın çıkış noktaları sol üçte birlik bölüme yayılır, hepsi düz arazidedir.",
       "defender": "Savunanın çıkış noktaları ortaya ve sağa yayılır; biri {5,5}, biri {8,7}, biri de {9,3} üzerindedir."
     },
     "Battle/TrailerBattle": {
-      "terrain": "Orta ve sağ boyunca açık arazi; ortada {4,4}, orta sağda {11,3} var, sol üstte ve üst ortada da uçurumlar var. {0,0} sol altı doldurur ve sol kenar boyunca yukarı uzanır, oraya yalnızca {5,3} üzerinden ulaşılır; üst kenarın büyük bölümünü de {5,8} ve {9,6} kapatır.",
+      "terrain": "Orta ve sağ boyunca açık arazi; ortada {4,4}, orta sağda {11,3} var, sol üstte ve üst ortada da uçurumlar var. {0,0} sol altı doldurur ve sol kenar boyunca yukarı uzanır, oraya yalnızca {5,3} üzerinden ulaşılır; üst kenarın büyük bölümü de solda {5,8}, sağda {9,6} ile kapalıdır.",
       "attacker": "Saldıranın çıkış noktaları savaş alanının soluna yayılır; biri {0,0}, biri de {4,4} üzerindedir.",
       "defender": "Savunanın çıkış noktaları savaş alanının sağına yayılır, hepsi açık arazidedir."
     },
@@ -113,7 +113,7 @@
       "defender": "Savunanın çıkış noktaları sağ kenar boyunca uzanır; üç tanesi {10,5}, biri de {8,0} üzerindedir."
     },
     "Battle_Plains/Plains": {
-      "terrain": "Savaş alanı boyunca açık arazi; alt kenara yakın {4,1} ve {7,1}, ortada ise {6,4} var. Üst ortadaki zemin {5,7} ile bölünür.",
+      "terrain": "Savaş alanı boyunca açık arazi; sol altta {4,1}, alt ortada {7,1}, ortada ise {6,4} var. Üst ortadaki zemin {5,7} ile bölünür.",
       "attacker": "Saldıranın çıkış noktaları sol kenar boyunca uzanır, hepsi düz arazidedir.",
       "defender": "Savunanın çıkış noktaları sağ kenar boyunca uzanır, hepsi düz arazidedir."
     },
@@ -153,7 +153,7 @@
       "defender": "Savunanın çıkış noktaları sağ kenar boyunca uzanır, biri {9,2} üzerindedir."
     },
     "Battle_Plains/Plains8": {
-      "terrain": "Açık arazi; alt ortada {5,2} ve {7,2}, üst ortada {5,6} ve {7,6}, ortanın iki yanında ise {2,4} ve {10,4} var.",
+      "terrain": "Açık arazi; alt ortada {5,2}, onun sağında {7,2}, üst ortada {5,6}, onun sağında {7,6}, orta solda {2,4}, orta sağda ise {10,4} var.",
       "attacker": "Saldıranın çıkış noktaları sol üçte birlik bölüme yayılır, hepsi düz arazidedir.",
       "defender": "Savunanın çıkış noktaları sağ üçte birlik bölüme yayılır, hepsi düz arazidedir."
     },
@@ -188,9 +188,9 @@
       "defender": "Savunanın çıkış noktaları savaş alanının sağı boyunca uzanır."
     },
     "Battle_Water/water2": {
-      "terrain": "Açık arazi; üst boyunca {3,7} var. {4,2} ve {4,5} ortada, biri diğerinin üstünde boydan boya uzanır; aralarında bir şerit, iki uçta ise açık arazi vardır.",
-      "attacker": "Saldıranın çıkış noktaları sol kenar boyunca uzanır; {4,2} ve {4,5} onların sağında kalır.",
-      "defender": "Savunanın çıkış noktaları sağ kenar boyunca uzanır; {4,2} ve {4,5} onların solunda kalır."
+      "terrain": "Açık arazi; üst boyunca {3,7} var. Ortada boydan boya aşağıda {4,2}, yukarıda {4,5} uzanır; aralarında bir şerit, iki uçta ise açık arazi vardır.",
+      "attacker": "Saldıranın çıkış noktaları sol kenar boyunca uzanır; onların sağında aşağıda {4,2}, yukarıda {4,5} kalır.",
+      "defender": "Savunanın çıkış noktaları sağ kenar boyunca uzanır; onların solunda aşağıda {4,2}, yukarıda {4,5} kalır."
     },
     "Battle_Water/water3": {
       "terrain": "Açık arazi; sol üst boyunca {3,6}, üst orta boyunca {6,6} ve sağ üst boyunca {8,6} var ve aralarındaki zemine yalnızca {6,5} üzerinden girilir. Savaş alanının altını solda {2,0}, ortada {8,0} ve ikisinin arasında {6,2} böler.",
@@ -198,7 +198,7 @@
       "defender": "Savunanın çıkış noktaları sağ üçte birlik bölüme yayılır."
     },
     "Battle_Water/water4": {
-      "terrain": "Soldaki {0,1} ile sağdaki {10,3} arasında açık arazi uzanır. {6,2} ve {4,5} savaş alanının ortasında durur, aralarında bir geçit vardır.",
+      "terrain": "Soldaki {0,1} ile sağdaki {10,3} arasında açık arazi uzanır. Savaş alanının ortasında aşağıda {6,2}, yukarıda {4,5} var; aralarında bir geçit vardır.",
       "attacker": "Saldıranın çıkış noktaları sol kenar boyunca uzanır, altı tanesi {0,1} üzerindedir.",
       "defender": "Savunanın çıkış noktaları sağ kenar boyunca uzanır, altı tanesi {10,3} üzerindedir."
     },
@@ -218,7 +218,7 @@
       "defender": "Savunanın çıkış noktaları savaş alanının sağında yukarıdan aşağıya uzanır."
     },
     "Battle_Water/Water8": {
-      "terrain": "Açık araziyi alt ortada {4,1}, ortada {5,4} ve üst ortada {5,6} böler; yanlarından ortada, üst kenarda ve alt kenarda şeritler geçer. {3,4} ve {9,4} orta solda ve orta sağda durur.",
+      "terrain": "Açık araziyi alt ortada {4,1}, ortada {5,4} ve üst ortada {5,6} böler; yanlarından ortada, üst kenarda ve alt kenarda şeritler geçer. Orta solda {3,4}, orta sağda {9,4} durur.",
       "attacker": "Saldıranın çıkış noktaları savaş alanının solu boyunca uzanır.",
       "defender": "Savunanın çıkış noktaları savaş alanının sağı boyunca uzanır."
     },
@@ -233,7 +233,7 @@
       "defender": "Savunanın çıkış noktaları sağ kenar boyunca uzanır, hepsi düz arazidedir."
     },
     "Battle_Woods/Woods3": {
-      "terrain": "Açık arazi; orta solda {3,3} ve {3,5}, ortada {8,3} ve {8,5}, üst kenarda ise {5,8} ve {7,8} var.",
+      "terrain": "Açık arazi; orta solda {3,3}, onun üstünde {3,5}, ortada {8,3}, onun üstünde {8,5}, üst kenarda {5,8}, onun sağında ise {7,8} var.",
       "attacker": "Saldıranın çıkış noktaları sol kenar boyunca baştan sona uzanır.",
       "defender": "Savunanın çıkış noktaları sağ kenar boyunca baştan sona uzanır."
     },
@@ -253,7 +253,7 @@
       "defender": "Savunanın çıkış noktaları savaş alanının sağı boyunca uzanır."
     },
     "Battle_Woods/Woods7": {
-      "terrain": "Savaş alanının tamamı boyunca düz arazi; üst ortada {5,7}, sol ve sağ kenarlarda ise {0,4} ve {12,4} var.",
+      "terrain": "Savaş alanının tamamı boyunca düz arazi; üst ortada {5,7}, sol kenarda {0,4}, sağ kenarda ise {12,4} var.",
       "attacker": "Saldıranın çıkış noktaları sol tarafta yukarıdan aşağıya uzanır.",
       "defender": "Savunanın çıkış noktaları sağ tarafta yukarıdan aşağıya uzanır."
     },
@@ -283,7 +283,7 @@
       "defender": "Savunanın çıkış noktaları savaş alanının sağı boyunca uzanır; biri {9,6}, biri {8,1}, biri de {10,5} üzerindedir."
     },
     "BattleCampaign/Arleon1Hideout": {
-      "terrain": "Her yerde düz arazi; üst orta boyunca {6,6}, alt ortada {5,0} var. {3,3} ve {7,3} ortayı daraltır, aralarında bir boşluk bırakır.",
+      "terrain": "Her yerde düz arazi; üst orta boyunca {6,6}, alt ortada {5,0} var. Ortayı solda {3,3}, merkezde {7,3} daraltır; aralarında bir boşluk kalır.",
       "attacker": "Saldıranın çıkış noktaları sol kenar boyunca uzanır, hepsi düz arazidedir.",
       "defender": "Savunanın çıkış noktaları sağ kenar boyunca uzanır, hepsi düz arazidedir."
     },
@@ -308,7 +308,7 @@
       "defender": "Savunanın çıkış noktaları orta sağ boyunca uzanır, hepsi {12,0} üzerindedir."
     },
     "BattleCampaign/RootsHillSiege": {
-      "terrain": "{0,0} savaş alanının tamamını kaplar; sol alttaki {2,2} ve orta soldaki {2,5} onu böler ve üst kenar boyunca bir şerit, alt kenar boyunca bir şerit ve ortada boydan boya bir şerit bırakır. Üst ve alt şeritler ortada sona erer, sağa yalnızca ortadaki şerit devam eder; orada kenarı {11,3} ve {11,5} ceplere böler.",
+      "terrain": "{0,0} savaş alanının tamamını kaplar; sol alttaki {2,2} ve orta soldaki {2,5} onu böler ve üst kenar boyunca bir şerit, alt kenar boyunca bir şerit ve ortada boydan boya bir şerit bırakır. Üst ve alt şeritler ortada sona erer, sağa yalnızca ortadaki şerit devam eder; orada kenarı aşağıda {11,3}, yukarıda {11,5} ceplere böler.",
       "attacker": "Saldıranın çıkış noktaları sol kenar boyunca uzanır.",
       "defender": "Savunanın çıkış noktaları sağ üçte birlik bölüme yayılır, üç tanesi sağ kenara dayanır."
     },
@@ -318,7 +318,7 @@
       "defender": "Savunanın çıkış noktaları savaş alanının sağına yayılır; biri {8,6}, biri de {8,2} üzerinde durur."
     },
     "BattleCampaign/WieshFight": {
-      "terrain": "Açık arazi; üst ortada {4,7} ve {8,5}, alt ortada {8,0} var. Sağ alt köşe {11,0} ile, sağ üst köşe ise {11,6} ile kapalıdır; onların ötesinde, sağ kenar boyunca uçurumlar var.",
+      "terrain": "Açık arazi; üst ortanın solunda {4,7}, sağında {8,5}, alt ortada {8,0} var. Sağ alt köşe {11,0} ile, sağ üst köşe ise {11,6} ile kapalıdır; onların ötesinde, sağ kenar boyunca uçurumlar var.",
       "attacker": "Saldıranın çıkış noktaları sol kenar boyunca uzanır.",
       "defender": "Savunanın çıkış noktaları savaş alanının sağı boyunca uzanır; iki tanesi {8,5}, biri de {8,0} üzerindedir."
     },
@@ -328,7 +328,7 @@
       "defender": "Savunanın çıkış noktaları ortaya ve sağa yayılır, altı tanesi kulelerin ve duvarların üzerindedir."
     },
     "BattleSmallSettlementSiege/SmallSettlementSiege": {
-      "terrain": "Solda açık arazi; savunanın kuleleri üst ortada ve alt ortada durur, her birine yanındaki kenardan merdivenler çıkar ve ortada, ikisinin arasında bir duvar vardır. Duvarın arkasında, orta sağda {9,5}, sağ altta {8,0} bulunur. Sol üst ve sağ üst köşeleri {0,8} ve {11,8} kapatır.",
+      "terrain": "Solda açık arazi; savunanın kuleleri üst ortada ve alt ortada durur, her birine yanındaki kenardan merdivenler çıkar ve ortada, ikisinin arasında bir duvar vardır. Duvarın arkasında, orta sağda {9,5}, sağ altta {8,0} bulunur. Sol üst köşe {0,8} ile, sağ üst köşe ise {11,8} ile kapalıdır.",
       "attacker": "Saldıranın çıkış noktaları sol üçte birlik bölüme, kulelerin dışındaki açık araziye yayılır.",
       "defender": "Savunanın çıkış noktaları ortayı ve sağı doldurur; iki tanesi kulelerin, dört tanesi duvarın üzerindedir."
     },

@@ -217,6 +217,18 @@ Accessibility bugs found (not fixed):
    Arleon1Hideout, RootsHillSiege, SmallSettlementSiege, water2, water4, Woods7): left as found.
    The `mp-rivals-battle` fight is on Woods6 and now reads "The top is blocked by impassable
    cells at the left and by impassable cells in the centre, with a gap between them ...".
+   Fixed 2026-12-12 (the other eleven): Fight2, Fight3, Fight5, Fight6, Hideout, Arleon1Hideout,
+   RootsHillSiege, SmallSettlementSiege, water2 (all three fields), water4 and Woods7 now name each
+   group by its place in every language ("The middle is crossed by {4,2} lower down and by {4,5}
+   higher up"). A scan of every layout for two placeholders that expand to the same phrase joined
+   directly (impassable groups as one kind; elevated groups by shape and height) found seven more,
+   fixed the same way: TrailerBattle, TangledBurrow, WieshFight, Plains, Plains8, Water8, Woods3; and
+   German alone joined same-phrase spawn heights as "{a} und {b} tragen je einen davon" in six
+   layouts (Arleon1GoldMine, Silkspool, TangledBurrow, Hills8, Plains3, Woods4), now "einen davon
+   trägt {a} und einen {b}". Left: "one on {1,1} and one on {1,7}", where a count separates the
+   two. Tables rebuilt, every field keeps its placeholders, BattlefieldTableLintTests pass. Checked
+   in the game only as the deployed table (`BattlefieldDescriptions.TryGet` answered the new water2
+   and Fight3 text after a reload); no battle on those layouts was run.
 4. After End Turn (hot-seat) or Ready (online), focus lands on another stop and speaks it
    ("Resources, Celestial Ore 3, Celestial Ore, 6 of 6"; "Towns, Fox Crossing, button").
    Fixed 2026-12-12: on another team's turn the game hides its HUD "all except" the turn queue

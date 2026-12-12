@@ -1,5 +1,5 @@
 {
-  "terrain": "Całą planszę pokrywa {0,0}, a {2,2} u dołu po lewej i {2,5} na środku po lewej zostawiają pas wzdłuż górnej krawędzi, pas wzdłuż dolnej i pas przez środek planszy. Pas górny i dolny kończą się w centrum, dalej na prawo prowadzi tylko pas środkowy, a prawą krawędź {11,3} i {11,5} dzielą na wnęki.",
+  "terrain": "Całą planszę pokrywa {0,0}, a {2,2} u dołu po lewej i {2,5} na środku po lewej zostawiają pas wzdłuż górnej krawędzi, pas wzdłuż dolnej i pas przez środek planszy. Pas górny i dolny kończą się w centrum, dalej na prawo prowadzi tylko pas środkowy, a prawa krawędź jest podzielona na wnęki: niżej {11,3}, wyżej {11,5}.",
   "attacker": "Punkty rozmieszczenia atakującego biegną wzdłuż lewej krawędzi.",
   "defender": "Punkty rozmieszczenia obrońcy rozciągają się w prawej trzeciej części planszy, trzy z nich przy samej prawej krawędzi."
 }

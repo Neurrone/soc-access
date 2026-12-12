@@ -13,12 +13,12 @@
       "defender": "Los puntos de despliegue del defensor se reparten por el tercio derecho, sobre {6,0}, más allá de {9,2}."
     },
     "Battle/Fight2": {
-      "terrain": "Terreno abierto a la izquierda, con {5,0} cubriendo toda la derecha del tablero y extendiéndose hasta la parte superior central y la parte inferior central. {6,2} y {5,5} ocupan buena parte del centro y dejan un paso en medio.",
+      "terrain": "Terreno abierto a la izquierda, con {5,0} cubriendo toda la derecha del tablero y extendiéndose hasta la parte superior central y la parte inferior central. Buena parte del centro queda ocupada por {6,2} en su mitad inferior y por {5,5} en su mitad superior, con un paso en medio.",
       "attacker": "Los puntos de despliegue del atacante recorren el borde izquierdo.",
       "defender": "Los puntos de despliegue del defensor se reparten por la derecha del tablero, todos ellos sobre {5,0}."
     },
     "Battle/Fight3": {
-      "terrain": "El terreno abierto va del borde inferior al superior entre {3,0} a la izquierda y {8,0} a la derecha. El borde izquierdo queda cerrado por {1,0} y {0,3}, y el derecho por {12,2}.",
+      "terrain": "El terreno abierto va del borde inferior al superior entre {3,0} a la izquierda y {8,0} a la derecha. El borde izquierdo queda cerrado por {1,0} en toda su longitud y por {0,3} en su mitad superior, y el derecho por {12,2}.",
       "attacker": "Los puntos de despliegue del atacante recorren la parte superior del tablero, siete de ellos sobre {3,0}.",
       "defender": "Los puntos de despliegue del defensor ocupan la parte inferior derecha, diez de ellos sobre {8,0}."
     },
@@ -28,17 +28,17 @@
       "defender": "Los puntos de despliegue del defensor recorren el borde derecho, dos de ellos sobre {10,6}."
     },
     "Battle/Fight5": {
-      "terrain": "Terreno abierto a la izquierda, con {2,1} sobre el centro y la derecha. La parte superior central queda cerrada por {5,7} y el borde inferior por {0,0} y {10,0}, con {5,3} en medio, en el centro.",
+      "terrain": "Terreno abierto a la izquierda, con {2,1} sobre el centro y la derecha. La parte superior central queda cerrada por {5,7} y el borde inferior por {0,0} a la izquierda y por {10,0} a la derecha, con {5,3} en medio, en el centro.",
       "attacker": "Los puntos de despliegue del atacante recorren el borde izquierdo, uno de ellos sobre {2,1}.",
       "defender": "Los puntos de despliegue del defensor se reparten por el tercio derecho, todos ellos sobre {2,1}."
     },
     "Battle/Fight6": {
-      "terrain": "Terreno abierto en el centro, con {1,1} en la parte inferior izquierda, {9,1} en la parte inferior derecha, {1,6} en la parte superior izquierda y {11,6} en la parte superior derecha. A la izquierda y a la derecha del centro hay {3,3} y {9,4}.",
+      "terrain": "Terreno abierto en el centro, con {1,1} en la parte inferior izquierda, {9,1} en la parte inferior derecha, {1,6} en la parte superior izquierda y {11,6} en la parte superior derecha. A la izquierda del centro hay {3,3} y a la derecha, {9,4}.",
       "attacker": "Los puntos de despliegue del atacante se agrupan en el centro del tablero.",
       "defender": "Los puntos de despliegue del defensor rodean los del atacante, dos en cada esquina y uno en la parte inferior central."
     },
     "Battle/Hideout": {
-      "terrain": "Terreno abierto con {5,0} en la parte inferior central, {6,6} en la parte superior central y {12,2} en la parte central derecha. La esquina superior izquierda queda cerrada por {3,6} y {3,7}, y {0,5} es el único acceso.",
+      "terrain": "Terreno abierto con {5,0} en la parte inferior central, {6,6} en la parte superior central y {12,2} en la parte central derecha. La esquina superior izquierda queda cerrada por {3,6} más abajo y por {3,7} hasta el borde superior, y {0,5} es el único acceso.",
       "attacker": "Los puntos de despliegue del atacante recorren el centro del tablero.",
       "defender": "Los puntos de despliegue del defensor rodean los del atacante, dos sobre {5,0}, dos sobre {6,6} y cinco sobre {12,2}."
     },
@@ -48,12 +48,12 @@
       "defender": "Los puntos de despliegue del defensor se reparten por el centro y la parte superior, cuatro de ellos sobre {9,2} y dos sobre {4,5}."
     },
     "Battle/TangledBurrow": {
-      "terrain": "Terreno abierto con {2,5} en la parte central izquierda, {5,5} y {8,7} por la parte superior central, y {9,3} en la parte central derecha. {7,1} y {9,1} se sitúan cerca del borde inferior.",
+      "terrain": "Terreno abierto con {2,5} en la parte central izquierda, {5,5} y {8,7} por la parte superior central, y {9,3} en la parte central derecha. Cerca del borde inferior, {7,1} se sitúa en el centro y {9,1} a la derecha.",
       "attacker": "Los puntos de despliegue del atacante se reparten por el tercio izquierdo, todos ellos en terreno llano.",
       "defender": "Los puntos de despliegue del defensor se reparten por el centro y la derecha, uno sobre {5,5}, uno sobre {8,7} y uno sobre {9,3}."
     },
     "Battle/TrailerBattle": {
-      "terrain": "Terreno abierto por el centro y la derecha, con {4,4} en el centro y {11,3} en la parte central derecha, y acantilados en la parte superior izquierda y la parte superior central. {0,0} ocupa la parte inferior izquierda y sube por el borde izquierdo, con {5,3} como único acceso, y buena parte del borde superior queda cerrada por {5,8} y {9,6}.",
+      "terrain": "Terreno abierto por el centro y la derecha, con {4,4} en el centro y {11,3} en la parte central derecha, y acantilados en la parte superior izquierda y la parte superior central. {0,0} ocupa la parte inferior izquierda y sube por el borde izquierdo, con {5,3} como único acceso, y buena parte del borde superior queda cerrada por {5,8} a la izquierda y por {9,6} a la derecha.",
       "attacker": "Los puntos de despliegue del atacante se reparten por la izquierda del tablero, uno de ellos sobre {0,0} y otro sobre {4,4}.",
       "defender": "Los puntos de despliegue del defensor se reparten por la derecha del tablero, todos ellos en terreno abierto."
     },
@@ -113,7 +113,7 @@
       "defender": "Los puntos de despliegue del defensor recorren el borde derecho, tres de ellos sobre {10,5} y uno sobre {8,0}."
     },
     "Battle_Plains/Plains": {
-      "terrain": "Terreno abierto por todo el tablero, con {4,1} y {7,1} cerca del borde inferior y {6,4} en el centro. El terreno de la parte superior central queda interrumpido por {5,7}.",
+      "terrain": "Terreno abierto por todo el tablero, con {4,1} en la parte inferior izquierda, {7,1} en la parte inferior central y {6,4} en el centro. El terreno de la parte superior central queda interrumpido por {5,7}.",
       "attacker": "Los puntos de despliegue del atacante recorren el borde izquierdo, todos ellos en terreno llano.",
       "defender": "Los puntos de despliegue del defensor recorren el borde derecho, todos ellos en terreno llano."
     },
@@ -153,7 +153,7 @@
       "defender": "Los puntos de despliegue del defensor recorren el borde derecho, uno de ellos sobre {9,2}."
     },
     "Battle_Plains/Plains8": {
-      "terrain": "Terreno abierto con {5,2} y {7,2} en la parte inferior central, {5,6} y {7,6} en la parte superior central, y {2,4} y {10,4} a cada lado del centro.",
+      "terrain": "Terreno abierto con {5,2} en la parte inferior central y {7,2} a su derecha, {5,6} en la parte superior central y {7,6} a su derecha, y {2,4} en la parte central izquierda y {10,4} en la parte central derecha.",
       "attacker": "Los puntos de despliegue del atacante se reparten por el tercio izquierdo, todos ellos en terreno llano.",
       "defender": "Los puntos de despliegue del defensor se reparten por el tercio derecho, todos ellos en terreno llano."
     },
@@ -189,8 +189,8 @@
     },
     "Battle_Water/water2": {
       "terrain": "Terreno abierto con {3,7} por la parte superior. Por el centro hay {4,2} y, justo encima, {4,5}, con un pasillo entre medias y terreno abierto en los dos extremos.",
-      "attacker": "Los puntos de despliegue del atacante recorren el borde izquierdo, a la izquierda de {4,2} y {4,5}.",
-      "defender": "Los puntos de despliegue del defensor recorren el borde derecho, a la derecha de {4,2} y {4,5}."
+      "attacker": "Los puntos de despliegue del atacante recorren el borde izquierdo, con {4,2} a su derecha más abajo y {4,5} a su derecha más arriba.",
+      "defender": "Los puntos de despliegue del defensor recorren el borde derecho, con {4,2} a su izquierda más abajo y {4,5} a su izquierda más arriba."
     },
     "Battle_Water/water3": {
       "terrain": "Terreno abierto con {3,6} por la parte superior izquierda, {6,6} por la parte superior central y {8,6} por la parte superior derecha, y {6,5} como único acceso al terreno que queda en medio. La parte inferior del tablero está interrumpida por {2,0} a la izquierda, {8,0} en el centro y {6,2} entre medias.",
@@ -198,7 +198,7 @@
       "defender": "Los puntos de despliegue del defensor se reparten por el tercio derecho."
     },
     "Battle_Water/water4": {
-      "terrain": "Terreno abierto entre {0,1} a la izquierda y {10,3} a la derecha. {6,2} y {4,5} se sitúan en el centro del tablero, con un paso en medio.",
+      "terrain": "Terreno abierto entre {0,1} a la izquierda y {10,3} a la derecha. En el centro del tablero hay {6,2} más abajo y {4,5} más arriba, con un paso en medio.",
       "attacker": "Los puntos de despliegue del atacante recorren el borde izquierdo, seis de ellos sobre {0,1}.",
       "defender": "Los puntos de despliegue del defensor recorren el borde derecho, seis de ellos sobre {10,3}."
     },
@@ -218,7 +218,7 @@
       "defender": "Los puntos de despliegue del defensor recorren la derecha del tablero de arriba abajo."
     },
     "Battle_Water/Water8": {
-      "terrain": "Terreno abierto interrumpido por {4,1} en la parte inferior central, {5,4} en el centro y {5,6} en la parte superior central, con pasillos libres por el centro y a lo largo de los bordes superior e inferior. {3,4} y {9,4} se sitúan en la parte central izquierda y en la parte central derecha.",
+      "terrain": "Terreno abierto interrumpido por {4,1} en la parte inferior central, {5,4} en el centro y {5,6} en la parte superior central, con pasillos libres por el centro y a lo largo de los bordes superior e inferior. {3,4} se sitúa en la parte central izquierda y {9,4} en la parte central derecha.",
       "attacker": "Los puntos de despliegue del atacante recorren la izquierda del tablero.",
       "defender": "Los puntos de despliegue del defensor recorren la derecha del tablero."
     },
@@ -233,7 +233,7 @@
       "defender": "Los puntos de despliegue del defensor recorren el borde derecho, todos en terreno llano."
     },
     "Battle_Woods/Woods3": {
-      "terrain": "Terreno abierto con {3,3} y {3,5} en la parte central izquierda, {8,3} y {8,5} en el centro, y {5,8} y {7,8} en el borde superior.",
+      "terrain": "Terreno abierto con {3,3} en la parte central izquierda y {3,5} encima, {8,3} en el centro y {8,5} encima, y {5,8} en el borde superior y {7,8} a su derecha.",
       "attacker": "Los puntos de despliegue del atacante recorren el borde izquierdo de punta a punta.",
       "defender": "Los puntos de despliegue del defensor recorren el borde derecho de punta a punta."
     },
@@ -253,7 +253,7 @@
       "defender": "Los puntos de despliegue del defensor recorren la derecha del tablero."
     },
     "Battle_Woods/Woods7": {
-      "terrain": "Terreno llano por todo el tablero, con {5,7} en la parte superior central y {0,4} y {12,4} en los bordes izquierdo y derecho.",
+      "terrain": "Terreno llano por todo el tablero, con {5,7} en la parte superior central, {0,4} en el borde izquierdo y {12,4} en el borde derecho.",
       "attacker": "Los puntos de despliegue del atacante recorren el lado izquierdo de arriba abajo.",
       "defender": "Los puntos de despliegue del defensor recorren el lado derecho de arriba abajo."
     },
@@ -283,7 +283,7 @@
       "defender": "Los puntos de despliegue del defensor recorren la derecha del tablero, uno sobre {9,6}, uno sobre {8,1} y uno sobre {10,5}."
     },
     "BattleCampaign/Arleon1Hideout": {
-      "terrain": "Terreno llano en todo el tablero, con {6,6} por la parte superior central y {5,0} en la parte inferior central. {3,3} y {7,3} estrechan el centro y dejan un hueco en medio.",
+      "terrain": "Terreno llano en todo el tablero, con {6,6} por la parte superior central y {5,0} en la parte inferior central. El centro queda estrechado por {3,3} a la izquierda y por {7,3} en el centro, con un hueco en medio.",
       "attacker": "Los puntos de despliegue del atacante recorren el borde izquierdo, todos en terreno llano.",
       "defender": "Los puntos de despliegue del defensor recorren el borde derecho, todos en terreno llano."
     },
@@ -308,7 +308,7 @@
       "defender": "Los puntos de despliegue del defensor recorren la parte central derecha, todos ellos sobre {12,0}."
     },
     "BattleCampaign/RootsHillSiege": {
-      "terrain": "{0,0} cubre todo el tablero, interrumpida por {2,2} en la parte inferior izquierda y {2,5} en la parte central izquierda, que dejan un pasillo a lo largo del borde superior, otro a lo largo del borde inferior y otro por el centro. Los pasillos superior e inferior terminan en el centro y solo el pasillo central sigue hasta la derecha, donde el borde queda dividido en huecos por {11,3} y {11,5}.",
+      "terrain": "{0,0} cubre todo el tablero, interrumpida por {2,2} en la parte inferior izquierda y {2,5} en la parte central izquierda, que dejan un pasillo a lo largo del borde superior, otro a lo largo del borde inferior y otro por el centro. Los pasillos superior e inferior terminan en el centro y solo el pasillo central sigue hasta la derecha, donde el borde queda dividido en huecos por {11,3} más abajo y por {11,5} más arriba.",
       "attacker": "Los puntos de despliegue del atacante recorren el borde izquierdo.",
       "defender": "Los puntos de despliegue del defensor se reparten por el tercio derecho, tres de ellos pegados al borde derecho."
     },
@@ -318,7 +318,7 @@
       "defender": "Los puntos de despliegue del defensor se reparten por la derecha del tablero, uno de ellos sobre {8,6} y otro sobre {8,2}."
     },
     "BattleCampaign/WieshFight": {
-      "terrain": "Terreno abierto con {4,7} y {8,5} en la parte superior central y {8,0} en la parte inferior central. La esquina inferior derecha queda bloqueada por {11,0} y la superior derecha por {11,6}, con acantilados a lo largo del borde derecho, más allá de ambas esquinas.",
+      "terrain": "Terreno abierto con {4,7} a la izquierda de la parte superior central, {8,5} a su derecha y {8,0} en la parte inferior central. La esquina inferior derecha queda bloqueada por {11,0} y la superior derecha por {11,6}, con acantilados a lo largo del borde derecho, más allá de ambas esquinas.",
       "attacker": "Los puntos de despliegue del atacante recorren el borde izquierdo.",
       "defender": "Los puntos de despliegue del defensor recorren la derecha del tablero, dos de ellos sobre {8,5} y uno sobre {8,0}."
     },
@@ -328,7 +328,7 @@
       "defender": "Los puntos de despliegue del defensor se reparten por el centro y la derecha, seis de ellos sobre las torres y los muros."
     },
     "BattleSmallSettlementSiege/SmallSettlementSiege": {
-      "terrain": "Terreno abierto a la izquierda, con las torres del defensor en la parte superior central y en la parte inferior central, unas escaleras que suben a cada una desde el borde contiguo, y un muro entre ellas en el centro. Detrás del muro, {9,5} queda en la parte central derecha y {8,0} en la parte inferior derecha. Las esquinas superior izquierda y superior derecha quedan cerradas por {0,8} y {11,8}.",
+      "terrain": "Terreno abierto a la izquierda, con las torres del defensor en la parte superior central y en la parte inferior central, unas escaleras que suben a cada una desde el borde contiguo, y un muro entre ellas en el centro. Detrás del muro, {9,5} queda en la parte central derecha y {8,0} en la parte inferior derecha. La esquina superior izquierda queda cerrada por {0,8} y la superior derecha por {11,8}.",
       "attacker": "Los puntos de despliegue del atacante se reparten por el tercio izquierdo, en terreno abierto fuera de las torres.",
       "defender": "Los puntos de despliegue del defensor ocupan el centro y la derecha, dos de ellos sobre las torres y cuatro sobre el muro."
     },

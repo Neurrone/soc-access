@@ -13,12 +13,12 @@
       "defender": "The defender's spawn points spread across the right third, on {6,0} beyond {9,2}."
     },
     "Battle/Fight2": {
-      "terrain": "Open ground on the left, with {5,0} covering the whole right of the board and reaching round to the top centre and the bottom centre. {6,2} and {5,5} fill much of the centre, leaving a way through between them.",
+      "terrain": "Open ground on the left, with {5,0} covering the whole right of the board and reaching round to the top centre and the bottom centre. Much of the centre is filled by {6,2} in its lower half and by {5,5} in its upper half, leaving a way through between them.",
       "attacker": "The attacker's spawn points run down the left edge.",
       "defender": "The defender's spawn points spread across the right of the board, all of them on {5,0}."
     },
     "Battle/Fight3": {
-      "terrain": "Open ground runs from the bottom edge to the top between {3,0} on the left and {8,0} on the right. The left edge is closed off by {1,0} and {0,3}, and the right by {12,2}.",
+      "terrain": "Open ground runs from the bottom edge to the top between {3,0} on the left and {8,0} on the right. The left edge is closed off by {1,0} along its whole length and by {0,3} along its upper half, and the right edge by {12,2}.",
       "attacker": "The attacker's spawn points run across the top of the board, seven of them on {3,0}.",
       "defender": "The defender's spawn points fill the bottom right, ten of them on {8,0}."
     },
@@ -28,17 +28,17 @@
       "defender": "The defender's spawn points run down the right edge, two of them on {10,6}."
     },
     "Battle/Fight5": {
-      "terrain": "Open ground on the left with {2,1} over the centre and the right. The top centre is closed by {5,7} and the bottom edge by {0,0} and {10,0}, with {5,3} between them in the centre.",
+      "terrain": "Open ground on the left with {2,1} over the centre and the right. The top centre is closed by {5,7} and the bottom edge by {0,0} at the left and by {10,0} at the right, with {5,3} between them in the centre.",
       "attacker": "The attacker's spawn points run down the left edge, one of them on {2,1}.",
       "defender": "The defender's spawn points spread across the right third, all of them on {2,1}."
     },
     "Battle/Fight6": {
-      "terrain": "Open ground in the centre with {1,1} in the bottom left, {9,1} in the bottom right, {1,6} in the top left and {11,6} in the top right. {3,3} and {9,4} stand to the left and right of the centre.",
+      "terrain": "Open ground in the centre with {1,1} in the bottom left, {9,1} in the bottom right, {1,6} in the top left and {11,6} in the top right. The centre has {3,3} on its left and {9,4} on its right.",
       "attacker": "The attacker's spawn points are gathered in the centre of the board.",
       "defender": "The defender's spawn points surround the attacker's, two in each corner and one in the bottom centre."
     },
     "Battle/Hideout": {
-      "terrain": "Open ground with {5,0} in the bottom centre, {6,6} in the top centre, and {12,2} on the middle right. The top left corner is closed off by {3,6} and {3,7}, leaving {0,5} the only way in.",
+      "terrain": "Open ground with {5,0} in the bottom centre, {6,6} in the top centre, and {12,2} on the middle right. The top left corner is closed off by {3,6} lower down and by {3,7} up to the top edge, leaving {0,5} the only way in.",
       "attacker": "The attacker's spawn points run across the centre of the board.",
       "defender": "The defender's spawn points surround the attacker's, two on {5,0}, two on {6,6} and five on {12,2}."
     },
@@ -48,12 +48,12 @@
       "defender": "The defender's spawn points spread across the middle and the top, four of them on {9,2} and two on {4,5}."
     },
     "Battle/TangledBurrow": {
-      "terrain": "Open ground with {2,5} in the middle left, {5,5} and {8,7} across the top centre, and {9,3} in the middle right. {7,1} and {9,1} lie near the bottom edge.",
+      "terrain": "Open ground with {2,5} in the middle left, {5,5} and {8,7} across the top centre, and {9,3} in the middle right. Near the bottom edge, {7,1} lies in the centre and {9,1} on the right.",
       "attacker": "The attacker's spawn points spread across the left third, all of them on flat ground.",
       "defender": "The defender's spawn points spread across the centre and the right, one on {5,5}, one on {8,7} and one on {9,3}."
     },
     "Battle/TrailerBattle": {
-      "terrain": "Open ground across the centre and right, with {4,4} in the centre and {11,3} at the middle right, and cliffs at the top left and the top centre. {0,0} fills the bottom left and runs up the left edge, reached only through {5,3}, and {5,8} and {9,6} close most of the top edge.",
+      "terrain": "Open ground across the centre and right, with {4,4} in the centre and {11,3} at the middle right, and cliffs at the top left and the top centre. {0,0} fills the bottom left and runs up the left edge, reached only through {5,3}, and most of the top edge is closed by {5,8} on the left and by {9,6} on the right.",
       "attacker": "The attacker's spawn points spread across the left of the board, one of them on {0,0} and one on {4,4}.",
       "defender": "The defender's spawn points spread across the right of the board, all of them on open ground."
     },
@@ -113,7 +113,7 @@
       "defender": "The defender's spawn points run down the right edge, three of them on {10,5} and one on {8,0}."
     },
     "Battle_Plains/Plains": {
-      "terrain": "Open ground across the board, with {4,1} and {7,1} near the bottom edge and {6,4} in the centre. The ground in the top centre is broken by {5,7}.",
+      "terrain": "Open ground across the board, with {4,1} in the bottom left, {7,1} in the bottom centre and {6,4} in the centre. The ground in the top centre is broken by {5,7}.",
       "attacker": "The attacker's spawn points run down the left edge, all of them on flat ground.",
       "defender": "The defender's spawn points run down the right edge, all of them on flat ground."
     },
@@ -153,7 +153,7 @@
       "defender": "The defender's spawn points run down the right edge, one of them on {9,2}."
     },
     "Battle_Plains/Plains8": {
-      "terrain": "Open ground with {5,2} and {7,2} in the bottom centre, {5,6} and {7,6} in the top centre, and {2,4} and {10,4} out to either side of the middle.",
+      "terrain": "Open ground with {5,2} in the bottom centre and {7,2} to its right, {5,6} in the top centre and {7,6} to its right, and {2,4} in the middle left and {10,4} in the middle right.",
       "attacker": "The attacker's spawn points spread across the left third, all of them on flat ground.",
       "defender": "The defender's spawn points spread across the right third, all of them on flat ground."
     },
@@ -188,9 +188,9 @@
       "defender": "The defender's spawn points run down the right of the board."
     },
     "Battle_Water/water2": {
-      "terrain": "Open ground with {3,7} across the top. {4,2} and {4,5} lie one above the other across the middle, with a lane between them and open ground at either end.",
-      "attacker": "The attacker's spawn points run down the left edge, to the left of {4,2} and {4,5}.",
-      "defender": "The defender's spawn points run down the right edge, to the right of {4,2} and {4,5}."
+      "terrain": "Open ground with {3,7} across the top. The middle is crossed by {4,2} lower down and by {4,5} higher up, with a lane between them and open ground at either end.",
+      "attacker": "The attacker's spawn points run down the left edge, with {4,2} to their right lower down and {4,5} to their right higher up.",
+      "defender": "The defender's spawn points run down the right edge, with {4,2} to their left lower down and {4,5} to their left higher up."
     },
     "Battle_Water/water3": {
       "terrain": "Open ground with {3,6} across the top left, {6,6} across the top centre and {8,6} across the top right, and {6,5} the only way into the ground between them. The bottom of the board is broken by {2,0} on the left, {8,0} in the centre and {6,2} between them.",
@@ -198,7 +198,7 @@
       "defender": "The defender's spawn points spread across the right third."
     },
     "Battle_Water/water4": {
-      "terrain": "Open ground between {0,1} on the left and {10,3} on the right. {6,2} and {4,5} sit in the middle of the board with a way through between them.",
+      "terrain": "Open ground between {0,1} on the left and {10,3} on the right. The middle of the board holds {6,2} lower down and {4,5} higher up, with a way through between them.",
       "attacker": "The attacker's spawn points run down the left edge, six of them on {0,1}.",
       "defender": "The defender's spawn points run down the right edge, six of them on {10,3}."
     },
@@ -218,7 +218,7 @@
       "defender": "The defender's spawn points run from top to bottom down the right of the board."
     },
     "Battle_Water/Water8": {
-      "terrain": "Open ground broken by {4,1} in the bottom centre, {5,4} in the centre and {5,6} in the top centre, with lanes past them across the middle and along the top and bottom edges. {3,4} and {9,4} stand on the middle left and the middle right.",
+      "terrain": "Open ground broken by {4,1} in the bottom centre, {5,4} in the centre and {5,6} in the top centre, with lanes past them across the middle and along the top and bottom edges. {3,4} stands on the middle left and {9,4} on the middle right.",
       "attacker": "The attacker's spawn points run down the left of the board.",
       "defender": "The defender's spawn points run down the right of the board."
     },
@@ -233,7 +233,7 @@
       "defender": "The defender's spawn points run down the right edge, all on flat ground."
     },
     "Battle_Woods/Woods3": {
-      "terrain": "Open ground with {3,3} and {3,5} in the middle left, {8,3} and {8,5} in the centre, and {5,8} and {7,8} on the top edge.",
+      "terrain": "Open ground with {3,3} in the middle left and {3,5} above it, {8,3} in the centre and {8,5} above it, and {5,8} on the top edge and {7,8} to its right.",
       "attacker": "The attacker's spawn points run the full length of the left edge.",
       "defender": "The defender's spawn points run the full length of the right edge."
     },
@@ -253,7 +253,7 @@
       "defender": "The defender's spawn points run down the right of the board."
     },
     "Battle_Woods/Woods7": {
-      "terrain": "Flat ground across the whole board, with {5,7} in the top centre and {0,4} and {12,4} on the left and right edges.",
+      "terrain": "Flat ground across the whole board, with {5,7} in the top centre, {0,4} on the left edge and {12,4} on the right edge.",
       "attacker": "The attacker's spawn points run from top to bottom down the left side.",
       "defender": "The defender's spawn points run from top to bottom down the right side."
     },
@@ -283,7 +283,7 @@
       "defender": "The defender's spawn points run down the right of the board, one on {9,6}, one on {8,1} and one on {10,5}."
     },
     "BattleCampaign/Arleon1Hideout": {
-      "terrain": "Flat ground throughout, with {6,6} across the top centre and {5,0} at the bottom centre. {3,3} and {7,3} narrow the middle, with a gap between them.",
+      "terrain": "Flat ground throughout, with {6,6} across the top centre and {5,0} at the bottom centre. The middle is narrowed by {3,3} on the left and by {7,3} in the centre, with a gap between them.",
       "attacker": "The attacker's spawn points run down the left edge, all on flat ground.",
       "defender": "The defender's spawn points run down the right edge, all on flat ground."
     },
@@ -308,7 +308,7 @@
       "defender": "The defender's spawn points run down the middle right, all of them on {12,0}."
     },
     "BattleCampaign/RootsHillSiege": {
-      "terrain": "{0,0} covers the whole board, broken by {2,2} in the bottom left and {2,5} in the middle left, which leave a lane along the top edge, one along the bottom edge and one across the centre. The top and bottom lanes end in the centre and only the middle lane runs on to the right, where the edge is cut into pockets by {11,3} and {11,5}.",
+      "terrain": "{0,0} covers the whole board, broken by {2,2} in the bottom left and {2,5} in the middle left, which leave a lane along the top edge, one along the bottom edge and one across the centre. The top and bottom lanes end in the centre and only the middle lane runs on to the right, where the edge is cut into pockets by {11,3} lower down and by {11,5} higher up.",
       "attacker": "The attacker's spawn points run down the left edge.",
       "defender": "The defender's spawn points spread across the right third, three of them against the right edge."
     },
@@ -318,7 +318,7 @@
       "defender": "The defender's spawn points spread across the right of the board, one of them standing on {8,6} and one on {8,2}."
     },
     "BattleCampaign/WieshFight": {
-      "terrain": "Open ground with {4,7} and {8,5} in the top centre and {8,0} in the bottom centre. The bottom right corner is blocked by {11,0} and the top right by {11,6}, with cliffs along the right edge beyond them.",
+      "terrain": "Open ground with {4,7} at the left of the top centre, {8,5} at its right, and {8,0} in the bottom centre. The bottom right corner is blocked by {11,0} and the top right by {11,6}, with cliffs along the right edge beyond them.",
       "attacker": "The attacker's spawn points run down the left edge.",
       "defender": "The defender's spawn points run down the right of the board, two of them on {8,5} and one on {8,0}."
     },
@@ -328,7 +328,7 @@
       "defender": "The defender's spawn points spread across the centre and the right, six of them on the towers and walls."
     },
     "BattleSmallSettlementSiege/SmallSettlementSiege": {
-      "terrain": "Open ground on the left, with the defender's towers in the top centre and the bottom centre, stairs up to each from the edge beside it, and a wall between them in the centre. Behind the wall, {9,5} lies in the middle right and {8,0} in the bottom right. The top left and top right corners are closed by {0,8} and {11,8}.",
+      "terrain": "Open ground on the left, with the defender's towers in the top centre and the bottom centre, stairs up to each from the edge beside it, and a wall between them in the centre. Behind the wall, {9,5} lies in the middle right and {8,0} in the bottom right. The top left corner is closed by {0,8} and the top right corner by {11,8}.",
       "attacker": "The attacker's spawn points spread across the left third, on open ground outside the towers.",
       "defender": "The defender's spawn points fill the centre and the right, two of them on the towers and four on the wall."
     },

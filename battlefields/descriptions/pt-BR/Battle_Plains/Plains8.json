@@ -1,5 +1,5 @@
 {
-  "terrain": "Terreno aberto com {5,2} e {7,2} na parte inferior central, {5,6} e {7,6} na parte superior central, e {2,4} e {10,4} de cada lado do meio.",
+  "terrain": "Terreno aberto com {5,2} na parte inferior central e {7,2} à sua direita, {5,6} na parte superior central e {7,6} à sua direita, e {2,4} na parte central esquerda e {10,4} na parte central direita.",
   "attacker": "Os pontos de posicionamento do atacante se espalham pelo terço esquerdo, todos eles em terreno plano.",
   "defender": "Os pontos de posicionamento do defensor se espalham pelo terço direito, todos eles em terreno plano."
 }

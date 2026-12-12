@@ -1,5 +1,5 @@
 {
-  "terrain": "Terreno abierto con {3,3} y {3,5} en la parte central izquierda, {8,3} y {8,5} en el centro, y {5,8} y {7,8} en el borde superior.",
+  "terrain": "Terreno abierto con {3,3} en la parte central izquierda y {3,5} encima, {8,3} en el centro y {8,5} encima, y {5,8} en el borde superior y {7,8} a su derecha.",
   "attacker": "Los puntos de despliegue del atacante recorren el borde izquierdo de punta a punta.",
   "defender": "Los puntos de despliegue del defensor recorren el borde derecho de punta a punta."
 }

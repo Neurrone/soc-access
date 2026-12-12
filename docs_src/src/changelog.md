@@ -17,7 +17,7 @@
 - In hot-seat games, each player's map cursor, scanner position and UI review buffer are now their own and are where the player left them on their next turn
 - Bookmark beacons that were on are now off after loading a save; turn them on again in the loaded game
 - Fixed the threat level of an army on the adventure map being read as "Threat Level Threat Level towards ..."
-- Fixed a woods battlefield description reading "impassable cells and impassable cells block the top"
+- Fixed battlefield descriptions that named two terrain features with the same words, such as "impassable cells and impassable cells block the top"; each is now named by where it is
 - Fixed Add AI in the game lobby saying nothing; the button's new name, Remove AI, is now read
 - Fixed changing a player's team, faction or other setting in the game lobby reading the old value before the new one
 - Fixed Set Ready and Cancel Ready in the online lobby moving the cursor to Game settings; it now stays on the button

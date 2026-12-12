@@ -13,12 +13,12 @@
       "defender": "Les points de déploiement du défenseur se répartissent sur le tiers droit, sur {6,0}, par-delà {9,2}."
     },
     "Battle/Fight2": {
-      "terrain": "Terrain dégagé à gauche, avec {5,0} sur toute la droite du champ de bataille et jusqu'en haut au centre et en bas au centre. Une grande partie du centre est occupée par {6,2} et {5,5}, avec un passage entre les deux.",
+      "terrain": "Terrain dégagé à gauche, avec {5,0} sur toute la droite du champ de bataille et jusqu'en haut au centre et en bas au centre. Une grande partie du centre est occupée par {6,2} dans sa moitié inférieure et par {5,5} dans sa moitié supérieure, avec un passage entre les deux.",
       "attacker": "Les points de déploiement de l'attaquant longent le bord gauche.",
       "defender": "Les points de déploiement du défenseur se répartissent sur la droite du champ de bataille, tous sur {5,0}."
     },
     "Battle/Fight3": {
-      "terrain": "Du terrain dégagé va du bord inférieur jusqu'en haut, entre {3,0} à gauche et {8,0} à droite. Le bord gauche est fermé par {1,0} et {0,3}, et le bord droit par {12,2}.",
+      "terrain": "Du terrain dégagé va du bord inférieur jusqu'en haut, entre {3,0} à gauche et {8,0} à droite. Le bord gauche est fermé par {1,0} sur toute sa longueur et par {0,3} sur sa moitié supérieure, et le bord droit par {12,2}.",
       "attacker": "Les points de déploiement de l'attaquant traversent le haut du champ de bataille, sept d'entre eux sur {3,0}.",
       "defender": "Les points de déploiement du défenseur occupent le bas à droite, dix d'entre eux sur {8,0}."
     },
@@ -28,17 +28,17 @@
       "defender": "Les points de déploiement du défenseur longent le bord droit, deux d'entre eux sur {10,6}."
     },
     "Battle/Fight5": {
-      "terrain": "Terrain dégagé à gauche, avec {2,1} sur le centre et la droite. Le haut au centre est fermé par {5,7} et le bord inférieur par {0,0} et {10,0}, avec {5,3} entre les deux, au centre.",
+      "terrain": "Terrain dégagé à gauche, avec {2,1} sur le centre et la droite. Le haut au centre est fermé par {5,7} et le bord inférieur par {0,0} à gauche et par {10,0} à droite, avec {5,3} entre les deux, au centre.",
       "attacker": "Les points de déploiement de l'attaquant longent le bord gauche, l'un d'eux sur {2,1}.",
       "defender": "Les points de déploiement du défenseur se répartissent sur le tiers droit, tous sur {2,1}."
     },
     "Battle/Fight6": {
-      "terrain": "Terrain dégagé au centre, avec {1,1} en bas à gauche, {9,1} en bas à droite, {1,6} en haut à gauche et {11,6} en haut à droite. À gauche et à droite du centre se trouvent {3,3} et {9,4}.",
+      "terrain": "Terrain dégagé au centre, avec {1,1} en bas à gauche, {9,1} en bas à droite, {1,6} en haut à gauche et {11,6} en haut à droite. Le centre est bordé par {3,3} à gauche et par {9,4} à droite.",
       "attacker": "Les points de déploiement de l'attaquant sont regroupés au centre du champ de bataille.",
       "defender": "Les points de déploiement du défenseur entourent ceux de l'attaquant, deux dans chaque coin et un en bas au centre."
     },
     "Battle/Hideout": {
-      "terrain": "Terrain dégagé, avec {5,0} en bas au centre, {6,6} en haut au centre et {12,2} au milieu à droite. Le coin en haut à gauche est fermé par {3,6} et {3,7}, si bien que l'on n'y entre que par {0,5}.",
+      "terrain": "Terrain dégagé, avec {5,0} en bas au centre, {6,6} en haut au centre et {12,2} au milieu à droite. Le coin en haut à gauche est fermé par {3,6} plus bas et par {3,7} jusqu'au bord supérieur, si bien que l'on n'y entre que par {0,5}.",
       "attacker": "Les points de déploiement de l'attaquant traversent le centre du champ de bataille.",
       "defender": "Les points de déploiement du défenseur entourent ceux de l'attaquant, deux sur {5,0}, deux sur {6,6} et cinq sur {12,2}."
     },
@@ -48,12 +48,12 @@
       "defender": "Les points de déploiement du défenseur se répartissent sur le milieu et le haut, quatre d'entre eux sur {9,2} et deux sur {4,5}."
     },
     "Battle/TangledBurrow": {
-      "terrain": "Terrain dégagé, avec {2,5} au milieu à gauche, {5,5} et {8,7} en travers du haut au centre, et {9,3} au milieu à droite. {7,1} et {9,1} se trouvent près du bord inférieur.",
+      "terrain": "Terrain dégagé, avec {2,5} au milieu à gauche, {5,5} et {8,7} en travers du haut au centre, et {9,3} au milieu à droite. Près du bord inférieur, {7,1} se trouve au centre et {9,1} à droite.",
       "attacker": "Les points de déploiement de l'attaquant se répartissent sur le tiers gauche, tous sur terrain plat.",
       "defender": "Les points de déploiement du défenseur se répartissent sur le centre et la droite, un sur {5,5}, un sur {8,7} et un sur {9,3}."
     },
     "Battle/TrailerBattle": {
-      "terrain": "Terrain dégagé sur le centre et la droite, avec {4,4} au centre et {11,3} au milieu à droite, et des falaises en haut à gauche et en haut au centre. Le bas à gauche et le bord gauche sont occupés par {0,0}, où l'on n'accède que par {5,3}, et la plus grande partie du bord supérieur est fermée par {5,8} et {9,6}.",
+      "terrain": "Terrain dégagé sur le centre et la droite, avec {4,4} au centre et {11,3} au milieu à droite, et des falaises en haut à gauche et en haut au centre. Le bas à gauche et le bord gauche sont occupés par {0,0}, où l'on n'accède que par {5,3}, et la plus grande partie du bord supérieur est fermée par {5,8} à gauche et par {9,6} à droite.",
       "attacker": "Les points de déploiement de l'attaquant se répartissent sur la gauche du champ de bataille, l'un d'eux sur {0,0} et un autre sur {4,4}.",
       "defender": "Les points de déploiement du défenseur se répartissent sur la droite du champ de bataille, tous sur terrain dégagé."
     },
@@ -113,7 +113,7 @@
       "defender": "Les points de déploiement du défenseur longent le bord droit, trois d'entre eux sur {10,5} et un sur {8,0}."
     },
     "Battle_Plains/Plains": {
-      "terrain": "Terrain dégagé sur tout le champ de bataille, avec {4,1} et {7,1} près du bord inférieur et {6,4} au centre. Le terrain en haut au centre est interrompu par {5,7}.",
+      "terrain": "Terrain dégagé sur tout le champ de bataille, avec {4,1} en bas à gauche, {7,1} en bas au centre et {6,4} au centre. Le terrain en haut au centre est interrompu par {5,7}.",
       "attacker": "Les points de déploiement de l'attaquant longent le bord gauche, tous sur terrain plat.",
       "defender": "Les points de déploiement du défenseur longent le bord droit, tous sur terrain plat."
     },
@@ -153,7 +153,7 @@
       "defender": "Les points de déploiement du défenseur longent le bord droit, l'un d'eux sur {9,2}."
     },
     "Battle_Plains/Plains8": {
-      "terrain": "Terrain dégagé, avec {5,2} et {7,2} en bas au centre, {5,6} et {7,6} en haut au centre, et {2,4} et {10,4} de part et d'autre du milieu.",
+      "terrain": "Terrain dégagé, avec {5,2} en bas au centre et {7,2} à sa droite, {5,6} en haut au centre et {7,6} à sa droite, et {2,4} au milieu à gauche et {10,4} au milieu à droite.",
       "attacker": "Les points de déploiement de l'attaquant se répartissent sur le tiers gauche, tous sur terrain plat.",
       "defender": "Les points de déploiement du défenseur se répartissent sur le tiers droit, tous sur terrain plat."
     },
@@ -188,9 +188,9 @@
       "defender": "Les points de déploiement du défenseur longent la droite du champ de bataille."
     },
     "Battle_Water/water2": {
-      "terrain": "Terrain dégagé, avec {3,7} en travers du haut. {4,2} et {4,5} se superposent en travers du milieu, avec un couloir entre les deux et du terrain dégagé à chaque extrémité.",
-      "attacker": "Les points de déploiement de l'attaquant longent le bord gauche, avec {4,2} et {4,5} sur leur droite.",
-      "defender": "Les points de déploiement du défenseur longent le bord droit, avec {4,2} et {4,5} sur leur gauche."
+      "terrain": "Terrain dégagé, avec {3,7} en travers du haut. Le milieu est traversé par {4,2} plus bas et par {4,5} plus haut, avec un couloir entre les deux et du terrain dégagé à chaque extrémité.",
+      "attacker": "Les points de déploiement de l'attaquant longent le bord gauche, avec {4,2} plus bas et {4,5} plus haut sur leur droite.",
+      "defender": "Les points de déploiement du défenseur longent le bord droit, avec {4,2} plus bas et {4,5} plus haut sur leur gauche."
     },
     "Battle_Water/water3": {
       "terrain": "Terrain dégagé, avec {3,6} en travers du haut à gauche, {6,6} en travers du haut au centre et {8,6} en travers du haut à droite, et l'on n'entre dans le terrain qui les sépare que par {6,5}. Le bas du champ de bataille est interrompu par {2,0} à gauche, {8,0} au centre et {6,2} entre les deux.",
@@ -198,7 +198,7 @@
       "defender": "Les points de déploiement du défenseur se répartissent sur le tiers droit."
     },
     "Battle_Water/water4": {
-      "terrain": "Terrain dégagé entre {0,1} à gauche et {10,3} à droite. {6,2} et {4,5} occupent le milieu du champ de bataille, avec un passage entre les deux.",
+      "terrain": "Terrain dégagé entre {0,1} à gauche et {10,3} à droite. Le milieu du champ de bataille est occupé par {6,2} plus bas et par {4,5} plus haut, avec un passage entre les deux.",
       "attacker": "Les points de déploiement de l'attaquant longent le bord gauche, six d'entre eux sur {0,1}.",
       "defender": "Les points de déploiement du défenseur longent le bord droit, six d'entre eux sur {10,3}."
     },
@@ -218,7 +218,7 @@
       "defender": "Les points de déploiement du défenseur descendent de haut en bas le long de la droite du champ de bataille."
     },
     "Battle_Water/Water8": {
-      "terrain": "Terrain dégagé interrompu par {4,1} en bas au centre, {5,4} au centre et {5,6} en haut au centre, avec des couloirs qui les contournent en travers du milieu et le long des bords supérieur et inférieur. {3,4} et {9,4} se trouvent au milieu à gauche et au milieu à droite.",
+      "terrain": "Terrain dégagé interrompu par {4,1} en bas au centre, {5,4} au centre et {5,6} en haut au centre, avec des couloirs qui les contournent en travers du milieu et le long des bords supérieur et inférieur. {3,4} se trouve au milieu à gauche et {9,4} au milieu à droite.",
       "attacker": "Les points de déploiement de l'attaquant longent la gauche du champ de bataille.",
       "defender": "Les points de déploiement du défenseur longent la droite du champ de bataille."
     },
@@ -233,7 +233,7 @@
       "defender": "Les points de déploiement du défenseur longent le bord droit, tous sur terrain plat."
     },
     "Battle_Woods/Woods3": {
-      "terrain": "Terrain dégagé, avec {3,3} et {3,5} au milieu à gauche, {8,3} et {8,5} au centre, et {5,8} et {7,8} sur le bord supérieur.",
+      "terrain": "Terrain dégagé, avec {3,3} au milieu à gauche et {3,5} au-dessus, {8,3} au centre et {8,5} au-dessus, et {5,8} sur le bord supérieur et {7,8} à sa droite.",
       "attacker": "Les points de déploiement de l'attaquant longent le bord gauche sur toute sa longueur.",
       "defender": "Les points de déploiement du défenseur longent le bord droit sur toute sa longueur."
     },
@@ -253,7 +253,7 @@
       "defender": "Les points de déploiement du défenseur longent la droite du champ de bataille."
     },
     "Battle_Woods/Woods7": {
-      "terrain": "Terrain plat sur tout le champ de bataille, avec {5,7} en haut au centre et {0,4} et {12,4} sur les bords gauche et droit.",
+      "terrain": "Terrain plat sur tout le champ de bataille, avec {5,7} en haut au centre, {0,4} sur le bord gauche et {12,4} sur le bord droit.",
       "attacker": "Les points de déploiement de l'attaquant descendent de haut en bas le long du côté gauche.",
       "defender": "Les points de déploiement du défenseur descendent de haut en bas le long du côté droit."
     },
@@ -283,7 +283,7 @@
       "defender": "Les points de déploiement du défenseur longent la droite du champ de bataille, un sur {9,6}, un sur {8,1} et un sur {10,5}."
     },
     "BattleCampaign/Arleon1Hideout": {
-      "terrain": "Terrain plat partout, avec {6,6} en travers du haut au centre et {5,0} en bas au centre. Le milieu est resserré par {3,3} et {7,3}, avec un espace entre les deux.",
+      "terrain": "Terrain plat partout, avec {6,6} en travers du haut au centre et {5,0} en bas au centre. Le milieu est resserré par {3,3} à gauche et par {7,3} au centre, avec un espace entre les deux.",
       "attacker": "Les points de déploiement de l'attaquant longent le bord gauche, tous sur terrain plat.",
       "defender": "Les points de déploiement du défenseur longent le bord droit, tous sur terrain plat."
     },
@@ -308,7 +308,7 @@
       "defender": "Les points de déploiement du défenseur descendent le long du milieu à droite, tous sur {12,0}."
     },
     "BattleCampaign/RootsHillSiege": {
-      "terrain": "Tout le champ de bataille est couvert par {0,0}, que {2,2} en bas à gauche et {2,5} au milieu à gauche interrompent, laissant un couloir le long du bord supérieur, un le long du bord inférieur et un en travers du centre. Les couloirs du haut et du bas s'arrêtent au centre, et seul celui du milieu continue vers la droite, où le bord est découpé en poches par {11,3} et {11,5}.",
+      "terrain": "Tout le champ de bataille est couvert par {0,0}, que {2,2} en bas à gauche et {2,5} au milieu à gauche interrompent, laissant un couloir le long du bord supérieur, un le long du bord inférieur et un en travers du centre. Les couloirs du haut et du bas s'arrêtent au centre, et seul celui du milieu continue vers la droite, où le bord est découpé en poches par {11,3} plus bas et par {11,5} plus haut.",
       "attacker": "Les points de déploiement de l'attaquant longent le bord gauche.",
       "defender": "Les points de déploiement du défenseur se répartissent sur le tiers droit, trois d'entre eux contre le bord droit."
     },
@@ -318,7 +318,7 @@
       "defender": "Les points de déploiement du défenseur se répartissent sur la droite du champ de bataille, l'un d'eux se trouvant sur {8,6} et un autre sur {8,2}."
     },
     "BattleCampaign/WieshFight": {
-      "terrain": "Terrain dégagé, avec {4,7} et {8,5} en haut au centre et {8,0} en bas au centre. Le coin en bas à droite est bloqué par {11,0} et le coin en haut à droite par {11,6}, avec des falaises le long du bord droit au-delà.",
+      "terrain": "Terrain dégagé, avec {4,7} à gauche en haut au centre, {8,5} à sa droite et {8,0} en bas au centre. Le coin en bas à droite est bloqué par {11,0} et le coin en haut à droite par {11,6}, avec des falaises le long du bord droit au-delà.",
       "attacker": "Les points de déploiement de l'attaquant longent le bord gauche.",
       "defender": "Les points de déploiement du défenseur longent la droite du champ de bataille, deux d'entre eux sur {8,5} et un sur {8,0}."
     },
@@ -328,7 +328,7 @@
       "defender": "Les points de déploiement du défenseur se répartissent sur le centre et la droite, six d'entre eux sur les tours et les murs."
     },
     "BattleSmallSettlementSiege/SmallSettlementSiege": {
-      "terrain": "Terrain dégagé à gauche, avec les tours du défenseur en haut au centre et en bas au centre, des escaliers montant à chacune depuis le bord voisin, et un mur entre elles au centre. Derrière le mur se trouvent {9,5} au milieu à droite et {8,0} en bas à droite. Les coins en haut à gauche et en haut à droite sont fermés par {0,8} et {11,8}.",
+      "terrain": "Terrain dégagé à gauche, avec les tours du défenseur en haut au centre et en bas au centre, des escaliers montant à chacune depuis le bord voisin, et un mur entre elles au centre. Derrière le mur se trouvent {9,5} au milieu à droite et {8,0} en bas à droite. Le coin en haut à gauche est fermé par {0,8} et le coin en haut à droite par {11,8}.",
       "attacker": "Les points de déploiement de l'attaquant se répartissent sur le tiers gauche, sur le terrain dégagé à l'extérieur des tours.",
       "defender": "Les points de déploiement du défenseur occupent le centre et la droite, deux d'entre eux sur les tours et quatre sur le mur."
     },

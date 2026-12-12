@@ -1,5 +1,5 @@
 {
-  "terrain": "Terreno aberto entre {0,1} à esquerda e {10,3} à direita. {6,2} e {4,5} ficam no meio do tabuleiro, com uma passagem entre si.",
+  "terrain": "Terreno aberto entre {0,1} à esquerda e {10,3} à direita. No meio do tabuleiro há {6,2} mais abaixo e {4,5} mais acima, com uma passagem entre esses pontos.",
   "attacker": "Os pontos de posicionamento do atacante descem pela borda esquerda, seis deles em {0,1}.",
   "defender": "Os pontos de posicionamento do defensor descem pela borda direita, seis deles em {10,3}."
 }

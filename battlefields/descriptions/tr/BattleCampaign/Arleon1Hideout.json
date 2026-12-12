@@ -1,5 +1,5 @@
 {
-  "terrain": "Her yerde düz arazi; üst orta boyunca {6,6}, alt ortada {5,0} var. {3,3} ve {7,3} ortayı daraltır, aralarında bir boşluk bırakır.",
+  "terrain": "Her yerde düz arazi; üst orta boyunca {6,6}, alt ortada {5,0} var. Ortayı solda {3,3}, merkezde {7,3} daraltır; aralarında bir boşluk kalır.",
   "attacker": "Saldıranın çıkış noktaları sol kenar boyunca uzanır, hepsi düz arazidedir.",
   "defender": "Savunanın çıkış noktaları sağ kenar boyunca uzanır, hepsi düz arazidedir."
 }

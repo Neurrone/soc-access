@@ -1,5 +1,5 @@
 {
-  "terrain": "Terreno aberto com {3,7} atravessando o alto. {4,2} e {4,5} atravessam o meio, um trecho acima do outro, com um corredor entre si e terreno aberto nas duas pontas.",
-  "attacker": "Os pontos de posicionamento do atacante descem pela borda esquerda, à esquerda de {4,2} e {4,5}.",
-  "defender": "Os pontos de posicionamento do defensor descem pela borda direita, à direita de {4,2} e {4,5}."
+  "terrain": "Terreno aberto com {3,7} atravessando o alto. O meio é atravessado por {4,2} mais abaixo e por {4,5} mais acima, com um corredor entre si e terreno aberto nas duas pontas.",
+  "attacker": "Os pontos de posicionamento do atacante descem pela borda esquerda, com {4,2} à sua direita mais abaixo e {4,5} à sua direita mais acima.",
+  "defender": "Os pontos de posicionamento do defensor descem pela borda direita, com {4,2} à sua esquerda mais abaixo e {4,5} à sua esquerda mais acima."
 }

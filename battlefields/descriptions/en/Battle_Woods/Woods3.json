@@ -1,5 +1,5 @@
 {
-  "terrain": "Open ground with {3,3} and {3,5} in the middle left, {8,3} and {8,5} in the centre, and {5,8} and {7,8} on the top edge.",
+  "terrain": "Open ground with {3,3} in the middle left and {3,5} above it, {8,3} in the centre and {8,5} above it, and {5,8} on the top edge and {7,8} to its right.",
   "attacker": "The attacker's spawn points run the full length of the left edge.",
   "defender": "The defender's spawn points run the full length of the right edge."
 }

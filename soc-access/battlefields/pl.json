@@ -13,12 +13,12 @@
       "defender": "Punkty rozmieszczenia obrońcy rozciągają się w prawej trzeciej części planszy i zajmują {6,0} po drugiej stronie, do której prowadzi {9,2}."
     },
     "Battle/Fight2": {
-      "terrain": "Otwarty teren po lewej, a {5,0} pokrywa całą prawą stronę planszy i sięga u góry na środek oraz u dołu na środek. {6,2} i {5,5} wypełniają dużą część centrum, zostawiając przejście między sobą.",
+      "terrain": "Otwarty teren po lewej, a {5,0} pokrywa całą prawą stronę planszy i sięga u góry na środek oraz u dołu na środek. Duża część centrum jest zajęta: w dolnej połowie {6,2}, w górnej {5,5}, a między tymi miejscami zostaje przejście.",
       "attacker": "Punkty rozmieszczenia atakującego biegną wzdłuż lewej krawędzi.",
       "defender": "Punkty rozmieszczenia obrońcy rozciągają się po prawej stronie planszy, wszystkie zajmują {5,0}."
     },
     "Battle/Fight3": {
-      "terrain": "Otwarty teren biegnie od dolnej krawędzi do górnej, po jego lewej stronie {3,0}, a po prawej {8,0}. Lewa krawędź zamknięta: {1,0} i {0,3}, a prawa: {12,2}.",
+      "terrain": "Otwarty teren biegnie od dolnej krawędzi do górnej, po jego lewej stronie {3,0}, a po prawej {8,0}. Lewa krawędź zamknięta: na całej długości {1,0}, w górnej połowie także {0,3}, a prawa: {12,2}.",
       "attacker": "Punkty rozmieszczenia atakującego biegną u góry planszy, siedem z nich zajmuje {3,0}.",
       "defender": "Punkty rozmieszczenia obrońcy wypełniają dolną prawą część planszy, dziesięć z nich zajmuje {8,0}."
     },
@@ -28,17 +28,17 @@
       "defender": "Punkty rozmieszczenia obrońcy biegną wzdłuż prawej krawędzi, dwa z nich zajmują {10,6}."
     },
     "Battle/Fight5": {
-      "terrain": "Otwarty teren po lewej, a {2,1} zajmuje środek i prawą stronę planszy. Góra na środku zamknięta: {5,7}, dolna krawędź: {0,0} i {10,0}, a między nimi, w centrum, {5,3}.",
+      "terrain": "Otwarty teren po lewej, a {2,1} zajmuje środek i prawą stronę planszy. Góra na środku zamknięta: {5,7}, dolna krawędź: po lewej {0,0}, po prawej {10,0}, a między nimi, w centrum, {5,3}.",
       "attacker": "Punkty rozmieszczenia atakującego biegną wzdłuż lewej krawędzi, jeden z nich zajmuje {2,1}.",
       "defender": "Punkty rozmieszczenia obrońcy rozciągają się w prawej trzeciej części planszy, wszystkie zajmują {2,1}."
     },
     "Battle/Fight6": {
-      "terrain": "Otwarty teren w centrum, {1,1} u dołu po lewej, {9,1} u dołu po prawej, {1,6} u góry po lewej i {11,6} u góry po prawej. Po lewej i po prawej stronie centrum {3,3} i {9,4}.",
+      "terrain": "Otwarty teren w centrum, {1,1} u dołu po lewej, {9,1} u dołu po prawej, {1,6} u góry po lewej i {11,6} u góry po prawej. Po lewej stronie centrum {3,3}, po prawej {9,4}.",
       "attacker": "Punkty rozmieszczenia atakującego są skupione w centrum planszy.",
       "defender": "Punkty rozmieszczenia obrońcy otaczają punkty atakującego, po dwa w każdym rogu i jeden u dołu na środku."
     },
     "Battle/Hideout": {
-      "terrain": "Otwarty teren, {5,0} u dołu na środku, {6,6} u góry na środku i {12,2} na środku po prawej. Lewy górny róg zamknięty: {3,6} i {3,7}, a jedyna droga do niego to {0,5}.",
+      "terrain": "Otwarty teren, {5,0} u dołu na środku, {6,6} u góry na środku i {12,2} na środku po prawej. Lewy górny róg zamknięty: niżej {3,6}, aż do górnej krawędzi {3,7}, a jedyna droga do niego to {0,5}.",
       "attacker": "Punkty rozmieszczenia atakującego biegną przez środek planszy.",
       "defender": "Punkty rozmieszczenia obrońcy otaczają punkty atakującego: dwa zajmują {5,0}, dwa {6,6}, a pięć zajmuje {12,2}."
     },
@@ -48,12 +48,12 @@
       "defender": "Punkty rozmieszczenia obrońcy rozciągają się przez środek i górę planszy, cztery z nich zajmują {9,2}, a dwa {4,5}."
     },
     "Battle/TangledBurrow": {
-      "terrain": "Otwarty teren, {2,5} na środku po lewej, {5,5} i {8,7} u góry na środku, a {9,3} na środku po prawej. {7,1} i {9,1} leżą blisko dolnej krawędzi.",
+      "terrain": "Otwarty teren, {2,5} na środku po lewej, {5,5} i {8,7} u góry na środku, a {9,3} na środku po prawej. Blisko dolnej krawędzi leży {7,1} na środku i {9,1} po prawej.",
       "attacker": "Punkty rozmieszczenia atakującego rozciągają się w lewej trzeciej części planszy, wszystkie na płaskim terenie.",
       "defender": "Punkty rozmieszczenia obrońcy rozciągają się przez centrum i prawą stronę planszy, jeden zajmuje {5,5}, jeden {8,7}, a jeden {9,3}."
     },
     "Battle/TrailerBattle": {
-      "terrain": "Otwarty teren w centrum i po prawej, {4,4} w centrum, {11,3} na środku po prawej, a urwiska u góry po lewej i u góry na środku. {0,0} wypełnia lewy dolny róg i biegnie w górę wzdłuż lewej krawędzi, a prowadzi tam tylko {5,3}; większość górnej krawędzi zamknięta: {5,8} i {9,6}.",
+      "terrain": "Otwarty teren w centrum i po prawej, {4,4} w centrum, {11,3} na środku po prawej, a urwiska u góry po lewej i u góry na środku. {0,0} wypełnia lewy dolny róg i biegnie w górę wzdłuż lewej krawędzi, a prowadzi tam tylko {5,3}; większość górnej krawędzi zamknięta: po lewej {5,8}, po prawej {9,6}.",
       "attacker": "Punkty rozmieszczenia atakującego rozciągają się po lewej stronie planszy, jeden z nich zajmuje {0,0}, a jeden {4,4}.",
       "defender": "Punkty rozmieszczenia obrońcy rozciągają się po prawej stronie planszy, wszystkie na otwartym terenie."
     },
@@ -113,7 +113,7 @@
       "defender": "Punkty rozmieszczenia obrońcy biegną wzdłuż prawej krawędzi, trzy z nich zajmują {10,5}, a jeden zajmuje {8,0}."
     },
     "Battle_Plains/Plains": {
-      "terrain": "Otwarty teren na całej planszy, {4,1} i {7,1} blisko dolnej krawędzi, a {6,4} w centrum. U góry na środku teren przerwany: {5,7}.",
+      "terrain": "Otwarty teren na całej planszy, {4,1} u dołu po lewej, {7,1} u dołu na środku, a {6,4} w centrum. U góry na środku teren przerwany: {5,7}.",
       "attacker": "Punkty rozmieszczenia atakującego biegną wzdłuż lewej krawędzi, wszystkie na płaskim terenie.",
       "defender": "Punkty rozmieszczenia obrońcy biegną wzdłuż prawej krawędzi, wszystkie na płaskim terenie."
     },
@@ -153,7 +153,7 @@
       "defender": "Punkty rozmieszczenia obrońcy biegną wzdłuż prawej krawędzi, jeden z nich zajmuje {9,2}."
     },
     "Battle_Plains/Plains8": {
-      "terrain": "Otwarty teren, {5,2} i {7,2} u dołu na środku, {5,6} i {7,6} u góry na środku, a {2,4} i {10,4} po obu stronach środka planszy.",
+      "terrain": "Otwarty teren, u dołu na środku {5,2}, obok po prawej {7,2}, u góry na środku {5,6}, obok po prawej {7,6}, na środku po lewej {2,4}, a na środku po prawej {10,4}.",
       "attacker": "Punkty rozmieszczenia atakującego rozciągają się w lewej trzeciej części planszy, wszystkie na płaskim terenie.",
       "defender": "Punkty rozmieszczenia obrońcy rozciągają się w prawej trzeciej części planszy, wszystkie na płaskim terenie."
     },
@@ -189,8 +189,8 @@
     },
     "Battle_Water/water2": {
       "terrain": "Otwarty teren, {3,7} przez górę planszy. W poprzek środka planszy, niżej {4,2} i wyżej {4,5}, między nimi biegnie pas, a na obu końcach jest otwarty teren.",
-      "attacker": "Punkty rozmieszczenia atakującego biegną wzdłuż lewej krawędzi; {4,2} i {4,5} zostają po ich prawej stronie.",
-      "defender": "Punkty rozmieszczenia obrońcy biegną wzdłuż prawej krawędzi; {4,2} i {4,5} zostają po ich lewej stronie."
+      "attacker": "Punkty rozmieszczenia atakującego biegną wzdłuż lewej krawędzi; po ich prawej stronie niżej {4,2}, a wyżej {4,5}.",
+      "defender": "Punkty rozmieszczenia obrońcy biegną wzdłuż prawej krawędzi; po ich lewej stronie niżej {4,2}, a wyżej {4,5}."
     },
     "Battle_Water/water3": {
       "terrain": "Otwarty teren, {3,6} przez górną lewą część planszy, {6,6} przez górną środkową i {8,6} przez górną prawą, a jedyna droga na teren między nimi to {6,5}. Dół planszy przerwany: {2,0} po lewej, {8,0} na środku i {6,2} między nimi.",
@@ -198,7 +198,7 @@
       "defender": "Punkty rozmieszczenia obrońcy rozciągają się w prawej trzeciej części planszy."
     },
     "Battle_Water/water4": {
-      "terrain": "Otwarty teren pośrodku, po lewej {0,1}, a po prawej {10,3}. {6,2} i {4,5} leżą pośrodku planszy, a między nimi jest przejście.",
+      "terrain": "Otwarty teren pośrodku, po lewej {0,1}, a po prawej {10,3}. Pośrodku planszy niżej {6,2}, a wyżej {4,5}, między tymi miejscami jest przejście.",
       "attacker": "Punkty rozmieszczenia atakującego biegną wzdłuż lewej krawędzi, sześć z nich zajmuje {0,1}.",
       "defender": "Punkty rozmieszczenia obrońcy biegną wzdłuż prawej krawędzi, sześć z nich zajmuje {10,3}."
     },
@@ -218,7 +218,7 @@
       "defender": "Punkty rozmieszczenia obrońcy biegną z góry na dół po prawej stronie planszy."
     },
     "Battle_Water/Water8": {
-      "terrain": "Otwarty teren przerywają {4,1} u dołu na środku, {5,4} w centrum i {5,6} u góry na środku, a obok nich biegną pasy przez środek planszy oraz wzdłuż górnej i dolnej krawędzi. {3,4} i {9,4} stoją na środku po lewej i na środku po prawej.",
+      "terrain": "Otwarty teren przerywają {4,1} u dołu na środku, {5,4} w centrum i {5,6} u góry na środku, a obok nich biegną pasy przez środek planszy oraz wzdłuż górnej i dolnej krawędzi. Na środku po lewej stoi {3,4}, a na środku po prawej {9,4}.",
       "attacker": "Punkty rozmieszczenia atakującego biegną po lewej stronie planszy.",
       "defender": "Punkty rozmieszczenia obrońcy biegną po prawej stronie planszy."
     },
@@ -233,7 +233,7 @@
       "defender": "Punkty rozmieszczenia obrońcy biegną wzdłuż prawej krawędzi, wszystkie na płaskim terenie."
     },
     "Battle_Woods/Woods3": {
-      "terrain": "Otwarty teren, {3,3} i {3,5} na środku po lewej, {8,3} i {8,5} w centrum, a {5,8} i {7,8} przy górnej krawędzi.",
+      "terrain": "Otwarty teren, na środku po lewej {3,3}, wyżej {3,5}, w centrum {8,3}, wyżej {8,5}, a przy górnej krawędzi {5,8}, dalej w prawo {7,8}.",
       "attacker": "Punkty rozmieszczenia atakującego biegną wzdłuż całej lewej krawędzi.",
       "defender": "Punkty rozmieszczenia obrońcy biegną wzdłuż całej prawej krawędzi."
     },
@@ -253,7 +253,7 @@
       "defender": "Punkty rozmieszczenia obrońcy biegną po prawej stronie planszy."
     },
     "Battle_Woods/Woods7": {
-      "terrain": "Płaski teren na całej planszy, {5,7} u góry na środku, a {0,4} i {12,4} przy lewej i prawej krawędzi.",
+      "terrain": "Płaski teren na całej planszy, {5,7} u góry na środku, {0,4} przy lewej krawędzi, a {12,4} przy prawej.",
       "attacker": "Punkty rozmieszczenia atakującego biegną z góry na dół po lewej stronie.",
       "defender": "Punkty rozmieszczenia obrońcy biegną z góry na dół po prawej stronie."
     },
@@ -283,7 +283,7 @@
       "defender": "Punkty rozmieszczenia obrońcy biegną po prawej stronie planszy, jeden zajmuje {9,6}, jeden {8,1}, a jeden {10,5}."
     },
     "BattleCampaign/Arleon1Hideout": {
-      "terrain": "Płaski teren na całej planszy, {6,6} u góry na środku, a {5,0} u dołu na środku. {3,3} i {7,3} zwężają środek planszy, a między nimi jest przerwa.",
+      "terrain": "Płaski teren na całej planszy, {6,6} u góry na środku, a {5,0} u dołu na środku. Środek planszy jest zwężony: po lewej {3,3}, w centrum {7,3}, a między tymi miejscami jest przerwa.",
       "attacker": "Punkty rozmieszczenia atakującego biegną wzdłuż lewej krawędzi, wszystkie na płaskim terenie.",
       "defender": "Punkty rozmieszczenia obrońcy biegną wzdłuż prawej krawędzi, wszystkie na płaskim terenie."
     },
@@ -308,7 +308,7 @@
       "defender": "Punkty rozmieszczenia obrońcy biegną na środku po prawej, wszystkie zajmują {12,0}."
     },
     "BattleCampaign/RootsHillSiege": {
-      "terrain": "Całą planszę pokrywa {0,0}, a {2,2} u dołu po lewej i {2,5} na środku po lewej zostawiają pas wzdłuż górnej krawędzi, pas wzdłuż dolnej i pas przez środek planszy. Pas górny i dolny kończą się w centrum, dalej na prawo prowadzi tylko pas środkowy, a prawą krawędź {11,3} i {11,5} dzielą na wnęki.",
+      "terrain": "Całą planszę pokrywa {0,0}, a {2,2} u dołu po lewej i {2,5} na środku po lewej zostawiają pas wzdłuż górnej krawędzi, pas wzdłuż dolnej i pas przez środek planszy. Pas górny i dolny kończą się w centrum, dalej na prawo prowadzi tylko pas środkowy, a prawa krawędź jest podzielona na wnęki: niżej {11,3}, wyżej {11,5}.",
       "attacker": "Punkty rozmieszczenia atakującego biegną wzdłuż lewej krawędzi.",
       "defender": "Punkty rozmieszczenia obrońcy rozciągają się w prawej trzeciej części planszy, trzy z nich przy samej prawej krawędzi."
     },
@@ -318,7 +318,7 @@
       "defender": "Punkty rozmieszczenia obrońcy rozciągają się po prawej stronie planszy, jeden z nich zajmuje {8,6}, a jeden {8,2}."
     },
     "BattleCampaign/WieshFight": {
-      "terrain": "Otwarty teren, {4,7} i {8,5} u góry na środku, a {8,0} u dołu na środku. Prawy dolny róg zamknięty: {11,0}, prawy górny: {11,6}, a za nimi, wzdłuż prawej krawędzi, urwiska.",
+      "terrain": "Otwarty teren, u góry na środku {4,7} po lewej i {8,5} po prawej, a {8,0} u dołu na środku. Prawy dolny róg zamknięty: {11,0}, prawy górny: {11,6}, a za nimi, wzdłuż prawej krawędzi, urwiska.",
       "attacker": "Punkty rozmieszczenia atakującego biegną wzdłuż lewej krawędzi.",
       "defender": "Punkty rozmieszczenia obrońcy biegną po prawej stronie planszy, dwa z nich zajmują {8,5}, a jeden zajmuje {8,0}."
     },

@@ -1,5 +1,5 @@
 {
-  "terrain": "Open ground with {5,2} and {7,2} in the bottom centre, {5,6} and {7,6} in the top centre, and {2,4} and {10,4} out to either side of the middle.",
+  "terrain": "Open ground with {5,2} in the bottom centre and {7,2} to its right, {5,6} in the top centre and {7,6} to its right, and {2,4} in the middle left and {10,4} in the middle right.",
   "attacker": "The attacker's spawn points spread across the left third, all of them on flat ground.",
   "defender": "The defender's spawn points spread across the right third, all of them on flat ground."
 }

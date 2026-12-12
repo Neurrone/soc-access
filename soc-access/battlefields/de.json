@@ -13,12 +13,12 @@
       "defender": "Die Aufstellungspunkte des Verteidigers verteilen sich über das rechte Drittel, über {9,2} hinaus, wo {6,0} sie trägt."
     },
     "Battle/Fight2": {
-      "terrain": "Offenes Gelände auf der linken Seite; {5,0} bedeckt die ganze rechte Seite des Schlachtfelds und reicht bis oben in die Mitte und unten in die Mitte. Einen großen Teil der Mitte füllen {6,2} und {5,5}, dazwischen bleibt ein Durchgang.",
+      "terrain": "Offenes Gelände auf der linken Seite; {5,0} bedeckt die ganze rechte Seite des Schlachtfelds und reicht bis oben in die Mitte und unten in die Mitte. Die Mitte ist großteils ausgefüllt: in der unteren Hälfte {6,2}, in der oberen Hälfte {5,5}, dazwischen bleibt ein Durchgang.",
       "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang.",
       "defender": "Die Aufstellungspunkte des Verteidigers verteilen sich über die rechte Seite des Schlachtfelds, und {5,0} trägt sie alle."
     },
     "Battle/Fight3": {
-      "terrain": "Offenes Gelände zieht sich vom unteren Rand nach oben; links davon {3,0}, rechts davon {8,0}. Der linke Rand ist abgeriegelt: {1,0} und {0,3}; der rechte: {12,2}.",
+      "terrain": "Offenes Gelände zieht sich vom unteren Rand nach oben; links davon {3,0}, rechts davon {8,0}. Der linke Rand ist abgeriegelt: auf ganzer Länge {1,0}, in der oberen Hälfte zusätzlich {0,3}; der rechte: {12,2}.",
       "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich quer über den oberen Teil des Schlachtfelds, und {3,0} trägt sieben davon.",
       "defender": "Die Aufstellungspunkte des Verteidigers füllen den unteren rechten Teil, und {8,0} trägt zehn davon."
     },
@@ -28,17 +28,17 @@
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich am rechten Rand entlang, und {10,6} trägt zwei davon."
     },
     "Battle/Fight5": {
-      "terrain": "Offenes Gelände auf der linken Seite; {2,1} bedeckt die Mitte und die rechte Seite. Die obere Mitte ist abgeriegelt: {5,7}; der untere Rand: {0,0} und {10,0}; dazwischen in der Mitte {5,3}.",
+      "terrain": "Offenes Gelände auf der linken Seite; {2,1} bedeckt die Mitte und die rechte Seite. Die obere Mitte ist abgeriegelt: {5,7}; der untere Rand: links {0,0}, rechts {10,0}; dazwischen in der Mitte {5,3}.",
       "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang, und {2,1} trägt einen davon.",
       "defender": "Die Aufstellungspunkte des Verteidigers verteilen sich über das rechte Drittel, und {2,1} trägt sie alle."
     },
     "Battle/Fight6": {
-      "terrain": "Offenes Gelände in der Mitte, unten links {1,1}, unten rechts {9,1}, oben links {1,6} und oben rechts {11,6}. Links und rechts der Mitte {3,3} und {9,4}.",
+      "terrain": "Offenes Gelände in der Mitte, unten links {1,1}, unten rechts {9,1}, oben links {1,6} und oben rechts {11,6}. Links der Mitte {3,3}, rechts der Mitte {9,4}.",
       "attacker": "Die Aufstellungspunkte des Angreifers sammeln sich in der Mitte des Schlachtfelds.",
       "defender": "Die Aufstellungspunkte des Verteidigers umgeben die des Angreifers, zwei in jeder Ecke und einer unten in der Mitte."
     },
     "Battle/Hideout": {
-      "terrain": "Offenes Gelände, unten in der Mitte {5,0}, oben in der Mitte {6,6} und rechts in der Mitte {12,2}. Die obere linke Ecke ist abgeriegelt: {3,6} und {3,7}; der einzige Weg hinein ist {0,5}.",
+      "terrain": "Offenes Gelände, unten in der Mitte {5,0}, oben in der Mitte {6,6} und rechts in der Mitte {12,2}. Die obere linke Ecke ist abgeriegelt: weiter unten {3,6}, bis zum oberen Rand {3,7}; der einzige Weg hinein ist {0,5}.",
       "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich quer durch die Mitte des Schlachtfelds.",
       "defender": "Die Aufstellungspunkte des Verteidigers umgeben die des Angreifers; {5,0} trägt zwei davon, {6,6} zwei und {12,2} fünf."
     },
@@ -48,12 +48,12 @@
       "defender": "Die Aufstellungspunkte des Verteidigers verteilen sich über die Mitte und den oberen Teil; {9,2} trägt vier davon und {4,5} zwei."
     },
     "Battle/TangledBurrow": {
-      "terrain": "Offenes Gelände, links in der Mitte {2,5}, quer durch die obere Mitte {5,5} und {8,7} und rechts in der Mitte {9,3}. Nahe dem unteren Rand liegen {7,1} und {9,1}.",
+      "terrain": "Offenes Gelände, links in der Mitte {2,5}, quer durch die obere Mitte {5,5} und {8,7} und rechts in der Mitte {9,3}. Nahe dem unteren Rand liegt in der Mitte {7,1} und rechts {9,1}.",
       "attacker": "Die Aufstellungspunkte des Angreifers verteilen sich über das linke Drittel, alle auf flachem Gelände.",
-      "defender": "Die Aufstellungspunkte des Verteidigers verteilen sich über die Mitte und die rechte Seite; {5,5}, {8,7} und {9,3} tragen je einen davon."
+      "defender": "Die Aufstellungspunkte des Verteidigers verteilen sich über die Mitte und die rechte Seite; einen davon trägt {5,5}, einen {8,7} und einen {9,3}."
     },
     "Battle/TrailerBattle": {
-      "terrain": "Offenes Gelände über die Mitte und die rechte Seite, in der Mitte {4,4} und rechts in der Mitte {11,3}, dazu Klippen oben links und oben in der Mitte. {0,0} füllt den unteren linken Teil und zieht sich am linken Rand hinauf; der einzige Weg dorthin ist {5,3}, und fast der ganze obere Rand ist abgeriegelt: {5,8} und {9,6}.",
+      "terrain": "Offenes Gelände über die Mitte und die rechte Seite, in der Mitte {4,4} und rechts in der Mitte {11,3}, dazu Klippen oben links und oben in der Mitte. {0,0} füllt den unteren linken Teil und zieht sich am linken Rand hinauf; der einzige Weg dorthin ist {5,3}, und fast der ganze obere Rand ist abgeriegelt: links {5,8}, rechts {9,6}.",
       "attacker": "Die Aufstellungspunkte des Angreifers verteilen sich über die linke Seite des Schlachtfelds; {0,0} und {4,4} tragen je einen davon.",
       "defender": "Die Aufstellungspunkte des Verteidigers verteilen sich über die rechte Seite des Schlachtfelds, alle auf offenem Gelände."
     },
@@ -104,8 +104,8 @@
     },
     "Battle_Hills/Hills8": {
       "terrain": "Offenes Gelände, quer durch die Mitte {3,3}, am unteren Rand entlang {4,0} und am oberen Rand entlang {4,8}. Klippen links in der Mitte, rechts in der Mitte und oben rechts.",
-      "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang; {1,1} und {1,7} tragen je einen davon.",
-      "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich am rechten Rand entlang; {10,1} und {10,7} tragen je einen davon."
+      "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang; einen davon trägt {1,1} und einen {1,7}.",
+      "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich am rechten Rand entlang; einen davon trägt {10,1} und einen {10,7}."
     },
     "Battle_Hills/Hills9": {
       "terrain": "Offenes Gelände, unten links {3,0}, unten in der Mitte {8,0}, oben links {0,5}, oben rechts {10,5} und in der Mitte {6,4}. Klippen quer durch die obere Mitte.",
@@ -113,7 +113,7 @@
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich am rechten Rand entlang; {10,5} trägt drei davon und {8,0} einen."
     },
     "Battle_Plains/Plains": {
-      "terrain": "Offenes Gelände über das ganze Schlachtfeld, nahe dem unteren Rand {4,1} und {7,1} und in der Mitte {6,4}. Oben in der Mitte ist der Boden unterbrochen: {5,7}.",
+      "terrain": "Offenes Gelände über das ganze Schlachtfeld, unten links {4,1}, unten in der Mitte {7,1} und in der Mitte {6,4}. Oben in der Mitte ist der Boden unterbrochen: {5,7}.",
       "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang, alle auf flachem Gelände.",
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich am rechten Rand entlang, alle auf flachem Gelände."
     },
@@ -129,8 +129,8 @@
     },
     "Battle_Plains/Plains3": {
       "terrain": "Flaches Gelände über das ganze Schlachtfeld, unten in der Mitte {5,0} und oben in der Mitte {5,8}.",
-      "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang; {1,1} und {1,7} tragen je einen davon.",
-      "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich am rechten Rand entlang; {10,1} und {10,7} tragen je einen davon."
+      "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang; einen davon trägt {1,1} und einen {1,7}.",
+      "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich am rechten Rand entlang; einen davon trägt {10,1} und einen {10,7}."
     },
     "Battle_Plains/Plains4": {
       "terrain": "Offenes Gelände, unten links {3,2}, unten in der Mitte {7,2}, oben in der Mitte {5,6} und rechts in der Mitte {8,5}.",
@@ -153,7 +153,7 @@
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich am rechten Rand entlang, und {9,2} trägt einen davon."
     },
     "Battle_Plains/Plains8": {
-      "terrain": "Offenes Gelände, unten in der Mitte {5,2} und {7,2}, oben in der Mitte {5,6} und {7,6} und zu beiden Seiten der Mitte weit außen {2,4} und {10,4}.",
+      "terrain": "Offenes Gelände, unten in der Mitte {5,2} und rechts daneben {7,2}, oben in der Mitte {5,6} und rechts daneben {7,6}, links in der Mitte {2,4} und rechts in der Mitte {10,4}.",
       "attacker": "Die Aufstellungspunkte des Angreifers verteilen sich über das linke Drittel, alle auf flachem Gelände.",
       "defender": "Die Aufstellungspunkte des Verteidigers verteilen sich über das rechte Drittel, alle auf flachem Gelände."
     },
@@ -188,9 +188,9 @@
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich über die rechte Seite des Schlachtfelds hin."
     },
     "Battle_Water/water2": {
-      "terrain": "Offenes Gelände, quer über den oberen Teil {3,7}. {4,2} und {4,5} liegen quer durch die Mitte übereinander, dazwischen eine Gasse und an beiden Enden offenes Gelände.",
-      "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang; {4,2} und {4,5} liegen rechts von ihnen.",
-      "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich am rechten Rand entlang; {4,2} und {4,5} liegen links von ihnen."
+      "terrain": "Offenes Gelände, quer über den oberen Teil {3,7}. Quer durch die Mitte weiter unten {4,2} und weiter oben {4,5}, dazwischen eine Gasse und an beiden Enden offenes Gelände.",
+      "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang; rechts von ihnen weiter unten {4,2}, weiter oben {4,5}.",
+      "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich am rechten Rand entlang; links von ihnen weiter unten {4,2}, weiter oben {4,5}."
     },
     "Battle_Water/water3": {
       "terrain": "Offenes Gelände, quer über den oberen linken Teil {3,6}, quer über die obere Mitte {6,6} und quer über den oberen rechten Teil {8,6}, und der einzige Weg auf den Boden dazwischen ist {6,5}. Der untere Teil des Schlachtfelds ist unterbrochen: links {2,0}, in der Mitte {8,0} und dazwischen {6,2}.",
@@ -198,7 +198,7 @@
       "defender": "Die Aufstellungspunkte des Verteidigers verteilen sich über das rechte Drittel."
     },
     "Battle_Water/water4": {
-      "terrain": "Offenes Gelände, links begrenzt durch {0,1} und rechts durch {10,3}. {6,2} und {4,5} sitzen in der Mitte des Schlachtfelds, dazwischen ein Durchgang.",
+      "terrain": "Offenes Gelände, links begrenzt durch {0,1} und rechts durch {10,3}. In der Mitte des Schlachtfelds weiter unten {6,2} und weiter oben {4,5}, dazwischen ein Durchgang.",
       "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang, und {0,1} trägt sechs davon.",
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich am rechten Rand entlang, und {10,3} trägt sechs davon."
     },
@@ -218,7 +218,7 @@
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich auf der rechten Seite des Schlachtfelds von oben nach unten."
     },
     "Battle_Water/Water8": {
-      "terrain": "Offenes Gelände, unten in der Mitte {4,1}, in der Mitte {5,4} und oben in der Mitte {5,6}, daran vorbei Gassen quer durch die Mitte und am oberen und am unteren Rand entlang. Links in der Mitte und rechts in der Mitte stehen {3,4} und {9,4}.",
+      "terrain": "Offenes Gelände, unten in der Mitte {4,1}, in der Mitte {5,4} und oben in der Mitte {5,6}, daran vorbei Gassen quer durch die Mitte und am oberen und am unteren Rand entlang. Links in der Mitte steht {3,4}, rechts in der Mitte {9,4}.",
       "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich über die linke Seite des Schlachtfelds hin.",
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich über die rechte Seite des Schlachtfelds hin."
     },
@@ -233,13 +233,13 @@
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich am rechten Rand entlang, alle auf flachem Gelände."
     },
     "Battle_Woods/Woods3": {
-      "terrain": "Offenes Gelände, links in der Mitte {3,3} und {3,5}, in der Mitte {8,3} und {8,5} und am oberen Rand {5,8} und {7,8}.",
+      "terrain": "Offenes Gelände, links in der Mitte {3,3} und darüber {3,5}, in der Mitte {8,3} und darüber {8,5}, am oberen Rand {5,8} und rechts daneben {7,8}.",
       "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich über die ganze Länge des linken Randes hin.",
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich über die ganze Länge des rechten Randes hin."
     },
     "Battle_Woods/Woods4": {
       "terrain": "Offenes Gelände, unten links {0,0}, unten rechts {11,0}, links in der Mitte {1,5} und oben rechts {9,7}. Die Mitte des unteren Randes ist versperrt: {6,0}.",
-      "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang; {1,5} und {0,0} tragen je einen davon.",
+      "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang; einen davon trägt {1,5} und einen {0,0}.",
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich über die rechte Seite des Schlachtfelds hin; {9,7} trägt zwei davon und {11,0} einen."
     },
     "Battle_Woods/Woods5": {
@@ -253,7 +253,7 @@
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich über die rechte Seite des Schlachtfelds hin."
     },
     "Battle_Woods/Woods7": {
-      "terrain": "Flaches Gelände über das ganze Schlachtfeld, oben in der Mitte {5,7} und am linken und am rechten Rand {0,4} und {12,4}.",
+      "terrain": "Flaches Gelände über das ganze Schlachtfeld, oben in der Mitte {5,7}, am linken Rand {0,4} und am rechten Rand {12,4}.",
       "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich auf der linken Seite von oben nach unten.",
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich auf der rechten Seite von oben nach unten."
     },
@@ -280,10 +280,10 @@
     "BattleCampaign/Arleon1GoldMine": {
       "terrain": "Offenes Gelände, unten rechts {8,1}, oben rechts {9,6} und oben in der Mitte {4,7}. Die Mitte des unteren Randes ist versperrt: {4,0}, und der einzige Weg in die obere rechte Ecke ist {10,5}.",
       "attacker": "Die Aufstellungspunkte des Angreifers verteilen sich über die linke Seite des Schlachtfelds, und {4,7} trägt einen davon.",
-      "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich über die rechte Seite des Schlachtfelds hin; {9,6}, {8,1} und {10,5} tragen je einen davon."
+      "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich über die rechte Seite des Schlachtfelds hin; einen davon trägt {9,6}, einen {8,1} und einen {10,5}."
     },
     "BattleCampaign/Arleon1Hideout": {
-      "terrain": "Flaches Gelände überall, quer durch die obere Mitte {6,6} und unten in der Mitte {5,0}. {3,3} und {7,3} verengen die Mitte, dazwischen bleibt eine Lücke.",
+      "terrain": "Flaches Gelände überall, quer durch die obere Mitte {6,6} und unten in der Mitte {5,0}. Die Mitte ist verengt: links {3,3}, in der Mitte {7,3}, dazwischen bleibt eine Lücke.",
       "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang, alle auf flachem Gelände.",
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich am rechten Rand entlang, alle auf flachem Gelände."
     },
@@ -308,17 +308,17 @@
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich rechts in der Mitte entlang, und {12,0} trägt sie alle."
     },
     "BattleCampaign/RootsHillSiege": {
-      "terrain": "{0,0} bedeckt das ganze Schlachtfeld; unten links {2,2} und links in der Mitte {2,5} durchbrechen sie und lassen je eine Gasse am oberen Rand, am unteren Rand und quer durch die Mitte. Die obere und die untere Gasse enden in der Mitte, und nur die mittlere führt weiter nach rechts, wo {11,3} und {11,5} den Rand in Nischen zerschneiden.",
+      "terrain": "{0,0} bedeckt das ganze Schlachtfeld; unten links {2,2} und links in der Mitte {2,5} durchbrechen sie und lassen je eine Gasse am oberen Rand, am unteren Rand und quer durch die Mitte. Die obere und die untere Gasse enden in der Mitte, und nur die mittlere führt weiter nach rechts, wo der Rand in Nischen zerschnitten ist: weiter unten {11,3}, weiter oben {11,5}.",
       "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang.",
       "defender": "Die Aufstellungspunkte des Verteidigers verteilen sich über das rechte Drittel, drei davon dicht am rechten Rand."
     },
     "BattleCampaign/Silkspool": {
       "terrain": "Offenes Gelände, oben in der Mitte {8,6} und unten in der Mitte {8,2}. Klippen oben rechts und unten rechts.",
       "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang.",
-      "defender": "Die Aufstellungspunkte des Verteidigers verteilen sich über die rechte Seite des Schlachtfelds; {8,6} und {8,2} tragen je einen davon."
+      "defender": "Die Aufstellungspunkte des Verteidigers verteilen sich über die rechte Seite des Schlachtfelds; einen davon trägt {8,6} und einen {8,2}."
     },
     "BattleCampaign/WieshFight": {
-      "terrain": "Offenes Gelände, oben in der Mitte {4,7} und {8,5} und unten in der Mitte {8,0}. Die untere rechte Ecke ist versperrt: {11,0}, die obere rechte: {11,6}; dahinter Klippen am rechten Rand entlang.",
+      "terrain": "Offenes Gelände, oben in der Mitte links {4,7} und rechts {8,5}, unten in der Mitte {8,0}. Die untere rechte Ecke ist versperrt: {11,0}, die obere rechte: {11,6}; dahinter Klippen am rechten Rand entlang.",
       "attacker": "Die Aufstellungspunkte des Angreifers ziehen sich am linken Rand entlang.",
       "defender": "Die Aufstellungspunkte des Verteidigers ziehen sich über die rechte Seite des Schlachtfelds hin; {8,5} trägt zwei davon und {8,0} einen."
     },
@@ -328,7 +328,7 @@
       "defender": "Die Aufstellungspunkte des Verteidigers verteilen sich über die Mitte und die rechte Seite, sechs davon auf den Türmen und Mauern."
     },
     "BattleSmallSettlementSiege/SmallSettlementSiege": {
-      "terrain": "Offenes Gelände auf der linken Seite, die Türme des Verteidigers oben in der Mitte und unten in der Mitte, zu jedem eine Treppe vom Rand daneben hinauf und dazwischen in der Mitte eine Mauer. Hinter der Mauer liegt rechts in der Mitte {9,5} und unten rechts {8,0}. Die obere linke und die obere rechte Ecke sind abgeriegelt: {0,8} und {11,8}.",
+      "terrain": "Offenes Gelände auf der linken Seite, die Türme des Verteidigers oben in der Mitte und unten in der Mitte, zu jedem eine Treppe vom Rand daneben hinauf und dazwischen in der Mitte eine Mauer. Hinter der Mauer liegt rechts in der Mitte {9,5} und unten rechts {8,0}. Die obere linke Ecke ist abgeriegelt: {0,8}; die obere rechte: {11,8}.",
       "attacker": "Die Aufstellungspunkte des Angreifers verteilen sich über das linke Drittel, auf offenem Gelände außerhalb der Türme.",
       "defender": "Die Aufstellungspunkte des Verteidigers füllen die Mitte und die rechte Seite, zwei davon auf den Türmen und vier auf der Mauer."
     },

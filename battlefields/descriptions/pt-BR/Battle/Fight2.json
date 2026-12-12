@@ -1,5 +1,5 @@
 {
-  "terrain": "Terreno aberto à esquerda, com {5,0} cobrindo toda a direita do tabuleiro e contornando até a parte superior central e a parte inferior central. {6,2} e {5,5} ocupam boa parte do centro, deixando uma passagem entre si.",
+  "terrain": "Terreno aberto à esquerda, com {5,0} cobrindo toda a direita do tabuleiro e contornando até a parte superior central e a parte inferior central. Boa parte do centro é ocupada por {6,2} na metade inferior e por {5,5} na metade superior, com uma passagem no meio.",
   "attacker": "Os pontos de posicionamento do atacante descem pela borda esquerda.",
   "defender": "Os pontos de posicionamento do defensor se espalham pela direita do tabuleiro, todos eles em {5,0}."
 }
