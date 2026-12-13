@@ -1,5 +1,10 @@
 <Project>
   <PropertyGroup>
     <GameDir>D:\games\steam\steamapps\common\SongsOfConquest</GameDir>
+    <!-- Optional: a second install for online multiplayer testing (docs/second-copy.md). When set
+         and present, the build deploys the mod there too, run-game.ps1 -Second launches it, and
+         rename-product.ps1 / restore-product.ps1 work on it. Leave it out otherwise.
+    <SecondGameDir>D:\games\epic\SongsOfConquest</SecondGameDir>
+    -->
   </PropertyGroup>
 </Project>

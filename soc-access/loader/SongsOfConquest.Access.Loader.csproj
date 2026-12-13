@@ -26,4 +26,12 @@
     <Copy SourceFiles="$(TargetPath);$(TargetDir)$(AssemblyName).pdb;$(McsPath)"
           DestinationFolder="$(PluginOutputDir)" SkipUnchangedFiles="true" />
   </Target>
+  <!-- The optional second install (SecondGameDir, docs/second-copy.md). Its loader is locked while
+       it runs, so a failed copy is a warning and the second copy needs a restart, as the first does. -->
+  <Target Name="DeployLoaderToSecondCopy" AfterTargets="DeployLoader"
+          Condition="'$(SecondGameDir)' != '' and Exists('$(SecondGameDir)') and '$(DeployToGame)' != 'false'">
+    <Copy SourceFiles="$(TargetPath);$(TargetDir)$(AssemblyName).pdb;$(McsPath)"
+          DestinationFolder="$(SecondGameDir)\BepInEx\plugins\SongsOfConquestAccess"
+          SkipUnchangedFiles="true" ContinueOnError="WarnAndContinue" />
+  </Target>
 </Project>

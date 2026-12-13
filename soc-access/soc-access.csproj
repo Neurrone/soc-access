@@ -212,6 +212,27 @@
           Condition="'@(ModBattlefieldFiles)' != ''" />
   </Target>
 
+  <!-- The optional second install (SecondGameDir, docs/second-copy.md) gets the same files. A copy
+       that fails there is a warning: a build for the main copy never depends on the second. -->
+  <Target Name="DeployToSecondCopy"
+          AfterTargets="DeployToPluginFolder"
+          Condition="'$(SecondGameDir)' != '' and Exists('$(SecondGameDir)') and '$(DeployToGame)' != 'false'">
+    <PropertyGroup>
+      <SecondPluginDir>$(SecondGameDir)\BepInEx\plugins\SongsOfConquestAccess</SecondPluginDir>
+      <SecondConfigDir>$(SecondGameDir)\BepInEx\config\SongsOfConquestAccess</SecondConfigDir>
+    </PropertyGroup>
+    <Message Text="Deploying $(TargetPath) to the second copy in $(SecondGameDir)" Importance="High" />
+    <ItemGroup>
+      <SecondCopyFiles Include="$(TargetPath)" />
+      <SecondCopyFiles Include="$(TargetDir)$(AssemblyName).pdb" Condition="Exists('$(TargetDir)$(AssemblyName).pdb')" />
+      <SecondTranslationFiles Include="$(MSBuildProjectDirectory)\translations\*.po" />
+      <SecondBattlefieldFiles Include="$(MSBuildProjectDirectory)\battlefields\*.json" />
+    </ItemGroup>
+    <Copy SourceFiles="@(SecondCopyFiles)" DestinationFolder="$(SecondPluginDir)" ContinueOnError="WarnAndContinue" />
+    <Copy SourceFiles="@(SecondTranslationFiles)" DestinationFolder="$(SecondConfigDir)\translations" ContinueOnError="WarnAndContinue" />
+    <Copy SourceFiles="@(SecondBattlefieldFiles)" DestinationFolder="$(SecondConfigDir)\battlefields" ContinueOnError="WarnAndContinue" />
+  </Target>
+
   <Target Name="CopyReleaseDllToTemplatePlugins"
           AfterTargets="Build"
           Condition="'$(Configuration)' == 'Release'">

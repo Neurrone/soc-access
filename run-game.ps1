@@ -11,14 +11,31 @@ param(
     # The dev server's port, written to the config as devPort; 8772 unless a second copy needs
     # its own.
     [ValidateRange(1, 65535)]
-    [int]$Port = 8772
+    [int]$Port = 8772,
+    # Launch the optional second install, SecondGameDir in GamePaths.props (docs/second-copy.md),
+    # on port 8773 unless -Port says otherwise. Without it the script never reads SecondGameDir.
+    [switch]$Second
 )
 
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
+$props = [xml](Get-Content "$root\soc-access\GamePaths.props")
+function Get-GamePath([string]$name) {
+    ($props.Project.PropertyGroup | Where-Object { $_.$name } | Select-Object -First 1).$name
+}
+$gameDir = Get-GamePath 'GameDir'
+$secondGameDir = Get-GamePath 'SecondGameDir'
+if ($Second) {
+    if (-not $secondGameDir -or -not (Test-Path $secondGameDir)) {
+        Write-Error "-Second needs SecondGameDir in soc-access\GamePaths.props, naming an install that exists (docs/second-copy.md)."
+        exit 1
+    }
+    $gameDir = $secondGameDir
+    if (-not $PSBoundParameters.ContainsKey('Port')) { $Port = 8773 }
+}
 $devUrl = "http://127.0.0.1:$Port"
 $devPort = $Port
-$lockPath = Join-Path $env:TEMP 'socaccess-run-game.lock'
+$lockPath = Join-Path $env:TEMP $(if ($Second) { 'socaccess-run-game-second.lock' } else { 'socaccess-run-game.lock' })
 
 if ($LoadSave -and $NoDev) {
     Write-Error "-LoadSave drives the dev server's POST /loadsave, so it cannot be used with -NoDev."
@@ -34,13 +51,23 @@ if ($LoadSave -and $NoDev) {
 # something the developer is in the middle of.
 $gameProcessNames = '^SongsOfConquest$'
 
+# A copy of the game belongs to this launch when it runs from this launch's install: the second
+# install (-Second) and the main one are counted apart, so either can start while the other runs.
+function Test-UnderDir([string]$path, [string]$dir) {
+    $dir -and $path -and $path.StartsWith($dir.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)
+}
+
 function Get-LiveGameProcess {
     # Same-session only: a process orphaned into the Services session (session 0) is not a game
     # this script could have started, cannot be killed from here, and would otherwise block every
     # future launch forever.
     $session = (Get-Process -Id $PID).SessionId
     Get-Process -ErrorAction SilentlyContinue |
-        Where-Object { $_.ProcessName -match $gameProcessNames -and $_.SessionId -eq $session }
+        Where-Object { $_.ProcessName -match $gameProcessNames -and $_.SessionId -eq $session } |
+        Where-Object {
+            if ($Second) { Test-UnderDir $_.Path $secondGameDir }
+            else { -not (Test-UnderDir $_.Path $secondGameDir) }
+        }
 }
 
 function Test-DevPortBound {
@@ -86,9 +113,6 @@ if (-not $NoBuild) {
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-$props = [xml](Get-Content "$root\soc-access\GamePaths.props")
-$gameDir = ($props.Project.PropertyGroup | Where-Object { $_.GameDir } | Select-Object -First 1).GameDir
-
 # Both switches go through the BepInEx config file, not the environment: the executable hands
 # itself over to Steam, which relaunches it, and the relaunched process does not inherit what
 # this script exported. The dev server is opt-in (off for players); dev runs opt in here.
@@ -123,7 +147,10 @@ if (Test-Path $steamManifest) {
     $launcher = Start-Process "$gameDir\SongsOfConquest.exe" -WorkingDirectory $gameDir -PassThru
 }
 $proc = $null
-$deadline = (Get-Date).AddSeconds(60)
+# The second install is started directly and stays the process it was started as (the Epic copy
+# hands nothing over), so there is no relaunch to wait for.
+if ($Second) { $proc = $launcher }
+$deadline = (Get-Date).AddSeconds($(if ($Second) { 0 } else { 60 }))
 while ((Get-Date) -lt $deadline) {
     $proc = Get-LiveGameProcess |
         Where-Object { -not $_.HasExited -and ($null -eq $launcher -or $_.Id -ne $launcher.Id) } |

@@ -38,7 +38,7 @@ were fixed or decided by the owner; each note sits under the item that found it.
 setting is done too.
 
 **Outstanding, all needing a second copy (Part B):**
-- B0: the `mp-online` fixture; launching the second copy (see B0 for the one-machine limits).
+- B0: the `mp-online` fixture (the second copy itself is set up: `docs/second-copy.md`).
 - B1 to B10 as written below.
 - Carried over from Part A, never reachable with one copy:
   - the two online-only host toggles in the A2 menu (B9: the game hides the settings button
@@ -1052,19 +1052,27 @@ builds without errors.
   -Port 8773` in 22 s), 8772 refused the connection, and the log said "Dev server listening on
   http://127.0.0.1:8773/"; `POST /quit` to 8773 ended it. The config keeps `devPort = 8773`
   after that run, but the next `run-game.ps1` without `-Port` writes 8772 back: it answered on
-  8772, 8773 refused, and the log named 8772. Not changed: `run-game.ps1` refuses to launch
-  while any `SongsOfConquest` process runs, so two copies on one machine still cannot both be
-  started through it; the second must be launched another way.
+  8772, 8773 refused, and the log named 8772. Since 2026-12-13, `run-game.ps1` counts only
+  the processes of the install it launches, and `run-game.ps1 -Second` launches the second copy
+  (`docs/second-copy.md`), so both copies start through it.
 - A fixture: an online game between the two copies on the smallest map, saved as
   `mp-online` (host side). Haven (64x64) served for every hot-seat fixture.
-- Setup to settle first (2026-12-12): where the second copy runs (another PC, or this one) and
-  how it is launched. On one machine, the second copy is launched by hand with `devPort` set in
-  its own `BepInEx/config/songs.of.conquest.access.cfg` (a separate install folder, or the same
-  folder only if the config is changed between launches), then driven at its own port; it runs
-  muted (`SOCACCESS_NO_SPEECH=1` or `POST /mute`). On another PC, the dev server binds
-  127.0.0.1 only, so an agent here can drive it only through something on that PC; settle how
-  before B1. Steam normally will not run one game twice under one account, so the second copy needs
-  its own account (verify when setting up).
+- Setup: **done (2026-12-13)**. The second copy is the Epic install at
+  `D:\games\epic\SongsOfConquest` on this machine, set up and launched as `docs/second-copy.md`
+  says (how to make a second install ready, launch it, and undo it). In short: Unity's
+  single-instance check matches copies by the last 30 characters of the executable's path, so
+  `single-instance=` is removed from the Epic copy's `boot.config`; both copies would share
+  saves, settings and logs under `LocalLow\Lavapotion\SongsOfConquest`, so
+  `rename-product.ps1` renames the Epic copy's product to `SongsOfConques2`
+  (`restore-product.ps1` undoes it); the mod is copied over from the Steam install, and the Epic
+  copy's dev server listens on 8773. Its path is the optional `SecondGameDir` in
+  `GamePaths.props`: the build then deploys to both copies, and `run-game.ps1 -Second` launches
+  it (either order works). A separate Epic
+  account means the one-account limit does not arise.
+  Run in the game 2026-12-13: both copies ran at once, each answered on its own port, the main
+  menu moved with `ui_down`/`ui_up` on both, the changelog read the same on both, and each quit
+  through Quit to Desktop. Still to do: an online session between them, and the `mp-online`
+  fixture.
 
 ### B1. Disconnect menu
 
