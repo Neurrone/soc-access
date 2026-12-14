@@ -24,6 +24,11 @@ namespace SongsOfConquestAccess.UI
     /// formatted into a primary - so a screen that composes one puts it, or what it was composed from,
     /// into its keys.
     ///
+    /// The one such eager word every sheet shares is how loudly a cell's tooltip reads, which its
+    /// section fixes when the cell is declared (<see cref="GraphNodes.ModeFor"/>); so the snapshot
+    /// keeps <see cref="GraphNodes.ModeKey"/> with every caller's keys, and a table recorded before
+    /// the player changed Read long tooltips is declared again.
+    ///
     /// A screen owns one as a field. It is mod-owned state keyed on game-owned identities, so a new
     /// menu instance answers with new ones and the block is minted again: there is no reset hook and
     /// none is needed.
@@ -33,8 +38,10 @@ namespace SongsOfConquestAccess.UI
     {
         private GraphSheet.Block _kept;
         private object[] _keptKeys;
+        private bool _keptModeKey;
         private GraphSheet.Block _recording;
         private object[] _recordingKeys;
+        private bool _recordingModeKey;
 
         /// <summary>
         /// Hand the kept block back to <paramref name="sheet"/> when <paramref name="keys"/> are the
@@ -47,7 +54,7 @@ namespace SongsOfConquestAccess.UI
         /// </summary>
         public bool TryReplay(GraphSheet sheet, params object[] keys)
         {
-            if (sheet == null || _kept == null || !Matches(_keptKeys, keys))
+            if (sheet == null || _kept == null || _keptModeKey != GraphNodes.ModeKey || !Matches(_keptKeys, keys))
             {
                 return false;
             }
@@ -62,6 +69,7 @@ namespace SongsOfConquestAccess.UI
         {
             _recording = new GraphSheet.Block();
             _recordingKeys = keys;
+            _recordingModeKey = GraphNodes.ModeKey;
             if (sheet != null)
             {
                 sheet.Records(_recording);
@@ -80,6 +88,7 @@ namespace SongsOfConquestAccess.UI
 
             _kept = _recording;
             _keptKeys = _recordingKeys;
+            _keptModeKey = _recordingModeKey;
             _recording = null;
             _recordingKeys = null;
         }

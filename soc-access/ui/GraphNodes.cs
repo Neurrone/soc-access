@@ -71,6 +71,10 @@ namespace SongsOfConquestAccess.UI
         /// (<see cref="ModSettings.ReadLongTooltips"/>); otherwise it is
         /// <see cref="TooltipMode.Indicate"/> - the review buffer alone, which holds every tooltip
         /// whatever this answers.
+        ///
+        /// The answer is fixed into the section when the node is built (the engine's
+        /// <c>NodeSection.Mode</c> is a field), so a cache that keeps built nodes across frames keeps
+        /// <see cref="ModeKey"/> with its own key and builds again when it moves.
         /// </summary>
         public static TooltipMode ModeFor(Tooltip tooltip)
         {
@@ -81,7 +85,7 @@ namespace SongsOfConquestAccess.UI
                     return TooltipMode.None;
                 }
 
-                return tooltip.IsLong && !ModSettings.ReadLongTooltips
+                return tooltip.IsLong && !ModeKey
                     ? TooltipMode.Indicate
                     : TooltipMode.Announce;
             }
@@ -103,6 +107,16 @@ namespace SongsOfConquestAccess.UI
 
         [ModOwned("a warning logged once")]
         private static bool _modeFailureLogged;
+
+        /// <summary>Everything <see cref="ModeFor"/> reads besides the tooltip: the player's Read
+        /// long tooltips setting. A cache of built nodes (<see cref="SheetSnapshot"/>,
+        /// <see cref="NodeMemo"/>, <see cref="TroopHudRows"/>) keeps this with its key, because a
+        /// node kept from before the setting moved would go on reading its tooltip the old way.
+        /// </summary>
+        public static bool ModeKey
+        {
+            get { return ModSettings.ReadLongTooltips; }
+        }
 
         /// <summary>
         /// A control's tooltip as a declared SECTION - the single place it is written down, from which
