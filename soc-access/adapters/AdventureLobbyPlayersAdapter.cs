@@ -188,6 +188,30 @@ namespace SongsOfConquestAccess.Adapters
             return Time.frameCount - _pickFrame < frames;
         }
 
+        // The game's map settings object when the Game settings page was confirmed, and the frame.
+        // The answer from the lobby server replaces the object (SetMapSettingsLobbyCommand assigns
+        // its NewSettings), and only then is the summary redrawn. Per menu, as the pick is.
+        private object _settingsAtConfirm;
+        private int _confirmFrame = -1000000;
+
+        /// <summary>The Game settings page is about to send its settings: remember the game's
+        /// current settings object, so the summary's arrival can wait for the answer.</summary>
+        public void SettingsConfirming()
+        {
+            _settingsAtConfirm = _facade != null ? _facade.MapSettings : null;
+            _confirmFrame = Time.frameCount;
+        }
+
+        /// <summary>Whether the Game settings page was confirmed within the last
+        /// <paramref name="frames"/> frames and the game has not yet taken the answer in.</summary>
+        public bool SettingsAnswerPending(int frames)
+        {
+            return Time.frameCount - _confirmFrame < frames
+                && _settingsAtConfirm != null
+                && _facade != null
+                && ReferenceEquals(_facade.MapSettings, _settingsAtConfirm);
+        }
+
         public bool IsInteractive()
         {
             CanvasGroup canvasGroup = _menu != null ? CanvasGroupRef(_menu) : null;

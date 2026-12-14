@@ -152,12 +152,17 @@ namespace SongsOfConquestAccess.Screens
             get { return Live != null && Live.IsInteractive(); }
         }
 
-        /// <summary>Returning from a pick (<see cref="AdventureLobbyPlayersAdapter.ValuePicked"/>),
-        /// the cell's arrival waits up to a second for the row to show the value picked, so it is not
-        /// read with the old one first.</summary>
+        /// <summary>Returning from a pick (<see cref="AdventureLobbyPlayersAdapter.ValuePicked"/>), or
+        /// from the Game settings page's Confirm while the game has not yet taken the server's answer
+        /// in (<see cref="AdventureLobbyPlayersAdapter.SettingsAnswerPending"/>), the arrival waits up
+        /// to a second for the row or the summary to show the new value, so it is not read with the
+        /// old one first.</summary>
         public override int ArrivalHoldFrames
         {
-            get { return Live != null && Live.PickedWithin(10) ? 60 : 0; }
+            get
+            {
+                return Live != null && (Live.PickedWithin(10) || Live.SettingsAnswerPending(10)) ? 60 : 0;
+            }
         }
 
         public override IMenuButtonAdapter BackButton

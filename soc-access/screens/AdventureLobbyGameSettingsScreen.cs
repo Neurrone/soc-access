@@ -1,4 +1,4 @@
-using SongsOfConquest.Client.Adventure.Menu.Lobby;
+﻿using SongsOfConquest.Client.Adventure.Menu.Lobby;
 using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.UI;
 using SongsOfConquestAccess.UI.Graph;
@@ -106,7 +106,40 @@ namespace SongsOfConquestAccess.Screens
 
             builder.BeginStop(ButtonsStop);
             _rows.AddWindowButton(builder, Live.GetCancelButton());
-            _rows.AddWindowButton(builder, Live.GetApplyButton());
+            _rows.AddWindowButton(builder, HoldingLobbyArrival(Live.GetApplyButton()));
+        }
+
+        /// <summary>Confirm, which first tells the lobby page its Game settings summary may be on its
+        /// way: the game sends the settings to its lobby server and redraws the summary only when the
+        /// answer comes back, a few frames after this page has closed online (measured 2026-12-14: 3
+        /// frames, and the button was read with the old summary first). The lobby holds its arrival
+        /// until the game has taken the answer in.</summary>
+        private static MenuRowButton HoldingLobbyArrival(MenuRowButton apply)
+        {
+            if (apply == null)
+            {
+                return null;
+            }
+
+            return new MenuRowButton(
+                apply.Key,
+                apply.GetLabel,
+                () =>
+                {
+                    AdventureLobbyPlayersScreen lobby = SocAccessMod.Instance == null
+                        ? null
+                        : SocAccessMod.Instance.ScreenManager.Registered<AdventureLobbyPlayersScreen>();
+                    if (lobby != null && lobby.Live != null)
+                    {
+                        lobby.Live.SettingsConfirming();
+                    }
+
+                    return apply.Activate();
+                },
+                apply.Focus,
+                apply.IsEnabled,
+                apply.IsVisible,
+                apply.GetTooltip);
         }
     }
 }

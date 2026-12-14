@@ -1150,6 +1150,31 @@ toggles it as before ("checked", "not checked"). Every other drawn control of th
 colour, team and player settings enabled, starting wielder locked, Game settings unavailable.
 Lobby build 0.16 ms on the client, 0.17 to 0.24 ms on the host.
 
+**Bug 2 fixed (2026-12-14).** Reproduced on the host: Simultaneous turns unticked, Confirm, and
+the mod said "Online Conquest", "Game settings, button, Online Settings ... Simultaneous turns Yes
+..."; the graph read "No" a moment later. Cause, from the running game: on the frame Confirm is
+pressed both the lobby facade's `MapSettings` and the button's `LobbyMapSettingsDetails` still
+hold the old value, and both flip together when the lobby server's answer arrives
+(`SetMapSettingsLobbyCommand` assigns its `NewSettings` to the facade, then
+`OnMapSettingsChanged` redraws the summary), 3 frames later here; the lobby was arrived on before
+that. Fix: the page's Confirm first records the facade's current settings object on the lobby
+adapter (`SettingsConfirming`), and the lobby's existing arrival hold (the one a dropdown pick
+uses, up to 60 frames, ended by the readout changing) also holds while that object is still the
+game's (`SettingsAnswerPending`), so a lobby whose answer is already in is not held. After:
+"Online Conquest", "Game settings, button, ... Simultaneous turns No ..." once, and again with
+Yes; a Confirm with nothing changed is still said once the answer is in; Cancel speaks at once.
+Settings page build 0.058 ms.
+
+**Bug 3: the game's own text, nothing changed (2026-12-14).** Each tooltip was drawn by the game's
+own tooltip system on the host's Game settings page (`NativeTooltipUtility.ShowVisualTooltip`,
+the call the navigator makes on focus) and cropped with `crop-shot.ps1`: the Simultaneous turns
+tooltip box reads "If enabled, all human players will take their turns at the same" and the Name
+field's box reads "Lobby/MapSettings/GameName/Tooltip". The game's localization answers exactly
+these (`GetText("Lobby/MapSettings/SimultaneousTurns/Tooltip")` is the cut sentence, and
+`GameName/Tooltip` has no entry, so `GetText` returns the key); `MenuFactoryController.AddInputField`
+uses `GetTooltip`, not `TryGetTooltip` as toggles do, so the field carries the key. The mod
+speaks what the game draws.
+
 ### B1. Disconnect menu
 
 `OnlineClientMenu` ("Common/ClientDisconnectMenu/..."), opened on disconnect, desync, host
