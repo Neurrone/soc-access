@@ -90,11 +90,19 @@ toggle through the game's own toggles, Human player fight for hostile reads unav
 game dims it, and the change applies at the next round; the client has no menu and hears only the
 game's turn-style notification (B9's run note).
 
-**Outstanding, all needing a second copy (Part B):**
-- B8 and B10 as written below; B7's open decision (the opponent's battle countdown).
-- Carried over from Part A, never reachable with one copy:
-  - "Load as online" (B8);
-  - the online regression with two humans for every Part A item (Risks).
+**B8 is done (2026-12-14).** Online save and resume: the host saves, everyone leaves, the host
+loads through "Load & Host Game" and the client rejoins by code into its old seat (the game gives
+a joiner the first free human seat), with the same state on both copies; "Load as online" exists
+only on the Hotseat tab and was run too. Fixed: the loaded lobby's command order, and the client's
+Game Menu and objectives during the other human's turn (B8's run note). B7's Backslash error after
+a battle is fixed (B7's Backslash note).
+
+**The online regression of Part A was run (2026-12-14)**; the table is under Risks. One open
+decision came out of it (A1: the waiting player hears nothing when another human's turn starts).
+
+**Outstanding (Part B):**
+- B10 as written below; B7's open decision (the opponent's battle countdown); the A1 decision
+  under the regression table.
 - Never verified with physical keys (agents use `/input`, never `/key`): Escape on the
   hand-over popup and on the host settings menu, a real Ctrl+T, typing into a time field. The
   owner checks these by hand, or a Part B run does with the owner's go-ahead.
@@ -2064,3 +2072,25 @@ Extend the A8 page: chat, pings, spectating, disconnects, resuming online.
 - Most of Part B's table rows are from reading only. B-items start with their own facts step.
 - Online games must not regress from Part A: every Part A item's regression run includes an
   online lobby against an AI once Part B's setup exists, and single-player before that.
+
+### Online regression of Part A (run 2026-12-14)
+
+Two humans online (Steam host, Epic client), in `mp-online`, `mp-online-b8` and
+`mp-online-allies`, muted, through the dev routes.
+
+| Item | Covered by | Result online |
+|---|---|---|
+| A1 hand-over | run now | The incoming player hears "Your turn" and, where the game asks for it, "Confirm, button" (the confirm-required popup, which has no name online); a new round adds "Round N" on both copies. The waiting player hears nothing when another human's turn starts: the game draws the turn-order states (Active, Ready, Waiting, Battle, Dead) only as icons. Open decision, below. |
+| A2 host settings | B9, and run now | Host's menu in `mp-online-b8`: "Turn time limits" ticked shows the seven time rows and "Settings will be applied next round"; Close; applied at the next round. The client has no menu (B9). |
+| A3 per-player state | run now | Each copy holds only its own team's state (`DevProbe.Players`: client team 1 with its cursor and its "Game saved" notification, host team 0); the cursor starts where it was left. Fixed: the client's Game Menu and objectives during the host's turn (B8). |
+| A4 map turn timers | B7 (battle timers), and run now | Host's turn: "1 minute 30 seconds remaining" at its start, Ctrl+T "1 minute 5 seconds remaining", then "1 minute remaining", "30 seconds remaining", "10 seconds remaining"; the game ended the turn at zero and nothing was said after it. The client heard no timer during the host's turn and Ctrl+T was silent there; on its own turn "Your turn", "2 minutes remaining" and the turn stop's "Time left: 1 minute 32 seconds". The host's next turn was again 2 minutes: the game's timed-out time applies only from a second strike (`CalculateTurnTimeForTeam`). |
+| A5 battles | B6, B7 | Passed there (B7's Backslash note fixed the map's return). |
+| A6 allies | B3, B4, B5, and run now | Players menu on each copy: Allies (self, then the ally as a group "friendly" with its treasury, Resource trading and Trade towns), Enemies. Sending 500 gold: the sender hears "-500", both copies' facades and the client's bar read 9,500 and 10,500; the receiver hears nothing (as in hot-seat, A6). Each copy's towns list holds only its own town; the ally's wielder reads "Mehry Wondercraft, friendly" from the host. |
+| A7 save and load | B8 | Passed there, including "Load as online" from the Hotseat tab. |
+| A8 documentation | B10 | Not run (B10). |
+
+Open decision (A1): what the waiting player hears when another human's turn starts online.
+Options: (a) nothing, as now; (b) the turn-order rows say each entry's state (Active, Waiting,
+Battle...), new strings; (c) the existing "{0}'s turn" line when another human's turn starts
+online. Recommendation: (c), which owner decision 3 already allows where the game does not name
+the hand-over, and which hot-seat never reaches (the incoming player's own popup names it).
