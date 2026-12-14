@@ -59,8 +59,14 @@ occupied", and the end of simultaneous turns as its "Enemy nearby", heard on eac
 left the group; allies are never split by the game (B4's run note). A4's `IsReadyToEndTurn`
 check passed online with simultaneous turns (A4's note of the same date).
 
+**B5 is done (2026-12-14).** Spectating an ally's battle: "Spectate battle" after the ally's entry
+in the turn order, the spectator hears the battle as the ally does (the ally's troops friendly),
+the combat menu stop reads the spectator count on every copy and Stop spectating for the
+spectator, and the spectator's map speaks as soon as the game puts it back on the map; run to a
+battle's end both ways and left early (B5's run note).
+
 **Outstanding, all needing a second copy (Part B):**
-- B5 to B10 as written below.
+- B6 to B10 as written below.
 - Carried over from Part A, never reachable with one copy:
   - the two online-only host toggles in the A2 menu (B9: the game hides the settings button
     with only one human, even online);
@@ -1554,6 +1560,92 @@ The spectate button on each turn-order entry (`TeamQueueEntryBehaviour`); the co
 as a spectator (no local side: friendly and enemy wording, which keys apply), its Stop
 spectating button and the spectator count. Acceptance: spectate a battle to its end, and leave
 one early.
+
+**Run 2026-12-14 (done).** Muted, both copies in `mp-online-allies` (code ABJQL, strict turns),
+driven through `/input`, `/eval`, `/speech`, `/gui/graph`, `/gui/unity`, `/screens` and
+`crop-shot.ps1`; final build "-r17" Steam, "-r15" Epic.
+
+Facts, from the source and then the running game:
+- When it is offered: `TeamQueueEntryBehaviour.SetStatus` draws the entry's `_spectateBattleButton`
+  (an eye at the banner's top left, tooltip `Adventure/CoopMenu/SpectateBattle` "Spectate battle")
+  while the entry's team is in its Battle state, outside gamepad mode, and `CanSpectateBattle`
+  passes: `IWantToSpectateBattleCommand` refuses a team that is not human (2), not in a battle (3),
+  not in a spectatable battle (9; the server marks both sides spectatable once a MANUAL battle has
+  started, `StartBattleCommand`, and clears it at `BattleGameOverCommand`), played by the
+  spectator's own client (4) or not in partnership with the spectator's team (8). Strict turns
+  allow it: the waiting ally spectates. The kingdom player list has its own copy for gamepad
+  mode only (already modelled by `AdventurePlayerMenuAdapter`). The banner also shows a
+  crossed-swords badge for the battle state; nothing else on the entry is text.
+- The click sends the request; the server answers with the battle's identifier and the client
+  loads the battle (`SyncBattleState` as a spectator). In battle, `BattleMenu` draws, in its top
+  right `MenuButtons` row before Chat and Game Menu, `NumberOfSpectators` (an eye and the count,
+  tooltip `Battle/Coop/SpectatingRightNow` "Spectating battle right now" and one line per
+  spectating player) on EVERY copy in the battle while anyone spectates, and
+  `StopSpectatingBattleButton` (tooltip "Stop spectating battle") for a spectator only. The
+  spectator gets no End Turn, no Auto Battle, no spells and no ability button (the game hides them),
+  its board input does nothing (`HumanBattleController.RefreshInputModule`), and at the end
+  `BattleResultMenu` shows it no result and loads it back to the map. The game names no side for
+  a spectator; it colours troops by team.
+- Before: the turn order read only the names; nothing reached the button. As a spectator the board
+  was read from the ACTING troop's side (`BattleFacadeState.LocalTeamId` fell back to the current
+  troop's team, the battle having no local side): on the hostile's turns the client heard "Horned
+  Ones attacks 1 enemy Fist of Order", "Momentum affects your troops", the reverse of the host.
+  The menu stop read only Chat and Game Menu on both copies. After the battle the spectator's map
+  stayed silent (no screen at all) until the fighter pressed Accept on its result page: the
+  client's battle manager keeps the spectated container (`active=False`) until then, and the
+  map's battle gate counted it.
+
+Changes:
+- The turn-order stop gains "Spectate battle, button" after the entry it is drawn on, while the
+  game draws it (`AdventureHudAdapter.IsTeamQueueSpectateButtonVisible`); its name is the button's
+  tooltip and Enter is the game's click (`HandleSpectateBattleButtonClicked`).
+- A spectator's side is the watched ally's: the game allows spectating only a partner's battle, and
+  the map already calls an ally's wielders friendly, so the spectator hears the battle exactly as
+  the ally does (`BattleFacadeState.SpectatedTeamId`, the side in partnership with the local
+  adventure team). Spectating is read strictly (`BattleFacadeState.IsLocalSpectator`: the local
+  client among the spectating clients), because the game's own `IsLocalSpectator` answers true when
+  it has no local player.
+- The combat menu stop gains, in drawn order, "Spectating battle right now: N" (the game's header
+  and drawn count through the existing `UI.LabelValue`; the players are its review buffer lines)
+  and, for a spectator, "Stop spectating battle, button" (the game's click,
+  `HandleStopSpectatingBattleButton`). Both are read off `BattleMenu`, found once per adapter as the
+  parent of the HUD's options container. No new spoken text.
+- The map's battle gate (`AdventureMapAdapter.IsBattleClaimed`) ignores a battle the local player
+  only spectates (multiplayer only).
+- Build: combat 0.14 to 0.19 ms as spectator, 0.17 to 0.29 ms as fighter with the count shown; map
+  0.14 to 0.17 ms with the spectate button (0.50 cold).
+
+Results (what each copy said):
+- Client spectates the host (host's turn; a `RandomHostile` spawned at 14,48 and attacked through
+  `AttackCommanderCommand`, Manual Battle): first click from `/eval` (the before state above). Its
+  menu stop then read "Menu, Spectating battle right now: 1, 1 of 4" (buffer "Player 0001"), "Stop
+  spectating battle, button, 2 of 4", Chat, Game Menu; the host's "Menu, Spectating battle right
+  now: 1, 1 of 3", Chat, Game Menu. On the hostile's turn, after the fix, both copies said "It is 2
+  enemy Horned Ones at 6.5, 5's turn" and "11 enemy Footmen ...".
+- Leave early: client Enter on Stop spectating: "Adventure map", "Map, Mehry Wondercraft, friendly,
+  ..."; the host said nothing and its count went away (the game draws no message either). The
+  client's turn stop then read "Neurrone, Belonging to Team 1, 3 of 6", "Spectate battle, button, 4
+  of 6"; Enter: "Combat", "Battlefield, acting, 6 Militia, ..." and the host's count came back.
+- To the end: the host turned on Auto Battle (the game's AI for its side, not a surrender). Both
+  copies said the same lines throughout ("Militia attacks 9 enemy Faey Spirits at 2.5, 5", "Horned
+  Ones attacks 6 Militia at 2, 8", ... "Faey Spirits deals 75 melee damage to 1 Militia at 2, 8,
+  killing 1"); the host then "Defeat!" and its result page, the client nothing until "Adventure
+  map" (that run was before the gate fix: the client's map came only with the host's Accept).
+- The other way, after the gate fix: the client's turn, a hostile at 50,10 attacked by Mehry
+  Wondercraft, Manual Battle. Host's turn stop: "Player 0001, Belonging to Team 1, 5 of 7",
+  "Spectate battle, button, 6 of 7"; Enter: "Combat", the board line; both menu stops read the
+  count with "Neurrone" in the buffer, the host's with Stop spectating. The client ran Auto Battle
+  to its end: both said the same lines; the client "Defeat!" and its result page, the host
+  "Adventure map" at once while the client still held the battle, then the client's Accept.
+- Spectator keys: Backslash and Enter on the board say nothing, `,`, `.` and Space are not
+  claimed (as for a fighter on the opponent's turn), `S` reads the threat.
+- Not run: a spectator joining an ally's battle against another human (the side rule is the same
+  partnership test); two spectators; single-player after the gate change (with no spectating
+  client the new checks answer false and nothing else changed).
+
+Seen, not changed: the game gives a spectator no outcome at the end (no popup, no result page),
+so the mod says none either; nothing tells a fighter that someone started or stopped watching
+beyond the count it draws.
 
 ### B6. Humans fight for hostiles
 

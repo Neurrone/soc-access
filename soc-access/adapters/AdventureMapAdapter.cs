@@ -468,7 +468,12 @@ namespace SongsOfConquestAccess.Adapters
         ///
         /// Read off the game each frame: the claimed set is the battle manager's own dictionary of
         /// active containers, which it adds to in <c>ClaimBattlefield</c> and removes from in
-        /// <c>UnclaimBattlefield</c>.</summary>
+        /// <c>UnclaimBattlefield</c>.
+        ///
+        /// A battle the local player only SPECTATES does not count: the spectator's client keeps the
+        /// container after the fight ends, until the fighter accepts the result page, while the game
+        /// has already loaded the spectator back onto the map and gives it the map
+        /// (<c>BattleResultMenu</c> shows a spectator no result).</summary>
         public bool IsBattleClaimed()
         {
             IEnumerable<BattleContainer> battles = _battleManager == null ? null : _battleManager.AllActiveBattles;
@@ -477,23 +482,28 @@ namespace SongsOfConquestAccess.Adapters
                 return false;
             }
 
-            // The game answers with a dictionary's values, so Count is the whole question and no
+            // The game answers with a dictionary's values, so Count answers the common case and no
             // enumerator is allocated on a path that runs every frame.
             ICollection<BattleContainer> claimed = battles as ICollection<BattleContainer>;
-            if (claimed != null)
+            if (claimed != null && claimed.Count == 0)
             {
-                return claimed.Count > 0;
+                return false;
             }
 
             foreach (BattleContainer battle in battles)
             {
-                if (battle != null)
+                if (battle != null && !IsSpectatedOnly(battle))
                 {
                     return true;
                 }
             }
 
             return false;
+        }
+
+        private static bool IsSpectatedOnly(BattleContainer battle)
+        {
+            return BattleFacadeState.IsLocalSpectator(battle.BattleFacade as SongsOfConquest.Client.Battle.IClientBattleFacade);
         }
 
         public string GetReadinessDiagnostic()

@@ -282,6 +282,41 @@ namespace SongsOfConquestAccess.Adapters
             return Tooltip.ForComponent(button, LocalizationHandler);
         }
 
+        /// <summary>The spectate button on a turn-order entry: the game draws it on an ally's entry
+        /// while that ally fights a manual battle the local player may watch
+        /// (<c>TeamQueueEntryBehaviour.SetStatus</c>, <c>CanSpectateBattle</c>), outside gamepad mode.</summary>
+        public bool IsTeamQueueSpectateButtonVisible(int index)
+        {
+            return MenuButtonAdapterBase.IsButtonDrawn(GetTeamQueueSpectateButton(index));
+        }
+
+        public bool IsTeamQueueSpectateButtonEnabled(int index)
+        {
+            return MenuButtonAdapterBase.IsButtonEnabledAndDrawn(GetTeamQueueSpectateButton(index));
+        }
+
+        /// <summary>The button draws an eye; its tooltip names it ("Spectate battle").</summary>
+        public string GetTeamQueueSpectateButtonLabel(int index)
+        {
+            return TooltipLines.First(Tooltip.ForComponent(GetTeamQueueSpectateButton(index), LocalizationHandler)) ?? string.Empty;
+        }
+
+        /// <summary>The game's own click, <c>TeamQueueEntryBehaviour.HandleSpectateBattleButtonClicked</c>.</summary>
+        public bool ClickTeamQueueSpectateButton(int index)
+        {
+            return NativeSelectionUtility.Click(GetTeamQueueSpectateButton(index));
+        }
+
+        public void FocusTeamQueueSpectateButton(int index)
+        {
+            NativeSelectionUtility.Select(GetTeamQueueSpectateButton(index));
+        }
+
+        private UIButton GetTeamQueueSpectateButton(int index)
+        {
+            return Reflect.Get<UIButton>(GetTeamQueueEntry(index), TeamQueueEntrySpectateButtonField);
+        }
+
         private int GetNotificationEntryCount()
         {
             List<INotificationHUDEntry> entries = Reflect.Get<List<INotificationHUDEntry>>(NotificationHud, NotificationHudActiveEntriesField);

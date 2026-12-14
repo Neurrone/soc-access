@@ -1226,6 +1226,17 @@ namespace SongsOfConquestAccess.Screens
                         Focused(
                             GraphNodes.Text(() => hud.GetTeamQueueEntryLabel(index), null, hud.GetTeamQueueEntryTooltip(index)),
                             () => hud.FocusTeamQueueEntry(index))));
+
+                    // An ally's battle the player may watch: the eye the game draws on its entry.
+                    if (hud.IsTeamQueueSpectateButtonVisible(index))
+                    {
+                        NodeVtable spectate = GraphNodes.Button(
+                            () => hud.GetTeamQueueSpectateButtonLabel(index),
+                            () => hud.ClickTeamQueueSpectateButton(index),
+                            () => hud.IsTeamQueueSpectateButtonEnabled(index));
+                        spectate.OnFocusVisual = () => hud.FocusTeamQueueSpectateButton(index);
+                        builder.AddItem(new SyntheticNode(ControlId.Structural(TeamQueueKeyPrefix + "spectate:" + index), spectate));
+                    }
                 }
 
                 builder.SetRegion(null);

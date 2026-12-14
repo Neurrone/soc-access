@@ -886,13 +886,37 @@ namespace SongsOfConquestAccess.Screens
             ChatAdapter chat = Chat;
             bool chatDrawn = chat != null && chat.IsButtonVisible();
             bool menuDrawn = hud.IsOptionsButtonVisible();
-            if (!chatDrawn && !menuDrawn)
+            bool spectatorsDrawn = hud.IsSpectatorCountVisible();
+            bool stopSpectatingDrawn = hud.IsStopSpectatingButtonVisible();
+            if (!chatDrawn && !menuDrawn && !spectatorsDrawn && !stopSpectatingDrawn)
             {
                 return;
             }
 
             builder.BeginStop(MenuStop);
             builder.PushContext(ModText.Get(ModStrings.Screens.Menu));
+
+            // Online, in drawn order before the chat: who is spectating this battle (the game's eye
+            // icon and number, its tooltip the header and the players), then Stop spectating, drawn
+            // only for a spectator.
+            if (spectatorsDrawn)
+            {
+                NodeVtable spectators = GraphNodes.Text(
+                    () => ModText.Get(ModStrings.UI.LabelValue, TooltipLines.First(hud.SpectatorCountTooltip), hud.SpectatorCountText),
+                    () => SpectatorNames(hud.SpectatorCountTooltip));
+                spectators.OnFocusVisual = hud.FocusSpectatorCount;
+                builder.AddItem(new SyntheticNode(ControlId.Structural("combat:spectators"), spectators));
+            }
+
+            GraphNodes.SyntheticButton(
+                builder,
+                "combat:stop-spectating",
+                stopSpectatingDrawn,
+                () => hud.StopSpectatingButtonLabel,
+                () => hud.ClickStopSpectatingButton(),
+                hud.IsStopSpectatingButtonEnabled,
+                null,
+                hud.FocusStopSpectatingButton);
             GraphNodes.SyntheticButton(
                 builder,
                 "combat:chat",
@@ -912,6 +936,19 @@ namespace SongsOfConquestAccess.Screens
                 menuDrawn ? hud.OptionsButtonTooltip : null,
                 hud.FocusOptionsButton);
             builder.PopContext();
+        }
+
+        /// <summary>The spectating players: the count's tooltip lines after its header.</summary>
+        private static IList<string> SpectatorNames(Tooltip tooltip)
+        {
+            IReadOnlyList<string> lines = tooltip.TextLines;
+            List<string> names = new List<string>();
+            for (int i = 1; i < lines.Count; i++)
+            {
+                names.Add(lines[i]);
+            }
+
+            return names;
         }
 
         /// <summary>The chat the game has up, found by <see cref="ChatSource"/> and memoised there

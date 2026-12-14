@@ -2,6 +2,7 @@ using System;
 using SongsOfConquest.Client.Battle;
 using SongsOfConquest.Common.Ai;
 using SongsOfConquest.Common.Battle;
+using SongsOfConquest.Client.Gamestate;
 using SongsOfConquest.Common.Gamestate;
 
 namespace SongsOfConquestAccess.Adapters
@@ -19,7 +20,8 @@ namespace SongsOfConquestAccess.Adapters
         /// (<c>UpdateBattleQueueCommand</c>) and raises the new round with its effects
         /// (<c>NewBattleRoundCommand</c>) BEFORE it makes that troop the current one
         /// (<c>EndBattleTurnCommand</c>), and what it raises in between belongs to the incoming turn.
-        /// With one local side the answer is that side whatever the queue says.</summary>
+        /// With one local side the answer is that side whatever the queue says; with none, a spectated
+        /// battle, it is the watched ally's side (<see cref="SpectatedTeamId"/>).</summary>
         public static int LocalTeamId(IClientBattleFacade facade)
         {
             try
@@ -41,12 +43,77 @@ namespace SongsOfConquestAccess.Adapters
                     return localTeamId;
                 }
 
+                int spectatedTeamId = SpectatedTeamId(facade);
+                if (spectatedTeamId >= 0)
+                {
+                    return spectatedTeamId;
+                }
+
                 return facade.Teams.Current != null ? facade.Teams.Current.Id : -1;
             }
             catch (Exception exception)
             {
                 LogOnce.Warn("BattleFacadeState.LocalTeamId", exception);
                 return -1;
+            }
+        }
+
+        /// <summary>In a battle the local player is spectating, the side of the ally being watched: the
+        /// game lets a player spectate only a partner's battle (<c>IWantToSpectateBattleCommand</c>,
+        /// failure 8), so the spectator hears the battle as that ally does, and as the map already calls
+        /// the ally's wielders friendly. -1 when the local player is not spectating, or neither side is
+        /// in partnership with the local adventure team.</summary>
+        private static int SpectatedTeamId(IClientBattleFacade facade)
+        {
+            if (!IsLocalSpectator(facade))
+            {
+                return -1;
+            }
+
+            SocAccessMod mod = SocAccessMod.Instance;
+            IClientAdventureFacade game = mod != null ? mod.Context.Game as IClientAdventureFacade : null;
+            if (game == null || game.Teams == null)
+            {
+                return -1;
+            }
+
+            int localTeamId = game.Teams.LocalTeamInControlId;
+            ITeamState attacker = facade.Teams.AttackingTeam;
+            ITeamState defender = facade.Teams.DefendingTeam;
+            if (attacker != null && game.Teams.IsInPartnership(attacker.Id, localTeamId))
+            {
+                return attacker.Id;
+            }
+
+            return defender != null && game.Teams.IsInPartnership(defender.Id, localTeamId) ? defender.Id : -1;
+        }
+
+        /// <summary>Whether the local player is spectating this battle: its client is among the
+        /// battle's spectating clients. The game's own <c>Teams.IsLocalSpectator</c> also answers true
+        /// when it has no local player at all, which this does not.</summary>
+        public static bool IsLocalSpectator(IClientBattleFacade facade)
+        {
+            try
+            {
+                if (facade == null || facade.Teams == null || facade.Teams.LocalClientId < 0 || facade.Teams.SpectatingClients == null)
+                {
+                    return false;
+                }
+
+                foreach (int client in facade.Teams.SpectatingClients)
+                {
+                    if (client == facade.Teams.LocalClientId)
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+            catch (Exception exception)
+            {
+                LogOnce.Warn("BattleFacadeState.IsLocalSpectator", exception);
+                return false;
             }
         }
 

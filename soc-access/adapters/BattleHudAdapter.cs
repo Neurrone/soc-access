@@ -5,6 +5,7 @@ using HarmonyLib;
 using SongsOfConquest;
 using SongsOfConquest.Client.Battle;
 using SongsOfConquest.Client.Battle.HUD;
+using SongsOfConquest.Client.Battle.Menu;
 using SongsOfConquest.Client.Battle.UI;
 using SongsOfConquest.Client.Battle.View;
 using SongsOfConquest.Client.Logging;
@@ -61,6 +62,14 @@ namespace SongsOfConquestAccess.Adapters
             AccessTools.Field(typeof(BattleTroopStatusPanel), "_buffIcon");
         private static readonly FieldInfo TroopStatusPanelNerfIconField =
             AccessTools.Field(typeof(BattleTroopStatusPanel), "_nerfIcon");
+        private static readonly FieldInfo BattleMenuStopSpectatingButtonField =
+            AccessTools.Field(typeof(BattleMenu), "_stopSpectatingButton");
+        private static readonly FieldInfo BattleMenuSpectatorsField =
+            AccessTools.Field(typeof(BattleMenu), "_playersSpectatingRightNowButton");
+        private static readonly FieldInfo SpectatorsButtonField =
+            AccessTools.Field(typeof(BattleNumberOfSpectators), "_button");
+        private static readonly FieldInfo SpectatorsLabelField =
+            AccessTools.Field(typeof(BattleNumberOfSpectators), "_numberOfPlayersLabel");
 
         private readonly BattleHUDStateHandler _stateHandler;
         private readonly BattleHUDStateHandler.Settings _settings;
@@ -82,6 +91,12 @@ namespace SongsOfConquestAccess.Adapters
         private bool _endTurnHudProbed;
         private UIButton _optionsButton;
         private bool _optionsButtonProbed;
+        // The battle menu's spectator controls beside the options button (online only), found once.
+        private UIButton _stopSpectatingButton;
+        private BattleNumberOfSpectators _spectators;
+        private UIButton _spectatorsButton;
+        private UITextMesh _spectatorsLabel;
+        private bool _spectatingProbed;
         private GameLogHandleUI _gameLogHandle;
         private bool _gameLogHandleProbed;
         private IReadOnlyList<QuickbarItem> _quickbarItems;
@@ -227,6 +242,103 @@ namespace SongsOfConquestAccess.Adapters
         public Tooltip OptionsButtonTooltip
         {
             get { return Tooltip.ForComponent(GetOptionsButton(), _localization); }
+        }
+
+        /// <summary>Stop spectating battle, drawn beside the options button while the local player
+        /// spectates (<c>BattleMenu</c> shows it when <c>Teams.IsLocalSpectator</c>).</summary>
+        public bool IsStopSpectatingButtonVisible()
+        {
+            ProbeSpectating();
+            return GameObjects.IsGroupVisible(_settings != null ? _settings.OptionsButtonsContainer : null)
+                && MenuButtonAdapterBase.IsButtonDrawn(_stopSpectatingButton);
+        }
+
+        public bool IsStopSpectatingButtonEnabled()
+        {
+            ProbeSpectating();
+            return MenuButtonAdapterBase.IsButtonEnabledAndDrawn(_stopSpectatingButton);
+        }
+
+        /// <summary>The button draws an icon; its tooltip names it ("Stop spectating battle").</summary>
+        public string StopSpectatingButtonLabel
+        {
+            get
+            {
+                ProbeSpectating();
+                return TooltipLines.First(Tooltip.ForComponent(_stopSpectatingButton, _localization)) ?? string.Empty;
+            }
+        }
+
+        /// <summary>The game's own click, <c>BattleMenu.HandleStopSpectatingBattleButton</c>.</summary>
+        public bool ClickStopSpectatingButton()
+        {
+            ProbeSpectating();
+            return NativeSelectionUtility.Click(_stopSpectatingButton);
+        }
+
+        public void FocusStopSpectatingButton()
+        {
+            ProbeSpectating();
+            NativeSelectionUtility.Select(_stopSpectatingButton);
+        }
+
+        /// <summary>The spectator count, drawn on both the fighters' and the spectators' screens while
+        /// anyone spectates the battle (<c>BattleMenu.UpdateSpectators</c>).</summary>
+        public bool IsSpectatorCountVisible()
+        {
+            ProbeSpectating();
+            return GameObjects.IsGroupVisible(_settings != null ? _settings.OptionsButtonsContainer : null)
+                && _spectators != null
+                && _spectators.gameObject.activeInHierarchy;
+        }
+
+        /// <summary>The number the game draws beside its eye icon.</summary>
+        public string SpectatorCountText
+        {
+            get
+            {
+                ProbeSpectating();
+                return UITextMeshTextUtility.Spoken(_spectatorsLabel);
+            }
+        }
+
+        /// <summary>The count's tooltip: the game's header, then one line per spectating player.</summary>
+        public Tooltip SpectatorCountTooltip
+        {
+            get
+            {
+                ProbeSpectating();
+                return Tooltip.ForComponent(_spectatorsButton, _localization);
+            }
+        }
+
+        public void FocusSpectatorCount()
+        {
+            ProbeSpectating();
+            NativeSelectionUtility.Select(_spectatorsButton);
+        }
+
+        // ONCE PER ADAPTER, miss included: the battle menu holding both controls is the parent of the
+        // options container and lives as long as the battle scene.
+        private void ProbeSpectating()
+        {
+            if (_spectatingProbed)
+            {
+                return;
+            }
+
+            _spectatingProbed = true;
+            GameObject container = _settings != null ? _settings.OptionsButtonsContainer : null;
+            BattleMenu menu = container != null ? container.GetComponentInParent<BattleMenu>(true) : null;
+            if (menu == null)
+            {
+                return;
+            }
+
+            _stopSpectatingButton = Reflect.Get<UIButton>(menu, BattleMenuStopSpectatingButtonField);
+            _spectators = Reflect.Get<BattleNumberOfSpectators>(menu, BattleMenuSpectatorsField);
+            _spectatorsButton = Reflect.Get<UIButton>(_spectators, SpectatorsButtonField);
+            _spectatorsLabel = Reflect.Get<UITextMesh>(_spectators, SpectatorsLabelField);
         }
 
         public void SetSpellTargetInstructionText(string text)
