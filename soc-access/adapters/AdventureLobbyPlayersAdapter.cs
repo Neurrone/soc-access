@@ -1028,14 +1028,31 @@ namespace SongsOfConquestAccess.Adapters
                 }
             }
 
+            /// <summary>Whether the game draws the host's toggle. A joining copy is drawn one of two
+            /// client objects instead (<c>MixedFactionsClientON</c> or <c>OFF</c>) and its toggle is
+            /// hidden and never refreshed, so it can hold any value (measured 2026-12-14: checked on
+            /// the client while the game drew OFF).</summary>
+            private bool IsHostToggleDrawn
+            {
+                get { return _hostContainer != null && _hostContainer.activeInHierarchy; }
+            }
+
+            // The client's ON and OFF objects are buttons only for their tooltip: LobbyMapSettings
+            // gives them details and no click handler, so on a joining copy nothing changes the
+            // setting.
             public bool IsEnabled
             {
-                get { return _toggle != null && _toggle.Interactable; }
+                get { return IsHostToggleDrawn && _toggle != null && _toggle.Interactable; }
             }
 
             public bool IsChecked
             {
-                get { return _toggle != null && _toggle.ToggleValue; }
+                get
+                {
+                    return IsHostToggleDrawn
+                        ? _toggle != null && _toggle.ToggleValue
+                        : MenuButtonAdapterBase.IsButtonVisible(_clientOnButton);
+                }
             }
 
             public string Label
@@ -1064,12 +1081,20 @@ namespace SongsOfConquestAccess.Adapters
 
             public void Focus()
             {
-                NativeSelectionUtility.Select(_toggle != null ? _toggle.GetSelectable() : null);
+                if (IsHostToggleDrawn)
+                {
+                    NativeSelectionUtility.Select(_toggle != null ? _toggle.GetSelectable() : null);
+                }
+                else
+                {
+                    NativeSelectionUtility.Select(
+                        MenuButtonAdapterBase.IsButtonVisible(_clientOnButton) ? _clientOnButton : _clientOffButton);
+                }
             }
 
             public void Toggle()
             {
-                if (_toggle != null && _toggle.Interactable)
+                if (IsEnabled)
                 {
                     _toggle.ToggleValue = !_toggle.ToggleValue;
                 }

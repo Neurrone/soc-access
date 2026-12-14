@@ -1134,6 +1134,22 @@ Mod bugs seen (not fixed):
    "Lobby/MapSettings/GameName/Tooltip", and the Simultaneous turns tooltip ends mid-sentence
    ("... take their turns at the same"); whether either is the game's own text was not checked.
 
+**Bug 1 fixed (2026-12-14).** Facts, in a new online lobby (code ASR69, Haven, the Epic copy
+joined): the client draws only `MixedFactionsClientOFF` (`/gui/unity`; the host toggle's container
+`MixedFactionsHostToggle` is inactive), and the crop shows "Mixed Factions" dimmed with the game's
+"off" mark. `LobbyMapSettings` gives the client's ON and OFF buttons details for their tooltip and
+no click handler, and refreshes the hidden host toggle only on the host. Before, the client heard
+"Mixed Factions, checkbox, checked, Towns and settlements ... 4 of 7" and Enter was offered. The
+adapter now reads the host toggle only while its container is drawn; otherwise checked is which
+client object is drawn, and the control is unavailable (Focus selects the drawn client button,
+Toggle does nothing). After: "Mixed Factions, checkbox, not checked, unavailable, ..." on the
+client; the host turned it on and the client read "checked, unavailable" with the summary "Mixed
+Factions Yes"; Enter on the client said nothing and changed nothing; the host still reads and
+toggles it as before ("checked", "not checked"). Every other drawn control of the client's lobby
+(`/gui/unity` interactable) matched the graph: the host's row locked, its own row's faction,
+colour, team and player settings enabled, starting wielder locked, Game settings unavailable.
+Lobby build 0.16 ms on the client, 0.17 to 0.24 ms on the host.
+
 ### B1. Disconnect menu
 
 `OnlineClientMenu` ("Common/ClientDisconnectMenu/..."), opened on disconnect, desync, host
