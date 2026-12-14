@@ -941,6 +941,9 @@
             public static readonly ModString Suffix = new ModString("Screens.Suffix", "Include suffix punctuation");
             /// <summary>The Keybinds tab region for the four keys that reach a table's corners.</summary>
             public static readonly ModString Tables = new ModString("Screens.Tables", "Tables");
+            /// <summary>A player's faction in a row that draws it only as a banner (the online client
+            /// status menu); {0} is the game's own faction name.</summary>
+            public static readonly ModString FactionValue = new ModString("Screens.FactionValue", "{0} faction");
             public static readonly ModString TeamValue = new ModString("Screens.TeamValue", "Team {0}");
             public static readonly ModString TileAnnouncements = new ModString("Screens.TileAnnouncements", "Tile announcements");
             public static readonly ModString TileAttackHint = new ModString("Screens.TileAttackHint", "{0} attacks");

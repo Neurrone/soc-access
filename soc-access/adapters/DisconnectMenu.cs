@@ -1,8 +1,13 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using HarmonyLib;
+using SongsOfConquest.Client.Lobby;
 using SongsOfConquest.Client.Menu;
 using SongsOfConquest.Client.UI;
+using SongsOfConquest.Common.Details;
 using SongsOfConquest.Common.Gamestate;
+using SongsOfConquest.Common.Localization;
+using SongsOfConquestAccess.Localization;
+using SongsOfConquestAccess.UI;
 using UnityEngine;
 
 namespace SongsOfConquestAccess.Adapters
@@ -140,6 +145,12 @@ namespace SongsOfConquestAccess.Adapters
             private static readonly AccessTools.FieldRef<OnlineClientMenuEntry, UITextMesh> PartnershipRef =
                 AccessTools.FieldRefAccess<OnlineClientMenuEntry, UITextMesh>("_partnershipText");
 
+            private static readonly AccessTools.FieldRef<OnlineClientMenuEntry, UIImage> BannerRef =
+                AccessTools.FieldRefAccess<OnlineClientMenuEntry, UIImage>("_bannerTransform");
+
+            private static readonly AccessTools.FieldRef<OnlineClientMenuEntry, ILocalizationHandler> LocalizationRef =
+                AccessTools.FieldRefAccess<OnlineClientMenuEntry, ILocalizationHandler>("_localization");
+
             private static readonly AccessTools.FieldRef<OnlineClientMenuEntry, UIButton> KillRef =
                 AccessTools.FieldRefAccess<OnlineClientMenuEntry, UIButton>("_killTeamButton");
 
@@ -170,6 +181,23 @@ namespace SongsOfConquestAccess.Adapters
             public string Status
             {
                 get { return UITextMeshTextUtility.Spoken(StatusRef(Entry)); }
+            }
+
+            /// <summary>The team's faction as the game names it: the title of the row's banner tooltip
+            /// (<c>FactionLobbyDetails.TitleKey</c>, the faction's own name key), localized through the
+            /// row's handler. The game draws the faction only as that banner.</summary>
+            public string Faction
+            {
+                get
+                {
+                    IDetails details;
+                    FactionLobbyDetails faction = NativeTooltipUtility.TryGetUiDetails(BannerRef(Entry), out details)
+                        ? details as FactionLobbyDetails
+                        : null;
+                    return faction != null
+                        ? SpokenLines.Clean(GameText.Get(LocalizationRef(Entry), faction.TitleKey, string.Empty))
+                        : null;
+                }
             }
 
             /// <summary>The number on the row's partnership badge: the team (coop group) it plays in.</summary>

@@ -1264,6 +1264,19 @@ Not fixed (not multiplayer-specific, or the game's own):
 - Save and quit speaks the map line while the game saves, because the game hides the menu before
   saving and the map is on top for that moment.
 
+**Faction in each row (2026-12-14, owner's request).** The game draws a row's faction only as its
+banner, whose tooltip details are `FactionLobbyDetails { TitleKey = faction.NameKey }`
+(`OnlineClientMenuEntry.Initialize`). `DisconnectMenu.Row.Faction` reads those details and
+localizes the title through the row's own handler; the screen adds it after the name as
+`Screens.FactionValue` ("{0} faction", 13 translations). The collapsed Kill and Set as AI group is
+unchanged. Before: "Neurrone, Connected, Team 1". After, on the host (a new Haven game, the client
+quit): "Neurrone, Yulan faction, Connected, Team 1", "Player 0001, group, Barony of Loth faction,
+Disconnected, Team 2, collapsed", matching the banners' drawn tooltips ("Yulan / ...", "Barony of
+Loth / ..."); on the client (`mp-online` loaded through a new lobby, the host quit): "Neurrone,
+group, Barya faction, Disconnected, Team 1, collapsed", "Player 0001, Rana faction, Connected, Team
+2", "Holstein (AI Player), Yulan faction, Connected, Team 3". Build 0.034 ms (host), 0.042 to
+0.052 ms (client).
+
 ### B2. Chat in a real game
 
 Built and spoken already, never run between two machines. Acceptance: messages both ways on

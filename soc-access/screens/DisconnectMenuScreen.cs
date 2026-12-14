@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using SongsOfConquest.Client.Menu;
 using SongsOfConquest.Client.UI;
 using SongsOfConquestAccess.Adapters;
@@ -121,6 +121,7 @@ namespace SongsOfConquestAccess.Screens
             bool kill = MenuButtonAdapterBase.IsButtonDrawn(row.KillButton);
             bool setAi = MenuButtonAdapterBase.IsButtonDrawn(row.SetAiButton);
             NodeVtable vtable = kill || setAi ? GraphNodes.Group(() => it.Name) : GraphNodes.Text(() => it.Name);
+            vtable.Announcements.Add(GraphNodes.ValuePart(() => FactionText(it)));
             vtable.Announcements.Add(GraphNodes.ValuePart(() => it.Status));
             vtable.Announcements.Add(GraphNodes.ValuePart(() => TeamText(it)));
             if (!kill && !setAi)
@@ -141,6 +142,13 @@ namespace SongsOfConquestAccess.Screens
             }
 
             builder.EndGroup();
+        }
+
+        /// <summary>The row's banner, "Barya faction", in the game's own faction name.</summary>
+        private static string FactionText(DisconnectMenu.Row row)
+        {
+            string faction = row.Faction;
+            return string.IsNullOrWhiteSpace(faction) ? null : ModText.Get(ModStrings.Screens.FactionValue, faction);
         }
 
         /// <summary>The row's partnership badge, "Team 2", in the words the kingdom's player list uses.</summary>

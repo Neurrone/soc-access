@@ -1080,6 +1080,11 @@ msgctxt "Screens.Tables"
 msgid "Tables"
 msgstr "Tabele"
 
+#. Screens.FactionValue
+msgctxt "Screens.FactionValue"
+msgid "{0} faction"
+msgstr "Frakcja {0}"
+
 #. Screens.TeamValue
 msgctxt "Screens.TeamValue"
 msgid "Team {0}"
