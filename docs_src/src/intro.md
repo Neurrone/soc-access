@@ -5,6 +5,7 @@ Songs of Conquest Access is a screen reader accessibility mod for Songs of Conqu
 ## Features
 
 - Full narration of menus, text, tooltips and other game UI elements through any screen reader supported by Prism
+- Full support for multiplayer games
 - Support for the Windows version of the game with a keyboard
 - Keyboard-based drag-and-drop, which is used extensively throughout the game
 - Buffer system for review of tooltips, lengthy text elements and event notifications
@@ -20,7 +21,7 @@ Songs of Conquest Access is a screen reader accessibility mod for Songs of Conqu
 
 The mod provides full screen reader accessibility for the Windows version of the game.
 
-All official campaigns, maps and DLCs are supported. Multiplayer, community maps and campaigns are experimental due to the need for more testing.
+All official campaigns, maps and DLCs are supported. Community maps and campaigns are experimental due to the need for more testing.
 
 I'm committing to maintain the mod to fix any remaining issues and keep up with game updates and DLCs.
 
