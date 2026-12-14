@@ -1651,6 +1651,17 @@ Seen, not changed: the game gives a spectator no outcome at the end (no popup, n
 so the mod says none either; nothing tells a fighter that someone started or stopped watching
 beyond the count it draws.
 
+**Single-player regression run 2026-12-14 (passed, no code changed).** The B5 changes to the map's
+battle gate and the combat side (`BattleFacadeState.LocalTeamId`, `IsBattleClaimed`) on `test`
+(Steam copy, muted, "-r17"): a `RandomHostile` spawned at 51,21 beside Cecilia Stoutheart and
+attacked through `AttackCommanderCommand`, Manual Battle. "Combat", the board line, "It is 15 Shield
+of Order at 1, 4's turn"; `combat_next_enemy_troop` "10 enemy Footmen ..."; `/screens` read the map
+inactive and the combat screen alone on the stack for the whole battle. Auto Battle to the end:
+"Fear No Foe affects your troops", "Shield of Order attacks 7 enemy Footmen at 7.5, 3", ... "Footmen
+deals 131 melee damage to 7 enemy Footmen at 8, 4, killing 7", "Victory!", "Attacker, Cecilia
+Stoutheart, ..." and no map line until Accept: "Adventure map", "Map, Cecilia Stoutheart, friendly,
+selected, ...". Single-player is as before.
+
 ### B6. Humans fight for hostiles
 
 When the setting is on, an online game hands a neutral army that is attacked in a manual battle
