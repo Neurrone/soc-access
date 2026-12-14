@@ -107,10 +107,16 @@ game draws, the turn-order rows say each team's state ("playing", "ready", "wait
 and claimed beacons, and "{0}'s turn" is said when another copy's human starts a turn (A1's
 waiting-player note).
 
-**Outstanding (Part B):**
-- B10 as written below; the A1 decision under the regression table.
+**B10 is done (2026-12-14).** `docs_src/src/multiplayer.md` covers online play: hosting, joining by
+code, the lobby, whose turn it is and what a waiting player can read, simultaneous turns, chat, pings,
+spectating, fighting for hostiles, battles against a human with their timers, the disconnect menu, and
+saving and resuming (B10's note). Part B is done.
+
+**Outstanding (for the owner):**
 - Never verified with physical keys (agents use `/input`, never `/key`): Escape on the
-  hand-over popup and on the host settings menu, a real Ctrl+T, typing into a time field. The
+  hand-over popup and on the host settings menu, a real Ctrl+T and Ctrl+G, typing into a time
+  field, typing a game code into Join with game code and a chat message (every run set them by
+  `/eval`), as the multiplayer page describes. The
   owner checks these by hand, or a Part B run does with the owner's go-ahead.
 - `docs_src/src/known-issues.md` still calls multiplayer experimental and says the new-round
   confirmation screen does not work; A1 fixed that. The line is in the owner's voice and is left
@@ -2183,6 +2189,18 @@ Nothing was wrong in the mod; the player page lists the two toggles.
 ### B10. Player documentation
 
 Extend the A8 page: chat, pings, spectating, disconnects, resuming online.
+
+**Done 2026-12-14.** The page's Online Games part now replaces "not covered on this page yet" with
+Hosting a Game, Joining a Game (join by code, Find online game, the seat a rejoining player gets), The
+Lobby, Whose Turn It Is Online ("Your turn", "name's turn" for another human, the turn order's
+states), While You Wait, Simultaneous Turns, Chat, Battles Against Another Player (simultaneous
+placement, no surrender, each side's timer and the opponent's countdown on `Ctrl+T`), Disconnects and
+Saving and Resuming Online, beside the existing Pings, Spectating and Fighting for Hostiles; the
+hot-seat turn-order line names the states too. Every fact is from the B-items' run notes and A1's
+waiting-player note. Keys named were checked against `AccessibilityActions` (`Ctrl+R`, `R`, `B`, `A`,
+`Ctrl+D`, `Ctrl+T`, `G`, `Ctrl+G`, `Backspace`, `W`, `S`) or are the game's own (`O`, `E`, `F6`) as the
+adventure map page lists them. `known-issues.md` is untouched (the owner's line); no changelog line.
+`mdbook build docs_src` builds without warnings, and the page's link to Whose Turn It Is resolves.
 
 ---
 

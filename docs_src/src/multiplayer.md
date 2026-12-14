@@ -19,7 +19,7 @@ The game disables the End Turn button during other players' turns, including AI 
 
 - At a hand-over on the map: the popup or the mod's "name's turn" line, as above.
 - In a battle between two players on this computer: "name's turn" each time control passes from one player to the other.
-- The turn order in the HUD lists the players in turn order. Press `Tab` from the map to reach it; it is in the same tab stop as End Turn.
+- The turn order in the HUD lists the players in turn order, each with the state the game shows as an icon: playing, ready, waiting or in battle. A defeated player's name ends in "Defeated". On maps won by Beacons of Power, each row also says how many beacons the player has claimed. Press `Tab` from the map to reach it; it is in the same tab stop as End Turn.
 - The Players menu (`F6`) lists the player in control first.
 - After loading a hot-seat save, nothing names the player; the game resumes on the turn that was saved.
 
@@ -94,7 +94,62 @@ After loading, each player's revealed list and notifications start empty, and be
 
 ## Online Games
 
-Online games work with the mod where they match what is described above for hot-seat games, such as turn timers, host settings, battles and allies. Features only found online, such as chat and disconnects, are not covered on this page yet.
+In an online game, each player plays on their own computer. Everything described above for hot-seat games also applies online where the game behaves the same way, such as turn timers, host settings and allies. This section covers what is different online.
+
+### Hosting a Game
+
+In the main menu, expand the Multiplayer group with `Right` and press `Enter` on Host online game. Choose the map type and the map as for a single-player game, then press Confirm. The lobby opens.
+
+### Joining a Game
+
+- Join with game code, in the Multiplayer group, asks for the game code. The host can read the code in the lobby, on the "Copy game code to clipboard" button. Type the code in the edit field, then press the Join button.
+- Find online game lists open games. It may not list every game; joining with the code always works.
+
+When you join a game that was loaded from a save, the game gives you the first free human seat, which is your old seat when you are the only one rejoining.
+
+### The Lobby
+
+The lobby has three tab stops:
+
+- The players table: one row per seat, starting with the player's name and whether they are ready. The next columns are the faction, colour and team, then Player settings and buttons such as Leave, Kick, Join and Add AI. Settings you cannot change are read as unavailable, with the game's reason.
+- The lobby panel: the game's name, Invites Only Game, the Copy game code button with the code, Invite Friend, the map, Mixed Factions, Game settings, Set Ready, Start Game! and Chat. Game settings opens the host's settings page, including Simultaneous turns, Humans fight for hostiles and turn timers. For the other players, it is unavailable and reads the current settings.
+- The header: Main Menu and Options.
+
+Every player presses Set Ready; it becomes Cancel Ready. The host then presses Start Game!. While the players' games load, the mod may read "Online Client Status" and that it is waiting for players to synchronize; the map follows.
+
+### Whose Turn It Is Online
+
+- When your turn starts, the mod reads the game's "Your turn". When the game asks for a confirmation, "Confirm, button" follows; press `Enter` on it.
+- When another human player's turn starts, the mod says whose turn it is, for example "Neurrone's turn". An AI's turn is not announced.
+- A new round is announced, for example "Round 2".
+- The turn order, in the same tab stop as End Turn, says each player's state, as described in [Whose Turn It Is](#whose-turn-it-is).
+
+### While You Wait
+
+During another player's turn you can read everything the game shows:
+
+- `Tab` reaches the resources, the Kingdom tab stop with the Game Menu, the overview buttons, Players and Chat, your towns, the objectives and the turn order. If the game shows your wielder and troops, they are reachable too.
+- `Ctrl+R`, `R`, `B`, `A`, `Ctrl+D` and the scanner work as on your own turn, and the map cursor moves freely.
+- End Turn reads "Hold on..." and is unavailable. `W` and `S` do nothing, as in the game.
+- `Ctrl+T` says nothing on the map, as the game shows no countdown for another player's turn.
+
+### Simultaneous Turns
+
+With Simultaneous turns on, human players take their turns at the same time.
+
+- End Turn reads "Ready(E)". After you press it, it reads "Ready – Waiting for all players" until the others are done, and your row in the turn order reads ready.
+- If you attack an army that a player in the same turn is fighting, the game refuses with "Battlefield is occupied". The army's tooltip says so before you attack.
+- When an enemy in the same turn comes close, the game splits the turn. The player who has to wait hears the game's "Enemy nearby" and gets their own turn later.
+- When the host changes the turn style, the other players hear the game's notification, for example "Multiplayer turn style changed to simultaneous turns (Round 2)".
+
+### Chat
+
+Press `O` on the map or in combat, or the Chat button, to open the chat. On the map the button is in the Kingdom tab stop, in combat it is in the Menu tab stop, and the lobby panel has one too.
+
+- The chat window is one tab stop: the messages, oldest first, as the game shows them, for example "[All] Neurrone: Hello". Then come the "Send to" combo box, the Message field, Send and Close.
+- "Send to" chooses All or Allies. Allies messages reach only your allies.
+- To send, press `Enter` on the Message field, type, then press `Enter`.
+- A message from another player is read as it arrives, whether or not the chat is open.
 
 ### Pings
 
@@ -122,3 +177,34 @@ With "Humans fight for hostiles" on in the lobby's Game settings, when another p
 - Fight! gives you the army. There is no placement page for you; the battle starts at once. The army's troops are friendly, the attacker's are enemy, and the troop keys work from the army's side.
 - Set as AI, or letting the time run out, gives the army to the AI. You still watch the battle from the army's side.
 - When the battle ends, the game shows you only "Victory" or "Defeat", which is read, and returns you to the map. You get no result page. The map's buttons come back once the attacker has closed their own result page.
+
+### Battles Against Another Player
+
+- Both players place their troops at the same time, each with their own Manual Battle button.
+- The opponent's turns are narrated as an AI's turns are. You can inspect troops then, but not act.
+- There is no Surrender in an online battle. The attacker can still Withdraw on the page before the battle.
+- With turn timers on, each player hears only their own time. When the opponent has less than 45 seconds left, the game shows their countdown: `Ctrl+T` says it and the End Turn tab stop shows it as "Time left". It is not announced.
+- When your time runs out, the game ends your turn. After that, you get 10 seconds a turn until you end a turn in time.
+
+### Disconnects
+
+When a player leaves or loses their connection, the game stops and shows the Online Client Status menu to everyone still playing, on the map or in a battle. The host first hears the game's notification, for example "Player 0001 disconnected from the game. (Round 1)".
+
+- The menu says what happened, then lists each player with their faction, Connected or Disconnected, and team.
+- For the host, a disconnected player is a group. Press `Right` to reach Kill, which defeats the player, and Set as AI, which hands their side to an AI. Neither asks for confirmation.
+- Quit to Main Menu, and for the host Save Game & Quit to Main Menu, are unavailable for the first five seconds and ask "Are you sure?".
+- `Escape` does nothing in this menu.
+- If the host leaves, the game makes another player the host, for example "Player 0001 is the new host of the game.", and that player gets the host's buttons.
+
+### Saving and Resuming Online
+
+Only the host can save: Game Menu, then Save Game. The other players keep no save. Save Game & Quit to Main Menu in the disconnect menu names the save itself, after the map and round.
+
+To resume, the host loads the save:
+
+- Load Game, from the main menu or the Game Menu, then the Online tab, the save and Load. In an online game, the load menu opens on the Online tab.
+- Or Multiplayer, Find online game, then Load & Host Game.
+
+The game opens a new lobby with a new game code. The other players join with that code and take their old seats; everything carried over from the save is locked. When everyone is ready, the host starts the game where it was saved.
+
+An online save also offers Load as hotseat, and a hot-seat save offers Load as online.
