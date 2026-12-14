@@ -367,6 +367,11 @@ namespace SongsOfConquestAccess.UI
         /// all - the hostile join offer draws one that is locked until the offer is answered, and
         /// its rows carry neither drop nor pick-up while it is.
         ///
+        /// And the player's Read long tooltips setting, because a row's tooltip section fixes how
+        /// loudly it reads when the row is built (<see cref="GraphNodes.ModeFor"/>): a troop's
+        /// dossier is a long tooltip, and a row kept from before the setting moved would go on
+        /// reading it the old way.
+        ///
         /// Held against the slot list rather than by the screen, because nine screens call this and
         /// a contributor has no field of theirs to sit in. The table holds the list WEAKLY, so a
         /// bar's rows die with the adapter that answered for it and nothing has to say when a menu
@@ -380,6 +385,8 @@ namespace SongsOfConquestAccess.UI
 
             public bool Open;
 
+            public bool ReadLongTooltips;
+
             public List<NodeDeclaration> Nodes;
         }
 
@@ -392,6 +399,7 @@ namespace SongsOfConquestAccess.UI
             return Bars.TryGetValue(slots, out bar)
                 && bar.Gated == gated
                 && bar.Open == open
+                && bar.ReadLongTooltips == ModSettings.ReadLongTooltips
                 && string.Equals(bar.Prefix, prefix, StringComparison.Ordinal)
                 ? bar.Nodes
                 : null;
@@ -400,7 +408,7 @@ namespace SongsOfConquestAccess.UI
         private static void Keep(object slots, string prefix, bool gated, bool open, List<NodeDeclaration> nodes)
         {
             Bars.Remove(slots);
-            Bars.Add(slots, new Bar { Prefix = prefix, Gated = gated, Open = open, Nodes = nodes });
+            Bars.Add(slots, new Bar { Prefix = prefix, Gated = gated, Open = open, ReadLongTooltips = ModSettings.ReadLongTooltips, Nodes = nodes });
         }
 
         // The game's own word for an army, asked once per language instead of once per band per

@@ -35,6 +35,7 @@
 - The towns on the adventure map's HUD now say each town's level and the icon the game shows on it, such as "Can upgrade", "Available build sites", "Build queue full", or "being occupied" for your town under siege and "occupying" for a town you are taking
 - Fixed the towns on the adventure map's HUD having no tooltip; each town's details, such as its buildings, build sites and troops, are now read as the game shows them on hover
 - A town's details, on the towns of the adventure map's HUD and under the map cursor on your own and allied towns, now count as a long tooltip like a wielder's: with Read long tooltips off they are left to the review buffer instead of being read on every arrow press
+- Fixed a troop's details on the troop bar, such as the adventure map's or a town's, still being read in full after Read long tooltips was turned off, until the troops changed; they are now left to the review buffer, like a wielder's
 
 ## V1.0.2
 
