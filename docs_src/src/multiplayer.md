@@ -113,3 +113,12 @@ While an ally fights a manual battle, the game lets you watch it.
 - The Menu tab stop in combat starts with "Spectating battle right now" and the number of spectators. The review buffer lists who is watching. Both fighters and spectators see this.
 - For a spectator, a "Stop spectating battle" button follows. Press `Enter` on it to return to the map.
 - When the battle ends, the game shows a spectator no result and returns you to the map.
+
+### Fighting for Hostiles
+
+With "Humans fight for hostiles" on in the lobby's Game settings, when another player attacks a neutral army with a manual battle, the game may ask you to fight for the army instead of the AI.
+
+- The question is read as soon as it appears: "You have been selected", the message naming the attacker, then "10 seconds remaining". The game answers for you after 10 seconds. `Ctrl+T` speaks the seconds left, and the "Set as AI" button shows them too.
+- Fight! gives you the army. There is no placement page for you; the battle starts at once. The army's troops are friendly, the attacker's are enemy, and the troop keys work from the army's side.
+- Set as AI, or letting the time run out, gives the army to the AI. You still watch the battle from the army's side.
+- When the battle ends, the game shows you only "Victory" or "Defeat", which is read, and returns you to the map. You get no result page. The map's buttons come back once the attacker has closed their own result page.

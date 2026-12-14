@@ -65,6 +65,17 @@ the combat menu stop reads the spectator count on every copy and Stop spectating
 spectator, and the spectator's map speaks as soon as the game puts it back on the map; run to a
 battle's end both ways and left early (B5's run note).
 
+B5's spectator changes were also run in single-player (`test`): the map stays silent through a
+battle and friendly and enemy read as before (B5's regression note).
+
+**B6 is done (2026-12-14).** Humans fight for hostiles: the lobby toggle reads its game label,
+state and tooltip; the offer is read at once with "10 seconds remaining" after it (the popup's
+countdown is a turn timer, so `Ctrl+T` says the seconds left); the accepting player gets no
+placement page (the game gives none), fights the army as its own side, hears the game's
+"Victory" or "Defeat" banner and gets the map back at once; the attacker hears the opponent as an
+AI and gets its result page. Accept, decline and time-out were each run on both copies (B6's run
+note).
+
 **B9 was run (2026-12-14) and passed with no code change.** The two online-only toggles in the
 host's Multiplayer settings menu read their game label and state (no tooltip: the game draws none),
 toggle through the game's own toggles, Human player fight for hostile reads unavailable while the
@@ -72,7 +83,7 @@ game dims it, and the change applies at the next round; the client has no menu a
 game's turn-style notification (B9's run note).
 
 **Outstanding, all needing a second copy (Part B):**
-- B6 to B8 and B10 as written below.
+- B7, B8 and B10 as written below.
 - Carried over from Part A, never reachable with one copy:
   - "Load as online" (B8);
   - the online regression with two humans for every Part A item (Risks).
@@ -1688,6 +1699,97 @@ Four parts, each checked in the game:
 Acceptance: with the setting on, the second copy attacks a neutral army with a manual battle;
 the first copy hears the offer, accepts, places and fights to the end; a second run declines
 and a third lets it time out, and both of those battles are played by the AI.
+
+**Run 2026-12-14 (done).** Muted, both copies, driven through `/input`, `/eval`, `/speech`,
+`/gui/graph`, `/gui/unity` and `/screens`; final build "-r19" Steam, "-r17" Epic. Each run was a
+new session from `mp-online` (codes ACYAU, AF2KL, AA5SZ, ACNGR): the host ended its turn, a
+`RandomHostile` was spawned at 50,10 on the host, and the client's Itchamo, Marsh Seer attacked it
+from the map (cursor south, Backslash twice) and pressed Manual Battle.
+
+Facts, from the source and then the running game:
+- `mp-online-allies` cannot give the offer: `TryGetOpponentHuman` skips the attacker's partners, so
+  with two allied humans no opponent exists (error 3). `mp-online` (enemies) meets every condition.
+- The opponent is chosen when the battle is initiated, after the attacker's Manual Battle
+  (`InitiateBattleCommand`: `ForceJoin` of the host's client into the neutral team, `AiMode.Off`),
+  and the host's client claims the battle locally. The question comes with `StartBattleCommand`,
+  about 9.5 s after the click, once the host is already in the battle scene ("Combat" and the board
+  line come first). `SystemPopupManager.AskQuestion(..., 10f)`: header
+  `Battle/HumansFightForHostiles/Header` "You have been selected", message "Do you want to control
+  this hostile to defeat Player 0001 or let AI take the fight for you?", "Fight!" and "Set as AI".
+  The countdown is drawn only on the decline button (`SystemPopup.Update`: "Set as AI (8)"),
+  which it presses at zero; Set as AI or the time-out calls `TurnOnAiAutoBattler` for the neutral
+  side.
+- Part 3: the accepting player gets no placement page. `HostilePlacement` is the ATTACKER's state
+  against a hostile (`PreBattleMenu`: an empty defending commander with its AI on); the client
+  was in it before Manual Battle ("Place attacker troops ..."), and the hostile's placement comes
+  from the attacker's setup. The host goes straight to "Combat".
+- At the end the server hands the army back (`BattleFinalizer.ResetHumansFightForHostiles`,
+  `ForceLeave`), so the adventure facade calls both sides remote or AI and
+  `ReactiveAdventureMenuSystem.HandleBattleResult` shows the host no result page. The only result
+  the game shows it is the battle's banner (`BattleResultMenu.ShowResultUI`, "Victory" or "Defeat"
+  for 5 s), then it loads the map. The host's battle container stays until the attacker accepts
+  its own page, and the host's HUD stays hidden until then (its team is marked in battle); the
+  map itself is drawn and usable.
+
+Before (the first run, which timed out while being read): the popup was read at once ("You have
+been selected", the message), but nothing said there were 10 seconds; the count was heard only on
+moving to "Set as AI (8)". The host heard no result at all after the last blow, and its map stayed
+silent (no screen) until the client pressed Accept: the map's battle gate counted the finished
+container, as it did for spectators before B5.
+
+Changes:
+- The system popup's countdown is a turn timer (`SystemPopupAdapter` is an `ITurnTimer` over
+  `SystemPopup._countdown`, asked first by `TurnTimerAnnouncer`): A4's rules and wording, so the
+  start is said once after the popup ("10 seconds remaining", not interrupting) and `Ctrl+T` says
+  the seconds left. No new text; A4's thresholds add no warning inside ten seconds.
+- `BattleResultBannerScreen` (key `battle-result-banner`, layer 27) over `BattleResultBanner`: the
+  banner's own text, present only while the game plays it and the local side is a neutral army
+  (fought for, or given to the AI); single-player, hot-seat and the attacker hear the post-battle
+  page as before. No new text.
+- The map's battle gate (`AdventureMapAdapter.IsBattleClaimed`) ignores a finished online battle
+  with a neutral defender in which neither side is the local player's on the adventure facade
+  (`IsHostileHandedBack`), the game's own test for showing no result page. Multiplayer only.
+- `DevProbe.Battle()`: both sides, local and AI mode, the team in control, the current team and
+  the side the battle is worded for.
+- Build: map 0.15 ms, the whole screen tick 0.25 ms on the host's map (two runs each). The banner
+  screen builds one text node; the popup's build is unchanged.
+
+Results (what each copy said):
+- Accept (AF2KL): host "Combat", the board line, "You have been selected", "Do you want to control
+  this hostile to defeat Player 0001 or let AI take the fight for you? 2 of 4", "10 seconds
+  remaining"; `Ctrl+T` "7 seconds remaining"; Down "Set as AI (7), button, 3 of 4", "Fight!
+  button, 4 of 4"; Enter "Combat", "Battlefield, acting, 3 Horned Ones, ...". `DevProbe.Battle()`:
+  defender 8 local, AI off, in control. The acting cycle read "acting, 3 Horned Ones", "11
+  Footmen"; the enemy cycle "2 enemy Crawlers", "2 enemy Ravagers"; `Ctrl+T` silent (timers off);
+  the defender stop "Defender, Neurrone". The host played every one of its turns by hand
+  (Backslash: "Horned Ones moves to 6.5, 5", "Horned Ones attacks 2 enemy Ravagers at 1.5, 3",
+  "Footmen attacks 1 enemy Ravager at 1.5, 3"; End Turn where nothing reached), the client on Auto
+  Battle after its first turn. The client heard the host's moves as an AI's: "Horned Ones moves to
+  6.5, 5", "It is 2 Crawlers at 2.5, 5's turn", "Horned One attacks 1 Ravager at 1.5, 3", "It is 10
+  enemy Footmen ...". End: host "... killing 1", "Victory", "Adventure map", the map line while the
+  client was still on its page; client "Defeat!", "Attacker, Itchamo, Marsh Seer (Player 0001),
+  ...", rows with "Troops Lost". After the client's Accept the host's HUD came back (5 stops), with
+  nothing said.
+- Decline (AA5SZ): the same popup lines and "10 seconds remaining"; Enter on "Set as AI (8)":
+  "Combat", the board line, "Horned Ones moves to 5, 6"; the defender read AutoBattle. The client
+  on Auto Battle: host "Victory", "Adventure map"; client "Defeat!" and its page.
+- Time out (ACYAU before the changes, ACNGR after): no key on the host; the popup closed itself
+  10 s after it appeared ("10 seconds remaining" after the changes), "Combat", the board line; the
+  defender read AutoBattle. The client on Auto Battle: host "Victory", "Adventure map" at once;
+  client "Defeat!" and its page.
+- Part 1 (a new Haven lobby on the host): Game settings, "Humans fight for hostiles, checkbox,
+  checked, If enabled, human opponents will fight instead of the AI during hostile battles, 4 of
+  19", the game's label and tooltip (`/gui/unity`); Enter "not checked", "checked"; Cancel. The
+  loaded lobby's Game settings button is unavailable and its summary reads "Humans fight for
+  hostiles Yes".
+- The player page gains "Fighting for Hostiles".
+
+Seen, not changed:
+- After the battle the host's map arrives with the cursor on "Kingdom, Chat, button, unavailable":
+  its kept focus (End Turn) is in the HUD the game hides until the attacker accepts, so the
+  navigator falls back to the nearest drawn node.
+- The pre-battle and result pages say "Itchamo, Marsh Seer" then "(Player 0001)" on a new line:
+  the game's own two-line name.
 
 ### B7. Online battles against a human
 

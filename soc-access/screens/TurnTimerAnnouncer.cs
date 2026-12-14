@@ -1,4 +1,4 @@
-using SongsOfConquestAccess.Adapters;
+﻿using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Speech;
 using SongsOfConquestAccess.UI;
 
@@ -10,8 +10,8 @@ namespace SongsOfConquestAccess.Screens
     /// wielder sheet or any other page is open over the map. Stateless: each countdown's state is on
     /// the adapter over it (<see cref="ITurnTimer"/>), which lives as long as the timer it reads.
     ///
-    /// Three countdowns, asked in this order, the first that speaks being the one said: the
-    /// pre-battle page's, the battle's, the map's. All of them are advanced every frame their page is
+    /// Four countdowns, asked in this order, the first that speaks being the one said: a dialog's
+    /// (a question the game asks with a time-out, B6), the pre-battle page's, the battle's, the map's. All of them are advanced every frame their page is
     /// up, so none says a stale threshold when it becomes the one heard. Every line is said without
     /// interrupting.
     /// </summary>
@@ -24,12 +24,15 @@ namespace SongsOfConquestAccess.Screens
                 return;
             }
 
+            TurnTimerCue dialog = Poll(Dialog(screens));
             TurnTimerCue preBattle = Poll(PreBattle(screens));
             TurnTimerCue combat = Poll(Combat(screens));
             TurnTimerCue map = Poll(Map(screens));
-            TurnTimerCue cue = preBattle.Kind != TurnTimerCueKind.None
-                ? preBattle
-                : combat.Kind != TurnTimerCueKind.None ? combat : map;
+            TurnTimerCue cue = dialog.Kind != TurnTimerCueKind.None
+                ? dialog
+                : preBattle.Kind != TurnTimerCueKind.None
+                    ? preBattle
+                    : combat.Kind != TurnTimerCueKind.None ? combat : map;
             if (cue.Kind != TurnTimerCueKind.None)
             {
                 SpeechPipeline.Output(new SpeechRequest(TurnTimerText.Remaining(cue.Seconds), interrupt: false));
@@ -45,7 +48,12 @@ namespace SongsOfConquestAccess.Screens
                 return -1;
             }
 
-            int seconds = SecondsLeft(PreBattle(screens));
+            int seconds = SecondsLeft(Dialog(screens));
+            if (seconds < 0)
+            {
+                seconds = SecondsLeft(PreBattle(screens));
+            }
+
             if (seconds < 0)
             {
                 seconds = SecondsLeft(Combat(screens));
@@ -77,6 +85,14 @@ namespace SongsOfConquestAccess.Screens
         private static int SecondsLeft(ITurnTimer timer)
         {
             return timer != null ? timer.SecondsLeft() : -1;
+        }
+
+        /// <summary>The message dialog's countdown, where its source runs one (the system popup's
+        /// time-out); none on the other dialogs.</summary>
+        private static ITurnTimer Dialog(ScreenManager screens)
+        {
+            MessageDialogScreen screen = screens.Get<MessageDialogScreen>();
+            return screen != null ? screen.Live as ITurnTimer : null;
         }
 
         private static ITurnTimer PreBattle(ScreenManager screens)

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,6 +19,7 @@ using SongsOfConquest.Client.Menu;
 using SongsOfConquest.Client.Menu.Loading;
 using SongsOfConquest.Client.Menu.Tooltip;
 using SongsOfConquest.Client.UI;
+using SongsOfConquest.Common;
 using SongsOfConquest.Common.Battle;
 using SongsOfConquest.Common.Details;
 using SongsOfConquest.Common.Entities;
@@ -473,7 +474,11 @@ namespace SongsOfConquestAccess.Adapters
         /// A battle the local player only SPECTATES does not count: the spectator's client keeps the
         /// container after the fight ends, until the fighter accepts the result page, while the game
         /// has already loaded the spectator back onto the map and gives it the map
-        /// (<c>BattleResultMenu</c> shows a spectator no result).</summary>
+        /// (<c>BattleResultMenu</c> shows a spectator no result).
+        ///
+        /// Nor does a battle over in which the local player fought for a hostile
+        /// (<see cref="IsHostileHandedBack"/>): the game shows that player no result page and puts it
+        /// back on the map, while the container stays until the attacker accepts its own page.</summary>
         public bool IsBattleClaimed()
         {
             IEnumerable<BattleContainer> battles = _battleManager == null ? null : _battleManager.AllActiveBattles;
@@ -492,7 +497,7 @@ namespace SongsOfConquestAccess.Adapters
 
             foreach (BattleContainer battle in battles)
             {
-                if (battle != null && !IsSpectatedOnly(battle))
+                if (battle != null && !IsSpectatedOnly(battle) && !IsHostileHandedBack(battle))
                 {
                     return true;
                 }
@@ -504,6 +509,33 @@ namespace SongsOfConquestAccess.Adapters
         private static bool IsSpectatedOnly(BattleContainer battle)
         {
             return BattleFacadeState.IsLocalSpectator(battle.BattleFacade as SongsOfConquest.Client.Battle.IClientBattleFacade);
+        }
+
+        /// <summary>An online battle over in which the local player fought for a hostile, or was
+        /// offered it and let the AI fight: the server hands the neutral army back when the battle
+        /// ends (<c>BattleFinalizer.ResetHumansFightForHostiles</c>), so on the adventure facade
+        /// neither side is this client's any more, and that is the test the game makes before it
+        /// shows a result page (<c>ReactiveAdventureMenuSystem.HandleBattleResult</c>: a side that is
+        /// not remote or AI). While the battle runs the hostile is the local player's, so the gate
+        /// holds as before; offline no hostile is ever lent.</summary>
+        private bool IsHostileHandedBack(BattleContainer battle)
+        {
+            SongsOfConquest.Client.Battle.IClientBattleFacade battleFacade =
+                battle.BattleFacade as SongsOfConquest.Client.Battle.IClientBattleFacade;
+            if (battleFacade == null || battleFacade.IsBattleActive || battleFacade.Teams == null
+                || _facade == null || _facade.Teams == null || _facade.Level == null
+                || _facade.Level.StartInfo == null || _facade.Level.StartInfo.Mode != AdventureGameMode.Online)
+            {
+                return false;
+            }
+
+            ITeamState attacker = battleFacade.Teams.AttackingTeam;
+            ITeamState defender = battleFacade.Teams.DefendingTeam;
+            return attacker != null
+                && defender != null
+                && defender.GetIsNeutral()
+                && _facade.Teams.GetIsRemoteOrAI(attacker.Id)
+                && _facade.Teams.GetIsRemoteOrAI(defender.Id);
         }
 
         public string GetReadinessDiagnostic()

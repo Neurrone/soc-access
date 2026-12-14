@@ -10,7 +10,7 @@ using UnityEngine.UI;
 
 namespace SongsOfConquestAccess.Adapters
 {
-    public sealed class SystemPopupAdapter : IMessageDialogAdapter, IInputDialogAdapter, IDisposable
+    public sealed class SystemPopupAdapter : IMessageDialogAdapter, IInputDialogAdapter, ITurnTimer, IDisposable
     {
         private static readonly AccessTools.FieldRef<SystemPopup, UITextMesh> HeaderTextRef =
             AccessTools.FieldRefAccess<SystemPopup, UITextMesh>("_headerText");
@@ -24,9 +24,14 @@ namespace SongsOfConquestAccess.Adapters
             AccessTools.FieldRefAccess<SystemPopup, UIButton>("_cancelButton");
         private static readonly AccessTools.FieldRef<SystemPopup, UISelectionLayer> SelectionLayerRef =
             AccessTools.FieldRefAccess<SystemPopup, UISelectionLayer>("_selectionLayer");
+        private static readonly AccessTools.FieldRef<SystemPopup, float> CountdownRef =
+            AccessTools.FieldRefAccess<SystemPopup, float>("_countdown");
 
         private readonly SystemPopup _popup;
         private Action<IUITextMeshInputField, string> _attachedSubmit;
+        // The popup's own countdown, kept for this opening: a question asked with a time-out
+        // (multiplayer-plan.md B6, the offer to fight for a hostile, 10 seconds).
+        private readonly TurnCountdown _countdown = new TurnCountdown();
 
         public SystemPopupAdapter(SystemPopup popup)
         {
@@ -148,6 +153,26 @@ namespace SongsOfConquestAccess.Adapters
             }
 
             return HasPositiveAction || HasNegativeAction;
+        }
+
+        /// <summary>The seconds left on a question asked with a time-out
+        /// (<c>SystemPopupManager.AskQuestion</c>'s <c>timeoutSeconds</c>): <c>SystemPopup.Update</c>
+        /// counts <c>_countdown</c> down, draws it on the cancel button ("Set as AI (8)") and presses
+        /// that button at zero, and <c>Hide</c> sets it back to 0. -1 with no countdown running.</summary>
+        public int SecondsLeft()
+        {
+            if (!IsPresent())
+            {
+                return -1;
+            }
+
+            float seconds = CountdownRef(_popup);
+            return seconds > 0f ? TurnTimerWarnings.WholeSeconds(seconds) : -1;
+        }
+
+        public TurnTimerCue Poll()
+        {
+            return _countdown.Observe(1, SecondsLeft());
         }
 
         public void AttachInputSubmit(Action<IUITextMeshInputField, string> handler)

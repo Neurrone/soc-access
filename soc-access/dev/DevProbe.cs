@@ -496,6 +496,44 @@ namespace SongsOfConquestAccess.Dev
             });
         }
 
+        /// <summary>The running battle's two sides as the game and the mod see them: each side's team,
+        /// whether it is local and on AI, the team in control, the current troop's team and the side
+        /// the mod words the battle for (<c>BattleFacadeState.LocalTeamId</c>).</summary>
+        public static string Battle()
+        {
+            return Guarded(json =>
+            {
+                ScreenManager screens = SocAccessMod.Instance != null ? SocAccessMod.Instance.ScreenManager : null;
+                CombatScreen combat = screens != null ? screens.Get<CombatScreen>() : null;
+                SongsOfConquest.Client.Battle.IClientBattleFacade facade = combat != null && combat.Live != null
+                    ? PrivateField(combat.Live, "_facade") as SongsOfConquest.Client.Battle.IClientBattleFacade
+                    : null;
+                if (facade == null || facade.Teams == null)
+                {
+                    json.WritePropertyName("battle");
+                    json.WriteNull();
+                    return;
+                }
+
+                foreach (KeyValuePair<string, ITeamState> side in new[]
+                {
+                    new KeyValuePair<string, ITeamState>("attacker", facade.Teams.AttackingTeam),
+                    new KeyValuePair<string, ITeamState>("defender", facade.Teams.DefendingTeam),
+                })
+                {
+                    json.WritePropertyName(side.Key);
+                    json.WriteValue(side.Value == null ? null : side.Value.Id + " local=" + facade.Teams.GetIsLocal(side.Value.Id) + " ai=" + side.Value.AiMode);
+                }
+
+                json.WritePropertyName("inControl");
+                json.WriteValue(facade.Teams.LocalTeamIdInControl);
+                json.WritePropertyName("current");
+                json.WriteValue(facade.Teams.Current != null ? facade.Teams.Current.Id : -1);
+                json.WritePropertyName("wordedFor");
+                json.WriteValue(BattleFacadeState.LocalTeamId(facade));
+            });
+        }
+
         private static void WriteTimer(JsonTextWriter json, string name, ITurnTimer timer)
         {
             json.WritePropertyName(name);
