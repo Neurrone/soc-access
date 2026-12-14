@@ -241,10 +241,27 @@ namespace SongsOfConquestAccess.Adapters
             return button != null && NativeSelectionUtility.Click(button);
         }
 
+        /// <summary>The town's details (buildings, troops, a siege and its rounds left), which the
+        /// game puts on the row's button only when the pointer or the gamepad arrives
+        /// (<c>TownListHUDEntry.RefreshTooltip</c>, from <c>HandleHoverEnter</c> and
+        /// <c>OnButtonSelected</c>). The same refresh runs here when the text is read.</summary>
         public Tooltip GetTownListEntryTooltip(int index)
         {
-            Selectable selectable = GetTownListEntry(index)?.GetSelectable();
-            return Tooltip.ForComponent(selectable, LocalizationHandler);
+            TownListHUDEntry entry = GetTownListEntry(index) as TownListHUDEntry;
+            Selectable selectable = entry?.GetSelectable();
+            if (selectable == null)
+            {
+                return null;
+            }
+
+            return new Tooltip(
+                () =>
+                {
+                    RefreshTownListEntryTooltip(entry);
+                    return NativeTooltipUtility.GetTooltipLinesForComponent(selectable, LocalizationHandler);
+                },
+                VisualTooltipMetadata.ForComponent(selectable),
+                isLong: () => NativeTooltipUtility.IsLongForComponent(selectable, () => RefreshTownListEntryTooltip(entry)));
         }
 
         /// <summary>Whether the list draws anything: a row, or its count alone (the list holds no row
@@ -625,6 +642,23 @@ namespace SongsOfConquestAccess.Adapters
             catch (Exception exception)
             {
                 LogFailureOnce("refreshing a wielder row's tooltip", exception);
+            }
+        }
+
+        private void RefreshTownListEntryTooltip(TownListHUDEntry entry)
+        {
+            if (entry == null || entry.Town == null || TownListEntryRefreshTooltipMethod == null)
+            {
+                return;
+            }
+
+            try
+            {
+                TownListEntryRefreshTooltipMethod.Invoke(entry, null);
+            }
+            catch (Exception exception)
+            {
+                LogFailureOnce("refreshing a town row's tooltip", exception);
             }
         }
 

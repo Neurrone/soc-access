@@ -33,6 +33,7 @@
 - Fixed the wielder count, such as "Wielders 1/1", not being reachable while your only wielder is selected
 - Fixed a save in the load menu being read as selected after switching tabs, when no save is selected
 - The towns on the adventure map's HUD now say each town's level and the icon the game shows on it, such as "Can upgrade", "Available build sites", "Build queue full", or "being occupied" for your town under siege and "occupying" for a town you are taking
+- Fixed the towns on the adventure map's HUD having no tooltip; each town's details, such as its buildings, build sites and troops, are now read as the game shows them on hover
 
 ## V1.0.2
 
