@@ -2,27 +2,16 @@
 
 ## V1.1
 
-- Multiplayer support: hot-seat games are fully accessible, and online games are playable where they work the same way as hot-seat games. See the Multiplayer chapter
+- Multiplayer games are now fully supported, see the multiplayer chapter in the manual for details
 - Fixed tutorial slideshows reading the previous page's text when moving to a page
 - Fixed the main menu or adventure map being announced just before the bug reporter opens
 - Fixed a map hint or scripted message that replaces another one being silent; its title is now announced
-- Fixed a menu shown again over itself, such as the hire menu or a kingdom overview, keeping the cursor where it was; it now starts where a fresh opening does
-- Fixed a map hint or scripted message that replaces another one leaving the cursor on the old message's button; it now starts on the new message's text
-- Fixed Tab into a map entity's actions landing on the action last used on another entity
 - Fixed a town or settlement opening on the Draft or Upgrade button after the previous one was closed from one of its troop pages; it now opens at the top
 - Fixed closing the Community Maps browser leaving the main menu's cursor on Continue; it now returns to the Community Maps button
 - Fixed the campaigns on the Community Campaigns page disappearing after the game's language is changed
-- Fixed a troop picked up on the adventure map's troop bar staying picked up after the turn ended
-- Fixed hot-seat players being able to review each other's adventure map notifications
-- Fixed loading a save while on a panel of the adventure map, such as the troops, starting the loaded game on that panel; it now starts on the map
 - In hot-seat games, each player's map cursor, scanner position and UI review buffer are now their own and are where the player left them on their next turn
-- Bookmark beacons that were on are now off after loading a save; turn them on again in the loaded game
 - Fixed the threat level of an army on the adventure map being read as "Threat Level Threat Level towards ..."
 - Fixed battlefield descriptions that named two terrain features with the same words, such as "impassable cells and impassable cells block the top"; each is now named by where it is
-- Fixed Add AI in the game lobby saying nothing; the button's new name, Remove AI, is now read
-- Fixed changing a player's team, faction or other setting in the game lobby reading the old value before the new one
-- Fixed Set Ready and Cancel Ready in the online lobby moving the cursor to Game settings; it now stays on the button
-- Fixed the cursor leaving the End Turn button for another panel, such as Resources, while other players take their turns
 - Fixed troops played by Auto Battle being announced as acting, as if they were waiting for your orders
 - Fixed Backslash on an enemy your troop must walk to only moving the troop next to it; it now moves and attacks in one press, as a right click does
 - Fixed the Players menu sometimes listing an ally under Enemies, or players out of order, when it is first opened after loading a game
