@@ -19,7 +19,7 @@ namespace SongsOfConquestAccess.Adapters
         private static readonly FieldInfo OverriddenDetailsField =
             AccessTools.Field(typeof(UITransform), "_overriddenDetails");
 
-        // The game's LONG details: the wielder and troop dossiers, whose text is a stat block the
+        // The game's LONG details: the wielder, troop and town dossiers, whose text is a stat block the
         // player walks in the review buffer rather than a sentence about the control. Every other
         // details class is short. Named by type because that is what the game itself distinguishes;
         // fully qualified because four of these names repeat across namespaces.
@@ -38,6 +38,7 @@ namespace SongsOfConquestAccess.Adapters
             typeof(SongsOfConquest.Client.Lobby.CommanderLobbyDetails),
             typeof(SongsOfConquest.Client.Adventure.UI.DeadCommanderHUDDetails),
             typeof(SongsOfConquest.Common.Entities.Adventure.ReviveCommanderDetails),
+            typeof(SongsOfConquest.Client.Gamestate.Facade.AdventureTownDetails),
         };
 
         // Reads native tooltip details from a Unity component. Components are
