@@ -40,8 +40,12 @@ setting is done too.
 **B0 is done (2026-12-14).** The second copy (`docs/second-copy.md`) plays online against the
 Steam copy, and the `mp-online` fixture exists (B0's run note).
 
+**B1 is done (2026-12-14).** The disconnect menu has a screen, on the map and in a battle, and
+was run with Set as AI, Kill, Save and quit, a host migration and a drop mid-battle (B1's run
+note).
+
 **Outstanding, all needing a second copy (Part B):**
-- B1 to B10 as written below.
+- B2 to B10 as written below.
 - Carried over from Part A, never reachable with one copy:
   - the two online-only host toggles in the A2 menu (B9: the game hides the settings button
     with only one human, even online);
@@ -1139,6 +1143,85 @@ confirmation questions.
 - Acceptance: quit the second copy mid-turn; the host hears the menu, sets the dropped player
   to AI, then repeats with Kill, then with Save and quit; the client side's view of a host that
   drops (host migration).
+
+**Run 2026-12-14 (done).** Muted, both copies, driven through `/input`, `/eval`, `/speech`,
+`/gui/graph`, `/gui/unity` and `/screens`.
+
+Facts, from the source and then the running game:
+- `OnlineClientMenu` is opened by `AdventureMenuSystem.ShowOnlineClientMenu` (it hides every
+  menu, the pause menu and the HUD first) from `ReactiveAdventureMenuSystem` on
+  `OnClientDisconnected`, `OnHostMigrated` and a client sync state of NotSynchronized or
+  SynchronizingAdventure; in a battle `BattleMenu` opens its own copy on the same three. It is a
+  lazy adventure menu (`IAdventureMenuProvider<IOnlineClientMenu>`, `MiscCanvas`); the battle's
+  copy comes from a context prefab `BattleSceneInstaller` binds. It closes itself once no living
+  human is disconnected or unsynchronised, on game over, and after Kill or Set as AI in a battle.
+  It registers no cancel: Escape does nothing.
+- Both of the client's ways out open it on the host: Kingdom > Game Menu > Quit to Main Menu, and
+  `POST /quit` on 8773. The host first hears the game's notification "Player 0001 disconnected
+  from the game. (Round 1)" (on the map only, not in a battle).
+- What it draws (host, `/gui/unity`): title "Online Client Status"; "One or more clients
+  disconnected. You need to decide what to do in order to proceed." (from the source, a client
+  that is not the host gets `ClientDescription` and an unsynchronised client
+  `WaitingForClientsToSync`; neither was seen); one row per non-neutral team with the team
+  number, the name (the game's own "Holstein (AI Player)", or the defeated form), the status
+  "Connected" / "Disconnected" / a sync state, the faction banner, the partnership badge (tooltip
+  "Team / Belonging to Team 2") and a ready mark; Kill and Set as AI on a living disconnected
+  human's row, host only; "Quit to Main Menu" for everyone and "Save Game & Quit to Main Menu" for
+  the host, both unavailable for the first five seconds. Kill and Set as AI ask nothing. Quit asks
+  "Are you sure?" / "This will disconnect you from the game and return back to the main menu",
+  Save and quit "Are you sure?" / "This will create a save game and return back to the main
+  menu", both Yes / No through `IMenuSystem.AskQuestion`.
+- Before: nothing covered it. `/screens` showed only `AdventureMapScreen`, which the game had
+  emptied to the tile and the chat button by hiding the HUD; nothing of the menu was said or
+  reachable.
+
+Fix: `DisconnectMenuScreen` (key `disconnect-menu`, layer 39) over `adapters/DisconnectMenu.cs`.
+Sources: `LazyMenus.FromScene<IOnlineClientMenu>` on the adventure scene, and
+`ScreenSource<OnlineClientMenu>.FromSubContainer` on the battle scene; present while the menu's
+`_isOpen` is set and its container is drawn; one adapter per opening. The screen name is the
+drawn title; one stop holds the description, the rows and the bottom buttons. A row is the drawn
+name, the drawn status and "Team N" (the existing `Screens.TeamValue`, as the kingdom's player
+list says it); a row with Kill and Set as AI is a collapsed group, as in the kingdom's player list
+(Right opens it). Every button is the game's `UIButton` clicked natively; the questions are
+`MessageDialogScreen`'s. No new spoken text. The faction is not read (the row says it only as a
+banner image with a tooltip). Build 0.035 to 0.043 ms on the map and in a battle (the `/eval`
+recipe, several runs).
+
+Results:
+- Opening (client quit to menu, the screen hot-reloaded over an open menu, and again from a fresh
+  open after `POST /quit`): "Online Client Status", "One or more clients disconnected. You need to
+  decide what to do in order to proceed. 1 of 6"; then "Neurrone, Connected, Team 1", "Player
+  0001, group, Disconnected, Team 2, collapsed", "Holstein (AI Player), Connected, Team 3", "Quit
+  to Main Menu, button" (", unavailable" in the first five seconds), "Save Game & Quit to Main
+  Menu, button"; Right on Player 0001: "Kill, button, 1 of 2", "Set as AI, button, 2 of 2". Quit
+  and Save and quit each read their question ("Are you sure?", the description, No, Yes); No
+  returned to the menu ("Online Client Status", the button).
+- Set as AI: "Player 0001 is now controlled by a Fair AI (Round 1)", "Adventure map", the map
+  line. End Turn: the AI played teams 2 and 3, "Round 2", "Your turn", "Confirm, button".
+- Kill (after `POST /quit` on 8773 and a new session): "Player 0001 was defeated (Round 1)",
+  "Updated Objective: Defeat all enemies (1/2)", "Adventure map". End Turn: "Round 2", "Your turn".
+- Save and quit: Yes said "Adventure map", the map line and "Game saved" while the game saved
+  with the menu hidden, then "Main menu". The game names the save itself, `{map}_ONLINE_ROUND_{round}`
+  with a 0-based round: `Savegames\Online\Haven_ONLINE_ROUND_0.sav` (new; `mp-online` untouched).
+- The host drops (host quit to the main menu, client connected): the client heard "Player 0001
+  is the new host of the game. (Round 1)", then the menu with "Neurrone, group, Disconnected,
+  Team 1" and the host's buttons: the game migrates the host to the remaining human, no third
+  player needed. The new host set Neurrone as AI ("Neurrone is now controlled by a Fair AI"); the
+  AI played the turn and the client got "Your turn".
+- In a battle (a hostile spawned beside the host's wielder and attacked; with Humans fight for
+  hostiles on the client was the defender), the client quit to the menu from its battle Game
+  Menu: the host heard "Online Client Status" and the same rows over `CombatScreen`; Set as AI
+  closed it ("Combat", the board line) and the battle went on to its result and the map.
+- Each new session: `POST /loadsave mp-online` (from the main menu after the Online tab) opens a
+  new lobby with a new code, the client joins by code and takes its seat, both Set Ready, Start
+  Game!; no "press any key" step on either copy.
+
+Not fixed (not multiplayer-specific, or the game's own):
+- Quit to Main Menu's question from the pause menu is read "Are you sure? 1 of 3" with no
+  description, and after Confirm "Game Menu", "Quit to Main Menu, button" is said again while
+  the game unloads (single-player too).
+- Save and quit speaks the map line while the game saves, because the game hides the menu before
+  saving and the map is on top for that moment.
 
 ### B2. Chat in a real game
 

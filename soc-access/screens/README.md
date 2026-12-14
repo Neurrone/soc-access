@@ -66,6 +66,7 @@ order, which is how combat covers the map.
 | 34 | `MoveTroopPopupScreen` | over every page that draws a troop row |
 | 36 | `TutorialSlideshowScreen`, `TutorialSimpleScreen` | over the page they explain, combat included |
 | 38 | `ChatScreen` | over whatever it was opened on |
+| 39 | `DisconnectMenuScreen` | the online client status menu, over the map or the battlefield it blocks |
 | 40 | `PauseMenuScreen` | over the game it pauses |
 | 42 | `OptionsScreen` | over the pause menu or the main menu that opens it |
 | 44 | `SaveLoadGameScreen` | over the pause menu that opens it |
