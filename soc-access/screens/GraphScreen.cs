@@ -89,6 +89,19 @@ namespace SongsOfConquestAccess.Screens
         }
 
         /// <summary>
+        /// Whether this screen's name and arrival wait, asked every frame from the moment it is
+        /// focused until it answers false: the settle of <see cref="ArrivalSettleFrames"/> for a wait
+        /// the game ends rather than a frame count (a question popup closed over the page, whose
+        /// answer the game hands back only once the popup has finished closing). What the screen is
+        /// owed is then asked again (<see cref="ArrivesSilently"/>), and a screen that has gone
+        /// meanwhile says nothing. False, the default, waits for nothing.
+        /// </summary>
+        public virtual bool ArrivalWaits
+        {
+            get { return false; }
+        }
+
+        /// <summary>
         /// Frames the navigator may hold this screen's arrival back, asked when the screen is arrived
         /// on: while the focused control's readout is unchanged and the frames last, nothing is said,
         /// and the arrival is read as soon as the readout changes. For a page the player returns to

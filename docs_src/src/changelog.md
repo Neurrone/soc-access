@@ -28,6 +28,7 @@
 - Fixed the Players menu sometimes listing an ally under Enemies, or players out of order, when it is first opened after loading a game
 - Sending resources to an ally, or asking an AI ally for them, now says the amount moved, such as "-500", as the game shows it
 - Fixed the battlefield cursor being read again just before a battle's result is announced
+- Fixed the Game Menu and Quit to Main Menu being read again after confirming Quit to Main Menu
 
 ## V1.0.2
 

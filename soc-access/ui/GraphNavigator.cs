@@ -71,7 +71,8 @@ namespace SongsOfConquestAccess.UI
         private int _holdUntil;
 
         // A return to the screen whose name and arrival wait a few frames (GraphScreen.ArrivalSettleFrames):
-        // the frame they are said at, 0 when none waits. Reset by Attach, which drops the name with it.
+        // the frame they are said at, 0 when none waits; past it they still wait while the screen says
+        // so (GraphScreen.ArrivalWaits). Reset by Attach, which drops the name with it.
         [ModOwned("a frame baseline")]
         private int _settleUntil;
 
@@ -1544,7 +1545,20 @@ namespace SongsOfConquestAccess.UI
         // Kept out of EnsureFocus, as HoldingArrival is: offline tests run it without Unity's clock.
         private bool Settling()
         {
-            return UnityEngine.Time.frameCount < _settleUntil;
+            return UnityEngine.Time.frameCount < _settleUntil || ScreenWaits();
+        }
+
+        private bool ScreenWaits()
+        {
+            try
+            {
+                return _screen != null && _screen.ArrivalWaits;
+            }
+            catch (Exception e)
+            {
+                SocAccessMod.Instance?.LogWarning("GraphNavigator: ArrivalWaits threw: " + e);
+                return false;
+            }
         }
 
         private bool ArrivesSilently()

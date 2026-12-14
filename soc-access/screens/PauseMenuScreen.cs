@@ -59,6 +59,15 @@ namespace SongsOfConquestAccess.Screens
             get { return true; }
         }
 
+        /// <summary>Back on top while the "Are you sure?" it asked is still closing, the menu's name and
+        /// arrival wait for the game to hand the answer back (<see cref="PauseMenuAdapter.IsAnswerClosing"/>):
+        /// a confirmed Quit to Main Menu closes the menu in that frame and nothing is said, while
+        /// Cancel returns to it and it is read then.</summary>
+        public override bool ArrivalWaits
+        {
+            get { return Live != null && Live.IsAnswerClosing; }
+        }
+
         public override string Key
         {
             get { return "pause-menu"; }

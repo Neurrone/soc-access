@@ -361,7 +361,7 @@ namespace SongsOfConquestAccess.Screens
 
             GraphScreen graph = current as GraphScreen;
             int settle = graph != null ? ArrivalSettleFrames(graph) : 0;
-            if (graph != null && settle > 0 && navigator != null)
+            if (graph != null && (settle > 0 || ArrivalWaits(graph)) && navigator != null)
             {
                 // The name waits with the arrival and is said by the navigator, or not at all.
                 navigator.SettleArrival(settle);
@@ -383,6 +383,19 @@ namespace SongsOfConquestAccess.Screens
             {
                 SocAccessMod.Instance?.LogWarning("ScreenManager: " + graph.Key + ".ArrivalSettleFrames threw: " + exception);
                 return 0;
+            }
+        }
+
+        private static bool ArrivalWaits(GraphScreen graph)
+        {
+            try
+            {
+                return graph.ArrivalWaits;
+            }
+            catch (Exception exception)
+            {
+                SocAccessMod.Instance?.LogWarning("ScreenManager: " + graph.Key + ".ArrivalWaits threw: " + exception);
+                return false;
             }
         }
 

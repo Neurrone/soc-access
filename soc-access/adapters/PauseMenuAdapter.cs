@@ -3,6 +3,7 @@ using System.Reflection;
 using SongsOfConquestAccess.UI;
 using _8_UILayer.ClientView.Menu.Paus;
 using HarmonyLib;
+using SongsOfConquest.Client;
 using SongsOfConquest.Client.InputManagement;
 using SongsOfConquest.Client.UI;
 using UnityEngine;
@@ -13,6 +14,12 @@ namespace SongsOfConquestAccess.Adapters
     {
         private static readonly AccessTools.FieldRef<PauseMenu, PauseMenu.Settings> SettingsRef =
             AccessTools.FieldRefAccess<PauseMenu, PauseMenu.Settings>("_settings");
+        private static readonly AccessTools.FieldRef<PauseMenu, ISystemPopups> SystemPopupsRef =
+            AccessTools.FieldRefAccess<PauseMenu, ISystemPopups>("_systemPopups");
+        private static readonly AccessTools.FieldRef<SystemPopupManager, bool> ShowingPopupRef =
+            AccessTools.FieldRefAccess<SystemPopupManager, bool>("_isShowingPopup");
+        private static readonly AccessTools.FieldRef<SystemPopupManager, bool> HidingPopupRef =
+            AccessTools.FieldRefAccess<SystemPopupManager, bool>("_isHidingPopup");
 
         private readonly PauseMenu _pauseMenu;
         private List<Item> _items;
@@ -95,6 +102,19 @@ namespace SongsOfConquestAccess.Adapters
 
             IReadOnlyList<Item> items = Items;
             return items != null && items.Count > 0;
+        }
+
+        /// <summary>Whether the "Are you sure?" the menu asked (Quit to Main Menu, Surrender) has been
+        /// answered and is still closing: <c>SystemPopupManager.TryCompleteAsync</c> hides the popup at
+        /// once but hands the answer back only when its blocker has faded, a few frames later, and the
+        /// menu closes for a confirmed quit in that same frame. Two field reads.</summary>
+        public bool IsAnswerClosing
+        {
+            get
+            {
+                SystemPopupManager popups = _pauseMenu != null ? SystemPopupsRef(_pauseMenu) as SystemPopupManager : null;
+                return popups != null && ShowingPopupRef(popups) && HidingPopupRef(popups);
+            }
         }
 
         private PauseMenu.Settings Settings
