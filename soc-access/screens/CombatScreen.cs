@@ -1000,9 +1000,10 @@ namespace SongsOfConquestAccess.Screens
         {
             bool endTurnDrawn = hud.IsEndTurnButtonVisible();
             // The turn timer's time left, beside End Turn as the game draws it, while one runs for the
-            // acting side (multiplayer-plan.md A4).
+            // acting side (multiplayer-plan.md A4), or while the game draws another human's countdown
+            // on their turn (B7).
             BattleTurnTimer timer = Live.TurnTimer;
-            bool timed = timer != null && timer.SecondsLeft() >= 0;
+            bool timed = timer != null && timer.ShownSecondsLeft() >= 0;
             if (!endTurnDrawn && !timed)
             {
                 return;
@@ -1022,7 +1023,7 @@ namespace SongsOfConquestAccess.Screens
             {
                 builder.AddItem(new SyntheticNode(
                     ControlId.Structural("combat:time-left"),
-                    GraphNodes.Text(() => TurnTimerText.Row(timer.SecondsLeft()))));
+                    GraphNodes.Text(() => TurnTimerText.Row(timer.ShownSecondsLeft()))));
             }
         }
 

@@ -81,8 +81,10 @@ note). The host's map after such a battle now lands on the map rather than on a 
 opponent's turns are narrated as an AI's are, each side hears and checks only its own battle
 timer (start line, warnings, Ctrl+T, the row), the game ends a turn at zero and gives 10 seconds
 after a time-out, and an online battle has no Surrender on either side (B7's run note). Fixed: a
-map time said after the turn had already been ended by the timer. Open: whether Ctrl+T should say
-the opponent's battle countdown, which the game draws under 45 s.
+map time said after the turn had already been ended by the timer. The opponent's battle countdown
+(owner's decision (c), done): while the game draws it (under 45 s), Ctrl+T says it and the End Turn
+stop has its "Time left" row; nothing is announced, and over 45 s both stay silent as the screen is
+(B7's countdown note).
 
 **B9 was run (2026-12-14) and passed with no code change.** The two online-only toggles in the
 host's Multiplayer settings menu read their game label and state (no tooltip: the game draws none),
@@ -101,8 +103,7 @@ a battle is fixed (B7's Backslash note).
 decision came out of it (A1: the waiting player hears nothing when another human's turn starts).
 
 **Outstanding (Part B):**
-- B10 as written below; B7's open decision (the opponent's battle countdown); the A1 decision
-  under the regression table.
+- B10 as written below; the A1 decision under the regression table.
 - Never verified with physical keys (agents use `/input`, never `/key`): Escape on the
   hand-over popup and on the host settings menu, a real Ctrl+T, typing into a time field. The
   owner checks these by hand, or a Part B run does with the owner's go-ahead.
@@ -1913,6 +1914,44 @@ them, nothing announced; (c) as (b) plus the row on the End Turn stop while the 
 countdown. Recommendation: (b), worded "{0} remaining" as A4's lines; it answers "how long until my
 turn" without adding speech during the opponent's turn. The map timer has no such case: the game
 draws it only on the local turn.
+
+**Opponent's countdown (2026-12-14, owner's decision (c), done).** Facts, from the source and
+then the running game: `BattleTurnTimerHUD` is a child of `BattleEndTurnHUD`, beside the End Turn
+button. Its `Update` shows the container once `TimeLeftInSeconds` drops under 45 s while the
+current team is human (cached at each new turn, local or not), and only a new turn hides it; it
+draws an hourglass and "MM:SS" (the time plus one second, floored), with no name or label, the
+same widget for your own turn and the opponent's. Cropped on both copies: over 45 s the corner
+holds only the End Turn button's hourglass; under 45 s the badge reads "00:40" (host, client's
+turn) and "00:38" (client, host's turn). So the opponent's time needs no wording of its own: the
+game labels neither, and A4's "{0} remaining" and "Time left: {0}" are used. Over 45 s the game
+shows nothing on the opponent's turn, so Ctrl+T stays silent then, matching the screen.
+
+Change: `BattleTurnTimer` finds the HUD once (a walk of the battle scene's roots when the adapter
+is built) and reads whether it is drawn (container and text active); `OpponentSecondsLeft` is the
+manager's time in whole seconds while it is drawn on a turn that is not the local side's
+(`TurnTimerWarnings.OpponentSeconds`, tested). Ctrl+T falls back to it after every timer of the
+player's own; the End Turn stop's "Time left" row shows the player's own time, else the drawn
+opponent's. Nothing announces it: the announcer still polls only the player's own countdowns.
+
+Run (muted; `mp-online` loaded on the host through a new lobby, code ALHHU, the Epic copy joined
+by code; the loaded lobby's Game settings are unavailable, so timers were switched on in the game
+by `/eval` `SetMapSettings`: base 480 s, per wielder and town 0, battle 90 s; Itchamo teleported to
+15,49, Sanaz attacked, Manual Battle on both):
+- Client's Ravagers first; host over 45 s (88 s): Ctrl+T said nothing, End Turn stop "End Turn
+  (E), button, unavailable" with no row. Under 45 s: Ctrl+T "45 seconds remaining", row "Time
+  left: 44 seconds" (the game's text 00:44). The host heard no other time line.
+- The client's own turn meanwhile: Ctrl+T "32 seconds remaining", row "Time left: 31 seconds"
+  (unchanged). The client pressed End Turn: the host's row left with the game's badge, and the
+  host's own turn said "1 minute 30 seconds remaining" with its own row "1 minute 27 seconds".
+- Client during the host's turn: over 45 s Ctrl+T said nothing and no row; under 45 s Ctrl+T "43
+  seconds remaining", row "Time left: 42 seconds" (00:42). The host's End Turn: the row left and
+  the client heard only the narration of the host's next troop.
+- Combat build 0.18 to 0.22 ms on the client with the opponent's row drawn, 0.18 to 0.23 ms on
+  the host.
+- The battle was played by hand on both sides (moves by the board cursor and Backslash, attacks by
+  `combat_next_enemy_troop` and Backslash, End Turn) for 16 rounds to the client's "Victory!" and
+  the host's "Defeat!"; Accept put the host back on its map turn. Timers were switched off again by
+  `/eval` afterwards, so the session matches `mp-online` (round 1, the host's turn).
 
 Not run: a spell cast against a human (the narrator's spell lines are the AI's); timers in a battle
 where a human fights for a hostile (B6's battles were run with timers off).

@@ -16,6 +16,15 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void OpponentTimeOnlyWhileTheGameDrawsItOnAnotherSidesTurn()
+        {
+            Assert.AreEqual(34, TurnTimerWarnings.OpponentSeconds(false, true, 33.6f));
+            Assert.AreEqual(0, TurnTimerWarnings.OpponentSeconds(false, true, -0.5f));
+            Assert.AreEqual(-1, TurnTimerWarnings.OpponentSeconds(false, false, 80f));
+            Assert.AreEqual(-1, TurnTimerWarnings.OpponentSeconds(true, true, 30f));
+        }
+
+        [TestMethod]
         public void ThresholdsAreWholeMinutesThenThirtyAndTen()
         {
             Assert.IsTrue(TurnTimerWarnings.IsThreshold(180));

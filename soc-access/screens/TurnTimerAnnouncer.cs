@@ -39,8 +39,8 @@ namespace SongsOfConquestAccess.Screens
             }
         }
 
-        /// <summary>The time left on the countdown running for the player, in the same order, or -1
-        /// with none.</summary>
+        /// <summary>The time left on the countdown running for the player, in the same order, then the
+        /// opponent's battle countdown while the game draws it, or -1 with none.</summary>
         public static int SecondsLeft(ScreenManager screens)
         {
             if (screens == null)
@@ -64,10 +64,19 @@ namespace SongsOfConquestAccess.Screens
                 seconds = SecondsLeft(Map(screens));
             }
 
+            if (seconds < 0)
+            {
+                // Another human's battle turn, while the game draws their countdown (B7); never
+                // announced, only answered here.
+                BattleTurnTimer battle = Combat(screens) as BattleTurnTimer;
+                seconds = battle != null ? battle.OpponentSecondsLeft() : -1;
+            }
+
             return seconds;
         }
 
-        /// <summary>The time-left key (Ctrl+T): the time left, or nothing at all with no timer.</summary>
+        /// <summary>The time-left key (Ctrl+T): the time left, or nothing at all with no timer the game
+        /// shows.</summary>
         public static void SpeakTimeLeft(ScreenManager screens)
         {
             int seconds = SecondsLeft(screens);

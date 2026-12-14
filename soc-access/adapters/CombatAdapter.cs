@@ -332,7 +332,7 @@ namespace SongsOfConquestAccess.Adapters
             _spellsLookup = spellsLookup;
             _abilityUtility = abilityUtility;
             Hud = new BattleHudAdapter(container, facade, localization);
-            TurnTimer = new BattleTurnTimer(container, facade);
+            TurnTimer = new BattleTurnTimer(container, facade, sourceKey as Component);
             _resultMenu = FindResultMenu(sourceKey as Component);
             _pointToWorldMethod = cartographyConverter != null
                 ? AccessTools.Method(cartographyConverter.GetType(), "PointToWorld", new[] { typeof(int2), typeof(int) })

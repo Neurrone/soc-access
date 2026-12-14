@@ -50,6 +50,15 @@ namespace SongsOfConquestAccess.UI
             return secondsLeft >= int.MaxValue ? int.MaxValue : (int)Math.Ceiling(secondsLeft);
         }
 
+        /// <summary>The whole seconds left on another side's battle turn that the game shows the
+        /// player, or -1: only while that side is not the player's own and the game draws its
+        /// countdown (its battle HUD shows it for a human's turn under 45 seconds, B7). The game
+        /// draws 00:00 once the time has run out and the turn has not yet passed.</summary>
+        public static int OpponentSeconds(bool currentIsLocal, bool countdownDrawn, float secondsLeft)
+        {
+            return !currentIsLocal && countdownDrawn ? WholeSeconds(secondsLeft) : -1;
+        }
+
         public static bool IsThreshold(int seconds)
         {
             return seconds > 0 && (seconds % 60 == 0 || seconds == 30 || seconds == 10);
