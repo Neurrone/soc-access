@@ -59,6 +59,7 @@ The host can turn on turn timers in the lobby or in the host settings menu. When
 The host has a Multiplayer settings button in the turn order tab stop, after End Turn. Press `Enter` on it to open the host settings menu, which has:
 
 - Force quickbattles, a combo box
+- In online games only, two checkboxes: Human player fight for hostile, and Simultaneous turns. Human player fight for hostile is unavailable unless Force quickbattles is set to Never
 - Turn time limits, a checkbox. When checked, the time fields follow, each as minutes and seconds
 - The game's note that settings will be applied next round
 - A Close button

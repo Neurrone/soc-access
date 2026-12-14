@@ -65,11 +65,15 @@ the combat menu stop reads the spectator count on every copy and Stop spectating
 spectator, and the spectator's map speaks as soon as the game puts it back on the map; run to a
 battle's end both ways and left early (B5's run note).
 
+**B9 was run (2026-12-14) and passed with no code change.** The two online-only toggles in the
+host's Multiplayer settings menu read their game label and state (no tooltip: the game draws none),
+toggle through the game's own toggles, Human player fight for hostile reads unavailable while the
+game dims it, and the change applies at the next round; the client has no menu and hears only the
+game's turn-style notification (B9's run note).
+
 **Outstanding, all needing a second copy (Part B):**
-- B6 to B10 as written below.
+- B6 to B8 and B10 as written below.
 - Carried over from Part A, never reachable with one copy:
-  - the two online-only host toggles in the A2 menu (B9: the game hides the settings button
-    with only one human, even online);
   - "Load as online" (B8);
   - the online regression with two humans for every Part A item (Risks).
 - Never verified with physical keys (agents use `/input`, never `/key`): Escape on the
@@ -1687,6 +1691,49 @@ rejoins and takes their old place; the lobby for a loaded game read in full.
 ### B9. The online-only host settings
 
 The simultaneous-turn and humans-fight-for-hostiles toggles in the A2 menu.
+
+**Run 2026-12-14 (done, no code changed).** Muted, both copies in `mp-online-allies` (code ABJQL,
+round 1, the client's turn), on the B5 build ("-r16" Steam, "-r14" Epic), driven through
+`/input`, `/eval`, `/speech`, `/gui/graph`, `/gui/unity` and `crop-shot.ps1`.
+
+Facts, from the source and then the running game:
+- `MultiplayerSettingsMenu.Show` sets both toggles from its copy of the map settings and hides
+  them only in hot-seat. The game's labels are `Adventure/MultiplayerSettings/HumanHostileToggle`
+  ("Human player fight for hostile") and `.../SimTurnsToggle` ("Simultaneous turns"). Neither
+  toggle carries a tooltip in the game (`/gui/unity` reads none without hovering, and the crop
+  shows only the label and the box); the lobby's own toggles for the same settings do.
+- Picking anything but Never in Force quickbattles makes the humans toggle non-interactable and
+  dims it (`HandleQuickBattleDropdown`: `Interactable` false, its canvas group at 0.3).
+- A change is held in the menu's copy and sent at the next round by the host
+  (`HandleNewRound`, `SetMapSettings`).
+- The client never gets the menu: `CanShow` needs `isHosting`, so its turn stop has no settings
+  button. The client learns of a changed turn style only through the game's notification
+  `Adventure/NotificationHUD/SimTurnsOn` / `StrictTurnsOn`, which `NotificationHUDListener` raises
+  on non-host clients only (`!_game.isHosting`), and through its End Turn becoming "Ready(E)". A
+  changed Human player fight for hostile is shown to no one in the game (the lobby's settings
+  summary aside).
+
+Results (host's menu, opened from "Turn order, Multiplayer settings, button, 3 of 6"):
+- "Multiplayer settings", "Force quickbattles, combo box, Never, 1 of 5", "Human player fight for
+  hostile, checkbox, checked, 2 of 5", "Simultaneous turns, checkbox, not checked, 3 of 5", "Turn
+  time limits, checkbox, not checked, 4 of 5", "Settings will be applied next round, 5 of 5",
+  Close. The crop of the menu matched (one box ticked).
+- Enter on each: "not checked" and "checked"; the menu's `_settingsCopy` read
+  `SimultaneousTurns` true and `HumansFightForHostiles` false.
+- Force quickbattles set to "Against neutral enemies": "Human player fight for hostile, checkbox,
+  not checked, unavailable, 2 of 5", the crop showed the row dimmed, and Enter on it said and
+  changed nothing; back to Never, the row read without "unavailable" again.
+- Close and reopen: the same values. The client then ended its turn; at round 2 the client said
+  "Round 2", "Multiplayer turn style changed to simultaneous turns (Round 2)" and its End Turn
+  read "Ready(E), button, 2 of 5", with no settings button in its turn stop; the host said "Round
+  2", "Your turn", "Confirm, button" and no turn-style line, as the game raises it only on
+  clients. Both copies' facades read `SimultaneousTurns` true, `HumansFightForHostiles` false,
+  `AdaptiveSimultaneous`. (B4's note says both copies heard the turn-style line; from this run and
+  the source, only the client does.)
+- The game autosaved on the host at the new round (`Savegames\Online\Autosaves\AutoSave_2.sav`, its
+  rotating autosave); no fixture changed.
+
+Nothing was wrong in the mod; the player page lists the two toggles.
 
 ### B10. Player documentation
 
