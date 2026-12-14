@@ -26,7 +26,7 @@ work with allies, recover when someone disconnects, and save and resume the game
   performance section asks for in the commit message.
 - New spoken text goes through `ModStrings` with all 13 translations and a passing validator.
 
-## Status (2026-12-12)
+## Status (2026-12-14)
 
 **Part A is done.** A0 to A8 were each run in the game and their results are written under the
 items below (commits `16fcd41e` to `f89aacea`). Hot-seat is fully accessible: the hand-over
@@ -53,13 +53,17 @@ the sender and the tile, `Ctrl+G` jumps to the last one; run both ways between a
 `mp-online-allies` fixture, never heard by an enemy in `mp-online`, and the game's quarter-second
 limit holds (B3's run note).
 
+**B4 was run (2026-12-14) and passed with no code change.** A refused attack while an ally (or
+an enemy in the same simultaneous turn) fights is said as the game's own "Battlefield is
+occupied", and the end of simultaneous turns as its "Enemy nearby", heard on each copy that
+left the group; allies are never split by the game (B4's run note). A4's `IsReadyToEndTurn`
+check passed online with simultaneous turns (A4's note of the same date).
+
 **Outstanding, all needing a second copy (Part B):**
-- B4 to B10 as written below.
+- B5 to B10 as written below.
 - Carried over from Part A, never reachable with one copy:
   - the two online-only host toggles in the A2 menu (B9: the game hides the settings button
     with only one human, even online);
-  - timer warnings stopping once the player presses Ready (A4's `IsReadyToEndTurn` check,
-    online with simultaneous turns);
   - "Load as online" (B8);
   - the online regression with two humans for every Part A item (Risks).
 - Never verified with physical keys (agents use `/input`, never `/key`): Escape on the
@@ -789,6 +793,19 @@ human defends during an AI's map turn; (2) the start line, the warnings and Ctrl
 "{0} remaining" wording; (3) the map timer's time is said again whenever its countdown restarts
 (after a battle, a hot reload, or timers switched on mid-turn).
 
+Run 2026-12-14 (online, simultaneous turns, the carried-over `IsReadyToEndTurn` check): muted,
+`mp-online-allies` with simultaneous turns on since round 2 (code AVM6D), timers switched on
+through `SetMapSettings` from `/eval` (base 150 s, per wielder and per town 0). Both copies said
+"2 minutes 30 seconds remaining". The host pressed Ready ("Ready – Waiting for all players,
+button, Cancel End Turn"); its map timer read -1, Ctrl+T said nothing and the turn-order stop had
+no time row, while the client's Ctrl+T said "2 minutes 7 seconds remaining" with its row "Time
+left: 2 minutes 6 seconds". Left to run, the client said "2 minutes remaining", "1 minute
+remaining", "30 seconds remaining", "10 seconds remaining" and the host said nothing until the
+game ended the client's turn: both "Round 3", "Your turn", and each said its new time. Passed, no
+code changed. Seen: the A2 menu keeps its own copy of the settings and sends it at every new
+round (`HandleNewRound`), so the timers set from `/eval` were switched off again at round 3 by
+the menu's earlier copy; only a test that bypasses the menu meets this.
+
 ### A5. Battles between two local humans
 
 From the old plan's Phase 5, scoped by A0.4. Likely: the friendly and enemy wording and the
@@ -1465,6 +1482,71 @@ Facts first: what the game does when a battle is refused because an ally in your
 group is fighting (`TeamInteractionState.SimTurnCannotBattle`); whether anything is said when
 simultaneous turns end ("LeftSimTurnGroup", which the centered-notification patch should
 already speak). Then make the refusal audible, through the game's own feedback if it has any.
+
+**Run 2026-12-14 (done, no code changed).** Muted, both copies on the B2 build ("-r14" Steam,
+"-r12" Epic), driven through `/input`, `/eval`, `/speech`, `/gui/graph`, `/gui/unity`,
+`/screens` and `crop-shot.ps1`.
+
+Facts, from the source and then the running game:
+- `TeamInteractionState.SimTurnCannotBattle` refuses nothing by itself. `GetTeamInteractionState`
+  answers it while any other living team of the current turn is in a battle; the HUD treats it as
+  fully interactive (`AdventureHUDStateHandler`, `CanLocalTeamUseHUD`), and `MoveCommanderCommand`
+  lets the wielder move. The refusal is `IsBattlefieldOccupied(attacker, defender)`
+  (`CommonAdventureFacadeExtensions`): with strict turns any active battle; with simultaneous
+  turns the attacking or defending wielder is in a battle, or the attacker's or defender's team
+  is, or the client that plays either team is (not checked for a neutral defender). So a second
+  neutral army is NOT refused while an ally fights another one (its tooltip carried no
+  "occupied" line here), and attacking the army an ally is fighting is.
+- What the game does when it refuses: on a wielder, `HumanAdventureController.HandleCommanderAttackEnter`
+  plays `Adventure_WielderCannotMove_SimTurnsLocked` and raises `OnDeniedMove(BattlefieldIsOccupied)`,
+  which `AdventureMenuSystem.HandleDeniedMove` shows as the cursor notification
+  `Common/DeniedMoveNotification/BattlefieldIsOccupied` ("Battlefield is occupied"); on a town,
+  a guarded entity or a gate the validation answers `Adventure/SimTurns/BattlefieldIsOccupied`
+  ("The battlefield is occupied. Wait until it's unused."), shown as a world or entity
+  notification. Before the attack the target's tooltip already ends in red with
+  `Adventure/Tooltips/BattlefieldIsOccupied` ("The battlefield is occupied"). The crop of the
+  host's screen after the refused click showed the tooltip's red line and the cursor
+  notification "Battlefield is occupied" under it.
+- The end of simultaneous turns: `ReactiveAdventureMenuSystem` shows
+  `Adventure/Notification/LeftSimTurnGroup` ("Enemy nearby") as a heavy centered notification in
+  two places: when the turn queue is re-sorted mid-round (a wielder hired or revived, an empty
+  neutral army removed, a pact changed, an AI mode set, `UpdateAndResortTurnStyleCommand`) and the
+  local team was in the old current turn but is not current now; and at a new round whose first
+  turn holds no local human. Allies are never split (`MergeSimTurnGroupsBasedOnPartnership`
+  always merges a partnership), so it is heard only between enemies whose reach (wielders plus
+  two tiles of padding, towns) comes to overlap. Turning simultaneous turns off does not say it:
+  the style is already strict when the queue event arrives. Rejoining a group draws nothing but
+  the HUD's End Turn button, and the mod says nothing either.
+
+How simultaneous turns were made: the host's in-game Multiplayer settings (A2's menu, B9's
+toggles): "Simultaneous turns, checkbox, not checked, 3 of 5", Enter "checked", Close; at the next
+round both copies heard "Multiplayer turn style changed to simultaneous turns (Round 2)", the
+client's End Turn read "Ready(E)", and both read `AdaptiveSimultaneous` with one turn holding
+teams 0 and 1. Two new fixtures from that (`docs/dev-loop.md` §6): `mp-online-sim` (allies, from
+`mp-online-allies`) and `mp-online-sim-rivals` (enemies, from `mp-online`), both round 2.
+
+Results (what each copy said):
+- Refusal, allies (`mp-online-allies`, code AVM6D, round 2 with simultaneous turns): the
+  client's Mehry Wondercraft teleported to 15,47, a `RandomHostile` spawned at 14,48 between
+  both wielders, and the client attacked it (its facade's `Commands.Attack`): client "Troop
+  placement". Host, `GetTeamInteractionState` `SimTurnCannotBattle`, cursor on the army: "A
+  band of Arleon troops, neutral, ... The battlefield is occupied"; `ui_right_click`: "Baron
+  Silverlink will Attack A band of Arleon troops."; again: "Battlefield is occupied". The other
+  way, after the client's Withdraw ("Wielder retreated from battle") and the host's own attack
+  ("Troop placement"): client cursor on the army, the same tooltip line, then "Mehry
+  Wondercraft will Attack ...", "Battlefield is occupied". The line is the existing
+  `SimpleNotification` patch and goes to the notifications buffer.
+- End of simultaneous turns, enemies (`mp-online` loaded through a new lobby, code AHGNG,
+  simultaneous turns from round 2): Itchamo teleported to 16,47 beside Sanaz Trueweight, then the
+  game's re-sort (`UpdateAndResortTurnStyleCommand`, as a hire would send it): client "Enemy
+  nearby", the queue 0,1,2,8, its End Turn "Hold on..."; host nothing (still in turn). Itchamo
+  back to 50,11 and a re-sort merged them again (nothing said on either). The host pressed Ready
+  ("Ready – Waiting for all players"), Itchamo back beside Sanaz and a re-sort: host "Enemy
+  nearby", "unavailable"; the client was current and said nothing. The client's Ready then
+  ended the round: host "Round 3", "Your turn"; client "Round 3", "Enemy nearby" (the new-round
+  path).
+- Not run: a refused attack on a town or guarded entity (from the source the world or entity
+  notification, both already spoken by the notification patches).
 
 ### B5. Spectating an ally's battle
 
