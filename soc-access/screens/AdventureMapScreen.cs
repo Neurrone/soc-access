@@ -800,7 +800,7 @@ namespace SongsOfConquestAccess.Screens
             bool optionsDrawn = hud.IsOptionsButtonVisible();
             bool overviewDrawn = hud.IsKingdomOverviewMenuVisible();
             ChatAdapter chat = ChatSource.Current;
-            bool chatDrawn = chat != null && chat.IsButtonVisible();
+            bool chatDrawn = chat != null && chat.IsButtonVisible() && hud.IsChatButtonGroupVisible();
             bool bugReportDrawn = hud.IsBugReportButtonVisible();
             if (!optionsDrawn && !overviewDrawn && !chatDrawn && !bugReportDrawn)
             {

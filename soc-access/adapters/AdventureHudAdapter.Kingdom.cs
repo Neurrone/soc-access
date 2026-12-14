@@ -67,6 +67,16 @@ namespace SongsOfConquestAccess.Adapters
             get { return Tooltip.ForComponent(GetOptionsButton(), LocalizationHandler); }
         }
 
+        /// <summary>Whether the HUD's chat-button container is drawn: the game hides it with the rest
+        /// of the HUD by fading its canvas group, keeping the button itself active, while the local
+        /// team is still marked in a battle (multiplayer-plan.md B6). True when the HUD has no such
+        /// container to ask.</summary>
+        public bool IsChatButtonGroupVisible()
+        {
+            GameObject container = HudStateSettings != null ? HudStateSettings.ChatButton : null;
+            return container == null || HudGroupVisible(container);
+        }
+
         public bool IsKingdomOverviewMenuVisible()
         {
             return HudGroupVisible(HudStateSettings != null ? HudStateSettings.KingdomOverviewContainer : null)

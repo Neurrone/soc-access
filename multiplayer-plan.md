@@ -74,7 +74,8 @@ countdown is a turn timer, so `Ctrl+T` says the seconds left); the accepting pla
 placement page (the game gives none), fights the army as its own side, hears the game's
 "Victory" or "Defeat" banner and gets the map back at once; the attacker hears the opponent as an
 AI and gets its result page. Accept, decline and time-out were each run on both copies (B6's run
-note).
+note). The host's map after such a battle now lands on the map rather than on a hidden Chat button
+(B6's focus note).
 
 **B9 was run (2026-12-14) and passed with no code change.** The two online-only toggles in the
 host's Multiplayer settings menu read their game label and state (no tooltip: the game draws none),
@@ -1790,6 +1791,30 @@ Seen, not changed:
   navigator falls back to the nearest drawn node.
 - The pre-battle and result pages say "Itchamo, Marsh Seer" then "(Player 0001)" on a new line:
   the game's own two-line name.
+
+**Focus after the battle, fixed 2026-12-14.** Facts: while the host's team is still marked in the
+battle, `AdventureHUDStateHandler.SetHUDStateForLocalPlayer` calls `HideHUD`, which fades every HUD
+container's canvas group to 0 (not interactable) and leaves the objects active, the chat button's
+container (`Settings.ChatButton`) included. `/gui/unity` in that window: "ChatButton | button |
+interactable=false | visible=false", its canvas group alpha 0. Every other kingdom-band check
+already asked its container's canvas group (`HudGroupVisible`); the chat button asked only that its
+object was active, so it alone survived as "Chat, button, unavailable" and the navigator's fallback
+(the nearest surviving node before the kept End Turn) landed on it. Fix: the map's Kingdom stop draws
+the chat button only while its HUD container is drawn (`AdventureHudAdapter.IsChatButtonGroupVisible`);
+no patch. With the whole HUD hidden only the map node survives, so focus lands on the map, as after a
+normal battle. Run (muted, "-r21" Steam, "-r19" Epic, then "-r22"/"-r20"): first in AJ5DQ (the
+hostile went to the AI that time): host "Victory", "Adventure map", "Map, Sanaz Trueweight,
+friendly, selected, ..."; the graph held only the map stop. Then the Accept case from `mp-online`
+through a new lobby (ALTC9): host ended its turn (kept focus End Turn), a `RandomHostile` at 17,49,
+the client's Itchamo attacked it and pressed Manual Battle, the host heard "You have been selected",
+Fight!, played its turns by hand to "Victory", then "Adventure map", "Map, Within Itchamo, Marsh
+Seer's zone of control, 15, 49, ..."; focus on the tile, no Kingdom stop. When the client accepted
+its page the HUD came back (Chat "Open the chat", End Turn "Hold on...") with nothing said and focus
+kept on the tile. Map build 0.14 ms (two runs).
+
+Seen in that run, not changed: Backslash on the map straight after the host's map arrived said
+"Mod error: Could not target tile." (the log: the tile's screen position was outside the camera's
+view); after one cursor move it worked ("Not your turn"). Not checked in single-player.
 
 ### B7. Online battles against a human
 
