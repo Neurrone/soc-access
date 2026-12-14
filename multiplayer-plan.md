@@ -77,6 +77,13 @@ AI and gets its result page. Accept, decline and time-out were each run on both 
 note). The host's map after such a battle now lands on the map rather than on a hidden Chat button
 (B6's focus note).
 
+**B7 is done (2026-12-14).** A full manual battle between the two copies with turn timers on: the
+opponent's turns are narrated as an AI's are, each side hears and checks only its own battle
+timer (start line, warnings, Ctrl+T, the row), the game ends a turn at zero and gives 10 seconds
+after a time-out, and an online battle has no Surrender on either side (B7's run note). Fixed: a
+map time said after the turn had already been ended by the timer. Open: whether Ctrl+T should say
+the opponent's battle countdown, which the game draws under 45 s.
+
 **B9 was run (2026-12-14) and passed with no code change.** The two online-only toggles in the
 host's Multiplayer settings menu read their game label and state (no tooltip: the game draws none),
 toggle through the game's own toggles, Human player fight for hostile reads unavailable while the
@@ -84,7 +91,7 @@ game dims it, and the change applies at the next round; the client has no menu a
 game's turn-style notification (B9's run note).
 
 **Outstanding, all needing a second copy (Part B):**
-- B7, B8 and B10 as written below.
+- B8 and B10 as written below; B7's open decision (the opponent's battle countdown).
 - Carried over from Part A, never reachable with one copy:
   - "Load as online" (B8);
   - the online regression with two humans for every Part A item (Risks).
@@ -1820,6 +1827,87 @@ view); after one cursor move it worked ("Not your turn"). Not checked in single-
 
 The opponent's turn narrated, the battle timer for each side, surrender. Acceptance: a full
 manual battle between the copies.
+
+**Run 2026-12-14 (done).** Muted, both copies, driven through `/input`, `/eval`, `/speech`,
+`/gui/graph`, `/gui/unity` and `/screens`; builds "-r21"/"-r22" Steam, "-r19"/"-r20" Epic.
+
+Setup: a new online lobby on the host (code AABT3, Haven, two humans, no AI), Simultaneous turns
+off and Turn timers on at the game's defaults (base 1:00, per wielder and per town 0:30, max 8:00,
+1:00 after a time-out; battle 2:00 a turn, 0:10 after a time-out); the Epic copy joined by code.
+The client's Peradine was teleported to 15,49 beside the host's Ethylle-Ernaline
+(`TeleportCommanderCommand` from `/eval`), the host attacked from the map (cursor east, Backslash
+twice) and both pressed Manual Battle. A second battle for the keys and surrender was run in
+`mp-online` loaded through a new lobby (ALTC9, timers off): Itchamo teleported to 15,49, Sanaz
+attacked.
+
+Facts, from the source and then the running game:
+- Placement is simultaneous online: both copies heard "Troop placement", the attacker line and "40
+  seconds remaining" (the pre-battle timer, A4's), each with its own Manual Battle; then "Combat".
+- The opponent's turn is narrated as an AI's turn is: the host heard "It is 5 enemy Rangers at 9,
+  0's turn", "Nock arrows!", "+1 creation essence", "Troubadour moves to 4, 4", "Minstrels attacks 1
+  Faey Noble at 3, 8", "Minstrels deals 15 melee damage to 1 Faey Noble at 3, 8", "1 Faey Noble at
+  3, 8 retaliates against 5 enemy Minstrels at 4, 8"; the client the mirror ("Faey Spirits attacks 5
+  Rangers at 6, 0", "It is 1 enemy Faey Noble at 3, 8's turn"). `DevProbe.Battle()` read each copy's
+  own side as local and the battle worded for it (`wordedFor` 0 on the host, 1 on the client) on
+  every turn; no player name is said (A5's naming is for two local sides only).
+- Keys on the opponent's turn (host during the client's turn): End Turn reads "End Turn (E), button,
+  unavailable" with no time row; Backslash and Enter on the board say nothing; the acting and enemy
+  troop cycles are not claimed (`CombatScreen.HasActingTroops` asks `IsLocalTurn`, as on an AI's turn
+  in single-player); inspect works ("Inspecting 6 Pikeneers. 10 / 10 health"); Ctrl+T says nothing.
+- Battle timer: `BattleTurnTimerManager` runs on every client, and only the client whose team is
+  current ends the turn at zero (`Commands.EndTurn`, or a random target for an off-screen troop). Each
+  side's own turn starts with "2 minutes remaining" (A4's start line, not interrupting), Ctrl+T says
+  its own time ("1 minute 53 seconds remaining" host, "1 minute 14 seconds remaining" client) and the
+  End Turn stop has the row "Time left: 1 minute 11 seconds". Left to run on the host's first turn:
+  "1 minute remaining", "30 seconds remaining", "10 seconds remaining", then the game ended the turn
+  and the host heard the client's next troop ("It is 5 enemy Rangers at 9, 0's turn"); the game draws
+  nothing at zero beyond ending the turn, and the client heard nothing about it. A team that timed
+  out gets 10 seconds on its following turns until it ends one in time: the host's next turns each
+  started "10 seconds remaining" and timed out, until one ended in time and "2 minutes remaining"
+  came back.
+- The game draws the OPPONENT's countdown too: `BattleTurnTimerHUD` shows for any human's turn below
+  45 s (on the client during the host's turn: "TimerText 00:34", `TimeLeftInSeconds` 33.6 on both
+  copies). The mod says nothing of it (open decision below).
+- Surrender: there is none in an online battle on either side. The battle's Game Menu reads "Load
+  Game, Options, Mod options, Tutorials & Codex, Quit to Main Menu, Quit to Desktop, Continue Game"
+  on both copies, and `/gui/unity` has the game's SurrenderButton not visible and not interactable:
+  `PauseMenu` shows the adventure Surrender only in the adventure scene and the battle-only
+  Surrender (`surrenderBattleOnlyButton`, which acts at once with no question) only in battle-only
+  mode. Nothing was pressed. On the map the Game Menu reads "Surrender, button, 8 of 11" (the
+  adventure surrender, not opened). The battle's only ways out are Auto Battle and the pre-battle
+  page's Withdraw (the defender's reads "Withdraw, button, unavailable").
+
+Acceptance (AABT3): a full manual battle, both sides played by hand (attacks through
+`combat_next_enemy_troop` and Backslash, moves by the board cursor and Backslash, End Turn where
+nothing reached), 7 rounds, to the host's "Faey Spirits attacks 2 enemy Minstrels at 4, 8", "...
+killing 2", "Victory!" and its page ("Attacker, Ethylle-Ernaline ( Neurrone), ...", "+695 xp",
+"Troops Lost, None"; the defender's rows "Troops Lost, 5 Minstrels", ...), and the client's "Faey
+Spirits deals 46 melee damage to 2 Minstrels at 4, 8, killing 2", "Defeat!" and the same page.
+Accept on both: the host "Ethylle-Ernaline leveled up to 2", the level-up page; the client
+"Adventure map". The `mp-online` battle went the other way, played by hand to the client's
+"Victory!" and the host's "Defeat!".
+
+Fixed (multiplayer only): after that battle the host's map turn ran out while it was on the
+level-up page (the map timer runs again once the battle is over), the game closed the page, and the
+host's map said "1 minute 30 seconds remaining" though the turn had passed to the client: the
+server's sync for the client's new turn reached the HUD before the host's facade had moved on, and
+the map coming back counted as a restart. `AdventureTurnTimer` now listens for the server's
+`AdvTurnTimerEndTurn` on the same network client the HUD uses, and reads no time for a team the
+server ended until the turn changes. After: a quick battle against a spawned hostile on the host's
+next turn, its result page left open until the map turn ran out ("Team 0 took too long" in the
+log); the game closed the page, the host said "Adventure map", the map line and no time, and the
+client "Your turn", "1 minute 30 seconds remaining". Map build 0.14 ms.
+
+Open decision: the opponent's battle countdown. The game draws it for any human's turn under 45 s;
+the mod says nothing and Ctrl+T is silent on the opponent's turn. Options: (a) leave it (each player
+hears only their own time); (b) Ctrl+T on the opponent's turn says the time the game counts for
+them, nothing announced; (c) as (b) plus the row on the End Turn stop while the game draws the
+countdown. Recommendation: (b), worded "{0} remaining" as A4's lines; it answers "how long until my
+turn" without adding speech during the opponent's turn. The map timer has no such case: the game
+draws it only on the local turn.
+
+Not run: a spell cast against a human (the narrator's spell lines are the AI's); timers in a battle
+where a human fights for a hostile (B6's battles were run with timers off).
 
 ### B8. Online save and resume
 

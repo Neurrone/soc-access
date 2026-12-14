@@ -30,6 +30,7 @@ namespace SongsOfConquestAccess.Adapters
     public sealed class AdventureTurnTimer : ITurnTimer, IDisposable
     {
         private const string SyncMessage = "AdvTurnTimerSync";
+        private const string EndTurnMessage = "AdvTurnTimerEndTurn";
 
         /// <summary>The HUD starts at <c>float.MaxValue</c> and the server sends that for a turn no human
         /// plays; anything this large is no timer.</summary>
@@ -52,6 +53,12 @@ namespace SongsOfConquestAccess.Adapters
         private long _turn = long.MinValue;
         private int _syncsAtTurn;
         private bool _syncedBeforeTurn;
+
+        // The teams the server last ended for running out of time, as its own message names them, and
+        // kept only until the turn changes: the sync for the NEXT turn (another player's time) can
+        // reach the HUD before this client's facade has moved on, and was read as the local player's
+        // time after their turn had already ended (multiplayer-plan.md B7).
+        private string[] _forcedEndTeams;
 
         public AdventureTurnTimer(IClientAdventureFacade facade, AdventureTurnTimerHUD hud)
         {
@@ -87,6 +94,12 @@ namespace SongsOfConquestAccess.Adapters
                     _turn = turn;
                     _syncsAtTurn = _syncs;
                     _syncedBeforeTurn = Time.unscaledTime - _lastSyncAt <= SyncBeforeTurnWindow;
+                    _forcedEndTeams = null;
+                }
+
+                if (_forcedEndTeams != null && Array.IndexOf(_forcedEndTeams, team.ToString()) >= 0)
+                {
+                    return -1;
                 }
 
                 if (!_syncedBeforeTurn && _syncs == _syncsAtTurn)
@@ -136,6 +149,10 @@ namespace SongsOfConquestAccess.Adapters
             {
                 _syncs++;
                 _lastSyncAt = Time.unscaledTime;
+            }
+            else if (message.Identifier == EndTurnMessage)
+            {
+                _forcedEndTeams = message.DataString.Split(',');
             }
         }
 
