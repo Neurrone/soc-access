@@ -98,7 +98,8 @@ loads through "Load & Host Game" and the client rejoins by code into its old sea
 a joiner the first free human seat), with the same state on both copies; "Load as online" exists
 only on the Hotseat tab and was run too. Fixed: the loaded lobby's command order, and the client's
 Game Menu and objectives during the other human's turn (B8's run note). B7's Backslash error after
-a battle is fixed (B7's Backslash note).
+a battle is fixed (B7's Backslash note). The load menu's stale "selected" after a tab switch is fixed (B8's load
+menu note; single-player too).
 
 **The online regression of Part A was run (2026-12-14)**; the table is under Risks. Its open
 decision (A1: the waiting player) is decided and done: the waiting player reaches everything the
@@ -2115,6 +2116,22 @@ Results:
   can read "selected" while nothing is selected: the game keeps a stale `_selectedSaveEntry`
   while `_selectedSave` is null and the frame is hidden, and `SaveLoadGameMenuAdapter
   .IsEntrySelected` trusts the reference.
+
+**Load menu "selected" fixed (2026-12-14).** Facts: an entry draws its selection as its own
+`_selectedFrame`, switched on by its click (`HandleEntryClicked`) and off by `Deselect` and by
+`OnDisable` when the pool takes it back; the menu's `_selectedSaveEntry` is only the last entry clicked
+and is left pointing at a pooled entry after a tab switch. `SaveLoadGameMenuAdapter.IsEntrySelected` now
+reads only the drawn frame. Load screen build 0.11 to 0.13 ms (`test`, warm). Run, nothing loaded or
+deleted:
+- Online session (`mp-online`, the host's Game Menu > Load Game, Online tab): Enter on AutoSave_6
+  said "selected" and only it read selected; Hotseat tab: no entry read selected while
+  `_selectedSaveEntry` pointed at the pooled entry now showing "mp-rivals" with `_selectedSave` null
+  (the old check would have said "mp-rivals, ..., selected"), and the visible dump drew no selected
+  frame; back to Online and to Single Player: none selected; Enter on AutoSave_5 there: "selected";
+  then Hotseat: none selected, and the buttons stop held only Cancel, as the game draws.
+- Single-player (`test`, Game Menu > Load Game): Enter on AutoSave_6 "selected"; Online, Hotseat,
+  back to Single Player: none selected, with the stale reference on the pooled "QuickSave_1". A V1.1
+  line.
 
 ### B9. The online-only host settings
 

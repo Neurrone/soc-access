@@ -17,7 +17,6 @@ namespace SongsOfConquestAccess.Adapters
         private static readonly FieldInfo SettingsField = AccessTools.Field(typeof(SaveLoadGameMenu), "_settings");
         private static readonly FieldInfo CurrentModeField = AccessTools.Field(typeof(SaveLoadGameMenu), "_currentMode");
         private static readonly FieldInfo ActiveEntriesField = AccessTools.Field(typeof(SaveLoadGameMenu), "_activeEntries");
-        private static readonly FieldInfo SelectedEntryField = AccessTools.Field(typeof(SaveLoadGameMenu), "_selectedSaveEntry");
         private static readonly MethodInfo TryCloseMethod = AccessTools.Method(typeof(SaveLoadGameMenu), "TryClose");
 
         private static readonly FieldInfo EntryButtonField = AccessTools.Field(typeof(SaveLoadGameMenuEntry), "_button");
@@ -545,16 +544,12 @@ namespace SongsOfConquestAccess.Adapters
             return NativeSelectionUtility.Click(button);
         }
 
+        /// <summary>Whether the entry draws its selected frame, which the game turns on when the
+        /// entry is clicked and off when it is deselected or pooled. Not the menu's
+        /// <c>_selectedSaveEntry</c>: the game leaves that pointing at a pooled entry after a tab switch
+        /// while nothing is selected (multiplayer-plan.md B8).</summary>
         private bool IsEntrySelected(SaveLoadGameMenuEntry entry)
         {
-            SaveLoadGameMenuEntry selected = SelectedEntryField != null && _menu != null
-                ? SelectedEntryField.GetValue(_menu) as SaveLoadGameMenuEntry
-                : null;
-            if (ReferenceEquals(selected, entry))
-            {
-                return true;
-            }
-
             UIImage selectedFrame = EntrySelectedFrameField != null && entry != null
                 ? EntrySelectedFrameField.GetValue(entry) as UIImage
                 : null;

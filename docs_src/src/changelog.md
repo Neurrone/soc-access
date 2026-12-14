@@ -31,6 +31,7 @@
 - Fixed the Game Menu and Quit to Main Menu being read again after confirming Quit to Main Menu
 - The turn order on the adventure map now says each player's state, such as playing, waiting, ready or in battle, and their claimed Beacons of Power on maps won by beacons
 - Fixed the wielder count, such as "Wielders 1/1", not being reachable while your only wielder is selected
+- Fixed a save in the load menu being read as selected after switching tabs, when no save is selected
 
 ## V1.0.2
 
