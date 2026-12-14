@@ -905,11 +905,6 @@ msgctxt "Screens.Modifiers"
 msgid "Modifiers"
 msgstr "Modificadores"
 
-#. Screens.NewChatMessage
-msgctxt "Screens.NewChatMessage"
-msgid "New chat message"
-msgstr "Nuevo mensaje de chat"
-
 #. Screens.MultiEssenceSpells
 msgctxt "Screens.MultiEssenceSpells"
 msgid "Multi-essence spells"

@@ -99,7 +99,7 @@ namespace SongsOfConquestAccess.Screens
                 return;
             }
 
-            string text = Live.Spoken(Live.BuildMessageInfo(message).DisplayText);
+            string text = Live.SpokenLine(message);
             if (!string.IsNullOrWhiteSpace(text))
             {
                 SpeechPipeline.Output(new SpeechRequest(text, interrupt: false));

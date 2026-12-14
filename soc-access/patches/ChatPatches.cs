@@ -2,7 +2,6 @@ using HarmonyLib;
 using SongsOfConquest.Client.Chat;
 using SongsOfConquest.Common.Chat;
 using SongsOfConquestAccess.Adapters;
-using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Screens;
 using SongsOfConquestAccess.Speech;
 
@@ -34,11 +33,14 @@ namespace SongsOfConquestAccess
                 return;
             }
 
+            // The window is closed: the line itself, as the open window reads it (owner, B2).
             if (!adapter.IsOpen && !adapter.IsOwnMessage(message))
             {
-                SpeechPipeline.Output(new SpeechRequest(
-                    ModText.Get(ModStrings.Screens.NewChatMessage),
-                    interrupt: false));
+                string text = adapter.SpokenLine(message);
+                if (!string.IsNullOrWhiteSpace(text))
+                {
+                    SpeechPipeline.Output(new SpeechRequest(text, interrupt: false));
+                }
             }
         }
     }

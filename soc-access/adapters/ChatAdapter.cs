@@ -428,6 +428,14 @@ namespace SongsOfConquestAccess.Adapters
             return TryGetLocalClientId(out localClientId) && message.SenderClientId == localClientId;
         }
 
+        /// <summary>One arriving message as it is spoken, open window or closed: the line the window
+        /// renders for it, as the history reads it.</summary>
+        [HookWritable]
+        public string SpokenLine(ChatMessage message)
+        {
+            return Spoken(BuildMessageInfo(message).DisplayText);
+        }
+
         public ChatMessageInfo BuildMessageInfo(ChatMessage message)
         {
             string displayText = RenderNativeMessage(message);

@@ -3164,11 +3164,6 @@ msgctxt "Screens.MovedBetween"
 msgid "Moved between {0} and {1}"
 msgstr ""
 
-#. Screens.NewChatMessage
-msgctxt "Screens.NewChatMessage"
-msgid "New chat message"
-msgstr ""
-
 #. Screens.MarketplaceTradeColumn
 msgctxt "Screens.MarketplaceTradeColumn"
 msgid "{0} {1}"

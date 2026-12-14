@@ -44,9 +44,9 @@ Steam copy, and the `mp-online` fixture exists (B0's run note).
 was run with Set as AI, Kill, Save and quit, a host migration and a drop mid-battle (B1's run
 note).
 
-**B2 was run (2026-12-14) and passed with no code change.** Chat both ways on the map and in a
-battle, All and Allies, and the button's unread state (B2's run note). One decision is open for
-the owner: what a message arriving while the chat is closed should say.
+**B2 is done (2026-12-14).** Chat both ways on the map and in a battle, All and Allies, and the
+button's unread state (B2's run note). Owner decision: a message arriving while the chat is closed
+is read as the line itself, as with the window open (done, B2's note).
 
 **B3 is done (2026-12-14).** Pings: `G` pings the map cursor's tile, an ally's ping is said with
 the sender and the tile, `Ctrl+G` jumps to the last one; run both ways between allies in the new
@@ -54,7 +54,7 @@ the sender and the tile, `Ctrl+G` jumps to the last one; run both ways between a
 limit holds (B3's run note).
 
 **Outstanding, all needing a second copy (Part B):**
-- B4 to B10 as written below, and B2's open decision.
+- B4 to B10 as written below.
 - Carried over from Part A, never reachable with one copy:
   - the two online-only host toggles in the A2 menu (B9: the game hides the settings button
     with only one human, even online);
@@ -1383,6 +1383,23 @@ the window open ("[All] Player 0001: Hello"); (c) say "New chat message" and the
 Seen, not changed:
 - Enter on a combo box says the current value before the list's name ("All", "Send to", "All,
   selected, 1 of 2"): the shared combo box's acted state, the same on every combo box.
+
+**Owner decision (b), done 2026-12-14.** A message arriving while the chat is closed is read as it
+is read with the window open: the line the window renders for it (`ChatAdapter.SpokenLine`, which
+the open window's `ChatScreen.RefreshAndAnnounce` now uses too), never interrupting, and not for
+the player's own lines. Neither path writes a review buffer: the open window's line never went to
+the notifications buffer and the closed one does not either; both stay in the window's history.
+`Screens.NewChatMessage` had no other user and is removed with its 13 translations (update-pot,
+validator passes). No screen build changed (the patch and the hook-called method only).
+Run (muted, `mp-online-allies`, code AVM6D, logs "-r14" Steam and "-r12" Epic, sent through
+`ChatSource.Current` `Open`, `InputField`, `Send` from `/eval`):
+- Host to client, client closed: client "[All] Neurrone: Closed window test", then the AI's
+  answer "[All] Kaige: glhf"; host, window open, each line once.
+- Client to host, host closed, two lines sent in one frame: host "[All] Player 0001: Second of
+  two", "[All] Player 0001: First of two", each once, queued without interrupting; the game
+  delivered them in that order and both windows' history holds them in that order too, so the
+  lines are said in the order the game draws them.
+- Host to client, client open: client "[All] Neurrone: Open window test" once.
 
 ### B3. Pings
 

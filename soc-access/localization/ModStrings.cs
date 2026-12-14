@@ -829,7 +829,6 @@
             public static readonly ModString MovedAfter = new ModString("Screens.MovedAfter", "Moved after {0}");
             public static readonly ModString MovedBefore = new ModString("Screens.MovedBefore", "Moved before {0}");
             public static readonly ModString MovedBetween = new ModString("Screens.MovedBetween", "Moved between {0} and {1}");
-            public static readonly ModString NewChatMessage = new ModString("Screens.NewChatMessage", "New chat message");
             public static readonly ModString MarketplaceTradeColumn = new ModString("Screens.MarketplaceTradeColumn", "{0} {1}");
             public static readonly ModString MoveAllLeft = new ModString("Screens.MoveAllLeft", "Move all left");
             public static readonly ModString MoveAllRight = new ModString("Screens.MoveAllRight", "Move all right");
