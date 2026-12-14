@@ -81,6 +81,8 @@ namespace SongsOfConquestAccess.Adapters
             AccessTools.Field(typeof(NotificationHUDEntry), "_settings");
         private static readonly FieldInfo TownListEntriesField =
             AccessTools.Field(typeof(TownListUI), "_entries");
+        private static readonly FieldInfo TownListEntrySettingsField =
+            AccessTools.Field(typeof(TownListHUDEntry), "_settings");
         private static readonly FieldInfo WielderListEntryPoolField =
             AccessTools.Field(typeof(WielderListHUD), "_entryPool");
         private static readonly FieldInfo WielderListEntryButtonField =

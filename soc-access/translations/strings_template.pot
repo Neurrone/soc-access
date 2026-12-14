@@ -3709,6 +3709,36 @@ msgctxt "Screens.Towns"
 msgid "Towns"
 msgstr ""
 
+#. Screens.TownBeingRazed
+msgctxt "Screens.TownBeingRazed"
+msgid "being razed"
+msgstr ""
+
+#. Screens.TownRazing
+msgctxt "Screens.TownRazing"
+msgid "razing"
+msgstr ""
+
+#. Screens.TownBeingOccupied
+msgctxt "Screens.TownBeingOccupied"
+msgid "being occupied"
+msgstr ""
+
+#. Screens.TownOccupying
+msgctxt "Screens.TownOccupying"
+msgid "occupying"
+msgstr ""
+
+#. Screens.TownBeingConverted
+msgctxt "Screens.TownBeingConverted"
+msgid "being converted"
+msgstr ""
+
+#. Screens.TownConverting
+msgctxt "Screens.TownConverting"
+msgid "converting"
+msgstr ""
+
 #. Screens.TroopDistribution
 msgctxt "Screens.TroopDistribution"
 msgid "troop distribution"

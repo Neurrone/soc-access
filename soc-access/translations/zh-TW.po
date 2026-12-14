@@ -1125,6 +1125,30 @@ msgctxt "Screens.Towns"
 msgid "Towns"
 msgstr "城鎮"
 
+msgctxt "Screens.TownBeingRazed"
+msgid "being razed"
+msgstr "正被夷為平地"
+
+msgctxt "Screens.TownRazing"
+msgid "razing"
+msgstr "正在夷為平地"
+
+msgctxt "Screens.TownBeingOccupied"
+msgid "being occupied"
+msgstr "正被佔領"
+
+msgctxt "Screens.TownOccupying"
+msgid "occupying"
+msgstr "正在佔領"
+
+msgctxt "Screens.TownBeingConverted"
+msgid "being converted"
+msgstr "正被轉化"
+
+msgctxt "Screens.TownConverting"
+msgid "converting"
+msgstr "正在轉化"
+
 #. Screens.TroopDistribution
 msgctxt "Screens.TroopDistribution"
 msgid "troop distribution"

@@ -1125,6 +1125,30 @@ msgctxt "Screens.Towns"
 msgid "Towns"
 msgstr "Kasabalar"
 
+msgctxt "Screens.TownBeingRazed"
+msgid "being razed"
+msgstr "yıkılıyor"
+
+msgctxt "Screens.TownRazing"
+msgid "razing"
+msgstr "yıkıyorsun"
+
+msgctxt "Screens.TownBeingOccupied"
+msgid "being occupied"
+msgstr "işgal ediliyor"
+
+msgctxt "Screens.TownOccupying"
+msgid "occupying"
+msgstr "işgal ediyorsun"
+
+msgctxt "Screens.TownBeingConverted"
+msgid "being converted"
+msgstr "ilhak ediliyor"
+
+msgctxt "Screens.TownConverting"
+msgid "converting"
+msgstr "ilhak ediyorsun"
+
 #. Screens.TroopDistribution
 msgctxt "Screens.TroopDistribution"
 msgid "troop distribution"

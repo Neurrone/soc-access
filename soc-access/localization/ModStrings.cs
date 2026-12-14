@@ -970,6 +970,16 @@
             public static readonly ModString Towers = new ModString("Screens.Towers", "Towers");
             /// <summary>The adventure map's list of the towns the player owns.</summary>
             public static readonly ModString Towns = new ModString("Screens.Towns", "Towns");
+            /// <summary>A town list row's claim icon, which the game draws only as a picture, ringed
+            /// for the player's own town being claimed by another team and plain for a town the
+            /// player is claiming.
+            /// A gift draws the convert icons, so it is worded as one.</summary>
+            public static readonly ModString TownBeingRazed = new ModString("Screens.TownBeingRazed", "being razed");
+            public static readonly ModString TownRazing = new ModString("Screens.TownRazing", "razing");
+            public static readonly ModString TownBeingOccupied = new ModString("Screens.TownBeingOccupied", "being occupied");
+            public static readonly ModString TownOccupying = new ModString("Screens.TownOccupying", "occupying");
+            public static readonly ModString TownBeingConverted = new ModString("Screens.TownBeingConverted", "being converted");
+            public static readonly ModString TownConverting = new ModString("Screens.TownConverting", "converting");
             public static readonly ModString TroopDistribution = new ModString("Screens.TroopDistribution", "troop distribution");
             public static readonly ModString TroopDisbandHint = new ModString("Screens.TroopDisbandHint", "{0} disbands");
             public static readonly ModString TroopMoveWholeHint = new ModString("Screens.TroopMoveWholeHint", "{0} moves the whole troop");

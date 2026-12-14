@@ -1145,6 +1145,30 @@ msgctxt "Screens.Towns"
 msgid "Towns"
 msgstr "Міста"
 
+msgctxt "Screens.TownBeingRazed"
+msgid "being razed"
+msgstr "руйнується"
+
+msgctxt "Screens.TownRazing"
+msgid "razing"
+msgstr "ви руйнуєте"
+
+msgctxt "Screens.TownBeingOccupied"
+msgid "being occupied"
+msgstr "захоплюється"
+
+msgctxt "Screens.TownOccupying"
+msgid "occupying"
+msgstr "ви захоплюєте"
+
+msgctxt "Screens.TownBeingConverted"
+msgid "being converted"
+msgstr "навертається"
+
+msgctxt "Screens.TownConverting"
+msgid "converting"
+msgstr "ви навертаєте"
+
 #. Screens.TroopDistribution
 msgctxt "Screens.TroopDistribution"
 msgid "troop distribution"

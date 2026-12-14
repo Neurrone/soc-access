@@ -1125,6 +1125,30 @@ msgctxt "Screens.Towns"
 msgid "Towns"
 msgstr "町"
 
+msgctxt "Screens.TownBeingRazed"
+msgid "being razed"
+msgstr "壊滅されている"
+
+msgctxt "Screens.TownRazing"
+msgid "razing"
+msgstr "壊滅中"
+
+msgctxt "Screens.TownBeingOccupied"
+msgid "being occupied"
+msgstr "占領されている"
+
+msgctxt "Screens.TownOccupying"
+msgid "occupying"
+msgstr "占領中"
+
+msgctxt "Screens.TownBeingConverted"
+msgid "being converted"
+msgstr "転向されている"
+
+msgctxt "Screens.TownConverting"
+msgid "converting"
+msgstr "転向中"
+
 #. Screens.TroopDistribution
 msgctxt "Screens.TroopDistribution"
 msgid "troop distribution"

@@ -27,6 +27,20 @@ using Zenject;
 
 namespace SongsOfConquestAccess.Adapters
 {
+    /// <summary>The claim icon a town list row draws (<c>TownListHUDEntry.Refresh</c>): the Being
+    /// values are the local team's own town claimed by another team, the others a town the local
+    /// team is claiming.</summary>
+    public enum TownListClaimIcon
+    {
+        None,
+        BeingRazed,
+        Razing,
+        BeingOccupied,
+        Occupying,
+        BeingConverted,
+        Converting,
+    }
+
     /// <summary>
     /// THE FOUR LISTS the HUD draws down its sides: the notifications, the town list, the wielder
     /// list with its "wielders n of m" count, and the turn order.
@@ -131,6 +145,80 @@ namespace SongsOfConquestAccess.Adapters
         {
             ITownListHUDEntry entry = GetTownListEntry(index);
             return entry != null && entry.Town != null ? GetMapEntityName(entry.Town) : string.Empty;
+        }
+
+        /// <summary>The level number the row writes beside the town's portrait, as drawn, or empty
+        /// where the row draws none (<c>TownListHUDEntry.Refresh</c> writes it for a town with a
+        /// level).</summary>
+        public string GetTownListEntryLevel(int index)
+        {
+            TownListHUDEntry.Settings settings = GetTownListEntrySettings(index);
+            if (settings == null || settings.Level == null || !settings.Level.gameObject.activeInHierarchy)
+            {
+                return string.Empty;
+            }
+
+            return UITextMeshTextUtility.Spoken(settings.Level);
+        }
+
+        /// <summary>The claim icon the row draws (<c>TownListHUDEntry.Refresh</c>): which claim, named
+        /// by the sprite the game set on the status image, and whose town, by the highlight ring the
+        /// game draws behind it only for the local team's own town claimed by another team. The
+        /// prefab gives both of a claim's sprites (<c>RazeSprite</c>, <c>RazingSprite</c>) the same
+        /// picture, so the sprite alone does not say whose town it is. A gift draws the convert
+        /// sprite. None where the status image is not drawn.</summary>
+        public TownListClaimIcon GetTownListEntryClaimIcon(int index)
+        {
+            TownListHUDEntry.Settings settings = GetTownListEntrySettings(index);
+            Image image = settings != null ? settings.StatusImage : null;
+            if (image == null || !image.gameObject.activeInHierarchy || image.sprite == null)
+            {
+                return TownListClaimIcon.None;
+            }
+
+            bool ownTown = settings.StatusHighlight != null && settings.StatusHighlight.gameObject.activeInHierarchy;
+            Sprite sprite = image.sprite;
+            if (sprite == settings.RazeSprite || sprite == settings.RazingSprite)
+            {
+                return ownTown ? TownListClaimIcon.BeingRazed : TownListClaimIcon.Razing;
+            }
+
+            if (sprite == settings.OccupiedSprite || sprite == settings.OccupyingSprite)
+            {
+                return ownTown ? TownListClaimIcon.BeingOccupied : TownListClaimIcon.Occupying;
+            }
+
+            if (sprite == settings.ConvertSprite || sprite == settings.ConvertingSprite)
+            {
+                return ownTown ? TownListClaimIcon.BeingConverted : TownListClaimIcon.Converting;
+            }
+
+            return TownListClaimIcon.None;
+        }
+
+        /// <summary>Whether the row draws its hammer: the town is building as many things at once
+        /// as its team may (<c>IsConstructingAtMaxCapacity</c>).</summary>
+        public bool IsTownListEntryConstructingDrawn(int index)
+        {
+            TownListHUDEntry.Settings settings = GetTownListEntrySettings(index);
+            return settings != null && settings.IsConstructing != null
+                && settings.IsConstructing.gameObject.activeInHierarchy;
+        }
+
+        /// <summary>Whether the row draws its available-upgrade icon.</summary>
+        public bool IsTownListEntryUpgradeDrawn(int index)
+        {
+            TownListHUDEntry.Settings settings = GetTownListEntrySettings(index);
+            return settings != null && settings.AvailableUpgrade != null
+                && settings.AvailableUpgrade.activeInHierarchy;
+        }
+
+        /// <summary>Whether the row draws its available-build-site icon.</summary>
+        public bool IsTownListEntryBuildSiteDrawn(int index)
+        {
+            TownListHUDEntry.Settings settings = GetTownListEntrySettings(index);
+            return settings != null && settings.AvailableBuildSite != null
+                && settings.AvailableBuildSite.activeInHierarchy;
         }
 
         public void FocusTownListEntry(int index)
@@ -440,6 +528,11 @@ namespace SongsOfConquestAccess.Adapters
         {
             List<ITownListHUDEntry> entries = Reflect.Get<List<ITownListHUDEntry>>(TownList, TownListEntriesField);
             return entries != null && index >= 0 && index < entries.Count ? entries[index] : null;
+        }
+
+        private TownListHUDEntry.Settings GetTownListEntrySettings(int index)
+        {
+            return Reflect.Get<TownListHUDEntry.Settings>(GetTownListEntry(index) as TownListHUDEntry, TownListEntrySettingsField);
         }
 
         private int GetWielderListEntryCount()

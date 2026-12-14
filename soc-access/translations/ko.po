@@ -1125,6 +1125,30 @@ msgctxt "Screens.Towns"
 msgid "Towns"
 msgstr "마을"
 
+msgctxt "Screens.TownBeingRazed"
+msgid "being razed"
+msgstr "파괴당하는 중"
+
+msgctxt "Screens.TownRazing"
+msgid "razing"
+msgstr "파괴 중"
+
+msgctxt "Screens.TownBeingOccupied"
+msgid "being occupied"
+msgstr "점유당하는 중"
+
+msgctxt "Screens.TownOccupying"
+msgid "occupying"
+msgstr "점유 중"
+
+msgctxt "Screens.TownBeingConverted"
+msgid "being converted"
+msgstr "전향당하는 중"
+
+msgctxt "Screens.TownConverting"
+msgid "converting"
+msgstr "전향 중"
+
 #. Screens.TroopDistribution
 msgctxt "Screens.TroopDistribution"
 msgid "troop distribution"

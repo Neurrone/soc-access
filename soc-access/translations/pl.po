@@ -1130,6 +1130,30 @@ msgctxt "Screens.Towns"
 msgid "Towns"
 msgstr "Miasta"
 
+msgctxt "Screens.TownBeingRazed"
+msgid "being razed"
+msgstr "burzone"
+
+msgctxt "Screens.TownRazing"
+msgid "razing"
+msgstr "burzysz"
+
+msgctxt "Screens.TownBeingOccupied"
+msgid "being occupied"
+msgstr "okupowane"
+
+msgctxt "Screens.TownOccupying"
+msgid "occupying"
+msgstr "okupujesz"
+
+msgctxt "Screens.TownBeingConverted"
+msgid "being converted"
+msgstr "przeciągane na inną stronę"
+
+msgctxt "Screens.TownConverting"
+msgid "converting"
+msgstr "przeciągasz na swoją stronę"
+
 #. Screens.TroopDistribution
 msgctxt "Screens.TroopDistribution"
 msgid "troop distribution"

@@ -32,6 +32,7 @@
 - The turn order on the adventure map now says each player's state, such as playing, waiting, ready or in battle, and their claimed Beacons of Power on maps won by beacons
 - Fixed the wielder count, such as "Wielders 1/1", not being reachable while your only wielder is selected
 - Fixed a save in the load menu being read as selected after switching tabs, when no save is selected
+- The towns on the adventure map's HUD now say each town's level and the icon the game shows on it, such as "Can upgrade", "Available build sites", "Build queue full", or "being occupied" for your town under siege and "occupying" for a town you are taking
 
 ## V1.0.2
 

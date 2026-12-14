@@ -938,7 +938,13 @@ namespace SongsOfConquestAccess.Screens
                 // this list whenever a settlement changes hands, and the rows are sorted by level and
                 // by build sites, so the place a row sits in is not what it is about.
                 NodeVtable vtable = GraphNodes.Button(
-                    () => hud.GetTownListEntryLabel(index),
+                    () => TownListRow.Label(
+                        hud.GetTownListEntryLabel(index),
+                        hud.GetTownListEntryLevel(index),
+                        hud.GetTownListEntryClaimIcon(index),
+                        hud.IsTownListEntryConstructingDrawn(index),
+                        hud.IsTownListEntryUpgradeDrawn(index),
+                        hud.IsTownListEntryBuildSiteDrawn(index)),
                     () => hud.ClickTownListEntry(index),
                     null,
                     hud.GetTownListEntryTooltip(index));
