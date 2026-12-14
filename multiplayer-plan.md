@@ -44,8 +44,12 @@ Steam copy, and the `mp-online` fixture exists (B0's run note).
 was run with Set as AI, Kill, Save and quit, a host migration and a drop mid-battle (B1's run
 note).
 
+**B2 was run (2026-12-14) and passed with no code change.** Chat both ways on the map and in a
+battle, All and Allies, and the button's unread state (B2's run note). One decision is open for
+the owner: what a message arriving while the chat is closed should say.
+
 **Outstanding, all needing a second copy (Part B):**
-- B2 to B10 as written below.
+- B3 to B10 as written below, and B2's open decision.
 - Carried over from Part A, never reachable with one copy:
   - the two online-only host toggles in the A2 menu (B9: the game hides the settings button
     with only one human, even online);
@@ -1292,6 +1296,88 @@ group, Barya faction, Disconnected, Team 1, collapsed", "Player 0001, Rana facti
 
 Built and spoken already, never run between two machines. Acceptance: messages both ways on
 the map and in combat, the all and team choice, unread state on the button.
+
+**Run 2026-12-14 (passed, no code changed).** Both copies on the same mod build (one `dotnet
+build` deployed the same DLL to both, md5 `c728fa31...`; logs "Mod loaded ... as
+SongsOfConquest.Access-r11" on the Steam copy and "-r8" on the Epic copy), muted, in an online
+game loaded from `mp-online` (code ADEEA): host Neurrone (Steam, 8772, team 1), client Player
+0001 (Epic, 8773, team 2), Holstein Fair AI (team 3), round 1, the host's turn. Driven through
+`/input`, `/eval`, `/speech`, `/gui/graph`, `/gui/unity` and `/screens`.
+
+Facts, from the source and then the running game:
+- Opening: the game's `Common/ToggleChat` is `O` (`DevProbe.GameBindings("o")`), registered by
+  `ChatButtonBehavior` at `InputLevel.Default` and calling the same `HandleButtonClicked` as a
+  click on the chat button; the mod claims no `O`, so the key reaches the game. The map draws the
+  button in the kingdom bar (`adventure-map:chat`, "Chat, button, Open the chat, 7 of 7"), the
+  battle HUD in its menu stop (`combat:chat`, "Menu, Chat, button, Open the chat, 1 of 2"). A
+  physical `O` was not pressed (no `POST /key`); invoking `HandleButtonClicked` from `/eval` in a
+  battle said "Chat", "Message, editable, 11 of 13", the same as Enter on the button.
+- The window (`ChatWindowBehavior`, `ChatScreen`): one stop, the history oldest first (each line
+  as the game renders it, "[All] Neurrone: Hello from the host"), "Send to, combo box, All", the
+  "Message" field (where the cursor starts), Send and the mod's Close. The channel is the
+  window's dropdown, All or Allies (`Chat/All`, `Chat/Allies`); the game remembers the choice
+  per team per window, and the battle's window starts on All again. `Common/ToggleChatType`
+  (Tab) cycles it in the game; the mod's combo box does it through its drop list.
+- A message arriving: `ClientChatSystem.OnTeamReceivedMessage` for every recipient team; the
+  window redraws its history and plays `Chat_ReceivedNewMessageWhileActive` or `...Inactive`.
+  Nothing else draws the text: with the window closed a sighted player hears the sound and sees
+  nothing until the window is opened. The mod reads the line as it lands when the window is
+  open, and says "New chat message" when it is closed (`ChatPatches`).
+- An Allies message: the server sends it only to the sender's partnership
+  (`ChatCommand.ResponseBuilder`); the window prefixes it "[Allies]".
+- Unread state: the button's badge (`badgeTransform`, flashing once a second) is set by
+  `CheckBadge` from `HasTeamUnreadMessages`. The window's `HandleNewMessage` runs FIRST (the
+  invocation list is `ChatWindowBehavior.HandleNewMessage | ChatButtonBehavior.HandleNewMessageReceived`)
+  and its `Refresh` reads the history through `GetMessagesForTeam`, which marks it read
+  (`TeamChatContainer.ReadMessages`), so by the time the button checks there is nothing unread.
+  In this game the badge never lights: after messages arrived with the window closed,
+  `_showBadge` was false and `HasUnreadMessages()` false on both copies, on the map and in a
+  battle, and the crop of the client's battle chat button showed no badge. The mod's button
+  label follows the same state, so it stays "Chat" (the "unread messages" label cannot come up
+  in an online game with one human per copy).
+
+Results (what each copy said):
+- Map, host to client: the host opened the chat (Enter on the button: "Chat", "Message,
+  editable, 2 of 4"), the text was put in the box from `/eval` (`Live.InputField.InputFieldValue`,
+  as B0's game code: the box takes the game's keyboard), Down, Enter on Send: host "[All]
+  Neurrone: Hello from the host"; client, chat closed, "New chat message". The AI answered by
+  itself ("glhf"): host, chat open, "[All] Holstein: glhf"; client "New chat message" again.
+  The client then opened the chat: "Chat", "Message, editable, 4 of 6", with both lines above.
+- Map, client to host: client "[All] Player 0001: Hello from the client"; host with the chat
+  open "[All] Player 0001: Hello from the client"; with it closed (a second message) "New chat
+  message".
+- Enter in the box: the client's Enter on Message said "editing"; the text was set on the TMP
+  field and the field's own Enter was reproduced from `/eval` as `TMP_InputField.OnUpdateSelected`
+  does it (`m_ReleaseSelection`, `SendOnSubmit`, `DeactivateInputField`, read from the decompiled
+  TMP). Client: "[All] Player 0001: Enter as TMP does it" and nothing else; the edit ended
+  without a word, the box was empty and released, the cursor stayed on Message; host "New chat
+  message". A physical Enter was not pressed.
+- All against Allies on the map: the host chose Allies (Enter on Send to: "All", "Send to",
+  "All, selected, 1 of 2"; Down "Allies, 2 of 2"; Enter "Chat", "Send to, combo box, Allies") and
+  sent: host "[Allies] Neurrone: Team only from the host"; the client (an enemy) said nothing and
+  its history did not hold the line. An allied session was not made: delivery to an ally is the
+  same `OnTeamReceivedMessage` path every message takes here, and the server's recipient list
+  is the only difference.
+- Battle: a `RandomHostile` spawned beside Sanaz (14,48) and attacked through
+  `AttackCommanderCommand`; Manual Battle; the client got "You have been selected" and controlled
+  the hostile (its countdown ran out on "Set as AI (1)" and it was the defender, "Defender,
+  Player 0001"). Host to client: host "[All] Neurrone: Host in combat"; client "New chat
+  message". Client to host: client "Chat", "Message, editable, 9 of 11" (the same history,
+  through the adventure team the battle hands chat to), then "[All] Player 0001: Client in
+  combat"; host, chat open, "[All] Player 0001: Client in combat". Host Allies in the battle:
+  "[Allies] Neurrone: Team only in combat"; client silent, not in its history.
+- The battle was left by the host's Quit to Main Menu (no surrender); the client got the
+  disconnect menu and quit to the main menu too (not Save and quit). `mp-online` and
+  `Haven_ONLINE_ROUND_0` are unchanged.
+
+Open decision (owner): a message arriving while the chat is closed says "New chat message", not
+who sent it or what it says. The game shows nothing either (a sound, no badge, the text only once
+the window is opened). Options: (a) keep "New chat message"; (b) say the line as it is said with
+the window open ("[All] Player 0001: Hello"); (c) say "New chat message" and then the line.
+
+Seen, not changed:
+- Enter on a combo box says the current value before the list's name ("All", "Send to", "All,
+  selected, 1 of 2"): the shared combo box's acted state, the same on every combo box.
 
 ### B3. Pings
 
