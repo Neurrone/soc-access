@@ -7,7 +7,8 @@ namespace SongsOfConquestAccess.Buffers
     {
         Ui,
         AdventureMapNotifications,
-        CombatEvents
+        CombatEvents,
+        Chat
     }
 
     public enum ReviewBufferMoveResult
@@ -192,6 +193,8 @@ namespace SongsOfConquestAccess.Buffers
                     return ModText.Get(ModStrings.UI.ReviewBufferNotifications);
                 case ReviewBufferKind.CombatEvents:
                     return ModText.Get(ModStrings.UI.ReviewBufferEvents);
+                case ReviewBufferKind.Chat:
+                    return ModText.Get(ModStrings.UI.ReviewBufferChat);
                 default:
                     return kind.ToString();
             }

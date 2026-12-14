@@ -660,6 +660,7 @@
             public static readonly ModString Percent = new ModString("UI.Percent", "{0}%");
             public static readonly ModString PressSpaceSelectItemToDrag = new ModString("UI.PressSpaceSelectItemToDrag", "Press space to select an item to drag.");
             public static readonly ModString PressSpaceToDrag = new ModString("UI.PressSpaceToDrag", "Press space to drag.");
+            public static readonly ModString ReviewBufferChat = new ModString("UI.ReviewBufferChat", "Chat");
             public static readonly ModString ReviewBufferEvents = new ModString("UI.ReviewBufferEvents", "Events");
             public static readonly ModString ReviewBufferLine = new ModString("UI.ReviewBufferLine", "{0}. {1}");
             public static readonly ModString ReviewBufferNotifications = new ModString("UI.ReviewBufferNotifications", "Notifications");

@@ -2459,6 +2459,11 @@ msgctxt "UI.PressSpaceToDrag"
 msgid "Press space to drag."
 msgstr ""
 
+#. UI.ReviewBufferChat
+msgctxt "UI.ReviewBufferChat"
+msgid "Chat"
+msgstr ""
+
 #. UI.ReviewBufferEvents
 msgctxt "UI.ReviewBufferEvents"
 msgid "Events"

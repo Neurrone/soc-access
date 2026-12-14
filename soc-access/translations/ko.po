@@ -655,6 +655,11 @@ msgctxt "UI.NotInMovementRange"
 msgid "Not in movement range"
 msgstr "이동 범위 밖"
 
+#. UI.ReviewBufferChat
+msgctxt "UI.ReviewBufferChat"
+msgid "Chat"
+msgstr "채팅"
+
 #. UI.ReviewBufferEvents
 msgctxt "UI.ReviewBufferEvents"
 msgid "Events"

@@ -11,9 +11,9 @@ using UnityEngine;
 namespace SongsOfConquestAccess.Screens
 {
     /// <summary>
-    /// The chat window, made navigable as a graph. One stop, read in the order the window draws
-    /// itself: the messages so far, who the message goes to where the window offers a choice, the box
-    /// to type in, Send, and the way out.
+    /// The chat window, made navigable as a graph. Two stops, read in the order the window draws
+    /// itself: the messages so far, then the sending controls - who the message goes to where the
+    /// window offers a choice, the box to type in, Send, and the way out.
     ///
     /// THE FIELD IS THE EXCEPTION TO THE EDIT CONTRACT (owner ruling, with a dialog's field): Enter
     /// inside the box is the GAME's own submit and sends the message
@@ -38,7 +38,9 @@ namespace SongsOfConquestAccess.Screens
     /// </summary>
     public sealed class ChatScreen : LiveScreen<ChatAdapter>
     {
-        private const string ChatStop = "chat";
+        private const string MessagesStop = "chat:messages";
+
+        private const string ControlsStop = "chat:controls";
 
         private readonly GameTextEditor _editor = new GameTextEditor();
 
@@ -113,8 +115,9 @@ namespace SongsOfConquestAccess.Screens
                 return;
             }
 
-            builder.BeginStop(ChatStop);
+            builder.BeginStop(MessagesStop);
             AddMessages(builder);
+            builder.BeginStop(ControlsStop);
             AddTargetSelector(builder);
             ControlId field = AddMessageField(builder);
             AddSend(builder);

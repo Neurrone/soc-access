@@ -2,6 +2,7 @@ using HarmonyLib;
 using SongsOfConquest.Client.Chat;
 using SongsOfConquest.Common.Chat;
 using SongsOfConquestAccess.Adapters;
+using SongsOfConquestAccess.Buffers;
 using SongsOfConquestAccess.Screens;
 using SongsOfConquestAccess.Speech;
 
@@ -25,6 +26,10 @@ namespace SongsOfConquestAccess
             {
                 return;
             }
+
+            // Every message the window shows, the player's own included, is kept in the chat review
+            // buffer as the window reads it; the buffer is never cleared.
+            SocAccessMod.Instance?.ReviewBuffers?.AppendLine(ReviewBufferKind.Chat, adapter.SpokenLine(message));
 
             ChatScreen chatScreen = SocAccessMod.Instance?.ScreenManager?.Registered<ChatScreen>();
             if (adapter.IsOpen && chatScreen != null && chatScreen.Live != null)

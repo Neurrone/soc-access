@@ -10,11 +10,13 @@ namespace SongsOfConquestAccess.Buffers
         {
             ReviewBufferKind.Ui,
             ReviewBufferKind.AdventureMapNotifications,
-            ReviewBufferKind.CombatEvents
+            ReviewBufferKind.CombatEvents,
+            ReviewBufferKind.Chat
         };
 
         // The buffers kept where no store answers: the UI buffer while no game is readable (the main
-        // menu, a lobby, a loading screen), and every kind in the tests. A player's and a battle's own
+        // menu, a lobby, a loading screen), the chat buffer always (it is never cleared, so it outlives
+        // every game and lobby), and every kind in the tests. A player's and a battle's own
         // are in their stores.
         [ModOwned("the UI buffer outside a game, and the tests' buffers; a player's and a battle's own are in their stores")]
         private readonly Dictionary<ReviewBufferKind, ReviewBuffer> _buffers =
@@ -66,6 +68,8 @@ namespace SongsOfConquestAccess.Buffers
                 Add(new ReviewBuffer(ReviewBufferKind.CombatEvents, followLatest: true));
             }
 
+            Add(new ReviewBuffer(ReviewBufferKind.Chat, followLatest: true));
+
             SetVisibleBuffers(new[] { ReviewBufferKind.Ui });
         }
 
@@ -88,6 +92,13 @@ namespace SongsOfConquestAccess.Buffers
         {
             _visible.Clear();
             _visible.Add(ReviewBufferKind.Ui);
+
+            // The chat buffer is shown everywhere once a message has arrived, and nowhere before.
+            ReviewBuffer chat = Buffer(ReviewBufferKind.Chat);
+            if (chat != null && chat.Count > 0)
+            {
+                _visible.Add(ReviewBufferKind.Chat);
+            }
 
             if (kinds != null)
             {
