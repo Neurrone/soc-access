@@ -5,6 +5,8 @@ using System.Text;
 using HarmonyLib;
 using SongsOfConquest.Client.Menu;
 using SongsOfConquest.Client.Menu.Main;
+using Cysharp.Threading.Tasks;
+using SongsOfConquest.Common;
 using SongsOfConquest.Common.Gamestate;
 using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Input;
@@ -596,6 +598,17 @@ namespace SongsOfConquestAccess.Dev
                     json.WriteStartObject();
                     json.WritePropertyName("result");
                     json.WriteValue("loading '" + attempt.Loaded + "'");
+                    if (attempt.BetweenMaps)
+                    {
+                        json.WritePropertyName("lands");
+                        json.WriteValue("campaign map");
+                        json.WritePropertyName("note");
+                        json.WriteValue(
+                            "a campaign save made between maps holds no adventure map; the game "
+                                + "opens the campaign map to choose the next one, so wait for menu, not ingame"
+                        );
+                    }
+
                     json.WriteEndObject();
                 })
             );
@@ -750,6 +763,18 @@ namespace SongsOfConquestAccess.Dev
             }
 
             string chosenName = chosen.SaveName;
+
+            // A campaign save written between two maps (GameSaver.AutoSaveOnCampaignWin, the
+            // autosave after a map is won) holds metadata and no adventure state. GameLoader.Load
+            // sends such a save to the campaign map, where the next map is chosen, by a quiet scene
+            // load: no adventure map follows and no loading-complete screen either. Read the file
+            // the way the loader reads it, so the answer can say where the load lands.
+            IEnumerator reading = ReadBetweenMaps(chosen.Definition, attempt);
+            while (reading.MoveNext())
+            {
+                yield return reading.Current;
+            }
+
             if (!chosen.Select())
             {
                 attempt.Finish(503, "the save entry '" + chosenName + "' could not be clicked");
@@ -802,6 +827,12 @@ namespace SongsOfConquestAccess.Dev
                 yield break;
             }
 
+            if (attempt.BetweenMaps)
+            {
+                _host.LogInfo("/loadsave: '" + chosenName + "' is a campaign save between maps; the game opens the campaign map");
+                yield break;
+            }
+
             // The HTTP caller has its answer; what follows is the key press the game waits for at
             // the end of the load, so the caller can wait for ingame instead of for loading.
             deadline = Time.realtimeSinceStartup + LoadingScreenWaitSeconds;
@@ -820,6 +851,39 @@ namespace SongsOfConquestAccess.Dev
                 "/loadsave: the loading-complete screen did not appear within "
                     + LoadingScreenWaitSeconds + " s; the load may still be running"
             );
+        }
+
+        /// <summary>Whether the save holds no adventure state, read through the game's own file
+        /// serializer with the arguments <c>GameLoader.LoadSaveData</c> passes it. A save that cannot be
+        /// read here is left to the game's own load and its own answer.</summary>
+        private static IEnumerator ReadBetweenMaps(LoadGameDefinition definition, LoadAttempt attempt)
+        {
+            ILocalFileSerializer files = ProjectContext.Instance == null
+                ? null
+                : ProjectContext.Instance.Container.TryResolve<ILocalFileSerializer>();
+            if (definition == null || files == null)
+            {
+                yield break;
+            }
+
+            UniTask<LocalFileSerializer.FileContainer> raw = files.LoadRaw(
+                definition.DirectoryName,
+                definition.SaveName,
+                "sav"
+            );
+            float deadline = Time.realtimeSinceStartup + MenuWaitSeconds;
+            while (raw.Status == UniTaskStatus.Pending && Time.realtimeSinceStartup < deadline)
+            {
+                yield return null;
+            }
+
+            if (raw.Status != UniTaskStatus.Succeeded)
+            {
+                yield break;
+            }
+
+            LocalFileSerializer.FileContainer container = raw.GetAwaiter().GetResult();
+            attempt.BetweenMaps = container != null && string.IsNullOrEmpty(container.File);
         }
 
         /// <summary>The save named, matched case-insensitively; otherwise the most recently written
@@ -893,6 +957,7 @@ namespace SongsOfConquestAccess.Dev
 
             public string Name = string.Empty;
             public string Loaded;
+            public bool BetweenMaps;
             public string Error;
             public int Status;
             public volatile bool Finished;

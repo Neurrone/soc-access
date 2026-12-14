@@ -692,7 +692,7 @@ namespace SongsOfConquestAccess.Adapters
                 }
             }
 
-            private LoadGameDefinition Definition
+            public LoadGameDefinition Definition
             {
                 get { return EntryDefinitionField != null ? EntryDefinitionField.GetValue(_entry) as LoadGameDefinition : null; }
             }

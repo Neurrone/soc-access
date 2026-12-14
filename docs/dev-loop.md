@@ -123,7 +123,12 @@ Mod routes answer 404 while the mod is down:
   the pause menu. Every load ends on a "press any key to
   continue" screen (`State()` says `loading`); the route keeps watching for up to five
   minutes and presses it natively, so waiting for `ingame` is enough. A game loaded some
-  other way is continued with `/eval DevProbe.ContinueLoading()`.
+  other way is continued with `/eval DevProbe.ContinueLoading()`. The one exception is a
+  campaign save made between maps (the autosave written when a campaign map is won, such as
+  a small `AutoSave_N` of a few KB): it holds no adventure map, and the game's own load opens
+  the campaign map to choose the next one. The route loads it the same way and says so,
+  `"lands":"campaign map"` with a `note`; wait for `menu` (top `CampaignMapSelectScreen`),
+  not `ingame`.
 - `POST /key?hold=MS&gap=MS&text=1`: body = a key sequence pressed as real OS key events at
   the game's window (`Return`, `Escape`, `Ctrl+I`, `Shift+Tab`, `DownArrow`; `+Name` holds
   and `-Name` releases; `text=1` types the body's characters). Unity `KeyCode` names plus
