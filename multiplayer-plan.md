@@ -37,8 +37,10 @@ players (A5), allies (A6), hot-seat save and load (A7), and the player page
 were fixed or decided by the owner; each note sits under the item that found it. B0's port
 setting is done too.
 
+**B0 is done (2026-12-14).** The second copy (`docs/second-copy.md`) plays online against the
+Steam copy, and the `mp-online` fixture exists (B0's run note).
+
 **Outstanding, all needing a second copy (Part B):**
-- B0: the `mp-online` fixture (the second copy itself is set up: `docs/second-copy.md`).
 - B1 to B10 as written below.
 - Carried over from Part A, never reachable with one copy:
   - the two online-only host toggles in the A2 menu (B9: the game hides the settings button
@@ -1071,8 +1073,62 @@ builds without errors.
   account means the one-account limit does not arise.
   Run in the game 2026-12-13: both copies ran at once, each answered on its own port, the main
   menu moved with `ui_down`/`ui_up` on both, the changelog read the same on both, and each quit
-  through Quit to Desktop. Still to do: an online session between them, and the `mp-online`
-  fixture.
+  through Quit to Desktop.
+
+**Run 2026-12-14 (done).** The online session and the `mp-online` fixture. Driven through
+`/input`, `/eval`, `/type`, `/speech`, `/gui/graph`, `/gui/unity` and `/screens` only; no mod code
+changed.
+- Both copies built and deployed by one `dotnet build`, started with `run-game.ps1 -NoSpeech
+  -NoWait` (Steam, 8772) and `run-game.ps1 -Second -NoSpeech -NoWait` (Epic, 8773); both reached
+  their main menus (45 s, then 4 s more) and both dev servers answered `/screens`. Versions
+  matched: `1.12.22_5130_f0d20c566d`, `master_steam_release` and `master_egs_release`.
+- Host (Steam): Multiplayer > Host online game, Conquest maps, `/type Haven` in the table,
+  Confirm. The lobby is invite-only, region Asia, with game code AY5BH on its "Copy game code"
+  button. Join (Epic): Multiplayer > Join with game code; the code was set with
+  `((IInputDialogAdapter)((MessageDialogScreen)Current).Live).InputField.InputFieldValue` from
+  `/eval` (the box takes the game's keyboard), then Join. The Epic copy joined at once as
+  "Player 0001" on team 2. The host added an AI on slot 3, turned Simultaneous turns off in Game
+  settings, both pressed Set Ready, and the host pressed Start Game!. Both copies reached the
+  adventure map with no "press any key" step left for the dev server.
+- Fixture `mp-online`, saved on the host through Kingdom > Game Menu > Save Game (the name set by
+  `/eval` as for the hot-seat fixtures): `%USERPROFILE%\AppData\LocalLow\Lavapotion\SongsOfConquest\Savegames\Online\mp-online.sav`.
+  Haven, round 1, the host's turn (`CurrentTurnStyle` Strict, `CurrentTurn` 0). Teams:
+  Neurrone (host, Steam, team id 0 / lobby team 1, Barya, Sanaz Trueweight at 14,49), Player 0001
+  (Epic, team id 1 / lobby team 2, Rana, Itchamo, Marsh Seer at 50,11), Holstein (Fair AI, team
+  id 2 / lobby team 3, Lord Sheng Kuang at 50,49), slot 4 empty. Settings: strict turns, turn
+  timers off, Humans fight for hostiles on (the default), invite-only, Mixed Factions off, the rest
+  default. The client keeps no save: `LocalLow\Lavapotion\SongsOfConques2` has no `Savegames`.
+- Each side: the host's End Turn is "End Turn (E)" with the Multiplayer settings button beside it;
+  the client reads "Hold on... button, unavailable" on the host's turn, `LocalTeamInControlId` 1,
+  `IsCurrentLocal` false, `LocalTeamCount` 1. The turn order on both is Neurrone, Player 0001,
+  Holstein (Fair AI).
+- Loading it back (from the source, NOT yet run): online saves list under the load menu's
+  Online tab, which the menu opens on in an online session (checked: `mp-online` first, then
+  the A0 autosaves); `DevProbe.Saves()` does not list them. Loading one never resumes the game
+  directly: `GameLoader` hosts a new online lobby for the loaded game
+  (`HostOnlineGameType.LoadedGame`, a fresh game code), the other copy joins it with that code
+  and takes its seat, and the host starts it. `POST /loadsave mp-online` should work from a
+  running online session (the menu opens on the Online tab); from the main menu it needs the
+  Online tab first, as the Hotseat tab does for the hot-seat fixtures. The route's wait for the
+  "press any key" screen covers five minutes, so the lobby must be started within that.
+- Surprising: no Epic sign-in was needed. The Epic copy started directly runs as the game's Epic
+  fallback platform (`CurrentVendor` `EGSFallback`, empty network id) and still joined a Steam
+  host over Photon. No cross-play option exists on PC: the host's lobby takes the first realm
+  `GetAvailableCrossplayRealms` answers (Everyone when the Steam cross-play privilege is granted).
+  Both copies kept running in the background with neither window in front.
+- Both copies were left running in the online game, on the host's round 1 turn (see the report of
+  this run for their state).
+
+Mod bugs seen (not fixed):
+1. Client lobby: Mixed Factions reads "checkbox, checked" on the joining copy while the game draws
+   its client-only OFF button and the lobby settings say "Mixed Factions No". The adapter reads the
+   host's hidden toggle (`MixedFactionsItem.IsChecked` is `_toggle.ToggleValue`) instead of which
+   client button is shown, and offers it as an enabled checkbox.
+2. Lobby Game settings: on return from the settings page the button was spoken with the old
+   summary ("Simultaneous turns Yes") once; the graph a moment later read "No".
+3. Lobby Game settings page: the Name field's tooltip is spoken as the raw key
+   "Lobby/MapSettings/GameName/Tooltip", and the Simultaneous turns tooltip ends mid-sentence
+   ("... take their turns at the same"); whether either is the game's own text was not checked.
 
 ### B1. Disconnect menu
 

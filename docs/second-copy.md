@@ -156,10 +156,12 @@ Close the second copy first.
 - Caches platform SDKs keep for themselves outside the game's folders (the Epic Online Services
   SDK under `%LocalAppData%`) do not move with the product name. Each copy signs in to its own
   account, so no conflict is expected.
-- Whether Steam and Epic copies can join each other online. The game uses Photon and checks a
-  cross-play privilege; turn cross-play on in both copies.
-- Whether the game pauses when its window loses focus, which would stall the copy in the
-  background during an online session.
+- Whether the Epic copy can host for the Steam copy: in the 2026-12-14 run the Steam copy hosted
+  and the Epic copy joined (see "First run"). The Epic copy, started directly, plays as an Epic
+  fallback platform with no Epic sign-in and is named "Player 0001"; whether a copy signed in
+  through Legendary behaves differently was not tried.
+- Whether the game pauses when its window loses focus over a long session: in the 2026-12-14 run
+  both copies, neither in front, answered every lobby change and reached the map together.
 
 ## First run
 
@@ -185,4 +187,11 @@ Close the second copy first.
   the Epic copy first and `run-game.ps1` then started Steam while it ran; each found its own
   process, both reached their main menus and answered `ui_down`, and a second `-Second` was
   refused while that copy ran.
-- Not yet tried: an online session between the two copies.
+- 2026-12-14, online session: both copies at 1.12.22 (`1.12.22_5130_f0d20c566d`, `_steam_release`
+  and `_egs_release`), both started through `run-game.ps1 -NoSpeech -NoWait`. Steam and Epic copies
+  CAN play each other: the Steam copy hosted an invite-only online lobby (region Asia) and the
+  Epic copy, started directly and not signed in to Epic (the game's vendor reads `EGSFallback`,
+  no network id), joined with the game code through Multiplayer > Join with game code. No
+  cross-play setting exists in the PC options: the host's lobby takes the widest cross-play realm
+  the platform's privilege allows. Both reached the adventure map in one game; the host saved it
+  as `mp-online` (`multiplayer-plan.md` B0).
