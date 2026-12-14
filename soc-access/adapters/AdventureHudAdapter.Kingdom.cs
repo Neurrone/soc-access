@@ -35,10 +35,13 @@ namespace SongsOfConquestAccess.Adapters
     /// </summary>
     public sealed partial class AdventureHudAdapter
     {
+        /// <summary>Drawn while its own container is: on another team's turn the game hides the HUD
+        /// "all except" a list that keeps the option buttons (<c>SetHUDStateForLocalPlayer</c>), which
+        /// clears the handler's <c>IsVisible</c> while the game menu stays drawn and clickable, so an
+        /// online player waiting on another human could not reach it (multiplayer-plan.md B8).</summary>
         public bool IsOptionsButtonVisible()
         {
-            return IsAdventureHudVisible()
-                && HudGroupVisible(HudStateSettings != null ? HudStateSettings.OptionsButtonsContainer : null)
+            return HudGroupVisible(HudStateSettings != null ? HudStateSettings.OptionsButtonsContainer : null)
                 && MenuButtonAdapterBase.IsButtonDrawn(GetOptionsButton());
         }
 

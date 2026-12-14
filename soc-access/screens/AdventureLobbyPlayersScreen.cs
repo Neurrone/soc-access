@@ -293,6 +293,7 @@ namespace SongsOfConquestAccess.Screens
                 Drawn(shape, slot.LeaveButton);
                 Drawn(shape, slot.KickButton);
                 Drawn(shape, slot.ToggleAiButton);
+                ActionOrder(shape, slot);
                 shape.Append('\u0002');
             }
 
@@ -302,6 +303,35 @@ namespace SongsOfConquestAccess.Screens
         private static void Drawn(StringBuilder shape, AdventureLobbyPlayersAdapter.LobbyButtonItem button)
         {
             shape.Append(button != null && button.IsVisible ? '1' : '0');
+        }
+
+        /// <summary>The drawn left-to-right order of the row's commands, which <see cref="Cells"/>
+        /// sorts them by. A player joining a loaded game's lobby rebuilds the rows while the game is
+        /// still laying them out, so the order recorded then (Leave before Player settings on the
+        /// host's row) stayed until something else changed the table; with the order in the shape
+        /// the table is built again once the layout settles (multiplayer-plan.md B8).</summary>
+        private static void ActionOrder(StringBuilder shape, AdventureLobbyPlayersAdapter.PlayerSlotItem slot)
+        {
+            AdventureLobbyPlayersAdapter.LobbyButtonItem[] actions =
+            {
+                slot.JoinButton, slot.PlayerSettingsButton, slot.LeaveButton, slot.KickButton, slot.ToggleAiButton
+            };
+            List<char> marks = new List<char>(actions.Length);
+            List<float> lefts = new List<float>(actions.Length);
+            for (int i = 0; i < actions.Length; i++)
+            {
+                if (actions[i] != null && actions[i].IsVisible)
+                {
+                    marks.Add((char)('a' + i));
+                    lefts.Add(DrawnOrder.LeftOf(actions[i].Button));
+                }
+            }
+
+            DrawnOrder.SortAscending(marks, lefts);
+            for (int i = 0; i < marks.Count; i++)
+            {
+                shape.Append(marks[i]);
+            }
         }
 
         /// <summary>The slot's own cell: the name the row draws, its ready state and its DLC

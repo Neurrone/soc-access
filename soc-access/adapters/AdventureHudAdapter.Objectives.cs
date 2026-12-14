@@ -172,15 +172,17 @@ namespace SongsOfConquestAccess.Adapters
 
         private bool IsObjectivesHudVisible()
         {
-            if (!IsAdventureHudVisible())
-            {
-                return false;
-            }
-
+            // The container's own canvas group first: on another team's turn the game keeps the
+            // objectives drawn while the handler's IsVisible is false (as the game menu, B8).
             GameObject container = HudStateSettings != null ? HudStateSettings.ObjectivesContainer : null;
             if (HudGroupVisible(container))
             {
                 return true;
+            }
+
+            if (!IsAdventureHudVisible())
+            {
+                return false;
             }
 
             ObjectivesHUD.Settings settings = ObjectivesSettings;

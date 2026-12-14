@@ -1914,6 +1914,70 @@ where a human fights for a hostile (B6's battles were run with timers off).
 Save, everyone leaves, the host loads from the Online tab ("Load as online"), the other player
 rejoins and takes their old place; the lobby for a loaded game read in full.
 
+**Run 2026-12-14 (done).** Muted, Steam copy hosting ("Neurrone", port 8772) and Epic copy as
+client ("Player 0001", port 8773), driven through `/input`, `/eval`, `/speech`, `/gui/graph`,
+`/gui/unity` and `crop-shot.ps1`. New fixture `mp-online-b8` (`Savegames\Online`, round 2, the
+host's turn, Strict, `mp-online`'s map with each human's wielder moved); no existing save changed.
+
+Facts, from the source and then the running game:
+- The load menu (pause > Load Game, or Multiplayer > Find online game > "Load & Host Game", which
+  calls `ShowLoadGame(AdventureGameMode.Online)`) has the tabs Single Player, Online and Hotseat
+  and opens on Online in an online session. A selected Online save offers "Delete, Load as
+  hotseat, Load, Cancel"; a Hotseat save "Delete, Load as online, Load, Cancel"; a Single Player
+  save "Delete, Load, Cancel". So "Load as online" is offered only on the Hotseat tab, and an
+  Online save is hosted online by its plain Load (from an online or a single-player session).
+- The loaded game's lobby is a new one: a new code and game name, not invite-only whatever the
+  original was. The host's row: name, "Not ready", Faction, Colour and Team each unavailable
+  with the game's "This is locked for this player", Player settings unavailable, Leave. A human
+  seat nobody holds: "Empty, Not ready", Join, Add AI. The AI's row as in a new lobby with its
+  faction, colour and team locked. A seat the save has no team for is not drawn.
+- There is no identity matching: `AutoJoinTeamsLobbyCommand` puts a joining client in the FIRST
+  free human seat (no client, AI off, faction available), and `JoinTeamLobbyCommand` in the
+  Loading state gives it that team's stored name and faction. With one returning player that is
+  their old seat. The client's own row read "Player 0001" (the stored name) with Rana, blue,
+  Team 2, all locked, and Leave; the host's row on the client "Neurrone, button, Not ready, Show
+  Player Actions". The host hears nothing when the client joins; the host's row 2 gains Kick.
+  The crops of both copies' rows matched.
+- Start: both copies hear "Online Client Status", "Waiting for one or more players to
+  synchronize their game state... 1 of 4" (new to B1's notes), then "Adventure map" and the tile.
+- A client's Find online game list stayed on "Looking for games" (Asia) and never listed the
+  host's lobby, perhaps the Epic copy's fallback realm; joining by code works.
+
+Results:
+- Fixed: the host's lobby rows read Leave and Kick before Player settings once a client had
+  joined the loaded lobby: the row's commands are sorted by their drawn position, but the table
+  was built while the game was still laying the rows out and nothing rebuilt it. The commands'
+  drawn order is now part of the table's shape, so the table is built again once the layout
+  settles; after the fix Player settings came before Leave and Kick on both copies. Lobby build
+  0.16-0.19 ms on each copy.
+- Fixed: the client could not reach the Game Menu (Kingdom stop) or the objectives while the
+  other human played: on another team's turn the game hides its HUD "all except" a list that keeps
+  the option buttons and the objectives (`SetHUDStateForLocalPlayer`), which sets the handler's
+  `IsVisible` false, and both checks asked that first. They now ask the containers' own canvas
+  groups first. The crop of the client's top right showed the gear drawn. Map build 0.27-0.31 ms
+  on each copy. Single-player AI turns take the same path, so the menu stays reachable during
+  them too; no changelog line, as the visible case is online.
+- Played round 1 (host moved Sanaz, End Turn, Unused Movement, Confirm; the client heard "Your
+  turn", "Confirm, button" and moved Itchamo), then in round 2 the host saved through Kingdom >
+  Game Menu > Save Game as `mp-online-b8`: "Game saved". The client quit through its Game Menu;
+  the host heard "Player 0001 disconnected from the game. (Round 2)" and the disconnect menu, and
+  quit to the main menu.
+- Resume: the host loaded `mp-online-b8` through "Load & Host Game" (details "Online, Players: 3,
+  Round: 2"), new lobby AFN39 with the layout above; the client joined by code and took seat 2
+  again; both readied and the host started. Host: "Map, Sanaz Trueweight, ... Movement: 12 / 13,
+  13, 46"; client: Itchamo at 50, 8. `DevProbe.Game()` (new: round, turn, style, teams with gold,
+  living wielders with tile and moves) read the same on both copies and the same as before the
+  save; the host's End Turn then gave the client "Your turn".
+- "Load as online" from the Hotseat tab (`mp-rivals`, not saved): lobby "Neurrone's Gallant Game",
+  host in seat 1 as "Neurrone (1)" (green, Rana), seat 2 "Empty" with Join and Add AI, the AI in
+  seat 3. The joining client took seat 2 with the hot-seat player's stored name "Neurrone" (red,
+  Barya, Team 2), the crops matched, and the game started as AdaptiveSimultaneous with both humans
+  on the map.
+- Found, not fixed (also single-player): after switching tabs in the load menu a pooled entry
+  can read "selected" while nothing is selected: the game keeps a stale `_selectedSaveEntry`
+  while `_selectedSave` is null and the frame is hidden, and `SaveLoadGameMenuAdapter
+  .IsEntrySelected` trusts the reference.
+
 ### B9. The online-only host settings
 
 The simultaneous-turn and humans-fight-for-hostiles toggles in the A2 menu.

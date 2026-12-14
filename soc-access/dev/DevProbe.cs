@@ -534,6 +534,57 @@ namespace SongsOfConquestAccess.Dev
             });
         }
 
+        /// <summary>The running adventure as the game state holds it: round, current turn and turn
+        /// style, each team's alive state, AI mode and gold, and every living wielder's team,
+        /// tile and moves left. What a save and its resume are compared by.</summary>
+        public static string Game()
+        {
+            return Guarded(json =>
+            {
+                SocAccessMod mod = SocAccessMod.Instance;
+                IClientAdventureFacade facade = mod == null ? null : mod.Context.Game as IClientAdventureFacade;
+                if (facade == null || facade.Teams == null)
+                {
+                    json.WritePropertyName("game");
+                    json.WriteNull();
+                    return;
+                }
+
+                json.WritePropertyName("round");
+                json.WriteValue(facade.Teams.CurrentRound);
+                json.WritePropertyName("turn");
+                json.WriteValue(facade.Teams.CurrentTurn);
+                json.WritePropertyName("style");
+                json.WriteValue(facade.Teams.CurrentTurnStyle.ToString());
+                json.WritePropertyName("inControl");
+                json.WriteValue(facade.Teams.LocalTeamInControlId);
+                json.WritePropertyName("teams");
+                json.WriteStartArray();
+                foreach (ITeamState team in facade.Teams.All)
+                {
+                    SongsOfConquest.Common.Economy.Resource gold = team.Resources != null
+                        ? team.Resources.GetResource(SongsOfConquest.Common.Economy.ResourceType.Gold)
+                        : null;
+                    json.WriteValue(team.Id + " " + team.StoredName + " alive=" + team.IsAlive + " ai=" + team.AiMode
+                        + " gold=" + (gold != null ? gold.Amount : -1));
+                }
+
+                json.WriteEndArray();
+                json.WritePropertyName("wielders");
+                json.WriteStartArray();
+                foreach (ICommanderState commander in facade.Commanders.All)
+                {
+                    if (commander.IsAlive)
+                    {
+                        json.WriteValue(commander.Id + " team=" + commander.TeamId + " at " + commander.Position.x + "," + commander.Position.y
+                            + " moves=" + commander.MovesLeft.ToString("0.##", CultureInfo.InvariantCulture));
+                    }
+                }
+
+                json.WriteEndArray();
+            });
+        }
+
         private static void WriteTimer(JsonTextWriter json, string name, ITurnTimer timer)
         {
             json.WritePropertyName(name);
