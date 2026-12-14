@@ -515,6 +515,10 @@ Results:
   crossed swords); the host's Withdraw ("Wielder retreated from battle") put it back to "playing".
 - Client waiting after the fresh load: "Wielders, Wielders 1/1, Your wielder limit is ..." is now
   its own stop; the host's own turn shows the same stop.
+- Single-player (`test`, campaign, round 20; its turn order has no rows, as campaigns build none):
+  End Turn, the Unused Movement confirm, the AI's turn, then "Round 21" and nothing else, as before;
+  the wielders stop reads "Wielders 2/2" and the second wielder's row as before. Map build 0.27 to
+  0.29 ms there.
 
 ### A2. Host settings: the button and the menu
 
