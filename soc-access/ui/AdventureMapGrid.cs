@@ -48,6 +48,14 @@ namespace SongsOfConquestAccess.UI
         private readonly ScannerJumpAnchor _jumpAnchor = new ScannerJumpAnchor();
         private int _lookAroundRadius = DefaultLookAroundRadius;
 
+        // Whether the camera has been brought to the tile this grid started on. A grid built over
+        // a returning map (a manual battle reloads the adventure scene) starts its cursor on a tile
+        // nothing has shown: a player with no living wielder keeps the tile they stood on, and the
+        // reloaded camera starts elsewhere, so Backslash there found the tile off screen ("Could
+        // not target tile", multiplayer-plan.md B8 run). Brought on the first time the map is
+        // focused, when the game has placed its own camera.
+        private bool _cameraBrought;
+
         // How a landing is read out: the screen hands the readout to the navigator, which composes
         // the map node exactly as it composes a landing on it from the HUD. Never speech of this
         // class's own - see ReadTile.
@@ -236,6 +244,12 @@ namespace SongsOfConquestAccess.UI
         /// screen does when the map node takes the focus.</summary>
         public void ShowOverlay()
         {
+            if (!_cameraBrought)
+            {
+                _cameraBrought = true;
+                _adapter?.EnsureTileInView(_cursorTile);
+            }
+
             _adapter?.SetFocusedTileOverlay(_cursorTile);
         }
 

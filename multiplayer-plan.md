@@ -1909,6 +1909,20 @@ draws it only on the local turn.
 Not run: a spell cast against a human (the narrator's spell lines are the AI's); timers in a battle
 where a human fights for a hostile (B6's battles were run with timers off).
 
+**Backslash note (2026-12-14, fixed).** B7's "Mod error: Could not target tile" right after the
+host's map came back from a battle fought for a hostile: the log read "could not target tile
+15,49 because its screen position is outside the current view". The host had no living wielder,
+so the new grid kept the tile its cursor stood on before the battle (A3), and the reloaded camera
+started elsewhere; the grid moves the camera on moves and jumps but not when it starts. A grid
+now brings the camera to its starting tile (`EnsureTileInView`, which moves it only when the tile
+is outside the view) the first time the map is focused, after the game has placed its own camera.
+Single-player: after a manual battle in `test` (Cecilia against a spawned band, played by hand)
+the map came back on the wielder with the camera on it and Backslash worked at once ("destination
+set"), before and after the fix; the kept-tile case needs a player with no living wielder whose
+scene reloads, which single-player reaches only rarely, so no changelog line. Checked with the
+camera moved away by eval and the mod reloaded: before, "Mod error: Could not target tile";
+after, the camera came to the cursor and Backslash set the destination. Map build 0.28 ms.
+
 ### B8. Online save and resume
 
 Save, everyone leaves, the host loads from the Online tab ("Load as online"), the other player
