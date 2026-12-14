@@ -102,7 +102,7 @@ A ping marks a tile on the minimap for you and your allies. Opponents never rece
 
 - `G` on the adventure map pings the focused tile, as right-clicking the minimap does. You hear "Pinged" and the tile, for example "Pinged Dirt road, reachable, n ne s nw, 50, 10". The game allows one ping every quarter of a second; a ping sent sooner is dropped without a sound.
 - When an ally pings, the mod says who pinged and the tile as it looks to you, for example "Neurrone pinged Dirt road, n ne s nw, 14, 48". This is read even when a menu is open, and is kept in the notifications buffer.
-- `Ctrl+G` moves focus to the last ping you heard, yours or an ally's. `Backspace` returns to where you were. If no ping has been heard since the map loaded, the mod says "No ping to jump to".
+- `Ctrl+G` moves focus to the last ping you heard, yours or an ally's. `Backspace` returns to where you were. If no ping has been heard since the map loaded, the cursor stays where it is and nothing is said.
 
 ### Spectating an Ally's Battle
 

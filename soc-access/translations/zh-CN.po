@@ -255,11 +255,6 @@ msgctxt "Events.ModError"
 msgid "Mod error: {0}"
 msgstr "模组错误：{0}"
 
-#. Events.NoPing
-msgctxt "Events.NoPing"
-msgid "No ping to jump to"
-msgstr "没有可跳转的标记"
-
 #. Events.PingSent
 msgctxt "Events.PingSent"
 msgid "Pinged {0}"

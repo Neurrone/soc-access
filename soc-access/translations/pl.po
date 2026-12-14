@@ -260,11 +260,6 @@ msgctxt "Events.ModError"
 msgid "Mod error: {0}"
 msgstr "Błąd moda: {0}"
 
-#. Events.NoPing
-msgctxt "Events.NoPing"
-msgid "No ping to jump to"
-msgstr "Brak pingu, do którego można przejść"
-
 #. Events.PingSent
 msgctxt "Events.PingSent"
 msgid "Pinged {0}"

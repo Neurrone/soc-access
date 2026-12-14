@@ -473,13 +473,14 @@ namespace SongsOfConquestAccess.UI
 
         /// <summary>Ctrl+G: the cursor to the last ping heard, remembered for Backspace as a bookmark
         /// jump is. What the player hears of their own pings is the game's echo of them
-        /// (<see cref="MapPingEvent"/>), so G itself says nothing.</summary>
+        /// (<see cref="MapPingEvent"/>), so G itself says nothing. With no ping heard the cursor
+        /// stays and nothing is said (owner decision, multiplayer-plan.md B3).</summary>
         private bool JumpToPing()
         {
             Vector2Int? ping = _adapter.LastPingTile;
-            if (!ping.HasValue || !JumpToBookmark(ping.Value))
+            if (ping.HasValue)
             {
-                SpeechPipeline.Output(new SpeechRequest(ModText.Get(ModStrings.Events.NoPing), interrupt: false));
+                JumpToBookmark(ping.Value);
             }
 
             return true;

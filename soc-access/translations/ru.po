@@ -275,11 +275,6 @@ msgctxt "Events.ModError"
 msgid "Mod error: {0}"
 msgstr "Ошибка мода: {0}"
 
-#. Events.NoPing
-msgctxt "Events.NoPing"
-msgid "No ping to jump to"
-msgstr "Нет метки для перехода"
-
 #. Events.PingSent
 msgctxt "Events.PingSent"
 msgid "Pinged {0}"

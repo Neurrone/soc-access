@@ -213,7 +213,6 @@
             public static readonly ModString LeveledUpTo = new ModString("Events.LeveledUpTo", "{0} leveled up to {1}");
             public static readonly ModString MapCameraFocus = new ModString("Events.MapCameraFocus", "Map camera focuses on {0}");
             public static readonly ModString ModError = new ModString("Events.ModError", "Mod error: {0}");
-            public static readonly ModString NoPing = new ModString("Events.NoPing", "No ping to jump to");
             public static readonly ModString PingSent = new ModString("Events.PingSent", "Pinged {0}");
             public static readonly ModString PlayerPinged = new ModString("Events.PlayerPinged", "{0} pinged {1}");
             public static readonly ModString PlayerTurn = new ModString("Events.PlayerTurn", "{0}'s turn");

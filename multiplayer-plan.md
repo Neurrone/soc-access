@@ -51,7 +51,8 @@ is read as the line itself, as with the window open (done, B2's note).
 **B3 is done (2026-12-14).** Pings: `G` pings the map cursor's tile, an ally's ping is said with
 the sender and the tile, `Ctrl+G` jumps to the last one; run both ways between allies in the new
 `mp-online-allies` fixture, never heard by an enemy in `mp-online`, and the game's quarter-second
-limit holds (B3's run note).
+limit holds (B3's run note). With no ping heard, `Ctrl+G` is silent and the cursor stays
+(owner decision, B3's Ctrl+G note).
 
 **B4 was run (2026-12-14) and passed with no code change.** A refused attack while an ally (or
 an enemy in the same simultaneous turn) fights is said as the game's own "Battlefield is
@@ -1576,6 +1577,15 @@ Results (what each copy said):
   `SpokenLines.Clean`.
 - Not run: `G` in a hot-seat or single-player game (no ping manager is bound there, so the keys
   are not claimed; from the source).
+
+**Ctrl+G silent with no ping (2026-12-14, owner decision).** With no ping heard, `Ctrl+G` now leaves
+the cursor where it is and says nothing (`AdventureMapGrid.JumpToPing`); `Events.NoPing` is removed
+with its 13 translations (update-pot, validator passes), and the multiplayer page says so. No
+screen build changed (a key handler only). Run on the host in `mp-online` (code AMG45, logs "-r30"
+Steam, "-r27" Epic), right after the reload: `Ctrl+G` answered `consumed` with no speech and the
+cursor stayed on 15,49 (`/gui/graph`); `G` on 15,48 said "Pinged Small Build Site, friendly, ...,
+15, 48.", the cursor moved north, and `Ctrl+G` jumped back with "Small Build Site, friendly, ...,
+15, 48. Orepoint – Small Build Site".
 
 ### B4. Simultaneous turns
 
