@@ -433,6 +433,42 @@ namespace SongsOfConquestAccess.Events
         }
     }
 
+    /// <summary>A minimap ping the game drew for the player in control (multiplayer-plan.md B3): an
+    /// ally's, named, or the player's own coming back from the game, which sends every ping to the
+    /// sender's client too. The place is the tile as the cursor reads it.</summary>
+    public sealed class MapPingEvent : IAccessibilityEvent
+    {
+        private readonly AdventureMapTile _tile;
+
+        public MapPingEvent(string senderName, bool isOwn, AdventureMapTile tile)
+        {
+            SenderName = senderName;
+            IsOwn = isOwn;
+            _tile = tile;
+        }
+
+        public string Kind
+        {
+            get { return IsOwn ? AccessibilityEvents.Map.PingSent : AccessibilityEvents.Notification.PingReceived; }
+        }
+
+        public string SenderName { get; private set; }
+
+        public bool IsOwn { get; private set; }
+
+        public string GetSpeechText()
+        {
+            return Compose(SenderName, IsOwn, new AdventureMapTileSpeechFormatter().DescribeTile(_tile));
+        }
+
+        public static string Compose(string senderName, bool isOwn, string place)
+        {
+            return isOwn || string.IsNullOrWhiteSpace(senderName)
+                ? ModText.Get(ModStrings.Events.PingSent, place)
+                : ModText.Get(ModStrings.Events.PlayerPinged, senderName, place);
+        }
+    }
+
     public sealed class MapRoundChangedEvent : IAccessibilityEvent
     {
         public MapRoundChangedEvent(string roundLabel)

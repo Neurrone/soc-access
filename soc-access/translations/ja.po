@@ -255,6 +255,21 @@ msgctxt "Events.ModError"
 msgid "Mod error: {0}"
 msgstr "Modエラー: {0}"
 
+#. Events.NoPing
+msgctxt "Events.NoPing"
+msgid "No ping to jump to"
+msgstr "移動先のピンがありません"
+
+#. Events.PingSent
+msgctxt "Events.PingSent"
+msgid "Pinged {0}"
+msgstr "ピンを送信: {0}"
+
+#. Events.PlayerPinged
+msgctxt "Events.PlayerPinged"
+msgid "{0} pinged {1}"
+msgstr "{0}が{1}にピン"
+
 #. Events.PlayerTurn
 msgctxt "Events.PlayerTurn"
 msgid "{0}'s turn"
@@ -1320,6 +1335,11 @@ msgctxt "Actions.JumpToBookmark"
 msgid "Jump To Bookmark {0}"
 msgstr "ブックマーク{0}へ移動"
 
+#. Actions.JumpToPing
+msgctxt "Actions.JumpToPing"
+msgid "Jump To Last Ping"
+msgstr "最後のピンへ移動"
+
 #. Actions.LastBufferLine
 msgctxt "Actions.LastBufferLine"
 msgid "Last Buffer Line"
@@ -1384,6 +1404,11 @@ msgstr "次の集落"
 msgctxt "Actions.NextWielder"
 msgid "Next Wielder"
 msgstr "次のウィールダー"
+
+#. Actions.PingTile
+msgctxt "Actions.PingTile"
+msgid "Ping Map Tile"
+msgstr "マップタイルにピン"
 
 #. Actions.PreviousBuffer
 msgctxt "Actions.PreviousBuffer"

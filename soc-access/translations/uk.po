@@ -275,6 +275,21 @@ msgctxt "Events.ModError"
 msgid "Mod error: {0}"
 msgstr "Помилка мода: {0}"
 
+#. Events.NoPing
+msgctxt "Events.NoPing"
+msgid "No ping to jump to"
+msgstr "Немає позначки для переходу"
+
+#. Events.PingSent
+msgctxt "Events.PingSent"
+msgid "Pinged {0}"
+msgstr "Позначку надіслано: {0}"
+
+#. Events.PlayerPinged
+msgctxt "Events.PlayerPinged"
+msgid "{0} pinged {1}"
+msgstr "{0} позначає: {1}"
+
 #. Events.PlayerTurn
 msgctxt "Events.PlayerTurn"
 msgid "{0}'s turn"
@@ -1340,6 +1355,11 @@ msgctxt "Actions.JumpToBookmark"
 msgid "Jump To Bookmark {0}"
 msgstr "Перейти до закладки {0}"
 
+#. Actions.JumpToPing
+msgctxt "Actions.JumpToPing"
+msgid "Jump To Last Ping"
+msgstr "Перейти до останньої позначки"
+
 #. Actions.LastBufferLine
 msgctxt "Actions.LastBufferLine"
 msgid "Last Buffer Line"
@@ -1404,6 +1424,11 @@ msgstr "Наступне поселення"
 msgctxt "Actions.NextWielder"
 msgid "Next Wielder"
 msgstr "Наступний герой"
+
+#. Actions.PingTile
+msgctxt "Actions.PingTile"
+msgid "Ping Map Tile"
+msgstr "Позначити клітинку мапи"
 
 #. Actions.PreviousBuffer
 msgctxt "Actions.PreviousBuffer"

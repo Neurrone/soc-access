@@ -267,6 +267,7 @@ namespace SongsOfConquestAccess.Adapters
                 NewRoundPopup);
             _eventListener.OnMapChanged = onMapChanged;
             _eventListener.Attach();
+            AttachPings();
         }
 
         /// <summary>The new-round popup if the game has built it, through its provider, which is
@@ -304,6 +305,7 @@ namespace SongsOfConquestAccess.Adapters
             AdventureMapEventListener listener = _eventListener;
             _eventListener = null;
             listener?.Detach();
+            DetachPings();
         }
 
         public void Dispose()

@@ -255,6 +255,21 @@ msgctxt "Events.ModError"
 msgid "Mod error: {0}"
 msgstr "모드 오류: {0}"
 
+#. Events.NoPing
+msgctxt "Events.NoPing"
+msgid "No ping to jump to"
+msgstr "이동할 핑이 없음"
+
+#. Events.PingSent
+msgctxt "Events.PingSent"
+msgid "Pinged {0}"
+msgstr "핑 보냄: {0}"
+
+#. Events.PlayerPinged
+msgctxt "Events.PlayerPinged"
+msgid "{0} pinged {1}"
+msgstr "{0} 님의 핑: {1}"
+
 #. Events.PlayerTurn
 msgctxt "Events.PlayerTurn"
 msgid "{0}'s turn"
@@ -1320,6 +1335,11 @@ msgctxt "Actions.JumpToBookmark"
 msgid "Jump To Bookmark {0}"
 msgstr "북마크 {0}(으)로 이동"
 
+#. Actions.JumpToPing
+msgctxt "Actions.JumpToPing"
+msgid "Jump To Last Ping"
+msgstr "마지막 핑으로 이동"
+
 #. Actions.LastBufferLine
 msgctxt "Actions.LastBufferLine"
 msgid "Last Buffer Line"
@@ -1384,6 +1404,11 @@ msgstr "다음 정착지"
 msgctxt "Actions.NextWielder"
 msgid "Next Wielder"
 msgstr "다음 위더"
+
+#. Actions.PingTile
+msgctxt "Actions.PingTile"
+msgid "Ping Map Tile"
+msgstr "지도 칸 핑"
 
 #. Actions.PreviousBuffer
 msgctxt "Actions.PreviousBuffer"

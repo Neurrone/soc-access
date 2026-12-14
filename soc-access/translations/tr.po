@@ -255,6 +255,21 @@ msgctxt "Events.ModError"
 msgid "Mod error: {0}"
 msgstr "Mod hatası: {0}"
 
+#. Events.NoPing
+msgctxt "Events.NoPing"
+msgid "No ping to jump to"
+msgstr "Gidilecek işaret yok"
+
+#. Events.PingSent
+msgctxt "Events.PingSent"
+msgid "Pinged {0}"
+msgstr "İşaret gönderildi: {0}"
+
+#. Events.PlayerPinged
+msgctxt "Events.PlayerPinged"
+msgid "{0} pinged {1}"
+msgstr "{0} işaretledi: {1}"
+
 #. Events.PlayerTurn
 msgctxt "Events.PlayerTurn"
 msgid "{0}'s turn"
@@ -1320,6 +1335,11 @@ msgctxt "Actions.JumpToBookmark"
 msgid "Jump To Bookmark {0}"
 msgstr "{0}. yer imine git"
 
+#. Actions.JumpToPing
+msgctxt "Actions.JumpToPing"
+msgid "Jump To Last Ping"
+msgstr "Son işarete git"
+
 #. Actions.LastBufferLine
 msgctxt "Actions.LastBufferLine"
 msgid "Last Buffer Line"
@@ -1384,6 +1404,11 @@ msgstr "Sonraki yerleşim"
 msgctxt "Actions.NextWielder"
 msgid "Next Wielder"
 msgstr "Sonraki wielder"
+
+#. Actions.PingTile
+msgctxt "Actions.PingTile"
+msgid "Ping Map Tile"
+msgstr "Harita karesini işaretle"
 
 #. Actions.PreviousBuffer
 msgctxt "Actions.PreviousBuffer"

@@ -48,8 +48,13 @@ note).
 battle, All and Allies, and the button's unread state (B2's run note). One decision is open for
 the owner: what a message arriving while the chat is closed should say.
 
+**B3 is done (2026-12-14).** Pings: `G` pings the map cursor's tile, an ally's ping is said with
+the sender and the tile, `Ctrl+G` jumps to the last one; run both ways between allies in the new
+`mp-online-allies` fixture, never heard by an enemy in `mp-online`, and the game's quarter-second
+limit holds (B3's run note).
+
 **Outstanding, all needing a second copy (Part B):**
-- B3 to B10 as written below, and B2's open decision.
+- B4 to B10 as written below, and B2's open decision.
 - Carried over from Part A, never reachable with one copy:
   - the two online-only host toggles in the A2 menu (B9: the game hides the settings button
     with only one human, even online);
@@ -1385,6 +1390,57 @@ Receiving: speak "<ally> pinged <place>" with a key to jump the cursor there. Se
 that pings the map cursor's tile through the game's own `IMinimapPingManager.Ping(x, y)`, which
 is what the minimap's right click calls. Acceptance: pings both ways between allies; an enemy
 never hears one; the quarter-second limit.
+
+**Run 2026-12-14 (done).** Muted, both copies on the same build (logs "-r13" Steam, "-r10" Epic),
+driven through `/input`, `/eval`, `/type`, `/speech`, `/gui/graph` and `/screens`.
+
+Facts, from the source and then the running game:
+- `MinimapPingManager` is bound in the adventure scene only online (`AdventureSceneInstaller`),
+  and only acts while the remote config `co-op.enableMiniMapPings` is on (read `_isEnabled`
+  true in both sessions). `Ping(x, y)` drops a call made within 0.25 s (realtime) of the last
+  one without a word, then sends message 85 carrying the sender's team and the tile (one byte
+  each) to the client of every human team in the sender's partnership, the sender's own client
+  included. `OnPingReceived` hands the receiver the team and the tile; `MinimapHUD.HandlePartnershipPing`
+  draws a ping in the sender's colour on the minimap and plays `Adventure_Minimap_PartnerPing`
+  only when that team is in partnership with the team in control. Nothing else draws or says it.
+- Enemies never receive one: the server is not asked to send it to them. In `mp-online` a raw
+  handler on the host's `OnPingReceived` caught nothing when the enemy client pinged.
+- The sender hears its own ping back (the game draws and sounds it on the sender's minimap too).
+- No Harmony patch: the map adapter subscribes to `OnPingReceived` while the map is on the stack
+  (`AdventureMapAdapter.Pings.cs`, released in `DetachEvents`/`Dispose`), makes the minimap's
+  partnership check, keeps the tile as `LastPingTile` and publishes `MapPingEvent`.
+
+Design: `G` on the map node pings the cursor's tile through `IMinimapPingManager.Ping`; `Ctrl+G`
+jumps the cursor to the last ping heard, remembered for `Backspace` as a bookmark jump is (`G`
+was unbound by the game and the mod; `Ctrl` jumps as `Ctrl+number` does). Both are claimed only
+when the game has a ping manager, so offline the keys do nothing. The place is the tile as the
+cursor reads it, from the receiver's own view. An ally's ping says "{0} pinged {1}" and goes to
+the notifications buffer; the game's echo of the player's own says "Pinged {1}", which is the
+confirmation `G` gets (G says nothing itself, as the game shows nothing but the echo); "No ping
+to jump to" for `Ctrl+G` before any. Five new strings, 13 translations. Map build 0.27 ms on both
+copies (warm), unchanged code path.
+
+Results (what each copy said):
+- Allies (`mp-online-allies`, code AVM6D): host `G` on 14,49: host "Pinged Baron Silverlink,
+  friendly, selected, Movement: 12 / 12, reachable, 14, 49, Dirt road, north east south west,
+  Movement cost: 0."; client "Neurrone pinged Baron Silverlink, friendly, Dirt road, n e s w, 14,
+  49."; client `Ctrl+G` "Baron Silverlink, friendly, Dirt road, n e s w, 14, 49. Baron
+  Silverlink Level 1 Allies ...", `Backspace` back to its wielder at 50,11. Client `G` on 50,10:
+  client "Pinged Dirt road, reachable, n ne s nw, 50, 10."; host "Player 0001 pinged 50, 10, Dirt
+  road, north northeast south northwest."; host `Ctrl+G` and `Backspace` the same way. With the
+  client's Game Menu open, a host ping still said "Neurrone pinged Dirt road, ne e se w, 13, 49.";
+  the client's notifications buffer held every ally ping.
+- Enemies (`mp-online`, code ABLWH): host `G`: host "Pinged Sanaz Trueweight, ..."; client
+  nothing. Client `G`: client "Pinged Itchamo, Marsh Seer, ..."; host nothing, and the raw
+  handler above saw no message.
+- The limit: two `G` presses in the same frames (parallel `/input`) and two `Ping` calls in one
+  frame from `/eval` each gave one ping on both copies; presses a second apart gave two.
+- `Ctrl+G` on a fresh map (after a reload) said "No ping to jump to".
+- Found and fixed (multiplayer only): the first run said "<sprite name=Icons-Font-PlatformIconAgnostic>
+  Neurrone pinged ..."; the platform name carries its icon as a sprite tag, now cleaned with
+  `SpokenLines.Clean`.
+- Not run: `G` in a hot-seat or single-player game (no ping manager is bound there, so the keys
+  are not claimed; from the source).
 
 ### B4. Simultaneous turns
 

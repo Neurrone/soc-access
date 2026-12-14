@@ -16,6 +16,7 @@
             public const string HudVisibilityChanged = "map.hud.visibility_changed";
             public const string CameraFocus = "map.camera_focus";
             public const string RoundChanged = "map.round.changed";
+            public const string PingSent = "map.ping.sent";
         }
 
         public static class Notification
@@ -33,6 +34,7 @@
             public const string WorldMessage = "notification.world.message";
             public const string Centered = "notification.centered";
             public const string CenteredHeavy = "notification.centered_heavy";
+            public const string PingReceived = "notification.adventure.ping";
         }
 
         public static class Story

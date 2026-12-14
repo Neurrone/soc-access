@@ -133,6 +133,15 @@ namespace SongsOfConquestAccess.Input
         public static readonly InputAction SonarSweep = OneShot("sonar_sweep", ModStrings.Actions.SonarSweep, InputClaimScope.FocusedWidget)
             .AddBinding(new KeyboardBinding(Key.P));
 
+        /// <summary>G pings the cursor's tile to the player's allies, as the minimap's right click
+        /// does; Ctrl+G jumps to the last ping heard, as Ctrl+number jumps to a bookmark. Online only
+        /// (multiplayer-plan.md B3).</summary>
+        public static readonly InputAction PingTile = OneShot("ping_tile", ModStrings.Actions.PingTile, InputClaimScope.FocusedWidget)
+            .AddBinding(new KeyboardBinding(Key.G));
+
+        public static readonly InputAction JumpToPing = OneShot("jump_to_ping", ModStrings.Actions.JumpToPing, InputClaimScope.FocusedWidget)
+            .AddBinding(new KeyboardBinding(Key.G, ctrl: true));
+
         public static readonly InputAction FocusHudTroops = OneShot("focus_hud_troops", ModStrings.Actions.FocusHudTroops, InputClaimScope.Screen)
             .AddBinding(new KeyboardBinding(Key.T));
 
@@ -553,6 +562,8 @@ namespace SongsOfConquestAccess.Input
                 SummarizeReachableEntities,
                 DescribePosition,
                 SonarSweep,
+                PingTile,
+                JumpToPing,
                 FocusHudTroops,
                 FocusHudResources,
                 FocusHudObjectives,

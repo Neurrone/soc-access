@@ -213,6 +213,9 @@
             public static readonly ModString LeveledUpTo = new ModString("Events.LeveledUpTo", "{0} leveled up to {1}");
             public static readonly ModString MapCameraFocus = new ModString("Events.MapCameraFocus", "Map camera focuses on {0}");
             public static readonly ModString ModError = new ModString("Events.ModError", "Mod error: {0}");
+            public static readonly ModString NoPing = new ModString("Events.NoPing", "No ping to jump to");
+            public static readonly ModString PingSent = new ModString("Events.PingSent", "Pinged {0}");
+            public static readonly ModString PlayerPinged = new ModString("Events.PlayerPinged", "{0} pinged {1}");
             public static readonly ModString PlayerTurn = new ModString("Events.PlayerTurn", "{0}'s turn");
             public static readonly ModString RecruitedWielder = new ModString("Events.RecruitedWielder", "Recruited wielder {0}");
             public static readonly ModString Revealed = new ModString("Events.Revealed", "Revealed {0}");
@@ -440,6 +443,7 @@
             public static readonly ModString HexGridSkipSouthWest = new ModString("Actions.HexGridSkipSouthWest", "Move To Next Interesting Tile South West");
             public static readonly ModString HexGridSkipWest = new ModString("Actions.HexGridSkipWest", "Move To Next Interesting Tile West");
             public static readonly ModString JumpToBookmark = new ModString("Actions.JumpToBookmark", "Jump To Bookmark {0}");
+            public static readonly ModString JumpToPing = new ModString("Actions.JumpToPing", "Jump To Last Ping");
             public static readonly ModString LastBufferLine = new ModString("Actions.LastBufferLine", "Last Buffer Line");
             public static readonly ModString MapMoveEast = new ModString("Actions.MapMoveEast", "Map Move East");
             public static readonly ModString MapMoveNorth = new ModString("Actions.MapMoveNorth", "Map Move North");
@@ -453,6 +457,7 @@
             public static readonly ModString NextBufferLine = new ModString("Actions.NextBufferLine", "Next Buffer Line");
             public static readonly ModString NextSettlement = new ModString("Actions.NextSettlement", "Next Settlement");
             public static readonly ModString NextWielder = new ModString("Actions.NextWielder", "Next Wielder");
+            public static readonly ModString PingTile = new ModString("Actions.PingTile", "Ping Map Tile");
             public static readonly ModString PreviousBuffer = new ModString("Actions.PreviousBuffer", "Previous Buffer");
             public static readonly ModString PreviousBufferLine = new ModString("Actions.PreviousBufferLine", "Previous Buffer Line");
             public static readonly ModString ReadThreat = new ModString("Actions.ReadThreat", "Read Threat");

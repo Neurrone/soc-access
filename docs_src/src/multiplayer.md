@@ -93,4 +93,12 @@ After loading, each player's revealed list and notifications start empty, and be
 
 ## Online Games
 
-Online games work with the mod where they match what is described above for hot-seat games, such as turn timers, host settings, battles and allies. Features only found online, such as chat, pings, spectating and disconnects, are not covered on this page yet.
+Online games work with the mod where they match what is described above for hot-seat games, such as turn timers, host settings, battles and allies. Features only found online, such as chat, spectating and disconnects, are not covered on this page yet.
+
+### Pings
+
+A ping marks a tile on the minimap for you and your allies. Opponents never receive your pings.
+
+- `G` on the adventure map pings the focused tile, as right-clicking the minimap does. You hear "Pinged" and the tile, for example "Pinged Dirt road, reachable, n ne s nw, 50, 10". The game allows one ping every quarter of a second; a ping sent sooner is dropped without a sound.
+- When an ally pings, the mod says who pinged and the tile as it looks to you, for example "Neurrone pinged Dirt road, n ne s nw, 14, 48". This is read even when a menu is open, and is kept in the notifications buffer.
+- `Ctrl+G` moves focus to the last ping you heard, yours or an ally's. `Backspace` returns to where you were. If no ping has been heard since the map loaded, the mod says "No ping to jump to".

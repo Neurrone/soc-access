@@ -42,6 +42,8 @@ The mod mentions if a tile is unexplored or currently unseen.
 - `W`: select the next wielder
 - `S`: select the next settlement
 - `Space`: move focus to the selected wielder's tile
+- `G`: in an online game, ping the focused tile to your allies. See [Multiplayer](multiplayer.md#pings)
+- `Ctrl+G`: in an online game, move focus to the last ping you heard. `Backspace` returns to where you were
 
 ### Route Previews
 

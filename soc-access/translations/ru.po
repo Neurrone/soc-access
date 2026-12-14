@@ -275,6 +275,21 @@ msgctxt "Events.ModError"
 msgid "Mod error: {0}"
 msgstr "Ошибка мода: {0}"
 
+#. Events.NoPing
+msgctxt "Events.NoPing"
+msgid "No ping to jump to"
+msgstr "Нет метки для перехода"
+
+#. Events.PingSent
+msgctxt "Events.PingSent"
+msgid "Pinged {0}"
+msgstr "Метка отправлена: {0}"
+
+#. Events.PlayerPinged
+msgctxt "Events.PlayerPinged"
+msgid "{0} pinged {1}"
+msgstr "{0} отметил: {1}"
+
 #. Events.PlayerTurn
 msgctxt "Events.PlayerTurn"
 msgid "{0}'s turn"
@@ -1340,6 +1355,11 @@ msgctxt "Actions.JumpToBookmark"
 msgid "Jump To Bookmark {0}"
 msgstr "Перейти к закладке {0}"
 
+#. Actions.JumpToPing
+msgctxt "Actions.JumpToPing"
+msgid "Jump To Last Ping"
+msgstr "Перейти к последней метке"
+
 #. Actions.LastBufferLine
 msgctxt "Actions.LastBufferLine"
 msgid "Last Buffer Line"
@@ -1404,6 +1424,11 @@ msgstr "Следующее поселение"
 msgctxt "Actions.NextWielder"
 msgid "Next Wielder"
 msgstr "Следующий герой"
+
+#. Actions.PingTile
+msgctxt "Actions.PingTile"
+msgid "Ping Map Tile"
+msgstr "Отметить клетку карты"
 
 #. Actions.PreviousBuffer
 msgctxt "Actions.PreviousBuffer"

@@ -139,6 +139,8 @@ namespace SongsOfConquestAccess.Input
                 AccessibilityActions.SpeakTimeLeft,
                 AccessibilityActions.DescribePosition,
                 AccessibilityActions.SonarSweep,
+                AccessibilityActions.PingTile,
+                AccessibilityActions.JumpToPing,
                 AccessibilityActions.ScannerLookAround,
                 AccessibilityActions.ScannerIncreaseLookAroundRadius,
                 AccessibilityActions.ScannerDecreaseLookAroundRadius,

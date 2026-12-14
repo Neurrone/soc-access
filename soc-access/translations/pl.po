@@ -260,6 +260,21 @@ msgctxt "Events.ModError"
 msgid "Mod error: {0}"
 msgstr "Błąd moda: {0}"
 
+#. Events.NoPing
+msgctxt "Events.NoPing"
+msgid "No ping to jump to"
+msgstr "Brak pingu, do którego można przejść"
+
+#. Events.PingSent
+msgctxt "Events.PingSent"
+msgid "Pinged {0}"
+msgstr "Wysłano ping: {0}"
+
+#. Events.PlayerPinged
+msgctxt "Events.PlayerPinged"
+msgid "{0} pinged {1}"
+msgstr "{0} pinguje: {1}"
+
 #. Events.PlayerTurn
 msgctxt "Events.PlayerTurn"
 msgid "{0}'s turn"
@@ -1340,6 +1355,11 @@ msgctxt "Actions.JumpToBookmark"
 msgid "Jump To Bookmark {0}"
 msgstr "Przejdź do zakładki {0}"
 
+#. Actions.JumpToPing
+msgctxt "Actions.JumpToPing"
+msgid "Jump To Last Ping"
+msgstr "Przejdź do ostatniego pingu"
+
 #. Actions.LastBufferLine
 msgctxt "Actions.LastBufferLine"
 msgid "Last Buffer Line"
@@ -1404,6 +1424,11 @@ msgstr "Następna osada"
 msgctxt "Actions.NextWielder"
 msgid "Next Wielder"
 msgstr "Następny bohater"
+
+#. Actions.PingTile
+msgctxt "Actions.PingTile"
+msgid "Ping Map Tile"
+msgstr "Pinguj pole mapy"
 
 #. Actions.PreviousBuffer
 msgctxt "Actions.PreviousBuffer"

@@ -7,6 +7,7 @@ using SongsOfConquest.Client.UI;
 using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Audio;
 using SongsOfConquestAccess.Bookmarks;
+using SongsOfConquestAccess.Events;
 using SongsOfConquestAccess.Input;
 using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Scanner;
@@ -130,6 +131,7 @@ namespace SongsOfConquestAccess.UI
                 || actionKey == AccessibilityActions.SummarizeReachableEntities.Key
                 || actionKey == AccessibilityActions.DescribePosition.Key
                 || actionKey == AccessibilityActions.SonarSweep.Key
+                || (IsPingAction(actionKey) && _adapter != null && _adapter.CanPing)
                 || IsBookmarkAction(actionKey)
                 || IsBeaconAction(actionKey)
                 || IsScannerAction(actionKey);
@@ -215,6 +217,16 @@ namespace SongsOfConquestAccess.UI
             if (action.Key == AccessibilityActions.SonarSweep.Key)
             {
                 return PlaySonarSweep();
+            }
+
+            if (action.Key == AccessibilityActions.PingTile.Key)
+            {
+                return _adapter.Ping(_cursorTile);
+            }
+
+            if (action.Key == AccessibilityActions.JumpToPing.Key)
+            {
+                return JumpToPing();
             }
 
             return false;
@@ -443,6 +455,26 @@ namespace SongsOfConquestAccess.UI
             _adapter.MoveCameraToTile(_cursorTile);
             Land(announce: true);
             return true;
+        }
+
+        /// <summary>Ctrl+G: the cursor to the last ping heard, remembered for Backspace as a bookmark
+        /// jump is. What the player hears of their own pings is the game's echo of them
+        /// (<see cref="MapPingEvent"/>), so G itself says nothing.</summary>
+        private bool JumpToPing()
+        {
+            Vector2Int? ping = _adapter.LastPingTile;
+            if (!ping.HasValue || !JumpToBookmark(ping.Value))
+            {
+                SpeechPipeline.Output(new SpeechRequest(ModText.Get(ModStrings.Events.NoPing), interrupt: false));
+            }
+
+            return true;
+        }
+
+        private static bool IsPingAction(string actionKey)
+        {
+            return actionKey == AccessibilityActions.PingTile.Key
+                || actionKey == AccessibilityActions.JumpToPing.Key;
         }
 
         private bool HandleScannerAction(InputAction action)
