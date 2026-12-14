@@ -1263,6 +1263,16 @@ Not fixed (not multiplayer-specific, or the game's own):
   the game unloads (single-player too).
 - Save and quit speaks the map line while the game saves, because the game hides the menu before
   saving and the map is on top for that moment.
+  **Checked 2026-12-14, left as it is (no run).** From the source: `HandleSaveAndQuitClicked`
+  calls `Hide()` (which clears `_isOpen`, the container and `_async`) before
+  `IGameSaver.SaveAs`, and the save and the following `AbandonGame` run in a local UniTask.
+  `GameSaver` keeps no saving state (only an `OnGameSaved` event), and the scene loader stays
+  `None` until the save is done, so nothing the game holds marks that window; only a Harmony
+  patch on the click could, and a patch is not a source of UI state (AGENTS.md). "Game saved" is
+  the game's own notification (`AdventureMenuSystem.HandleGameSaved`) and confirms the save, so
+  it is right to say. The cost is one extra "Adventure map" and the map line before "Main menu".
+  Not rerun: in round 1 the game would name the save `Haven_ONLINE_ROUND_0`
+  (`{map}_ONLINE_ROUND_{CurrentRound}`), which exists from B1's run, and the run would overwrite it.
 
 **Faction in each row (2026-12-14, owner's request).** The game draws a row's faction only as its
 banner, whose tooltip details are `FactionLobbyDetails { TitleKey = faction.NameKey }`
