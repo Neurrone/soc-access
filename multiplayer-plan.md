@@ -1281,8 +1281,9 @@ localizes the title through the row's own handler; the screen adds it after the 
 `Screens.FactionValue` ("{0} faction", 13 translations). The collapsed Kill and Set as AI group is
 unchanged. Before: "Neurrone, Connected, Team 1". After, on the host (a new Haven game, the client
 quit): "Neurrone, Yulan faction, Connected, Team 1", "Player 0001, group, Barony of Loth faction,
-Disconnected, Team 2, collapsed", matching the banners' drawn tooltips ("Yulan / ...", "Barony of
-Loth / ..."); on the client (`mp-online` loaded through a new lobby, the host quit): "Neurrone,
+Disconnected, Team 2, collapsed", matching that session's lobby choices (Yulan for the host,
+Random for the client; the dump's two banner tooltips were "Yulan" and "Barony of Loth", not tied
+to rows by position); on the client (`mp-online` loaded through a new lobby, the host quit): "Neurrone,
 group, Barya faction, Disconnected, Team 1, collapsed", "Player 0001, Rana faction, Connected, Team
 2", "Holstein (AI Player), Yulan faction, Connected, Team 3". Build 0.034 ms (host), 0.042 to
 0.052 ms (client).
