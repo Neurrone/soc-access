@@ -99,8 +99,11 @@ only on the Hotseat tab and was run too. Fixed: the loaded lobby's command order
 Game Menu and objectives during the other human's turn (B8's run note). B7's Backslash error after
 a battle is fixed (B7's Backslash note).
 
-**The online regression of Part A was run (2026-12-14)**; the table is under Risks. One open
-decision came out of it (A1: the waiting player hears nothing when another human's turn starts).
+**The online regression of Part A was run (2026-12-14)**; the table is under Risks. Its open
+decision (A1: the waiting player) is decided and done: the waiting player reaches everything the
+game draws, the turn-order rows say each team's state ("playing", "ready", "waiting", "in battle")
+and claimed beacons, and "{0}'s turn" is said when another copy's human starts a turn (A1's
+waiting-player note).
 
 **Outstanding (Part B):**
 - B10 as written below; the A1 decision under the regression table.
@@ -451,6 +454,66 @@ human team), not of anything the mod keeps. `mp-rivals` timers on: A to B "Neurr
 Regressions: `test` End Turn still "Round 21" (no popup line); online against one AI still "Round
 2", "Your turn". The "(1)" in "Neurrone (1)" is the game's duplicate-name marker
 (`PlatformNameManager`); owner: not a bug.
+
+**The waiting player (2026-12-14, owner decision on the regression table's open question: (b)
+and (c) both, and "if it's visible, read it").** Muted, both copies, first in the session left
+from B7 (code ALHHU), then in `mp-online` loaded through a new lobby (code AMG45).
+
+Facts, on the waiting client during the host's turn (and the waiting host during the client's):
+- What the game draws (`/gui/unity` visible, crops of the turn order): the objectives, the team
+  queue (the round, one banner per team with its state icon below it and a "Claimed Beacons of
+  Power" badge with a count, Haven being a beacons map), the town list, End Turn as "Hold on..."
+  (unavailable) with the host's Multiplayer settings button beside it on the host, the resources,
+  the minimap, the kingdom buttons, Chat and the Game Menu. The commander HUD and the wielder list
+  are hidden after a turn has passed; on the first turn after a load the game still draws them,
+  the list as its count alone ("Wielders 1/1": the list holds no row for the selected wielder).
+- Already reached before this change: every stop above by Tab (B8 had fixed the Game Menu and
+  objectives), and the read keys: `Ctrl+R` "10000 Gold, 10 Wood, ...", `R`, `B`, `A` ("Reachable:
+  ..."), `Ctrl+D`, the scanner (look around, categories, items, distance); `T` and `N` are
+  unclaimed where the game draws no troops or notifications, `Ctrl+T` silent with no timer. `W` and
+  `S` call the game's own next-wielder and next-town, which do nothing on another team's turn, so
+  silence is the game's answer.
+- Not reached: the turn-order entries read only the name; the state icons and the beacons badge
+  were silent. The wielder count alone (no row) was unreachable, on the player's own turn too.
+- The turn-order states (`TeamQueueEntryBehaviour.SetStatus`): one of five objects is switched on
+  under the banner, Active (in the current turn, not ready), Ready (`IsReadyToEndTurn`), Waiting,
+  Battle (`IsCurrentlyInBattle`) and Dead. None has text or a tooltip; a dead team's name is already
+  the game's "Neurrone - Defeated" (`Common/TeamQueue/DeadTeam`). The banner's own tooltip is the
+  name.
+
+Fix:
+- Each turn-order row adds its drawn state, `Screens.TurnOrderActive` "playing", `TurnOrderReady`
+  "ready", `TurnOrderWaiting` "waiting" and `TurnOrderBattle` "in battle" (13 translations each;
+  Dead adds nothing, the name says it), and the beacons badge where it is drawn, as its own
+  tooltip's caption and number ("Claimed Beacons of Power: 0", `UI.LabelValue`). Read from the
+  state objects and the badge's own text (`AdventureHudAdapter.GetTeamQueueEntryState`,
+  `GetTeamQueueEntryBeaconsCount`, `GetTeamQueueEntryBeaconsCaption`), both live values on the row.
+- The wielders stop is built when the list draws its count without a row (single-player too: a
+  V1.1 line).
+- "{0}'s turn" (`Events.PlayerTurn`) is said when a turn starts that holds no local team and
+  holds another copy's living human (`AdventureMapEventListener.SayRemoteHumanTurn`, in the same
+  `OnNewTurn` handler as the hot-seat name; the platform name's sprite tag is cleaned). Hot-seat
+  never reaches it (every human is local) nor does an AI's turn; nothing of the game names that
+  turn on the waiting copy, so it is said once.
+- Map build 0.15 to 0.19 ms on each copy (the `/eval` recipe, several runs).
+
+Results:
+- Client waiting: "Neurrone, playing, Claimed Beacons of Power: 0", "Player 0001, waiting, ...",
+  "Holstein (Fair AI), waiting, ..."; the crop showed the active icon on the first banner and the
+  hourglass on the others.
+- Host End Turn: the host heard "Player 0001's turn" once (after the Unused Movement confirm:
+  "Adventure map", the End Turn line, "Player 0001's turn", "unavailable" as End Turn became Hold
+  on...); the client heard "Your turn", "Confirm, button" as before. The host's rows: "Neurrone,
+  ready", "Player 0001, playing", "Holstein (Fair AI), waiting", matching the crop's check mark,
+  active icon and hourglass. The waiting host also reaches its Multiplayer settings button, and
+  `Ctrl+R` and `B` answer as on the client.
+- Client End Turn, the AI's turn (silent on both, as before), then round 2: the client heard
+  "Round 2", "Neurrone's turn"; the host "Round 2", "Your turn", "Confirm, button".
+- In a battle: a `RandomHostile` beside Sanaz, attacked through `AttackCommanderCommand`; while the
+  host was on the placement page the client's row read "Neurrone, in battle" (the crop showed the
+  crossed swords); the host's Withdraw ("Wielder retreated from battle") put it back to "playing".
+- Client waiting after the fresh load: "Wielders, Wielders 1/1, Your wielder limit is ..." is now
+  its own stop; the host's own turn shows the same stop.
 
 ### A2. Host settings: the button and the menu
 
@@ -2133,3 +2196,5 @@ Options: (a) nothing, as now; (b) the turn-order rows say each entry's state (Ac
 Battle...), new strings; (c) the existing "{0}'s turn" line when another human's turn starts
 online. Recommendation: (c), which owner decision 3 already allows where the game does not name
 the hand-over, and which hot-seat never reaches (the incoming player's own popup names it).
+**Decided (owner, 2026-12-14): (b) and (c), and the waiting player reads whatever the game draws.
+Done (A1's waiting-player note).**

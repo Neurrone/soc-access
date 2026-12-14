@@ -29,6 +29,8 @@
 - Sending resources to an ally, or asking an AI ally for them, now says the amount moved, such as "-500", as the game shows it
 - Fixed the battlefield cursor being read again just before a battle's result is announced
 - Fixed the Game Menu and Quit to Main Menu being read again after confirming Quit to Main Menu
+- The turn order on the adventure map now says each player's state, such as playing, waiting, ready or in battle, and their claimed Beacons of Power on maps won by beacons
+- Fixed the wielder count, such as "Wielders 1/1", not being reachable while your only wielder is selected
 
 ## V1.0.2
 

@@ -1160,6 +1160,26 @@ msgctxt "Screens.TurnOrder"
 msgid "Turn order"
 msgstr "Kolejność tur"
 
+#. Screens.TurnOrderActive
+msgctxt "Screens.TurnOrderActive"
+msgid "playing"
+msgstr "gra"
+
+#. Screens.TurnOrderReady
+msgctxt "Screens.TurnOrderReady"
+msgid "ready"
+msgstr "gotowy"
+
+#. Screens.TurnOrderWaiting
+msgctxt "Screens.TurnOrderWaiting"
+msgid "waiting"
+msgstr "czeka"
+
+#. Screens.TurnOrderBattle
+msgctxt "Screens.TurnOrderBattle"
+msgid "in battle"
+msgstr "w bitwie"
+
 #. Screens.WielderDead
 msgctxt "Screens.WielderDead"
 msgid "dead"

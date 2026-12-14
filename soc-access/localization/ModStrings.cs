@@ -978,6 +978,15 @@
             public static readonly ModString TroopPlacement = new ModString("Screens.TroopPlacement", "Troop placement");
             public static readonly ModString TroopAnnouncements = new ModString("Screens.TroopAnnouncements", "Troop announcements");
             public static readonly ModString TurnOrder = new ModString("Screens.TurnOrder", "Turn order");
+            /// <summary>A turn-order entry's state, which the game draws only as an icon: the team
+            /// is taking its turn now.</summary>
+            public static readonly ModString TurnOrderActive = new ModString("Screens.TurnOrderActive", "playing");
+            /// <summary>A turn-order entry's state: the team has ended its turn and waits for the others in it.</summary>
+            public static readonly ModString TurnOrderReady = new ModString("Screens.TurnOrderReady", "ready");
+            /// <summary>A turn-order entry's state: the team's turn has not come yet.</summary>
+            public static readonly ModString TurnOrderWaiting = new ModString("Screens.TurnOrderWaiting", "waiting");
+            /// <summary>A turn-order entry's state: the team is fighting a battle.</summary>
+            public static readonly ModString TurnOrderBattle = new ModString("Screens.TurnOrderBattle", "in battle");
             public static readonly ModString UnknownSpell = new ModString("Screens.UnknownSpell", "unknown spell");
             public static readonly ModString Volume = new ModString("Screens.Volume", "Volume");
             public static readonly ModString WielderAnnouncements = new ModString("Screens.WielderAnnouncements", "Wielder announcements");

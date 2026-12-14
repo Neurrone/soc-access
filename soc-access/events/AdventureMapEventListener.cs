@@ -413,6 +413,7 @@ namespace SongsOfConquestAccess.Events
             IClientTeamFacade teams = _facade != null ? _facade.Teams : null;
             if (!NamesTheTurn(_facade))
             {
+                SayRemoteHumanTurn(teams);
                 return;
             }
 
@@ -434,6 +435,53 @@ namespace SongsOfConquestAccess.Events
             {
                 AccessibilityEventBus.Publish(new PlayerTurnEvent(name));
             }
+        }
+
+        /// <summary>A turn has started that holds no local team and holds another copy's human (an
+        /// online game; in hot-seat every human is local): name each such player to the waiting one,
+        /// who otherwise sees only the turn order's icons move (owner decision, 2026-12-14). Nothing
+        /// of the game's names this turn on the waiting copy, and a local turn is named by its own
+        /// popup.</summary>
+        private void SayRemoteHumanTurn(IClientTeamFacade teams)
+        {
+            ITeamState[] current = teams != null ? teams.CurrentTeams : null;
+            if (current == null)
+            {
+                return;
+            }
+
+            for (int i = 0; i < current.Length; i++)
+            {
+                if (current[i] != null && teams.GetIsLocal(current[i].Id))
+                {
+                    return;
+                }
+            }
+
+            for (int i = 0; i < current.Length; i++)
+            {
+                ITeamState team = current[i];
+                if (team == null || !team.IsAlive || team.AiMode != SongsOfConquest.Common.Ai.AiMode.Off)
+                {
+                    continue;
+                }
+
+                string name = SongsOfConquestAccess.UI.SpokenLines.Clean(PlatformName(team));
+                if (!string.IsNullOrWhiteSpace(name))
+                {
+                    AccessibilityEventBus.Publish(new PlayerTurnEvent(name));
+                }
+            }
+        }
+
+        private string PlatformName(ITeamState team)
+        {
+            if (_platformNames == null && ProjectContext.HasInstance && ProjectContext.Instance.Container != null)
+            {
+                _platformNames = ProjectContext.Instance.Container.TryResolve<IPlatformNameManager>();
+            }
+
+            return _platformNames != null ? _platformNames.GetName(team) : null;
         }
 
         /// <summary>Say what the map says for the player in control, unless a turn has started in a

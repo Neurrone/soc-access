@@ -159,10 +159,12 @@ namespace SongsOfConquestAccess.Adapters
             return Tooltip.ForComponent(selectable, LocalizationHandler);
         }
 
+        /// <summary>Whether the list draws anything: a row, or its count alone (the list holds no row
+        /// for the selected wielder, so a player with one wielder sees only the count).</summary>
         public bool IsWielderListMenuVisible()
         {
             return HudGroupVisible(HudStateSettings != null ? HudStateSettings.WielderlistContainer : null)
-                && GetWielderListEntryCount() > 0;
+                && (GetWielderListEntryCount() > 0 || IsWielderAmountContainerDrawn());
         }
 
         /// <summary>
@@ -172,8 +174,13 @@ namespace SongsOfConquestAccess.Adapters
         /// </summary>
         public bool IsWielderAmountVisible()
         {
-            return IsWielderListMenuVisible()
-                && HudGroupVisible(Reflect.Get<GameObject>(WielderList, WielderAmountContainerField));
+            return HudGroupVisible(HudStateSettings != null ? HudStateSettings.WielderlistContainer : null)
+                && IsWielderAmountContainerDrawn();
+        }
+
+        private bool IsWielderAmountContainerDrawn()
+        {
+            return HudGroupVisible(Reflect.Get<GameObject>(WielderList, WielderAmountContainerField));
         }
 
         /// <summary>The count the list writes over itself, in the game's own words
@@ -280,6 +287,86 @@ namespace SongsOfConquestAccess.Adapters
         {
             UIButton button = Reflect.Get<UIButton>(GetTeamQueueEntry(index), TeamQueueEntryTooltipButtonField);
             return Tooltip.ForComponent(button, LocalizationHandler);
+        }
+
+        /// <summary>The state icon the game draws under a turn-order entry, one of five objects
+        /// <c>TeamQueueEntryBehaviour.SetStatus</c> switches on (none in a campaign's queue, which
+        /// is not built). The game draws it as an icon only.</summary>
+        public TeamQueueEntryState GetTeamQueueEntryState(int index)
+        {
+            TeamQueueEntryBehaviour entry = GetTeamQueueEntry(index);
+            if (entry == null)
+            {
+                return TeamQueueEntryState.None;
+            }
+
+            if (IsStateDrawn(entry, TeamQueueEntryDeadStateField))
+            {
+                return TeamQueueEntryState.Dead;
+            }
+
+            if (IsStateDrawn(entry, TeamQueueEntryBattleStateField))
+            {
+                return TeamQueueEntryState.Battle;
+            }
+
+            if (IsStateDrawn(entry, TeamQueueEntryReadyStateField))
+            {
+                return TeamQueueEntryState.Ready;
+            }
+
+            if (IsStateDrawn(entry, TeamQueueEntryActiveStateField))
+            {
+                return TeamQueueEntryState.Active;
+            }
+
+            return IsStateDrawn(entry, TeamQueueEntryWaitStateField) ? TeamQueueEntryState.Waiting : TeamQueueEntryState.None;
+        }
+
+        private static bool IsStateDrawn(TeamQueueEntryBehaviour entry, FieldInfo field)
+        {
+            GameObject state = Reflect.Get<GameObject>(entry, field);
+            return state != null && state.activeInHierarchy;
+        }
+
+        /// <summary>The claimed-beacons count the game draws on an entry when the map is won by
+        /// beacons: the number, and the caption its badge's tooltip gives ("Claimed Beacons of
+        /// Power"). Null when the badge is not drawn.</summary>
+        public string GetTeamQueueEntryBeaconsCount(int index)
+        {
+            TeamQueueEntryBehaviour entry = GetTeamQueueEntry(index);
+            GameObject container = Reflect.Get<GameObject>(entry, TeamQueueEntryBeaconsContainerField);
+            if (container == null || !container.activeInHierarchy)
+            {
+                return null;
+            }
+
+            UITextMesh text = Reflect.Get<UITextMesh>(entry, TeamQueueEntryBeaconsTextField);
+            string count = text != null ? SpokenLines.Clean(UITextMeshTextUtility.Spoken(text)) : null;
+            return string.IsNullOrWhiteSpace(count) ? null : count;
+        }
+
+        /// <summary>The caption of the beacons badge, read from the tooltip on the badge's own
+        /// children (two objects: its background and its number).</summary>
+        public string GetTeamQueueEntryBeaconsCaption(int index)
+        {
+            GameObject container = Reflect.Get<GameObject>(GetTeamQueueEntry(index), TeamQueueEntryBeaconsContainerField);
+            if (container == null)
+            {
+                return null;
+            }
+
+            Transform transform = container.transform;
+            for (int i = 0; i < transform.childCount; i++)
+            {
+                string caption = TooltipLines.First(Tooltip.ForComponent(transform.GetChild(i), LocalizationHandler));
+                if (!string.IsNullOrWhiteSpace(caption))
+                {
+                    return caption;
+                }
+            }
+
+            return null;
         }
 
         /// <summary>The spectate button on a turn-order entry: the game draws it on an ally's entry
@@ -459,5 +546,17 @@ namespace SongsOfConquestAccess.Adapters
             List<TeamQueueEntryBehaviour> entries = Reflect.Get<List<TeamQueueEntryBehaviour>>(TeamQueueHud, TeamQueueEntriesField);
             return entries != null && index >= 0 && index < entries.Count ? entries[index] : null;
         }
+    }
+
+    /// <summary>The five states a turn-order entry draws as icons
+    /// (<c>TeamQueueEntryBehaviour.TeamQueueState</c>); None when the game draws none.</summary>
+    public enum TeamQueueEntryState
+    {
+        None,
+        Active,
+        Ready,
+        Waiting,
+        Battle,
+        Dead,
     }
 }

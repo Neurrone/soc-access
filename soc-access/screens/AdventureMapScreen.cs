@@ -1221,11 +1221,12 @@ namespace SongsOfConquestAccess.Screens
                         continue;
                     }
 
+                    NodeVtable entry = GraphNodes.Text(() => hud.GetTeamQueueEntryLabel(index), null, hud.GetTeamQueueEntryTooltip(index));
+                    entry.Announcements.Add(GraphNodes.ValuePart(() => TeamQueueStateText(hud.GetTeamQueueEntryState(index))));
+                    entry.Announcements.Add(GraphNodes.ValuePart(() => TeamQueueBeaconsText(hud, index)));
                     builder.AddItem(new SyntheticNode(
                         ControlId.Structural(TeamQueueKeyPrefix + index),
-                        Focused(
-                            GraphNodes.Text(() => hud.GetTeamQueueEntryLabel(index), null, hud.GetTeamQueueEntryTooltip(index)),
-                            () => hud.FocusTeamQueueEntry(index))));
+                        Focused(entry, () => hud.FocusTeamQueueEntry(index))));
 
                     // An ally's battle the player may watch: the eye the game draws on its entry.
                     if (hud.IsTeamQueueSpectateButtonVisible(index))
@@ -1243,6 +1244,38 @@ namespace SongsOfConquestAccess.Screens
             }
 
             builder.PopContext();
+        }
+
+        /// <summary>The state icon under a turn-order entry, which the game draws with no text. A
+        /// defeated team says nothing here: the game's own name already reads "... - Defeated".</summary>
+        private static string TeamQueueStateText(TeamQueueEntryState state)
+        {
+            switch (state)
+            {
+                case TeamQueueEntryState.Active:
+                    return ModText.Get(ModStrings.Screens.TurnOrderActive);
+                case TeamQueueEntryState.Ready:
+                    return ModText.Get(ModStrings.Screens.TurnOrderReady);
+                case TeamQueueEntryState.Waiting:
+                    return ModText.Get(ModStrings.Screens.TurnOrderWaiting);
+                case TeamQueueEntryState.Battle:
+                    return ModText.Get(ModStrings.Screens.TurnOrderBattle);
+                default:
+                    return null;
+            }
+        }
+
+        /// <summary>The entry's beacons badge, "Claimed Beacons of Power: 0", in the badge's own caption.</summary>
+        private static string TeamQueueBeaconsText(AdventureHudAdapter hud, int index)
+        {
+            string count = hud.GetTeamQueueEntryBeaconsCount(index);
+            if (count == null)
+            {
+                return null;
+            }
+
+            string caption = hud.GetTeamQueueEntryBeaconsCaption(index);
+            return string.IsNullOrWhiteSpace(caption) ? count : ModText.Get(ModStrings.UI.LabelValue, caption, count);
         }
 
         private static ControlId EndTurnNodeId
