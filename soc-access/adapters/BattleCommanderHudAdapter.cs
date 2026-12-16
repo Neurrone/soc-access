@@ -191,10 +191,11 @@ namespace SongsOfConquestAccess.Adapters
                 && (innerContainer == null || GameObjects.IsLive(innerContainer.gameObject));
         }
 
-        public int GetCommanderTeamId(CombatHudSide side)
+        /// <summary>Whether a wielder leads the side's army: a neutral army has none.</summary>
+        public bool HasWielder(CombatHudSide side)
         {
             ICommanderState commander = GetCommander(GetCommanderHud(side));
-            return commander != null && !commander.GetIsEmpty() ? commander.TeamId : -1;
+            return commander != null && !commander.GetIsEmpty();
         }
 
         public void FocusEssence(CombatHudSide side, EssenceType essenceType)

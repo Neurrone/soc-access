@@ -59,13 +59,15 @@ The following hotkeys work when on the hex grid:
 - Enter: performs the primary action on the focused tile, corresponding to a left-click. Use to select a target for spells
 - `Escape`: cancels spell or ability targeting
 - `,` and `Shift+,`: move focus between your troops in initiative order
-- `Space`: move focus to your currently acting troop
+- `Space`: move focus to the troop whose turn it is, yours or the enemy's
 - `.` and `Shift+.`: move focus between enemy troops in initiative order
 
 The following hotkeys work anywhere on the combat screen:
 
 - `Ctrl+R`: read your essence
 - `Alt+R`: read enemy essence
+
+The keys that only read or move focus also work while it is not your turn, and while you spectate an ally's battle.
 
 ### Inspect Mode
 

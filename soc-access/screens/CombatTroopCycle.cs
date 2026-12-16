@@ -28,6 +28,20 @@ namespace SongsOfConquestAccess.Screens
             return CombatTroopCycleResult.Target(_anchorTroopId, wrapped: false);
         }
 
+        /// <summary>Anchor the cycle on one troop of the list, or on the first where the list does not
+        /// hold it.</summary>
+        public CombatTroopCycleResult AnchorOn(IReadOnlyList<int> troopIds, int troopId)
+        {
+            if (troopIds == null || IndexOf(troopIds, troopId) < 0)
+            {
+                return AnchorFirst(troopIds);
+            }
+
+            _anchorTroopId = troopId;
+            _hasAnchor = true;
+            return CombatTroopCycleResult.Target(troopId, wrapped: false);
+        }
+
         public CombatTroopCycleResult Move(IReadOnlyList<int> troopIds, int delta)
         {
             if (troopIds == null || troopIds.Count == 0 || delta == 0)

@@ -1924,6 +1924,11 @@ msgctxt "Combat.NewTurn"
 msgid "It is {0}'s turn"
 msgstr "È il turno di {0}"
 
+#. Combat.NoEssence
+msgctxt "Combat.NoEssence"
+msgid "No essence"
+msgstr "Nessuna essenza"
+
 #. Combat.OpportunityAttack
 msgctxt "Combat.OpportunityAttack"
 msgid "opportunity attack"

@@ -315,31 +315,32 @@ namespace SongsOfConquestAccess.Adapters
             return BattleFacadeState.LocalTeamId(_facade);
         }
 
-        /// <summary>Which side's HUD column is the local player's, where either is.</summary>
+        /// <summary>Which side's HUD column is the local player's, where either is. Read from the
+        /// battle's teams, not from the wielders: a neutral army has none, and a player can be
+        /// fighting for it (humans fight for hostiles).</summary>
         public CombatHudSide? GetLocalCombatHudSide()
         {
-            if (Hud == null || Hud.Commanders == null)
+            ITeamState attacker = _facade != null && _facade.Teams != null ? _facade.Teams.AttackingTeam : null;
+            ITeamState defender = _facade != null && _facade.Teams != null ? _facade.Teams.DefendingTeam : null;
+            return HudSideOf(
+                GetLocalTeamId(),
+                attacker != null ? attacker.Id : -1,
+                defender != null ? defender.Id : -1);
+        }
+
+        public static CombatHudSide? HudSideOf(int teamId, int attackingTeamId, int defendingTeamId)
+        {
+            if (teamId < 0)
             {
                 return null;
             }
 
-            int localTeamId = GetLocalTeamId();
-            if (localTeamId < 0)
-            {
-                return null;
-            }
-
-            if (Hud.Commanders.GetCommanderTeamId(CombatHudSide.Attacker) == localTeamId)
+            if (teamId == attackingTeamId)
             {
                 return CombatHudSide.Attacker;
             }
 
-            if (Hud.Commanders.GetCommanderTeamId(CombatHudSide.Defender) == localTeamId)
-            {
-                return CombatHudSide.Defender;
-            }
-
-            return null;
+            return teamId == defendingTeamId ? CombatHudSide.Defender : (CombatHudSide?)null;
         }
 
         public CombatHudSide? GetEnemyCombatHudSide()
@@ -413,6 +414,8 @@ namespace SongsOfConquestAccess.Adapters
             return BattleFacadeState.CurrentRound(_facade);
         }
 
+        /// <summary>The local side's living troops on the board in initiative order, whoever's turn it
+        /// is.</summary>
         public IReadOnlyList<int> GetLocalActingTroopIds()
         {
             return GetActingTroopIds(CombatTroopSideFilter.CurrentPlayer);
@@ -432,7 +435,6 @@ namespace SongsOfConquestAccess.Adapters
                     || _facade.Queue == null
                     || _facade.Troops == null
                     || _facade.Teams == null
-                    || !BattleFacadeState.IsLocalHumanTurn(_facade)
                     || _facade.Queue.Count <= 0)
                 {
                     return troopIds;

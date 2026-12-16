@@ -1,4 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Events.Combat;
 using SongsOfConquestAccess.Localization;
 
@@ -21,6 +22,15 @@ namespace SongsOfConquestAccess.Tests
             string text = ModText.JoinListWithCommas(new[] { "order", "arcana", "chaos" });
 
             Assert.AreEqual("order, arcana, chaos", text);
+        }
+
+        [TestMethod]
+        public void TheHudSideIsTheTeamsWhetherOrNotAWielderLeadsIt()
+        {
+            Assert.AreEqual(CombatHudSide.Attacker, CombatAdapter.HudSideOf(1, 1, 8));
+            Assert.AreEqual(CombatHudSide.Defender, CombatAdapter.HudSideOf(8, 1, 8));
+            Assert.IsNull(CombatAdapter.HudSideOf(2, 1, 8));
+            Assert.IsNull(CombatAdapter.HudSideOf(-1, -1, 8));
         }
 
         [TestMethod]

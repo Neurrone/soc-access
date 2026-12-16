@@ -113,7 +113,7 @@ namespace SongsOfConquestAccess.Screens
         // battle (LocalTeamIdInControl answers the current team when both are local), and both
         // cycles are reset whenever the acting troop changes (SyncTroopCyclesWithCurrent), so an
         // anchor never outlives the side it was set for; the lists themselves are read from the
-        // game on every key and are empty unless it is a local turn.
+        // game on every key, whoever's turn it is: the cycles only move the cursor.
         private readonly CombatTroopCycle _localActingTroopCycle = new CombatTroopCycle();
         private readonly CombatTroopCycle _enemyActingTroopCycle = new CombatTroopCycle();
         [Scoped(ContextPart.Battle)]
@@ -1222,12 +1222,20 @@ namespace SongsOfConquestAccess.Screens
             return HasActingTroops(enemy: true);
         }
 
+        /// <summary>Space: the cursor goes to the troop whose turn it is, on either side, and that
+        /// side's cycle continues from it.</summary>
         public bool FocusActingTroop()
         {
+            if (Live == null)
+            {
+                return false;
+            }
+
             SyncTroopCyclesWithCurrent();
-            IReadOnlyList<int> troopIds = GetActingTroopIds(enemy: false);
-            CombatTroopCycleResult result = _localActingTroopCycle.AnchorFirst(troopIds);
-            return ApplyCycleResult(_localActingTroopCycle, result);
+            int currentTroopId = Live.GetCurrentTroopId();
+            bool enemy = Live.IsEnemyTroop(Live.GetTroop(currentTroopId));
+            CombatTroopCycle cycle = enemy ? _enemyActingTroopCycle : _localActingTroopCycle;
+            return ApplyCycleResult(cycle, cycle.AnchorOn(GetActingTroopIds(enemy), currentTroopId));
         }
 
         public bool NavigateLocalActingTroop(int delta)
@@ -1256,15 +1264,9 @@ namespace SongsOfConquestAccess.Screens
 
         public bool SummarizeResources()
         {
-            string summary = BuildEssenceSummary(
+            Speak(BuildEssenceSummary(
                 Live != null ? Live.GetLocalCombatHudSide() : null,
-                requireVisible: false);
-            if (string.IsNullOrWhiteSpace(summary))
-            {
-                return false;
-            }
-
-            Speak(summary);
+                requireVisible: false));
             return true;
         }
 
@@ -1277,7 +1279,8 @@ namespace SongsOfConquestAccess.Screens
         }
 
         /// <summary>What a side's wielder is holding, essence by essence and only where there is any
-        /// of it. The enemy's is answered only while the game is drawing their counters.</summary>
+        /// of it, or that there is none, which is also the answer for an army without a wielder. The
+        /// enemy wielder's is answered only while the game is drawing their counters.</summary>
         private string BuildEssenceSummary(CombatHudSide? side, bool requireVisible)
         {
             BattleCommanderHudAdapter commanders = Live != null && Live.Hud != null ? Live.Hud.Commanders : null;
@@ -1286,7 +1289,7 @@ namespace SongsOfConquestAccess.Screens
                 return string.Empty;
             }
 
-            if (requireVisible && !commanders.IsEssenceMenuVisible(side.Value))
+            if (requireVisible && commanders.HasWielder(side.Value) && !commanders.IsEssenceMenuVisible(side.Value))
             {
                 return string.Empty;
             }
@@ -1305,7 +1308,7 @@ namespace SongsOfConquestAccess.Screens
                 }
             }
 
-            return ModText.JoinListWithCommas(parts);
+            return parts.Count > 0 ? ModText.JoinListWithCommas(parts) : ModText.Get(ModStrings.Combat.NoEssence);
         }
 
         /// <summary>Put the cursor on the board without a word: the instruction the aiming state
@@ -1320,13 +1323,7 @@ namespace SongsOfConquestAccess.Screens
 
         private bool HasActingTroops(bool enemy)
         {
-            if (Live == null || !Live.IsLocalTurn())
-            {
-                return false;
-            }
-
-            IReadOnlyList<int> troopIds = GetActingTroopIds(enemy);
-            return troopIds != null && troopIds.Count > 0;
+            return GetActingTroopIds(enemy).Count > 0;
         }
 
         private bool NavigateActingTroop(CombatTroopCycle cycle, bool enemy, int delta)
@@ -1365,7 +1362,7 @@ namespace SongsOfConquestAccess.Screens
 
         private IReadOnlyList<int> GetActingTroopIds(bool enemy)
         {
-            if (Live == null || !Live.IsLocalTurn())
+            if (Live == null)
             {
                 return new int[0];
             }

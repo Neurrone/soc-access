@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- In battle, the keys that move between troops (`,`, `.` and their `Shift` forms) and `Space` now also work while it is not your turn; `Space` moves to the troop whose turn it is, on either side. `Ctrl+R` and `Alt+R` say "No essence" instead of nothing when there is none
+
 ### macOS
 
 - The mod now runs on the Mac version of the game from Steam, on Apple Silicon and Intel Macs. Install it with the macOS release zip and its `install.sh`; see [Playing on a Mac](macos.md)
