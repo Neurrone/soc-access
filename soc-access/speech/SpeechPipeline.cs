@@ -75,5 +75,11 @@ namespace SongsOfConquestAccess.Speech
         {
             _speechService?.Update();
         }
+
+        /// <summary>The backend, for the Speech tab's levers. Null when the mod is down.</summary>
+        public static SpeechService Service
+        {
+            get { return _speechService; }
+        }
     }
 }

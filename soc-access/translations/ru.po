@@ -5581,3 +5581,17 @@ msgctxt "Actions.SpeakTimeLeft"
 msgid "Speak Turn Time Left"
 msgstr "Объявить оставшееся время хода"
 
+#. Screens.Speech
+msgctxt "Screens.Speech"
+msgid "Speech"
+msgstr "Речь"
+
+#. Screens.SpeakThroughVoiceOver
+msgctxt "Screens.SpeakThroughVoiceOver"
+msgid "Speak through VoiceOver"
+msgstr "Говорить через VoiceOver"
+
+#. Screens.SpeakThroughVoiceOverTooltip
+msgctxt "Screens.SpeakThroughVoiceOverTooltip"
+msgid "Speaks through VoiceOver while it is running. VoiceOver cannot queue speech, so one line can cut off the next."
+msgstr "Говорит через VoiceOver, пока он запущен. VoiceOver не умеет ставить речь в очередь, поэтому одна строка может оборвать следующую."

@@ -223,6 +223,7 @@ namespace SongsOfConquestAccess
             BindAudioCues(config);
             BindScannerCustomCategories(config);
             BindKeybinds(config);
+            BindMacSpeech(config);
         }
 
         public static void SetReadEnemyInfluence(bool value)
@@ -332,6 +333,7 @@ namespace SongsOfConquestAccess
             _audioCues.Clear();
             _scannerCustomCategories.Clear();
             _keybinds.Clear();
+            ResetMacSpeech();
         }
 
 

@@ -4851,3 +4851,17 @@ msgctxt "Actions.SpeakTimeLeft"
 msgid "Speak Turn Time Left"
 msgstr "ターンの残り時間を読み上げ"
 
+#. Screens.Speech
+msgctxt "Screens.Speech"
+msgid "Speech"
+msgstr "読み上げ"
+
+#. Screens.SpeakThroughVoiceOver
+msgctxt "Screens.SpeakThroughVoiceOver"
+msgid "Speak through VoiceOver"
+msgstr "VoiceOver で読み上げる"
+
+#. Screens.SpeakThroughVoiceOverTooltip
+msgctxt "Screens.SpeakThroughVoiceOverTooltip"
+msgid "Speaks through VoiceOver while it is running. VoiceOver cannot queue speech, so one line can cut off the next."
+msgstr "VoiceOver の実行中は VoiceOver で読み上げます。VoiceOver は読み上げをキューに入れられないため、ある行が次の行に途中で遮られることがあります。"

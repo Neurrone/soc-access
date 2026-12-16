@@ -834,6 +834,10 @@
             public static readonly ModString MoveAllRight = new ModString("Screens.MoveAllRight", "Move all right");
             public static readonly ModString MoveAllToDefence = new ModString("Screens.MoveAllToDefence", "Move all to defence");
             public static readonly ModString MoveAllToWielder = new ModString("Screens.MoveAllToWielder", "Move all to wielder");
+            // The Speech tab of the mod options, drawn on macOS only.
+            public static readonly ModString Speech = new ModString("Screens.Speech", "Speech");
+            public static readonly ModString SpeakThroughVoiceOver = new ModString("Screens.SpeakThroughVoiceOver", "Speak through VoiceOver");
+            public static readonly ModString SpeakThroughVoiceOverTooltip = new ModString("Screens.SpeakThroughVoiceOverTooltip", "Speaks through VoiceOver while it is running. VoiceOver cannot queue speech, so one line can cut off the next.");
             public static readonly ModString StoreWielder = new ModString("Screens.StoreWielder", "Store wielder");
             public static readonly ModString LeftRightDistribution = new ModString("Screens.LeftRightDistribution", "Left: {0}, right: {1}");
             public static readonly ModString MultiEssenceSpells = new ModString("Screens.MultiEssenceSpells", "Multi-essence spells");

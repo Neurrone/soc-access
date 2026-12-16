@@ -32,8 +32,40 @@ namespace SongsOfConquestAccess.Speech
             InvalidAudioFormat = 18,
             InternalBackendLimitExceeded = 19,
             BackendEnteredUndefinedState = 20,
-            Count = 21
+            // 0.18 additions (the registry builder's library loading). Present in the enum only,
+            // so the Windows prism.dll (0.16.7) is asked nothing it does not have.
+            LibraryLoadFailed = 21,
+            LibraryInvalid = 22,
+            IncompatibleAbi = 23,
+            Count = 24
         }
+
+        /// <summary>
+        /// PrismConfig as of PRISM_CONFIG_VERSION 3 (prism 0.18). Only <see cref="Version"/> and
+        /// <see cref="Registry"/> are ever set: prism_config_init's own defaults are zero for every
+        /// other field, and a null availability callback leaves the three polling fields inert, so
+        /// a zeroed struct is exactly what the library would have handed back. A null Registry
+        /// means the library's global one. Used by the macOS path only, which is where a registry
+        /// of the application's own (the plugins found on disk joined to the built-in backends) is
+        /// wanted; Windows keeps <see cref="Init(IntPtr)"/> with a null config, as it always has.
+        /// </summary>
+        [StructLayout(LayoutKind.Sequential)]
+        public struct PrismConfig
+        {
+            public byte Version;
+            public IntPtr Registry;
+            public IntPtr AvailabilityCallback;
+            public IntPtr AvailabilityUserdata;
+            public uint AvailabilityPollIntervalMs;
+            public uint AvailabilityDebounceSamples;
+            public uint AvailabilityBackoffMaxMs;
+
+            [MarshalAs(UnmanagedType.I1)]
+            public bool AvailabilityAutoPowerManage;
+        }
+
+        /// <summary>The config schema version prism_init expects from <see cref="PrismConfig"/>.</summary>
+        public const byte ConfigVersion = 3;
 
         [Flags]
         public enum BackendFeatures : ulong
@@ -70,6 +102,48 @@ namespace SongsOfConquestAccess.Speech
 
         [DllImport(Dll, EntryPoint = "prism_init", CallingConvention = CallingConvention.Cdecl)]
         public static extern IntPtr Init(IntPtr config);
+
+        /// <summary>prism_init with a config of the application's own (a registry), the 0.18 shape
+        /// the macOS library is bound to. The same entry point as <see cref="Init(IntPtr)"/>, which
+        /// Windows keeps calling with a null config.</summary>
+        [DllImport(Dll, EntryPoint = "prism_init", CallingConvention = CallingConvention.Cdecl)]
+        public static extern IntPtr InitWithConfig(ref PrismConfig config);
+
+        // --- The registry builder (prism 0.18, macOS only) ---
+        //
+        // A registry built by the application: the compiled-in backends are already present in a
+        // new builder (Prism's docs: "seeded with the compiled-in backends"), so what add_library
+        // adds joins them - on macOS VoiceOver and AVSpeech, plus every plugin's backends. The
+        // builder is never consumed: freeze marks it spent, and it must still be released with
+        // prism_registry_builder_free. A context bound to the registry takes its own reference,
+        // so the application's may be released right after prism_init.
+
+        [DllImport(Dll, EntryPoint = "prism_registry_builder_new", CallingConvention = CallingConvention.Cdecl)]
+        public static extern IntPtr RegistryBuilderNew();
+
+        // priorityOverride: negative keeps the priority each plugin backend declares. outCount
+        // receives how many backends the library supplied (written only on Ok). On any error
+        // nothing is added and the library is unloaded, so a missing file is a clean no-op.
+        [DllImport(Dll, EntryPoint = "prism_registry_builder_add_library", CallingConvention = CallingConvention.Cdecl)]
+        private static extern PrismError RegistryBuilderAddLibraryRaw(
+            IntPtr builder,
+            byte[] utf8Path,
+            int priorityOverride,
+            out UIntPtr outCount);
+
+        public static PrismError RegistryBuilderAddLibrary(IntPtr builder, string path, int priorityOverride, out UIntPtr outCount)
+        {
+            return RegistryBuilderAddLibraryRaw(builder, Utf8(path), priorityOverride, out outCount);
+        }
+
+        [DllImport(Dll, EntryPoint = "prism_registry_freeze", CallingConvention = CallingConvention.Cdecl)]
+        public static extern IntPtr RegistryFreeze(IntPtr builder);
+
+        [DllImport(Dll, EntryPoint = "prism_registry_builder_free", CallingConvention = CallingConvention.Cdecl)]
+        public static extern void RegistryBuilderFree(IntPtr builder);
+
+        [DllImport(Dll, EntryPoint = "prism_registry_release", CallingConvention = CallingConvention.Cdecl)]
+        public static extern void RegistryRelease(IntPtr registry);
 
         [DllImport(Dll, EntryPoint = "prism_shutdown", CallingConvention = CallingConvention.Cdecl)]
         public static extern void Shutdown(IntPtr context);

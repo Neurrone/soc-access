@@ -47,12 +47,17 @@ namespace SongsOfConquestAccess.Screens
         private const int BookmarksTab = 7;
 
         /// <summary>The index of the Help tab in <see cref="TabLabels"/> - three links out of the
-        /// game, and last for that reason.</summary>
+        /// game, and last on Windows for that reason.</summary>
         private const int HelpTab = 8;
 
         public const string HomepageUrl = "https://neurrone.github.io/soc-access/intro.html";
         public const string DiscordUrl = "https://discord.gg/4wgAFFyPCH";
         public const string PatreonUrl = "https://patreon.com/NeurronesMods";
+
+        /// <summary>The index of the Speech tab, drawn on macOS only, where the mod chooses its own
+        /// speech (<see cref="SpeechService"/>): after Help, so the nine tabs before it keep their
+        /// numbers on both platforms.</summary>
+        private const int SpeechTab = 9;
 
         /// <summary>The window this screen reads, or null when it is not open. Written by
         /// <see cref="Open"/>: the screen is registered once and lives for the whole mod load.
@@ -224,18 +229,31 @@ namespace SongsOfConquestAccess.Screens
 
         // ---- what each tab holds ----
 
-        private static readonly ModString[] TabLabels =
+        private static readonly ModString[] TabLabels = BuildTabLabels();
+
+        private static ModString[] BuildTabLabels()
         {
-            ModStrings.Screens.General,
-            ModStrings.Screens.Scanner,
-            ModStrings.Screens.AdventureMap,
-            ModStrings.Screens.TroopDeployment,
-            ModStrings.Screens.Combat,
-            ModStrings.Screens.Audio,
-            ModStrings.Screens.Keybinds,
-            ModStrings.Screens.Bookmarks,
-            ModStrings.Screens.Help
-        };
+            List<ModString> labels = new List<ModString>
+            {
+                ModStrings.Screens.General,
+                ModStrings.Screens.Scanner,
+                ModStrings.Screens.AdventureMap,
+                ModStrings.Screens.TroopDeployment,
+                ModStrings.Screens.Combat,
+                ModStrings.Screens.Audio,
+                ModStrings.Screens.Keybinds,
+                ModStrings.Screens.Bookmarks,
+                ModStrings.Screens.Help
+            };
+            // macOS only: on Windows the screen reader owns speech, and there is nothing for the tab
+            // to hold.
+            if (Speech.Mac.Platform.IsMacOS)
+            {
+                labels.Add(ModStrings.Screens.Speech);
+            }
+
+            return labels.ToArray();
+        }
 
         /// <summary>Draw one category. Every row is a real game control and every callback writes
         /// <c>ModSettings</c>, exactly as the menu this replaces did.</summary>
@@ -269,6 +287,9 @@ namespace SongsOfConquestAccess.Screens
                     break;
                 case HelpTab:
                     DrawHelp();
+                    break;
+                case SpeechTab:
+                    DrawSpeech();
                     break;
             }
         }
@@ -585,6 +606,21 @@ namespace SongsOfConquestAccess.Screens
             {
                 SpeechPipeline.Output(new SpeechRequest(text, interrupt: false));
             }
+        }
+
+        /// <summary>The Speech tab, macOS only: whether the mod speaks through VoiceOver. Writing
+        /// it chooses the backend again (<see cref="SpeechService.VoiceOverSettingChanged"/>).</summary>
+        private void DrawSpeech()
+        {
+            _dialog.AddToggle(
+                ModText.Get(ModStrings.Screens.SpeakThroughVoiceOver),
+                ModSettings.SpeakThroughVoiceOver,
+                on =>
+                {
+                    ModSettings.SetSpeakThroughVoiceOver(on);
+                    SpeechPipeline.Service?.VoiceOverSettingChanged();
+                },
+                tooltip: ModText.Get(ModStrings.Screens.SpeakThroughVoiceOverTooltip));
         }
 
         private void AddAnnouncementOrder(ModString label, AnnouncementGroupDefinition group)

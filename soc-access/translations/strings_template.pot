@@ -3189,6 +3189,21 @@ msgctxt "Screens.MoveAllToWielder"
 msgid "Move all to wielder"
 msgstr ""
 
+#. Screens.Speech
+msgctxt "Screens.Speech"
+msgid "Speech"
+msgstr ""
+
+#. Screens.SpeakThroughVoiceOver
+msgctxt "Screens.SpeakThroughVoiceOver"
+msgid "Speak through VoiceOver"
+msgstr ""
+
+#. Screens.SpeakThroughVoiceOverTooltip
+msgctxt "Screens.SpeakThroughVoiceOverTooltip"
+msgid "Speaks through VoiceOver while it is running. VoiceOver cannot queue speech, so one line can cut off the next."
+msgstr ""
+
 #. Screens.StoreWielder
 msgctxt "Screens.StoreWielder"
 msgid "Store wielder"
