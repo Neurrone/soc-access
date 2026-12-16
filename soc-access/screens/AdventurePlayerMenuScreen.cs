@@ -32,12 +32,15 @@ namespace SongsOfConquestAccess.Screens
     /// and as a separate Tab-stop the band was a place with no name that silently changed contents as
     /// the cursor moved. So a row that draws either of them is an expandable group: Right opens it and
     /// descends, Left closes it, and the group's own readout is the row. A row that draws NEITHER -
-    /// your own, and every enemy - has nothing to hold and stays a plain line.
+    /// your own, and an AI's or a hot-seat player's as an enemy - has nothing to hold and stays a
+    /// plain line.
     ///
     /// The name is the group's or the line's label, and the team, the colour, the relation, the AI
     /// difficulty, the dead marker and the score are PARTS of it rather than lines of their own: none
     /// of them is a control. Where the game leaves the name button interactable the label takes that
-    /// click; where it does not there is no click at all, as with the main menu's foldouts.
+    /// click; where it does not there is no click at all, as with the main menu's foldouts. The same
+    /// click is also the group's "Show Player Actions" button, because nothing in the row's readout
+    /// says that the name can be pressed.
     ///
     /// THE BAND IS ONE LINE (owner ruling 2026-09-07): the group's first child, labelled with the
     /// gold figure and its income and carrying the other five resources as further parts, so it is
@@ -311,7 +314,13 @@ namespace SongsOfConquestAccess.Screens
             for (int i = 0; i < actions.Count; i++)
             {
                 AdventurePlayerMenuAdapter.ActionItem action = actions[i];
-                if (action != null && action.IsVisible && action.Component != null)
+                if (action == null || !action.IsVisible || action.Component == null)
+                {
+                    continue;
+                }
+
+                // The name is drawn as a button on every row and takes a click only for a remote human.
+                if (action.Kind != AdventurePlayerMenuAdapter.ActionKind.PlatformActions || action.IsEnabled)
                 {
                     visible.Add(action);
                 }
