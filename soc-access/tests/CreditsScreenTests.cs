@@ -46,6 +46,29 @@ namespace SongsOfConquestAccess.Tests
             Assert.AreEqual("Polish team", name.Parent.Vtable.Announcements[0].Text());
         }
 
+        [TestMethod]
+        public void ALogoIsARowAboveTheSectionItStandsOver()
+        {
+            List<CreditsRow> rows = CreditsRow.Of(Box(Heading("Music"), Name("Carl Toftfelt"), Logo("Coffee Stain"), Heading("Publisher"), Name("Kim Tough")));
+            GraphBuilder builder = new GraphBuilder();
+            new CreditsScreen().BuildRows(builder, rows, row => { });
+            GraphRender render = builder.Build();
+
+            GraphNode logo = Node(render, "credits:row:2");
+            Assert.AreEqual("Graphic, Coffee Stain logo", logo.Vtable.Announcements[0].Text());
+            Assert.AreNotSame(Node(render, "credits:row:1").Parent, logo.Parent);
+            Assert.AreEqual("Publisher", Node(render, "credits:row:4").Parent.Vtable.Announcements[0].Text());
+        }
+
+        [TestMethod]
+        public void ALogoNamedByTheTextBesideItIsNotReadButStillEndsTheSection()
+        {
+            List<CreditsRow> rows = CreditsRow.Of(Box(Heading("LQA"), Logo("Wwise"), Name("Powered by Wwise")));
+
+            Assert.AreEqual(2, rows.Count);
+            Assert.IsTrue(rows[1].StartsSection);
+        }
+
         private static List<string> Lines(CreditsBlock page)
         {
             return CreditsRow.Of(page).ConvertAll(row => string.Join("|", row.Texts));
@@ -73,6 +96,11 @@ namespace SongsOfConquestAccess.Tests
         private static CreditsBlock Role(string text)
         {
             return new CreditsBlock { Text = text, IsHighlighted = true };
+        }
+
+        private static CreditsBlock Logo(string name)
+        {
+            return new CreditsBlock { LogoName = name };
         }
 
         private static CreditsBlock Heading(string text)

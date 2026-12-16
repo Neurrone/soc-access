@@ -131,7 +131,10 @@ namespace SongsOfConquestAccess.Adapters
                 UITextMesh text = child.GetComponent<UITextMesh>();
                 if (text == null)
                 {
-                    block.Children.Add(Read(child, loaded));
+                    string logo = CreditsLogos.NameOf(child.GetComponent<UIImage>());
+                    block.Children.Add(logo != null
+                        ? new CreditsBlock { LogoName = logo, Source = child }
+                        : Read(child, loaded));
                     continue;
                 }
 

@@ -12,6 +12,7 @@ namespace SongsOfConquestAccess.Screens
     /// with the roles drawn beside it, under the headings the page draws, then the page's buttons. Read
     /// as the changelog is (<see cref="ChangelogScreen"/>): each heading opens a region and names it,
     /// said on entering; one with nothing under it is a row.
+    /// A company's logo is a row of its own, above the section it stands over.
     /// </summary>
     public sealed class CreditsScreen : LiveScreen<CreditsAdapter>
     {
@@ -86,7 +87,7 @@ namespace SongsOfConquestAccess.Screens
             bool inSection = false;
             for (int i = 0; i < rows.Count; i++)
             {
-                if (rows[i].IsHeading)
+                if (rows[i].IsHeading || rows[i].StartsSection)
                 {
                     if (inSection)
                     {
@@ -94,7 +95,13 @@ namespace SongsOfConquestAccess.Screens
                     }
 
                     inSection = NamesSection(rows, i);
-                    builder.SetRegion("credits:section:" + i);
+                    if (i == 0 || rows[i - 1].LogoName == null || rows[i].LogoName != null)
+                    {
+                        // A heading under a logo stays in the logo's region: jumping to the section
+                        // lands on the logo.
+                        builder.SetRegion("credits:section:" + i);
+                    }
+
                     if (inSection)
                     {
                         builder.PushContext(rows[i].Texts[0]);
@@ -130,7 +137,7 @@ namespace SongsOfConquestAccess.Screens
             {
                 CreditsRow row = rows[i];
                 CreditsRow heading = i > 0 && NamesSection(rows, i - 1) ? rows[i - 1] : null;
-                NodeVtable vtable = GraphNodes.Text(() => ModText.JoinListWithCommas(row.Texts));
+                NodeVtable vtable = GraphNodes.Text(() => RowText(row));
                 vtable.OnFocusVisual = () =>
                 {
                     // A section's first row brings the heading drawn above it into view too.
@@ -147,9 +154,19 @@ namespace SongsOfConquestAccess.Screens
             return nodes;
         }
 
+        private static string RowText(CreditsRow row)
+        {
+            return row.LogoName != null
+                ? ModText.Get(ModStrings.Screens.LogoGraphic, row.LogoName)
+                : ModText.JoinListWithCommas(row.Texts);
+        }
+
         private static bool NamesSection(IReadOnlyList<CreditsRow> rows, int index)
         {
-            return rows[index].IsHeading && index + 1 < rows.Count && !rows[index + 1].IsHeading;
+            return rows[index].IsHeading
+                && index + 1 < rows.Count
+                && !rows[index + 1].IsHeading
+                && !rows[index + 1].StartsSection;
         }
     }
 }

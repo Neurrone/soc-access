@@ -860,6 +860,11 @@ msgctxt "Screens.Empty"
 msgid "empty"
 msgstr "空"
 
+#. Screens.LogoGraphic
+msgctxt "Screens.LogoGraphic"
+msgid "Graphic, {0} logo"
+msgstr "グラフィック、{0}のロゴ"
+
 #. Screens.GraphType
 msgctxt "Screens.GraphType"
 msgid "Graph type"

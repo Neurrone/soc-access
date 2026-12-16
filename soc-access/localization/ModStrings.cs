@@ -819,6 +819,9 @@
             public static readonly ModString Empty = new ModString("Screens.Empty", "empty");
             public static readonly ModString Enabled = new ModString("Screens.Enabled", "Enabled");
             public static readonly ModString EntityAnnouncements = new ModString("Screens.EntityAnnouncements", "Entity announcements");
+            /// <summary>A picture that is a company's logo, in the credits: {0} is the company's name.
+            /// "Graphic" is the word screen readers say for a picture.</summary>
+            public static readonly ModString LogoGraphic = new ModString("Screens.LogoGraphic", "Graphic, {0} logo");
             public static readonly ModString GraphType = new ModString("Screens.GraphType", "Graph type");
             public static readonly ModString General = new ModString("Screens.General", "General");
             public static readonly ModString Group = new ModString("Screens.Group", "Group {0}");
