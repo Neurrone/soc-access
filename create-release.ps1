@@ -86,6 +86,7 @@ $releaseDir = Join-Path $scriptDir "releases"
 $changelogPath = Join-Path $scriptDir "docs_src\src\changelog.md"
 $zipPath = Join-Path $releaseDir "SongsOfConquestAccess-$VersionTag.zip"
 $installerPath = Join-Path $releaseDir "SongsOfConquestAccessInstaller.exe"
+$macZipPath = Join-Path $releaseDir "SongsOfConquestAccess-macOS-$VersionTag.zip"
 $releaseTitle = "V$($VersionTag.Substring(1))"
 
 Push-Location $scriptDir
@@ -103,6 +104,10 @@ try {
         Fail "Installer not found: $installerPath"
     }
 
+    if (-not (Test-Path -LiteralPath $macZipPath -PathType Leaf)) {
+        Fail "macOS release zip not found: $macZipPath"
+    }
+
     $null = & git ls-remote --exit-code --tags origin "refs/tags/$VersionTag"
     if ($LASTEXITCODE -ne 0) {
         Fail "Tag '$VersionTag' does not exist on remote 'origin'."
@@ -118,7 +123,7 @@ try {
         }
 
         Invoke-Checked "GitHub release creation" {
-            & gh release create $VersionTag $zipPath $installerPath --title $releaseTitle --notes-file $notesFile
+            & gh release create $VersionTag $zipPath $installerPath $macZipPath --title $releaseTitle --notes-file $notesFile
         }
     }
     finally {

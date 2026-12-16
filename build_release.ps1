@@ -56,6 +56,9 @@ try {
     Compress-Archive -Path (Join-Path $templateDir "*") -DestinationPath $zipPath -Force
 
     Write-Host "Release zip: $zipPath"
+
+    # The Mac zip from the same Release build and the signed binaries committed in macos/bin.
+    & (Join-Path $scriptDir "macos\package.ps1") -Version $version -Output $releaseDir
 }
 finally {
     Pop-Location

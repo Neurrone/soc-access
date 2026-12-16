@@ -237,8 +237,13 @@
           DestinationFolder="$(DeployBattlefieldsDir)"
           SkipUnchangedFiles="false"
           Condition="'@(ModBattlefieldFiles)' != ''" />
-    <!-- macOS only: the launcher players point Steam at is installed executable (Copy would not
-         keep the bit). -->
+    <!-- macOS only: the signed Prism and Doorstop libraries from macos/bin (macos/sign-binaries.sh)
+         sit next to the .app, where run-modded.sh and NativeLoader look for them, and the
+         launcher players point Steam at is installed executable (Copy would not keep the bit). -->
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/../macos/bin/libprism.dylib;$(MSBuildProjectDirectory)/../macos/bin/libdoorstop.dylib"
+          DestinationFolder="$(GameDir)"
+          SkipUnchangedFiles="true"
+          Condition="$([MSBuild]::IsOSPlatform('OSX'))" />
     <Exec Command="install -m 755 &quot;$(MSBuildProjectDirectory)/../macos/run-modded.sh&quot; &quot;$(GameDir)/run-modded.sh&quot;"
           Condition="$([MSBuild]::IsOSPlatform('OSX'))" />
     <Exec Command="rm -rf &quot;$(GameDir)/SongsOfConquestModded.app&quot; &amp;&amp; cp -R &quot;$(MSBuildProjectDirectory)/../macos/SongsOfConquestModded.app&quot; &quot;$(GameDir)/SongsOfConquestModded.app&quot; &amp;&amp; chmod 755 &quot;$(GameDir)/SongsOfConquestModded.app/Contents/MacOS/run-modded&quot;"
