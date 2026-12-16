@@ -12,6 +12,7 @@
 - In Spanish, French, Italian, Brazilian Portuguese and Chinese, the Friendly subcategory of the adventure map's scanner is now named for both your own and allied things
 - In German, Polish, Russian and Ukrainian, your own troops in an attack preview are now read as friendly instead of allied
 - The message the game shows over everything while it waits for something, such as "Verifying Connection" after pressing Privacy Policy in the options, is now read, and the arrow keys review it until it goes away by itself
+- The credits are now read, from the main menu and at the end of a campaign: one row per name with their roles, under the headings the page draws. The page no longer scrolls by itself; it follows the row being read
 
 ### macOS
 

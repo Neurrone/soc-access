@@ -258,6 +258,7 @@ namespace SongsOfConquestAccess
         {
             screens.Register(new MainMenuScreen());
             screens.Register(new ChangelogScreen());
+            screens.Register(new CreditsScreen());
             screens.Register(new CampaignMenuScreen());
             screens.Register(new TaleSelectScreen());
             screens.Register(new CustomCampaignSelectScreen());

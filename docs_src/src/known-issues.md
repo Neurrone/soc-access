@@ -6,4 +6,4 @@ In rough order of descending priority:
   - Playing community maps and campaigns
 - The bug report screen is currently not supported
 - The map editor is not supported
-- The credits and digital artbook screens are not supported
+- The digital artbook screen is not supported

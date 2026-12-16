@@ -3,6 +3,7 @@ using SongsOfConquest.Client.Menu;
 using SongsOfConquest.Client.Menu.Main;
 using SongsOfConquest.Client.Menu.Popup;
 using SongsOfConquest.ClientView.Menu.Main;
+using SongsOfConquest.Credits;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -51,6 +52,9 @@ namespace SongsOfConquestAccess.Screens
         /// <summary>A campaign's mission map.</summary>
         public const string CampaignMapSelectScene = "CampaignMapSelectScene";
 
+        /// <summary>The credits, the base game's or a finished campaign's.</summary>
+        public const string CreditsScene = "CreditsScene";
+
         private static readonly AccessTools.FieldRef<CampaignMapSelectMenu, ICampaignMapSelectedInformationView> InformationViewRef =
             AccessTools.FieldRefAccess<CampaignMapSelectMenu, ICampaignMapSelectedInformationView>("_informationView");
 
@@ -89,6 +93,16 @@ namespace SongsOfConquestAccess.Screens
 
         public static readonly ScreenSource<CampaignMapSelectMenu> CampaignMapSelect =
             ScreenSource<CampaignMapSelectMenu>.FromSubContainer(CampaignMapSelectScene);
+
+        /// <summary>The credits' scrolling text, an unbound object under its scene's canvas.</summary>
+        public static readonly ScreenSource<CreditsMenu> Credits =
+            ScreenSource<CreditsMenu>.FromRootWalk(CreditsScene);
+
+        /// <summary>The way to the running main menu's header (Back, Options), for a page that holds no
+        /// reference to it. A project singleton the main menu's own manager is built with, so it exists
+        /// whenever a main-menu page does.</summary>
+        public static readonly ScreenSource<MainMenuManagerContainer> ManagerContainer =
+            ScreenSource<MainMenuManagerContainer>.FromProject();
 
         /// <summary>The information panel down the right of the campaign map page, read off the
         /// menu that owns it rather than resolved, because its binding is lazy.</summary>
