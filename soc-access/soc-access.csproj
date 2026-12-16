@@ -237,6 +237,12 @@
           DestinationFolder="$(DeployBattlefieldsDir)"
           SkipUnchangedFiles="false"
           Condition="'@(ModBattlefieldFiles)' != ''" />
+    <!-- macOS only: the launcher players point Steam at is installed executable (Copy would not
+         keep the bit). -->
+    <Exec Command="install -m 755 &quot;$(MSBuildProjectDirectory)/../macos/run-modded.sh&quot; &quot;$(GameDir)/run-modded.sh&quot;"
+          Condition="$([MSBuild]::IsOSPlatform('OSX'))" />
+    <Exec Command="rm -rf &quot;$(GameDir)/SongsOfConquestModded.app&quot; &amp;&amp; cp -R &quot;$(MSBuildProjectDirectory)/../macos/SongsOfConquestModded.app&quot; &quot;$(GameDir)/SongsOfConquestModded.app&quot; &amp;&amp; chmod 755 &quot;$(GameDir)/SongsOfConquestModded.app/Contents/MacOS/run-modded&quot;"
+          Condition="$([MSBuild]::IsOSPlatform('OSX'))" />
   </Target>
 
   <!-- The optional second install (SecondGameDir, docs/second-copy.md) gets the same files. A copy
