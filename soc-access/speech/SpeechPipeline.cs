@@ -60,5 +60,20 @@ namespace SongsOfConquestAccess.Speech
 
             _speechService?.Silence();
         }
+
+        /// <summary>Whether the input router must cut speech on every key press (the macOS system
+        /// voice, which no screen reader stops for the mod). False while muted, for the reason
+        /// <see cref="Silence"/> gives.</summary>
+        public static bool SilenceOnAnyKey
+        {
+            get { return !GameMute.Muted && _speechService != null && _speechService.StopsOnAnyKey; }
+        }
+
+        /// <summary>Once per frame, after everything the frame had to say: a backend that paces its
+        /// own speech plays what was queued.</summary>
+        public static void Update()
+        {
+            _speechService?.Update();
+        }
     }
 }

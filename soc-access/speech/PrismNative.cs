@@ -152,6 +152,19 @@ namespace SongsOfConquestAccess.Speech
             return string.IsNullOrEmpty(message) ? error.ToString() : message;
         }
 
+        /// <summary>A managed string as a NUL-terminated UTF-8 buffer - what every string handed to
+        /// the library, and to the Objective-C runtime on macOS, crosses as.</summary>
+        public static byte[] ToUtf8(string text)
+        {
+            return Utf8(text);
+        }
+
+        /// <summary>A NUL-terminated UTF-8 <c>const char*</c> the library owns, decoded.</summary>
+        public static string FromUtf8(IntPtr ptr)
+        {
+            return Utf8FromPtr(ptr);
+        }
+
         private static byte[] Utf8(string text)
         {
             if (text == null)

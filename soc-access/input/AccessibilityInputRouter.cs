@@ -357,7 +357,22 @@ namespace SongsOfConquestAccess.Input
                 }
 
                 bool pressed = rawValue >= keyControl.pressPointOrDefault;
-                if (pressed && TryHandleKeyDown(keyControl))
+                if (!pressed)
+                {
+                    continue;
+                }
+
+                // Every key press, modifiers included, stops the system voice, as a screen reader
+                // stops its own speech. On Windows the screen reader does this; on a Mac speaking the
+                // system voice nothing else would, so the mod does - here, before the key is handled,
+                // so the stop lands before whatever the key makes the mod say. The pipeline answers
+                // false for a Prism backend, which stops its own speech, and while muted.
+                if (SpeechPipeline.SilenceOnAnyKey)
+                {
+                    SpeechPipeline.Silence();
+                }
+
+                if (TryHandleKeyDown(keyControl))
                 {
                     Hide(keyControl, value);
                 }

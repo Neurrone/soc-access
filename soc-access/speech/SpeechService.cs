@@ -4,9 +4,14 @@ using System.IO;
 using BepInEx;
 using BepInEx.Logging;
 using SongsOfConquestAccess.Scopes;
+using SongsOfConquestAccess.Speech.Mac;
 
 namespace SongsOfConquestAccess.Speech
 {
+    /// <summary>
+    /// The one speech backend the mod owns: on Windows Prism's best backend (a running screen
+    /// reader, else SAPI), on macOS the mod's own system voice (<see cref="MacSystemVoice"/>).
+    /// </summary>
     [ModOwned("the screen reader backend")]
     public sealed class SpeechService : IDisposable
     {
@@ -15,10 +20,18 @@ namespace SongsOfConquestAccess.Speech
         private IntPtr _backend = IntPtr.Zero;
         private PrismNative.BackendFeatures _backendFeatures;
         private bool _initialized;
+        private MacSystemVoice _mac;
 
         public SpeechService(ManualLogSource logger)
         {
             _logger = logger;
+        }
+
+        /// <summary>Whether the mod itself must cut speech on a key press. A screen reader does that
+        /// on its own; the system voice the mod streams has nobody else to do it.</summary>
+        public bool StopsOnAnyKey
+        {
+            get { return _initialized && _mac != null; }
         }
 
         public bool Initialize()
@@ -26,6 +39,11 @@ namespace SongsOfConquestAccess.Speech
             if (_initialized)
             {
                 return true;
+            }
+
+            if (Platform.IsMacOS)
+            {
+                return InitializeMac();
             }
 
             string prismPath = Path.Combine(Paths.GameRootPath, "prism.dll");
@@ -90,6 +108,39 @@ namespace SongsOfConquestAccess.Speech
             return _initialized;
         }
 
+        /// <summary>Once per frame: a backend that paces speech itself (the macOS system voice)
+        /// plays what the frame queued and starts the next render. Nothing to do for Prism.</summary>
+        public void Update()
+        {
+            if (_mac != null)
+            {
+                _mac.Update();
+            }
+        }
+
+        // ---- macOS ----
+
+        private bool InitializeMac()
+        {
+            Log.Install(_logger.LogInfo, _logger.LogWarning, _logger.LogError);
+            return TryStartSystemVoice();
+        }
+
+        private bool TryStartSystemVoice()
+        {
+            MacSystemVoice mac = new MacSystemVoice();
+            if (!mac.Start())
+            {
+                _logger.LogError("speech: no speech is available (the system voice failed)");
+                return false;
+            }
+
+            _mac = mac;
+            _initialized = true;
+            _logger.LogInfo("speech: system voice, " + mac.Description);
+            return true;
+        }
+
         public void Speak(string text, bool interrupt)
         {
             if (!_initialized)
@@ -98,15 +149,21 @@ namespace SongsOfConquestAccess.Speech
                 return;
             }
 
-            if (_backend == IntPtr.Zero)
-            {
-                _logger.LogWarning("SpeechService dropped speech because no active speech backend is available");
-                return;
-            }
-
             if (string.IsNullOrEmpty(text))
             {
                 _logger.LogWarning("SpeechService dropped empty speech text");
+                return;
+            }
+
+            if (_mac != null)
+            {
+                _mac.Speak(text, interrupt);
+                return;
+            }
+
+            if (_backend == IntPtr.Zero)
+            {
+                _logger.LogWarning("SpeechService dropped speech because no active speech backend is available");
                 return;
             }
 
@@ -138,7 +195,18 @@ namespace SongsOfConquestAccess.Speech
 
         public void Silence()
         {
-            if (!_initialized || _backend == IntPtr.Zero)
+            if (!_initialized)
+            {
+                return;
+            }
+
+            if (_mac != null)
+            {
+                _mac.Silence();
+                return;
+            }
+
+            if (_backend == IntPtr.Zero)
             {
                 return;
             }
@@ -158,6 +226,20 @@ namespace SongsOfConquestAccess.Speech
 
         public void Dispose()
         {
+            if (_mac != null)
+            {
+                try
+                {
+                    _mac.Stop();
+                }
+                catch (Exception ex)
+                {
+                    _logger.LogWarning("macOS system voice stop failed: " + ex.Message);
+                }
+
+                _mac = null;
+            }
+
             if (_backend != IntPtr.Zero)
             {
                 try
