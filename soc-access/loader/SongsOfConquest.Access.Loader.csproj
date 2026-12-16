@@ -6,10 +6,20 @@
     <AssemblyName>SongsOfConquest.Access.Loader</AssemblyName>
     <RootNamespace>SongsOfConquestAccess.Loader</RootNamespace>
     <Version>1.0.0</Version>
+    <McsPath>$(MSBuildProjectDirectory)\..\..\vendor\mcs\mcs.dll</McsPath>
+  </PropertyGroup>
+  <!-- The same per-platform split as soc-access.csproj: on macOS the Data folder is inside the
+       .app bundle and the build output stays apart from a Windows build's (bin/mac, obj/mac). -->
+  <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('OSX'))">
     <BepInExCoreDir>$(GameDir)\BepInEx\core</BepInExCoreDir>
     <GameManagedDir>$(GameDir)\SongsOfConquest_Data\Managed</GameManagedDir>
     <PluginOutputDir>$(GameDir)\BepInEx\plugins\SongsOfConquestAccess</PluginOutputDir>
-    <McsPath>$(MSBuildProjectDirectory)\..\..\vendor\mcs\mcs.dll</McsPath>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <BepInExCoreDir>$(GameDir)/BepInEx/core</BepInExCoreDir>
+    <GameManagedDir>$(GameDir)/SongsOfConquest.app/Contents/Resources/Data/Managed</GameManagedDir>
+    <PluginOutputDir>$(GameDir)/BepInEx/plugins/SongsOfConquestAccess</PluginOutputDir>
+    <OutputPath>bin/mac/$(Configuration)/</OutputPath>
   </PropertyGroup>
   <ItemGroup>
     <Reference Include="BepInEx"><HintPath>$(BepInExCoreDir)\BepInEx.dll</HintPath><Private>false</Private></Reference>

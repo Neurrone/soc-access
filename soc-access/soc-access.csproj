@@ -12,12 +12,31 @@
     <LangVersion>7.3</LangVersion>
   </PropertyGroup>
 
-  <PropertyGroup>
+  <!-- Where the game keeps its pieces, per platform. On Windows the executable and its
+       SongsOfConquest_Data folder sit in the game folder; on macOS the game is an .app bundle
+       and the Data folder is inside it, while BepInEx and the mod's native library sit next to
+       the bundle (docs/macos.md). Every other path below is joined onto these. -->
+  <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('OSX'))">
     <BepInExCoreDir>$(GameDir)\BepInEx\core</BepInExCoreDir>
     <GameManagedDir>$(GameDir)\SongsOfConquest_Data\Managed</GameManagedDir>
     <PluginOutputDir>$(GameDir)\BepInEx\plugins\SongsOfConquestAccess</PluginOutputDir>
     <DeployTranslationsDir>$(GameDir)\BepInEx\config\SongsOfConquestAccess\translations</DeployTranslationsDir>
     <DeployBattlefieldsDir>$(GameDir)\BepInEx\config\SongsOfConquestAccess\battlefields</DeployBattlefieldsDir>
+    <LoaderOutputDir>$(MSBuildProjectDirectory)\loader\bin\$(Configuration)\net472</LoaderOutputDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <BepInExCoreDir>$(GameDir)/BepInEx/core</BepInExCoreDir>
+    <GameManagedDir>$(GameDir)/SongsOfConquest.app/Contents/Resources/Data/Managed</GameManagedDir>
+    <PluginOutputDir>$(GameDir)/BepInEx/plugins/SongsOfConquestAccess</PluginOutputDir>
+    <DeployTranslationsDir>$(GameDir)/BepInEx/config/SongsOfConquestAccess/translations</DeployTranslationsDir>
+    <DeployBattlefieldsDir>$(GameDir)/BepInEx/config/SongsOfConquestAccess/battlefields</DeployBattlefieldsDir>
+    <!-- Beside obj/mac (Directory.Build.props): a macOS build never shares an output folder
+         with a Windows one, this checkout being built from both. -->
+    <OutputPath>bin/mac/$(Configuration)/</OutputPath>
+    <LoaderOutputDir>$(MSBuildProjectDirectory)/loader/bin/mac/$(Configuration)/net472</LoaderOutputDir>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <DeployDllPath>$(PluginOutputDir)\$(AssemblyName).dll</DeployDllPath>
     <DeployPdbPath>$(PluginOutputDir)\$(AssemblyName).pdb</DeployPdbPath>
     <ReleaseTemplatePluginsDir>$(MSBuildProjectDirectory)\..\release-template\BepInEx\plugins\SongsOfConquestAccess</ReleaseTemplatePluginsDir>
@@ -249,13 +268,13 @@
           DestinationFiles="$(ReleaseTemplatePluginPdbPath)"
           SkipUnchangedFiles="false"
           Condition="Exists('$(TargetDir)$(AssemblyName).pdb')" />
-    <Copy SourceFiles="$(MSBuildProjectDirectory)\loader\bin\$(Configuration)\net472\SongsOfConquest.Access.Loader.dll"
+    <Copy SourceFiles="$(LoaderOutputDir)\SongsOfConquest.Access.Loader.dll"
           DestinationFiles="$(ReleaseTemplateLoaderDllPath)"
           SkipUnchangedFiles="false" />
-    <Copy SourceFiles="$(MSBuildProjectDirectory)\loader\bin\$(Configuration)\net472\SongsOfConquest.Access.Loader.pdb"
+    <Copy SourceFiles="$(LoaderOutputDir)\SongsOfConquest.Access.Loader.pdb"
           DestinationFiles="$(ReleaseTemplateLoaderPdbPath)"
           SkipUnchangedFiles="false"
-          Condition="Exists('$(MSBuildProjectDirectory)\loader\bin\$(Configuration)\net472\SongsOfConquest.Access.Loader.pdb')" />
+          Condition="Exists('$(LoaderOutputDir)\SongsOfConquest.Access.Loader.pdb')" />
     <ItemGroup>
       <ModTranslationFiles Include="$(MSBuildProjectDirectory)\translations\*.po" />
     </ItemGroup>

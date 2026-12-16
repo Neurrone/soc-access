@@ -1,10 +1,20 @@
 <Project>
-  <PropertyGroup>
+  <!-- Copy this file to GamePaths.props and set GameDir to your Songs of Conquest install.
+       Both blocks may stay: the OS conditions make each side of a checkout shared between
+       Windows and macOS (a VM, a dual boot) read only its own block. MSBuild would otherwise
+       let the LAST definition win on both systems, silently pointing one side's build at the
+       other's game. -->
+  <PropertyGroup Condition="'$(OS)' == 'Windows_NT'">
     <GameDir>D:\games\steam\steamapps\common\SongsOfConquest</GameDir>
     <!-- Optional: a second install for online multiplayer testing (docs/second-copy.md). When set
          and present, the build deploys the mod there too, run-game.ps1 -Second launches it, and
          rename-product.ps1 / restore-product.ps1 work on it. Leave it out otherwise.
     <SecondGameDir>D:\games\epic\SongsOfConquest</SecondGameDir>
     -->
+  </PropertyGroup>
+  <!-- On macOS the game is an .app bundle and BepInEx sits next to it (see docs/macos.md).
+       GameDir is the folder that CONTAINS SongsOfConquest.app. -->
+  <PropertyGroup Condition="'$(OS)' != 'Windows_NT'">
+    <GameDir>$(HOME)/Library/Application Support/Steam/steamapps/common/SongsOfConquest</GameDir>
   </PropertyGroup>
 </Project>

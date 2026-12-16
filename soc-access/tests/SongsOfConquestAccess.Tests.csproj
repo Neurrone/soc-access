@@ -6,8 +6,15 @@
     <TargetFramework>net472</TargetFramework>
     <LangVersion>7.3</LangVersion>
     <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('OSX'))">
     <BepInExCoreDir>$(GameDir)\BepInEx\core</BepInExCoreDir>
     <GameManagedDir>$(GameDir)\SongsOfConquest_Data\Managed</GameManagedDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <BepInExCoreDir>$(GameDir)/BepInEx/core</BepInExCoreDir>
+    <GameManagedDir>$(GameDir)/SongsOfConquest.app/Contents/Resources/Data/Managed</GameManagedDir>
+    <OutputPath>bin/mac/$(Configuration)/</OutputPath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -52,7 +59,7 @@
     </Reference>
     <!-- SubjectTokenLintTests reads the mod's method bodies without loading the game types they name. -->
     <Reference Include="Mono.Cecil">
-      <HintPath>$(BepInExCoreDir)\Mono.Cecil.dll</HintPath>
+      <HintPath>$(BepInExCoreDir)/Mono.Cecil.dll</HintPath>
       <Private>true</Private>
     </Reference>
     <Reference Include="Unity.Mathematics">
@@ -91,12 +98,18 @@
       <TypeName ParameterType="System.String" Required="true" />
     </ParameterGroup>
     <Task>
-      <Reference Include="$(BepInExCoreDir)\Mono.Cecil.dll" />
+      <Reference Include="$(BepInExCoreDir)/Mono.Cecil.dll" />
+      <Using Namespace="System.IO" />
       <Using Namespace="System.Linq" />
       <Using Namespace="Mono.Cecil" />
       <Using Namespace="Mono.Cecil.Cil" />
       <Code Type="Fragment" Language="cs"><![CDATA[
-        using (AssemblyDefinition assembly = AssemblyDefinition.ReadAssembly(Source))
+        // Writing resolves the game's own mscorlib, which Cecil's default GAC search does not find
+        // on macOS; the Managed folder holds it on both platforms.
+        DefaultAssemblyResolver resolver = new DefaultAssemblyResolver();
+        resolver.AddSearchDirectory(Path.GetDirectoryName(Source));
+        using (resolver)
+        using (AssemblyDefinition assembly = AssemblyDefinition.ReadAssembly(Source, new ReaderParameters { AssemblyResolver = resolver }))
         {
             MethodBody body = assembly.MainModule.GetType(TypeName).Methods.Single(m => m.Name == ".cctor").Body;
             body.Instructions.Clear();
@@ -109,7 +122,7 @@
   </UsingTask>
 
   <Target Name="StubUnityObject" AfterTargets="CopyFilesToOutputDirectory">
-    <EmptyStaticConstructor Source="$(GameManagedDir)\UnityEngine.CoreModule.dll" Destination="$(OutDir)UnityEngine.CoreModule.dll" TypeName="UnityEngine.Object" />
+    <EmptyStaticConstructor Source="$(GameManagedDir)/UnityEngine.CoreModule.dll" Destination="$(OutDir)UnityEngine.CoreModule.dll" TypeName="UnityEngine.Object" />
   </Target>
 
 </Project>

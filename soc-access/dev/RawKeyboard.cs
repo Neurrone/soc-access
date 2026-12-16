@@ -70,6 +70,11 @@ namespace SongsOfConquestAccess.Dev
         public static Result Send(string body, int holdMilliseconds, int gapMilliseconds)
         {
             Result result = new Result();
+            if (NotOnThisPlatform(result))
+            {
+                return result;
+            }
+
             List<Step> steps = new List<Step>();
             string parsed = Parse(body, steps);
             if (parsed != null)
@@ -133,6 +138,11 @@ namespace SongsOfConquestAccess.Dev
         public static Result Type(string text, int gapMilliseconds)
         {
             Result result = new Result();
+            if (NotOnThisPlatform(result))
+            {
+                return result;
+            }
+
             if (string.IsNullOrEmpty(text))
             {
                 result.Error = "the body is the characters to type";
@@ -740,6 +750,22 @@ namespace SongsOfConquestAccess.Dev
         }
 
         private delegate bool EnumWindowsProc(IntPtr window, IntPtr unused);
+
+        /// <summary>Real key events are posted with Win32's SendInput, so on macOS the route
+        /// answers a refusal instead of a DllNotFoundException from inside the sequence. POST
+        /// /input (the action route) works everywhere; the seams this route exists for (a key
+        /// physically down across frames) are provable on a Mac only by hand.</summary>
+        private static bool NotOnThisPlatform(Result result)
+        {
+            if (!SongsOfConquestAccess.Speech.Mac.Platform.IsMacOS)
+            {
+                return false;
+            }
+
+            result.Error = "raw key events are not supported on macOS; POST /input runs the action instead";
+            result.Refused = true;
+            return true;
+        }
 
         [DllImport("user32.dll", SetLastError = true)]
         private static extern uint SendInput(uint count, INPUT[] inputs, int size);
