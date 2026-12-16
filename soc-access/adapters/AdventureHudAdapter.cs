@@ -105,6 +105,8 @@ namespace SongsOfConquestAccess.Adapters
             AccessTools.Field(typeof(TeamQueueEntryBehaviour), "_nameText");
         private static readonly FieldInfo TeamQueueEntryTooltipButtonField =
             AccessTools.Field(typeof(TeamQueueEntryBehaviour), "_tooltipTransform");
+        private static readonly FieldInfo TeamQueueEntryPlatformNamesField =
+            AccessTools.Field(typeof(TeamQueueEntryBehaviour), "_platformNameManager");
         private static readonly FieldInfo TeamQueueEntrySpectateButtonField =
             AccessTools.Field(typeof(TeamQueueEntryBehaviour), "_spectateBattleButton");
         private static readonly FieldInfo TeamQueueEntryActiveStateField =

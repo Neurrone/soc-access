@@ -1199,6 +1199,11 @@ msgctxt "Screens.TurnOrderBattle"
 msgid "in battle"
 msgstr "en batalla"
 
+#. Screens.SpectatePlayerBattle
+msgctxt "Screens.SpectatePlayerBattle"
+msgid "Spectate {0}'s battle"
+msgstr "Observar la batalla de {0}"
+
 #. Screens.WielderDead
 msgctxt "Screens.WielderDead"
 msgid "dead"

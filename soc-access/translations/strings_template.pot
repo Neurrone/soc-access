@@ -3824,6 +3824,11 @@ msgctxt "Screens.TurnOrderBattle"
 msgid "in battle"
 msgstr ""
 
+#. Screens.SpectatePlayerBattle
+msgctxt "Screens.SpectatePlayerBattle"
+msgid "Spectate {0}'s battle"
+msgstr ""
+
 #. Screens.UnknownSpell
 msgctxt "Screens.UnknownSpell"
 msgid "unknown spell"

@@ -382,6 +382,15 @@ namespace SongsOfConquestAccess.Adapters
             return SpokenLines.Clean(UITextMeshTextUtility.Spoken(text));
         }
 
+        /// <summary>The player's name alone, as <c>TeamQueueEntryBehaviour.SetStatus</c> asks for it
+        /// before it adds an AI's difficulty, a defeat or the alliance to the drawn label.</summary>
+        public string GetTeamQueueEntryPlayerName(int index)
+        {
+            TeamQueueEntryBehaviour entry = GetTeamQueueEntry(index);
+            IPlatformNameManager names = Reflect.Get<IPlatformNameManager>(entry, TeamQueueEntryPlatformNamesField);
+            return names != null && entry.TeamState != null ? SpokenLines.Clean(names.GetName(entry.TeamState)) : null;
+        }
+
         public void FocusTeamQueueEntry(int index)
         {
             UIButton button = Reflect.Get<UIButton>(GetTeamQueueEntry(index), TeamQueueEntryTooltipButtonField);

@@ -1003,6 +1003,9 @@
             public static readonly ModString TurnOrderWaiting = new ModString("Screens.TurnOrderWaiting", "waiting");
             /// <summary>A turn-order entry's state: the team is fighting a battle.</summary>
             public static readonly ModString TurnOrderBattle = new ModString("Screens.TurnOrderBattle", "in battle");
+            /// <summary>The button on an ally's turn-order entry that opens the battle they are fighting:
+            /// {0} is the ally's name.</summary>
+            public static readonly ModString SpectatePlayerBattle = new ModString("Screens.SpectatePlayerBattle", "Spectate {0}'s battle");
             public static readonly ModString UnknownSpell = new ModString("Screens.UnknownSpell", "unknown spell");
             public static readonly ModString Volume = new ModString("Screens.Volume", "Volume");
             public static readonly ModString WielderAnnouncements = new ModString("Screens.WielderAnnouncements", "Wielder announcements");
