@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+### macOS
+
+- The mod now runs on the Mac version of the game from Steam, on Apple Silicon and Intel Macs. Install it with the macOS release zip and its `install.sh`; see [Playing on a Mac](macos.md)
+- On a Mac the mod speaks with the Spoken Content voice and rate from System Settings, with no gap between queued lines, unless another screen reader installed a speech plugin for it. A new Speech tab in the mod settings can send speech through VoiceOver instead while VoiceOver is running
+- The review buffer keys are `Cmd+Arrow keys` and the table keys `Cmd+Option+Arrow keys` on a Mac, because macOS keeps `Ctrl+Arrow keys` for Mission Control; every other key is unchanged, and key names say `Option` and `Cmd`
+
 ## V1.1
 
 - Multiplayer games are now fully supported, see the multiplayer chapter in the manual for details
