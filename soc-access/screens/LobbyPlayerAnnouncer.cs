@@ -66,6 +66,8 @@ namespace SongsOfConquestAccess.Screens
                     return ModText.Get(ModStrings.Screens.PlayerJoinedLobby, name);
                 case LobbyPlayerLineKind.Left:
                     return ModText.Get(ModStrings.Screens.PlayerLeftLobby, name);
+                case LobbyPlayerLineKind.Kicked:
+                    return ModText.Get(ModStrings.Screens.PlayerKickedFromLobby, name);
                 case LobbyPlayerLineKind.MovedSeat:
                     // The numbers the row draws: one more than the game's own indexes.
                     return ModText.Get(ModStrings.Screens.PlayerMovedToSlot, name, line.Value + 1);

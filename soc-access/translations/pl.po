@@ -3420,6 +3420,11 @@ msgctxt "Screens.PlayerLeftLobby"
 msgid "{0} left"
 msgstr "Gracz {0} wyszedł"
 
+#. Screens.PlayerKickedFromLobby
+msgctxt "Screens.PlayerKickedFromLobby"
+msgid "{0} was kicked"
+msgstr "Gracz {0} został wyrzucony"
+
 #. Screens.PlayerMovedToSlot
 msgctxt "Screens.PlayerMovedToSlot"
 msgid "{0} moved to slot {1}"

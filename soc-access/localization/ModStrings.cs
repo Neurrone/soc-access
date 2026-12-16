@@ -938,8 +938,10 @@
             public static readonly ModString AllOtherPlayersReady = new ModString("Screens.AllOtherPlayersReady", "All other players ready");
             /// <summary>In the online lobby: another player has come in. {0} is their name.</summary>
             public static readonly ModString PlayerJoinedLobby = new ModString("Screens.PlayerJoinedLobby", "{0} joined");
-            /// <summary>In the online lobby: another player has gone, by themselves or kicked by the host.</summary>
+            /// <summary>In the online lobby: another player has gone.</summary>
             public static readonly ModString PlayerLeftLobby = new ModString("Screens.PlayerLeftLobby", "{0} left");
+            /// <summary>In the online lobby: the host has kicked another player.</summary>
+            public static readonly ModString PlayerKickedFromLobby = new ModString("Screens.PlayerKickedFromLobby", "{0} was kicked");
             /// <summary>In the online lobby: another player has taken another seat. {1} is the number the row draws.</summary>
             public static readonly ModString PlayerMovedToSlot = new ModString("Screens.PlayerMovedToSlot", "{0} moved to slot {1}");
             /// <summary>In the online lobby: another player has changed their faction. {1} is its name.</summary>
