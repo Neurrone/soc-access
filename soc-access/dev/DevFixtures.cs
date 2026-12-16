@@ -5,6 +5,7 @@ using Lavapotion.Networking;
 using Newtonsoft.Json;
 using SongsOfConquest;
 using SongsOfConquest.Client.Gamestate;
+using SongsOfConquest.Common.Adventure;
 using SongsOfConquest.Common.Details;
 using SongsOfConquest.Common.Entities;
 using SongsOfConquest.Common.Entities.Adventure;
@@ -219,6 +220,41 @@ namespace SongsOfConquestAccess.Dev
             {
                 return DevJson.Error(e.ToString());
             }
+        }
+
+        /// <summary>Walks a wielder there as its player would; its turn has to be running. On the
+        /// host it moves another player's wielder too.</summary>
+        public static bool Walk(int commanderId, int x, int y)
+        {
+            return Send(new MoveCommanderCommand.Request(commanderId, new Vector2Int(x, y)));
+        }
+
+        /// <summary>Puts a wielder on a tile, whoever's turn it is.</summary>
+        public static bool Teleport(int commanderId, int x, int y)
+        {
+            return Send(new TeleportCommanderCommand.Request { CommanderId = commanderId, Location = new Vector2Int(x, y) });
+        }
+
+        /// <summary>Pillages a building or dwelling for the wielder, or repairs it if it is pillaged;
+        /// the game refuses what that wielder could not do.</summary>
+        public static bool PillageOrRepair(int commanderId, int entityId)
+        {
+            IMapEntity entity = ResolveFromScenes<IClientAdventureFacade>().MapEntities.Get(entityId);
+            ITroopDwellingComponent dwelling;
+            return entity.TryGetComponent<ITroopDwellingComponent>(out dwelling)
+                ? Send(new PillageTroopDwellingCommand.Request(commanderId, entityId))
+                : Send(new PillageBuildingCommand.Request(commanderId, entityId, true));
+        }
+
+        /// <summary>Claims a settlement, mine or other claimable for the wielder's team.</summary>
+        public static bool Claim(int commanderId, int entityId)
+        {
+            return Send(new ClaimMapEntityCommand.Request(commanderId, entityId));
+        }
+
+        private static bool Send(ICommandRequest request)
+        {
+            return ResolveFromScenes<IGame>().server.Commands.ProcessServerRequest(request);
         }
 
         /// <summary>Whether the blueprint carries a hostile component, whose Initialize turns the

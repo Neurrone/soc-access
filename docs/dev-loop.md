@@ -199,6 +199,12 @@ the same three columns.
 - `TilesAround(radius)`: the tiles around the selected wielder, no fog applied, each
   `free:true` or with the `obstacle` (entity, commander or impassable terrain) that stops a
   spawned map entity from covering it.
+- `MapThings(grep)`: the wielders and the owned, pillageable or recruitable structures, with id,
+  team, blueprint, tile, fog state, whether the team's own side sees them, and `PILLAGED`.
+- `TimeOwnVision(runs)`: the cost of the own-sight computation after a command and otherwise.
+
+`DevFixtures` moves things through the host's server (so only in a local game or on the host):
+`Walk` and `Teleport(commanderId, x, y)`, `PillageOrRepair` and `Claim(commanderId, entityId)`.
 
 `SongsOfConquestAccess.Dev.BattlefieldDump` and `BattlefieldEditor` are the battlefield dumps
 (`BattlefieldDump.All(dir)` from a loaded adventure map; the editor calls from the main menu),

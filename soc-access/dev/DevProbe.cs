@@ -728,6 +728,101 @@ namespace SongsOfConquestAccess.Dev
             return field == null ? null : field.GetValue(target);
         }
 
+        /// <summary>Every wielder and every owned, pillageable or recruitable structure, one line each:
+        /// id, team, name key, position, sight radius, whether the game says it is pillaged, whether the
+        /// team's shared fog shows its tile (seen, explored, unexplored), and whether the team's own side
+        /// sees it (<see cref="AdventureOwnVision"/>). <paramref name="grep"/> keeps lines holding it.</summary>
+        public static string MapThings(string grep = "")
+        {
+            AdventureMapAdapter map = Map();
+            if (map == null)
+            {
+                return Err("the map is not the top screen");
+            }
+
+            IClientAdventureFacade facade = map.Facade;
+            int team = facade.Teams.LocalTeamInControlId;
+            AdventureOwnVision own = new AdventureOwnVision(facade);
+            own.Refresh(team);
+            List<string> lines = new List<string> { "team in control " + team + ", shares fog " + own.IsShared };
+            foreach (ICommanderState commander in facade.Commanders.All)
+            {
+                lines.Add("wielder " + commander.Id + " t" + commander.TeamId + " " + facade.Commanders.GetName(commander.Id)
+                    + " " + Where(map, own, commander.Position) + " r" + (int)commander.Stats.ViewRadius.GetValue()
+                    + " " + commander.InternalState);
+            }
+
+            foreach (IMapEntity entity in facade.MapEntities.All)
+            {
+                int owner = facade.MapEntities.GetOwningTeamId(entity.Id);
+                IIsBuildingComponent building;
+                ITroopDwellingComponent dwelling;
+                bool isBuilding = entity.TryGetComponent<IIsBuildingComponent>(out building);
+                bool isDwelling = entity.TryGetComponent<ITroopDwellingComponent>(out dwelling);
+                if (!entity.IsEnabled || (owner < 0 && !isBuilding && !isDwelling))
+                {
+                    continue;
+                }
+
+                IClaimableComponent claimable;
+                IIsChildComponent child;
+                int radius = entity.TryGetComponent<IIsChildComponent>(out child)
+                    ? child.ViewRadius
+                    : entity.TryGetComponent<IClaimableComponent>(out claimable) ? claimable.ViewRadius : 0;
+                lines.Add("entity " + entity.Id + " t" + owner + " bp" + entity.BlueprintId + " " + entity.Category + " "
+                    + entity.NameKey + " " + Where(map, own, entity.Position) + " r" + radius
+                    + (isBuilding ? " building" : string.Empty) + (isDwelling ? " dwelling" : string.Empty)
+                    + (entity.GetIsPillaged() ? " PILLAGED" : string.Empty));
+            }
+
+            return string.Join("\n", lines.FindAll(line => line.IndexOf(grep, StringComparison.OrdinalIgnoreCase) >= 0).ToArray());
+        }
+
+        /// <summary>What <see cref="AdventureOwnVision"/> costs on this map, in ms: a refresh that reads
+        /// the structures again, as after a command, and one that does not, as on a fog update.</summary>
+        public static string TimeOwnVision(int runs = 200)
+        {
+            AdventureMapAdapter map = Map();
+            if (map == null)
+            {
+                return Err("the map is not the top screen");
+            }
+
+            int team = map.Facade.Teams.LocalTeamInControlId;
+            AdventureOwnVision own = new AdventureOwnVision(map.Facade);
+            own.Refresh(team);
+            System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < runs; i++)
+            {
+                own.Invalidate();
+                own.Refresh(team);
+            }
+
+            double structures = watch.Elapsed.TotalMilliseconds / runs;
+            watch = System.Diagnostics.Stopwatch.StartNew();
+            for (int i = 0; i < runs; i++)
+            {
+                own.Refresh(team);
+            }
+
+            return "shared " + own.IsShared + ", after a command " + structures.ToString("0.0000", CultureInfo.InvariantCulture)
+                + " ms, otherwise " + (watch.Elapsed.TotalMilliseconds / runs).ToString("0.0000", CultureInfo.InvariantCulture) + " ms";
+        }
+
+        private static AdventureMapAdapter Map()
+        {
+            AdventureMapScreen screen = SocAccessMod.Instance.ScreenManager.Current as AdventureMapScreen;
+            return screen != null ? screen.Live : null;
+        }
+
+        private static string Where(AdventureMapAdapter map, AdventureOwnVision own, Vector2Int position)
+        {
+            AdventureMapTile tile = map.GetTile(position);
+            return position.x + "," + position.y + " "
+                + (tile == null || !tile.IsExplored ? "unexplored" : tile.IsVisible ? "seen" : "explored")
+                + (own.Sees(position) ? " own-sight" : string.Empty);
+        }
+
         private static string Guarded(Action<JsonTextWriter> body)
         {
             try
