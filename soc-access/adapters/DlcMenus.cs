@@ -179,6 +179,7 @@ namespace SongsOfConquestAccess.Adapters
         private readonly UITextMesh _kind;
         private readonly GameObject _padlock;
         private readonly GameObject _played;
+        private readonly CanvasGroup _playedGroup;
         private readonly bool _isTale;
 
         public DlcMapLink(Component link)
@@ -188,6 +189,7 @@ namespace SongsOfConquestAccess.Adapters
             _kind = DlcPage.Read<UITextMesh>(link, "_subtitleLabel");
             _padlock = DlcPage.Read<GameObject>(link, "_padLockObject");
             _played = DlcPage.Read<GameObject>(link, "_playedObject");
+            _playedGroup = _played != null ? _played.GetComponent<CanvasGroup>() : null;
             _isTale = (bool)AccessTools.Field(link.GetType(), "_isTale").GetValue(link);
             Button = DlcPage.Read<UIButton>(link, "_button");
             Tooltip = Tooltip.ForComponent(Button, GlobalLocalizationVariables.LocalizationHandler);
@@ -216,7 +218,8 @@ namespace SongsOfConquestAccess.Adapters
         {
             get
             {
-                if (!GameObjects.IsLive(_played))
+                // Yulan's tale keeps its tick active and drawn at no opacity, played or not.
+                if (!GameObjects.IsLive(_played) || (_playedGroup != null && _playedGroup.alpha <= 0f))
                 {
                     return null;
                 }
