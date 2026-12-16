@@ -270,6 +270,21 @@ msgctxt "Events.PlayerTurn"
 msgid "{0}'s turn"
 msgstr "輪到{0}"
 
+#. Events.PlayerEndedTurn
+msgctxt "Events.PlayerEndedTurn"
+msgid "{0} ended their turn"
+msgstr "{0}結束了回合"
+
+#. Events.PlayerCancelledEndTurn
+msgctxt "Events.PlayerCancelledEndTurn"
+msgid "{0} cancelled their end of turn"
+msgstr "{0}取消了結束回合"
+
+#. Events.AllOtherPlayersEndedTurn
+msgctxt "Events.AllOtherPlayersEndedTurn"
+msgid "All other players ended their turn"
+msgstr "其他所有玩家都結束了回合"
+
 #. Events.RecruitedWielder
 msgctxt "Events.RecruitedWielder"
 msgid "Recruited wielder {0}"

@@ -270,6 +270,21 @@ msgctxt "Events.PlayerTurn"
 msgid "{0}'s turn"
 msgstr "{0}의 차례"
 
+#. Events.PlayerEndedTurn
+msgctxt "Events.PlayerEndedTurn"
+msgid "{0} ended their turn"
+msgstr "{0} 님이 턴을 종료했습니다"
+
+#. Events.PlayerCancelledEndTurn
+msgctxt "Events.PlayerCancelledEndTurn"
+msgid "{0} cancelled their end of turn"
+msgstr "{0} 님이 턴 종료를 취소했습니다"
+
+#. Events.AllOtherPlayersEndedTurn
+msgctxt "Events.AllOtherPlayersEndedTurn"
+msgid "All other players ended their turn"
+msgstr "다른 모든 플레이어가 턴을 종료했습니다"
+
 #. Events.RecruitedWielder
 msgctxt "Events.RecruitedWielder"
 msgid "Recruited wielder {0}"

@@ -23,6 +23,8 @@ When another player marks themselves ready you hear "Neurrone is ready", or "Neu
 With Simultaneous turns on, human players take their turns at the same time.
 
 - End Turn reads "Ready(E)". After you press it, it reads "Ready – Waiting for all players" until the others are done, and your row in the turn order reads ready.
+- When another player ends their turn you hear "Neurrone ended their turn", or "Neurrone cancelled their end of turn" when they take it back. If you are the only one still playing you hear "All other players ended their turn" instead. A turn ended while you are in a battle is spoken when you are back on the map.
+- With Simultaneous turns off, a turn that passes straight to another human player is spoken as theirs, for example "Neurrone's turn", and not also as the last player's end.
 - If you attack an army that a player in the same turn is fighting, the game refuses with "Battlefield is occupied". The army's tooltip says so before you attack.
 - When an enemy in the same turn comes close, the game splits the turn. The player who has to wait hears the game's "Enemy nearby" and gets their own turn later.
 - When the host changes the turn style, the other players hear the game's notification, for example "Multiplayer turn style changed to simultaneous turns (Round 2)".

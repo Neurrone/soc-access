@@ -31,6 +31,7 @@
             public const string AdventureHud = "notification.adventure.hud";
             public const string Objective = "notification.adventure.objective";
             public const string AdventureNewTurn = "notification.adventure.new_turn";
+            public const string TurnEnded = "notification.adventure.turn_ended";
             public const string WorldMessage = "notification.world.message";
             public const string Centered = "notification.centered";
             public const string CenteredHeavy = "notification.centered_heavy";

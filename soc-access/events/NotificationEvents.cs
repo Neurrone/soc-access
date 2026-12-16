@@ -148,6 +148,35 @@ namespace SongsOfConquestAccess.Events
         }
     }
 
+    // Another copy's human has ended their turn, or taken it back, in an online game, or every other
+    // human has now ended theirs. The game draws this only as an icon in the turn order.
+    public sealed class TurnEndedEvent : IAccessibilityEvent
+    {
+        public TurnEndedEvent(PlayerLineKind line, string playerName)
+        {
+            Line = line;
+            PlayerName = playerName ?? string.Empty;
+        }
+
+        public string Kind { get { return AccessibilityEvents.Notification.TurnEnded; } }
+        public PlayerLineKind Line { get; private set; }
+
+        public string PlayerName { get; private set; }
+
+        public string GetSpeechText()
+        {
+            switch (Line)
+            {
+                case PlayerLineKind.Done:
+                    return ModText.Get(ModStrings.Events.PlayerEndedTurn, PlayerName);
+                case PlayerLineKind.Undone:
+                    return ModText.Get(ModStrings.Events.PlayerCancelledEndTurn, PlayerName);
+                default:
+                    return ModText.Get(ModStrings.Events.AllOtherPlayersEndedTurn);
+            }
+        }
+    }
+
     // World-lore panel notification from AdventureMenuSystem.ShowWorldNotification(...).
     // Used for larger map-entity messages and denied interactions that display
     // localized header/body/effects text in the world lore panel.

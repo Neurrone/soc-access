@@ -216,6 +216,12 @@
             public static readonly ModString PingSent = new ModString("Events.PingSent", "Pinged {0}");
             public static readonly ModString PlayerPinged = new ModString("Events.PlayerPinged", "{0} pinged {1}");
             public static readonly ModString PlayerTurn = new ModString("Events.PlayerTurn", "{0}'s turn");
+            /// <summary>Online: another player has ended their turn on the map. {0} is their name.</summary>
+            public static readonly ModString PlayerEndedTurn = new ModString("Events.PlayerEndedTurn", "{0} ended their turn");
+            /// <summary>Online: another player who had ended their turn is playing it again.</summary>
+            public static readonly ModString PlayerCancelledEndTurn = new ModString("Events.PlayerCancelledEndTurn", "{0} cancelled their end of turn");
+            /// <summary>Online: every player but the local one has now ended their turn.</summary>
+            public static readonly ModString AllOtherPlayersEndedTurn = new ModString("Events.AllOtherPlayersEndedTurn", "All other players ended their turn");
             public static readonly ModString RecruitedWielder = new ModString("Events.RecruitedWielder", "Recruited wielder {0}");
             public static readonly ModString Revealed = new ModString("Events.Revealed", "Revealed {0}");
             public static readonly ModString RouteCostInTurns = new ModString("Events.RouteCostInTurns", "{0} in {1} turns");
