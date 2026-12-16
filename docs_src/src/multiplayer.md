@@ -30,6 +30,8 @@ In an online game, another human player's row also has "Show Player Actions": ex
 
 "Report" opens the Report player dialog: choose a reason, write a description, then "Send report", which is unavailable until both are filled in. It sends the report to the game's developers. `Escape` or Cancel closes the dialog without sending anything.
 
+Players you muted or blocked are listed in the Online tab of the options. Press `Enter` on a name to open the same menu and unmute or unblock them. The game only shows the tab when there is something in it, which can also be your Epic Online Services account.
+
 ### Simultaneous Turns
 
 With Simultaneous turns on, human players take their turns at the same time.
