@@ -912,8 +912,9 @@ namespace SongsOfConquestAccess.Adapters
             Component target = GetEntryTooltipComponent(entry);
             if (target != null)
             {
+                // The navigator has just drawn the entry's tooltip. Drawing it again in the same frame
+                // leaves it invisible: the game waits for the fonts of the first copy's destroyed texts.
                 NativeSelectionUtility.Select(target);
-                NativeTooltipUtility.ShowTooltipForComponent(target);
             }
         }
 
