@@ -605,6 +605,16 @@ msgctxt "UI.StatusExpanded"
 msgid "expanded"
 msgstr "espanso"
 
+#. UI.StatusLocked
+msgctxt "UI.StatusLocked"
+msgid "locked"
+msgstr "bloccato"
+
+#. UI.StatusNotOwned
+msgctxt "UI.StatusNotOwned"
+msgid "not owned"
+msgstr "non posseduto"
+
 #. UI.StatusMissing
 msgctxt "UI.StatusMissing"
 msgid "missing"
@@ -1867,7 +1877,7 @@ msgstr "{0} {1} nemica"
 #. Combat.FriendlyTroop
 msgctxt "Combat.FriendlyTroop"
 msgid "{0} friendly {1}"
-msgstr "{0} {1} alleata"
+msgstr "{0} {1} tua"
 
 #. Combat.EnemyTroops
 msgctxt "Combat.EnemyTroops"
@@ -2259,6 +2269,11 @@ msgctxt "Spatial.AbilityActive"
 msgid "{0} active"
 msgstr "{0} in corso"
 
+#. Spatial.Allied
+msgctxt "Spatial.Allied"
+msgid "allied"
+msgstr "alleato"
+
 #. Spatial.Attack
 msgctxt "Spatial.Attack"
 msgid "attack"
@@ -2479,6 +2494,11 @@ msgctxt "Spatial.OnRoute"
 msgid "On route"
 msgstr "Sul percorso"
 
+#. Spatial.Own
+msgctxt "Spatial.Own"
+msgid "friendly"
+msgstr "tuo"
+
 #. Spatial.Palisade
 msgctxt "Spatial.Palisade"
 msgid "Palisade"
@@ -2599,6 +2619,11 @@ msgctxt "Scanner.All"
 msgid "All"
 msgstr "Tutto"
 
+#. Scanner.Allied
+msgctxt "Scanner.Allied"
+msgid "Allied"
+msgstr "Alleato"
+
 #. Scanner.ArtifactMarkets
 msgctxt "Scanner.ArtifactMarkets"
 msgid "Artifact markets"
@@ -2677,12 +2702,12 @@ msgstr "Entità"
 #. Scanner.Friendly
 msgctxt "Scanner.Friendly"
 msgid "Friendly"
-msgstr "Alleato"
+msgstr "Tuoi e alleati"
 
 #. Scanner.FriendlyGates
 msgctxt "Scanner.FriendlyGates"
 msgid "Friendly gates"
-msgstr "Cancelli alleati"
+msgstr "Tuoi cancelli"
 
 #. Scanner.Knowledge
 msgctxt "Scanner.Knowledge"
@@ -2753,6 +2778,11 @@ msgstr "Terreno aperto"
 msgctxt "Scanner.Obstacles"
 msgid "Obstacles"
 msgstr "Ostacoli"
+
+#. Scanner.Own
+msgctxt "Scanner.Own"
+msgid "Friendly"
+msgstr "Tuo"
 
 #. Scanner.Pickups
 msgctxt "Scanner.Pickups"
@@ -3374,6 +3404,11 @@ msgstr "{0} si è unito"
 msgctxt "Screens.PlayerLeftLobby"
 msgid "{0} left"
 msgstr "{0} è uscito"
+
+#. Screens.PlayerKickedFromLobby
+msgctxt "Screens.PlayerKickedFromLobby"
+msgid "{0} was kicked"
+msgstr "{0} è stato espulso"
 
 #. Screens.PlayerMovedToSlot
 msgctxt "Screens.PlayerMovedToSlot"

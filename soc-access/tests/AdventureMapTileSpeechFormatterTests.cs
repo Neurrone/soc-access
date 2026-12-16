@@ -80,6 +80,19 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        [DataRow(true, "Farm, friendly")]
+        [DataRow(false, "Farm, allied")]
+        public void DescribeTileTellsAnAllysStructureFromThePlayersOwn(bool own, string expected)
+        {
+            AdventureMapTile tile = TileFixtures.Tile(7, 4, AdventureTerrainKind.Grass);
+            tile.MapEntity = new GameFake<SongsOfConquest.Common.Entities.IMapEntity>().Object;
+            tile.MapEntityName = "Farm";
+            tile.MapEntityRelationship = AdventureMapAdapter.FormatSpatialRelationship("friendly", own);
+
+            StringAssert.Contains(CreateFormatter().DescribeTile(tile), expected);
+        }
+
+        [TestMethod]
         public void DescribeTileReadsGroundTerrainWithoutEnvironmentLayer()
         {
             AdventureMapTile tile = TileFixtures.Tile(7, 4, AdventureTerrainKind.Grass);

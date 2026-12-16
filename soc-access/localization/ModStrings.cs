@@ -303,6 +303,7 @@
         {
             public static readonly ModString AbilityActive = new ModString("Spatial.AbilityActive", "{0} active");
             public static readonly ModString Acting = new ModString("Spatial.Acting", "acting");
+            public static readonly ModString Allied = new ModString("Spatial.Allied", "allied");
             public static readonly ModString Attack = new ModString("Spatial.Attack", "attack");
             public static readonly ModString AttackRange = new ModString("Spatial.AttackRange", "Attack range");
             public static readonly ModString AridTrees = new ModString("Spatial.AridTrees", "Arid trees");
@@ -375,6 +376,9 @@
             public static readonly ModString NextTurn = new ModString("Spatial.NextTurn", "next turn");
             public static readonly ModString NoRoutePreview = new ModString("Spatial.NoRoutePreview", "no route preview");
             public static readonly ModString OnRoute = new ModString("Spatial.OnRoute", "On route");
+            // The player's own, as Allied is an ally's. Apart from Friendly, which covers both: some languages
+            // say that with their word for allied.
+            public static readonly ModString Own = new ModString("Spatial.Own", "friendly");
             public static readonly ModString Palisade = new ModString("Spatial.Palisade", "Palisade");
             public static readonly ModString PositionAndMapSize = new ModString("Spatial.PositionAndMapSize", "Position {0}, {1}. Map is {2} by {3}.");
             public static readonly ModString RangeAndMovement = new ModString("Spatial.RangeAndMovement", "{0} and movement range");
@@ -704,6 +708,8 @@
             public static readonly ModString StatusExpanded = new ModString("UI.StatusExpanded", "expanded");
             public static readonly ModString StatusBattleLost = new ModString("UI.StatusBattleLost", "battle lost");
             public static readonly ModString StatusMissing = new ModString("UI.StatusMissing", "missing");
+            public static readonly ModString StatusLocked = new ModString("UI.StatusLocked", "locked");
+            public static readonly ModString StatusNotOwned = new ModString("UI.StatusNotOwned", "not owned");
             public static readonly ModString StatusNotChecked = new ModString("UI.StatusNotChecked", "not checked");
             public static readonly ModString StatusUnchecked = new ModString("UI.StatusUnchecked", "unchecked");
             public static readonly ModString StatusUnavailable = new ModString("UI.StatusUnavailable", "unavailable");
@@ -934,8 +940,10 @@
             public static readonly ModString AllOtherPlayersReady = new ModString("Screens.AllOtherPlayersReady", "All other players ready");
             /// <summary>In the online lobby: another player has come in. {0} is their name.</summary>
             public static readonly ModString PlayerJoinedLobby = new ModString("Screens.PlayerJoinedLobby", "{0} joined");
-            /// <summary>In the online lobby: another player has gone, by themselves or kicked by the host.</summary>
+            /// <summary>In the online lobby: another player has gone.</summary>
             public static readonly ModString PlayerLeftLobby = new ModString("Screens.PlayerLeftLobby", "{0} left");
+            /// <summary>In the online lobby: the host has kicked another player.</summary>
+            public static readonly ModString PlayerKickedFromLobby = new ModString("Screens.PlayerKickedFromLobby", "{0} was kicked");
             /// <summary>In the online lobby: another player has taken another seat. {1} is the number the row draws.</summary>
             public static readonly ModString PlayerMovedToSlot = new ModString("Screens.PlayerMovedToSlot", "{0} moved to slot {1}");
             /// <summary>In the online lobby: another player has changed their faction. {1} is its name.</summary>
@@ -1118,6 +1126,7 @@
         public static class Scanner
         {
             public static readonly ModString All = new ModString("Scanner.All", "All");
+            public static readonly ModString Allied = new ModString("Scanner.Allied", "Allied");
             public static readonly ModString ArtifactMarkets = new ModString("Scanner.ArtifactMarkets", "Artifact markets");
             public static readonly ModString Attackable = new ModString("Scanner.Attackable", "Attackable");
             public static readonly ModString Barriers = new ModString("Scanner.Barriers", "Barriers");
@@ -1152,6 +1161,9 @@
             public static readonly ModString Objectives = new ModString("Scanner.Objectives", "Objectives");
             public static readonly ModString OpenGround = new ModString("Scanner.OpenGround", "Open ground");
             public static readonly ModString Obstacles = new ModString("Scanner.Obstacles", "Obstacles");
+            // The player's own, as Allied is an ally's, and the player's side of a battle. Apart from Friendly,
+            // the adventure map's subcategory, which holds the player's own and allied things.
+            public static readonly ModString Own = new ModString("Scanner.Own", "Friendly");
             public static readonly ModString Pickups = new ModString("Scanner.Pickups", "Pickups");
             public static readonly ModString Power = new ModString("Scanner.Power", "Power");
             public static readonly ModString Revealed = new ModString("Scanner.Revealed", "Revealed");

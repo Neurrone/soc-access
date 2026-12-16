@@ -640,6 +640,16 @@ msgctxt "UI.StatusExpanded"
 msgid "expanded"
 msgstr "펼침"
 
+#. UI.StatusLocked
+msgctxt "UI.StatusLocked"
+msgid "locked"
+msgstr "잠김"
+
+#. UI.StatusNotOwned
+msgctxt "UI.StatusNotOwned"
+msgid "not owned"
+msgstr "미보유"
+
 #. UI.StatusMissing
 msgctxt "UI.StatusMissing"
 msgid "missing"
@@ -1852,7 +1862,7 @@ msgstr "{0} 적 {1}"
 #. Combat.FriendlyTroop
 msgctxt "Combat.FriendlyTroop"
 msgid "{0} friendly {1}"
-msgstr "{0} 아군 {1}"
+msgstr "{0} 내 {1}"
 
 #. Combat.EnemyTroops
 msgctxt "Combat.EnemyTroops"
@@ -2062,7 +2072,7 @@ msgstr "위더"
 #. Combat.YourTroops
 msgctxt "Combat.YourTroops"
 msgid "your troops"
-msgstr "아군 부대"
+msgstr "내 부대"
 
 #. Combat.BoltAt_0
 msgctxt "Combat.BoltAt_0"
@@ -2238,6 +2248,11 @@ msgstr "행동 중"
 msgctxt "Spatial.AbilityActive"
 msgid "{0} active"
 msgstr "{0} 활성"
+
+#. Spatial.Allied
+msgctxt "Spatial.Allied"
+msgid "allied"
+msgstr "동맹"
 
 #. Spatial.Attack
 msgctxt "Spatial.Attack"
@@ -2459,6 +2474,11 @@ msgctxt "Spatial.OnRoute"
 msgid "On route"
 msgstr "경로상"
 
+#. Spatial.Own
+msgctxt "Spatial.Own"
+msgid "friendly"
+msgstr "내 소유"
+
 #. Spatial.Palisade
 msgctxt "Spatial.Palisade"
 msgid "Palisade"
@@ -2579,6 +2599,11 @@ msgctxt "Scanner.All"
 msgid "All"
 msgstr "전체"
 
+#. Scanner.Allied
+msgctxt "Scanner.Allied"
+msgid "Allied"
+msgstr "동맹"
+
 #. Scanner.ArtifactMarkets
 msgctxt "Scanner.ArtifactMarkets"
 msgid "Artifact markets"
@@ -2662,7 +2687,7 @@ msgstr "아군"
 #. Scanner.FriendlyGates
 msgctxt "Scanner.FriendlyGates"
 msgid "Friendly gates"
-msgstr "아군 관문"
+msgstr "내 관문"
 
 #. Scanner.Knowledge
 msgctxt "Scanner.Knowledge"
@@ -2733,6 +2758,11 @@ msgstr "열린 지형"
 msgctxt "Scanner.Obstacles"
 msgid "Obstacles"
 msgstr "장애물"
+
+#. Scanner.Own
+msgctxt "Scanner.Own"
+msgid "Friendly"
+msgstr "내 소유"
 
 #. Scanner.Pickups
 msgctxt "Scanner.Pickups"
@@ -3143,12 +3173,12 @@ msgstr "{0}: {1}"
 #. Combat.YourMeleeTroops
 msgctxt "Combat.YourMeleeTroops"
 msgid "your melee troops"
-msgstr "아군 근접 부대"
+msgstr "내 근접 부대"
 
 #. Combat.YourRangedTroops
 msgctxt "Combat.YourRangedTroops"
 msgid "your ranged troops"
-msgstr "아군 원거리 부대"
+msgstr "내 원거리 부대"
 
 #. Scanner.WestShort
 msgctxt "Scanner.WestShort"
@@ -3349,6 +3379,11 @@ msgstr "{0} 님이 참가했습니다"
 msgctxt "Screens.PlayerLeftLobby"
 msgid "{0} left"
 msgstr "{0} 님이 나갔습니다"
+
+#. Screens.PlayerKickedFromLobby
+msgctxt "Screens.PlayerKickedFromLobby"
+msgid "{0} was kicked"
+msgstr "{0} 님이 추방되었습니다"
 
 #. Screens.PlayerMovedToSlot
 msgctxt "Screens.PlayerMovedToSlot"

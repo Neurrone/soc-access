@@ -258,6 +258,8 @@ namespace SongsOfConquestAccess
         {
             screens.Register(new MainMenuScreen());
             screens.Register(new ChangelogScreen());
+            screens.Register(new CreditsScreen());
+            screens.Register(new DlcMenuScreen());
             screens.Register(new CampaignMenuScreen());
             screens.Register(new TaleSelectScreen());
             screens.Register(new CustomCampaignSelectScreen());
@@ -327,6 +329,8 @@ namespace SongsOfConquestAccess
             screens.Register(new OptionsScreen());
             screens.Register(new SaveLoadGameScreen());
             screens.Register(new CodexScreen());
+            screens.Register(new ReportPlayerScreen());
+            screens.Register(new BlockingMessageScreen());
 
             screens.Register(new MessageDialogScreen());
             screens.Register(new BugReportScreen());

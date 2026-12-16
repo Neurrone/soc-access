@@ -115,6 +115,11 @@ namespace SongsOfConquestAccess.Scanner
 
         public ScannerResultRelationship Relationship { get; set; }
 
+        /// <summary>Whether a friendly result is an ally's and not the player's own. Only what is said
+        /// turns on it: an ally's farm shares the item, subcategory and cue of the player's own. Never
+        /// set in a battle, where the friendly side is the player's or the one being watched.</summary>
+        public bool IsAllied { get; set; }
+
         public ScannerResultKind Kind { get; set; }
 
         /// <summary>What the adapter classified this entry as when it built the snapshot, so a
@@ -139,6 +144,7 @@ namespace SongsOfConquestAccess.Scanner
                 PillagedLabel = PillagedLabel,
                 Attackable = Attackable,
                 Relationship = Relationship,
+                IsAllied = IsAllied,
                 StableReference = StableReference,
                 Kind = Kind,
                 ItemKey = ItemKey,

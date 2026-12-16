@@ -348,7 +348,7 @@ namespace SongsOfConquestAccess.Adapters
             /// is not drawing answers false to <see cref="ActionItem.IsVisible"/>.</summary>
             public IReadOnlyList<ActionItem> Actions
             {
-                get { return new[] { NonAggressionPact, Resources, Towns, SpectateBattle }; }
+                get { return new[] { PlatformActions, NonAggressionPact, Resources, Towns, SpectateBattle }; }
             }
 
             public string Name
@@ -676,6 +676,12 @@ namespace SongsOfConquestAccess.Adapters
             {
                 get
                 {
+                    // The name button draws the player's name, which does not say what it opens.
+                    if (Kind == ActionKind.PlatformActions)
+                    {
+                        return _fallbackLabel != null ? _fallbackLabel() ?? string.Empty : string.Empty;
+                    }
+
                     Tooltip tooltip = Tooltip;
                     if (tooltip != null && tooltip.TextLines.Count > 0)
                     {

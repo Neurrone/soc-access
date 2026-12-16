@@ -23,6 +23,7 @@ namespace SongsOfConquestAccess.UI
     {
         Joined,
         Left,
+        Kicked,
 
         /// <summary>The player took another seat; the value is its team id.</summary>
         MovedSeat,
@@ -94,6 +95,12 @@ namespace SongsOfConquestAccess.UI
         private sealed class Entry
         {
             public bool IsIn;
+
+            // Said to have been kicked. The game keeps the player connected until they confirm its
+            // message, so until then, or until they have a seat again, nothing more is said of them.
+            public bool IsKicked;
+            public bool LostSeat;
+
             public float ArrivedAt;
             public int Observation;
             public bool IsAbsent;
@@ -112,6 +119,7 @@ namespace SongsOfConquestAccess.UI
         private readonly Dictionary<int, Entry> _entries = new Dictionary<int, Entry>();
         private readonly List<LobbyPlayerLine> _lines = new List<LobbyPlayerLine>();
         private readonly List<int> _gone = new List<int>();
+        private readonly List<int> _kicked = new List<int>();
         private bool _started;
         private float _quietUntil;
         private object _map;
@@ -125,6 +133,13 @@ namespace SongsOfConquestAccess.UI
             return _entries.TryGetValue(id, out entry) && entry.IsIn && entry.Seats == entry.SettledSeats;
         }
 
+        /// <summary>The host has kicked a player: the next <see cref="Observe"/> says so, in place of
+        /// their leaving.</summary>
+        public void Kick(int id)
+        {
+            _kicked.Add(id);
+        }
+
         /// <summary>The lines due now, departures first. The list is reused by the next call.</summary>
         /// <param name="players">Everyone connected, the local player included.</param>
         /// <param name="map">What stands for the lobby's map; another one is a map change.</param>
@@ -135,6 +150,7 @@ namespace SongsOfConquestAccess.UI
             {
                 // Not in yet, or no longer connected: the others have not all left.
                 _entries.Clear();
+                _kicked.Clear();
                 _started = false;
                 return _lines;
             }
@@ -149,6 +165,7 @@ namespace SongsOfConquestAccess.UI
             bool mapChanged = !Equals(map, _map);
             _map = map;
             _observation++;
+            TakeKicks();
             for (int i = 0; i < players.Count; i++)
             {
                 if (players[i].Id != localId)
@@ -174,6 +191,23 @@ namespace SongsOfConquestAccess.UI
             return false;
         }
 
+        private void TakeKicks()
+        {
+            for (int i = 0; i < _kicked.Count; i++)
+            {
+                Entry entry;
+                if (_entries.TryGetValue(_kicked[i], out entry) && entry.IsIn)
+                {
+                    entry.IsIn = false;
+                    entry.IsKicked = true;
+                    entry.LostSeat = false;
+                    _lines.Add(new LobbyPlayerLine(LobbyPlayerLineKind.Kicked, _kicked[i]));
+                }
+            }
+
+            _kicked.Clear();
+        }
+
         private void ObservePlayer(float now, LobbyPlayer player, bool mapChanged)
         {
             Entry entry;
@@ -185,6 +219,19 @@ namespace SongsOfConquestAccess.UI
 
             entry.Observation = _observation;
             entry.IsAbsent = false;
+
+            if (entry.IsKicked)
+            {
+                entry.LostSeat = entry.LostSeat || player.Seats == 0;
+                if (!entry.LostSeat || player.Seats == 0)
+                {
+                    return;
+                }
+
+                // In a seat again: they have come back, as a player just connected.
+                entry = new Entry { ArrivedAt = now, Seats = player.Seats, SeatsSince = now, ChoicesQuietUntil = now + ChoiceSettleSeconds, Observation = _observation };
+                _entries[player.Id] = entry;
+            }
 
             if (!entry.IsIn)
             {

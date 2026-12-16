@@ -640,6 +640,16 @@ msgctxt "UI.StatusExpanded"
 msgid "expanded"
 msgstr "已展开"
 
+#. UI.StatusLocked
+msgctxt "UI.StatusLocked"
+msgid "locked"
+msgstr "已锁定"
+
+#. UI.StatusNotOwned
+msgctxt "UI.StatusNotOwned"
+msgid "not owned"
+msgstr "未拥有"
+
 #. UI.StatusMissing
 msgctxt "UI.StatusMissing"
 msgid "missing"
@@ -1852,7 +1862,7 @@ msgstr "{0} 敌方 {1}"
 #. Combat.FriendlyTroop
 msgctxt "Combat.FriendlyTroop"
 msgid "{0} friendly {1}"
-msgstr "{0} 友方 {1}"
+msgstr "{0} 己方 {1}"
 
 #. Combat.EnemyTroops
 msgctxt "Combat.EnemyTroops"
@@ -2239,6 +2249,11 @@ msgctxt "Spatial.AbilityActive"
 msgid "{0} active"
 msgstr "{0} 已激活"
 
+#. Spatial.Allied
+msgctxt "Spatial.Allied"
+msgid "allied"
+msgstr "盟友"
+
 #. Spatial.Attack
 msgctxt "Spatial.Attack"
 msgid "attack"
@@ -2459,6 +2474,11 @@ msgctxt "Spatial.OnRoute"
 msgid "On route"
 msgstr "在路线上"
 
+#. Spatial.Own
+msgctxt "Spatial.Own"
+msgid "friendly"
+msgstr "己方"
+
 #. Spatial.Palisade
 msgctxt "Spatial.Palisade"
 msgid "Palisade"
@@ -2579,6 +2599,11 @@ msgctxt "Scanner.All"
 msgid "All"
 msgstr "全部"
 
+#. Scanner.Allied
+msgctxt "Scanner.Allied"
+msgid "Allied"
+msgstr "盟友"
+
 #. Scanner.ArtifactMarkets
 msgctxt "Scanner.ArtifactMarkets"
 msgid "Artifact markets"
@@ -2657,12 +2682,12 @@ msgstr "实体"
 #. Scanner.Friendly
 msgctxt "Scanner.Friendly"
 msgid "Friendly"
-msgstr "友方"
+msgstr "己方与盟友"
 
 #. Scanner.FriendlyGates
 msgctxt "Scanner.FriendlyGates"
 msgid "Friendly gates"
-msgstr "友方城门"
+msgstr "己方城门"
 
 #. Scanner.Knowledge
 msgctxt "Scanner.Knowledge"
@@ -2733,6 +2758,11 @@ msgstr "开阔地"
 msgctxt "Scanner.Obstacles"
 msgid "Obstacles"
 msgstr "障碍"
+
+#. Scanner.Own
+msgctxt "Scanner.Own"
+msgid "Friendly"
+msgstr "己方"
 
 #. Scanner.Pickups
 msgctxt "Scanner.Pickups"
@@ -3349,6 +3379,11 @@ msgstr "{0}加入了"
 msgctxt "Screens.PlayerLeftLobby"
 msgid "{0} left"
 msgstr "{0}离开了"
+
+#. Screens.PlayerKickedFromLobby
+msgctxt "Screens.PlayerKickedFromLobby"
+msgid "{0} was kicked"
+msgstr "{0}被踢出了"
 
 #. Screens.PlayerMovedToSlot
 msgctxt "Screens.PlayerMovedToSlot"

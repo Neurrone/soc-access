@@ -660,6 +660,16 @@ msgctxt "UI.StatusExpanded"
 msgid "expanded"
 msgstr "розгорнуто"
 
+#. UI.StatusLocked
+msgctxt "UI.StatusLocked"
+msgid "locked"
+msgstr "заблоковано"
+
+#. UI.StatusNotOwned
+msgctxt "UI.StatusNotOwned"
+msgid "not owned"
+msgstr "не придбано"
+
 #. UI.StatusMissing
 msgctxt "UI.StatusMissing"
 msgid "missing"
@@ -1882,7 +1892,7 @@ msgstr "{0} ворожий {1}"
 #. Combat.FriendlyTroop
 msgctxt "Combat.FriendlyTroop"
 msgid "{0} friendly {1}"
-msgstr "{0} союзний {1}"
+msgstr "{0} дружній {1}"
 
 #. Combat.EnemyTroops
 msgctxt "Combat.EnemyTroops"
@@ -2279,6 +2289,11 @@ msgctxt "Spatial.AbilityActive"
 msgid "{0} active"
 msgstr "{0}: діє"
 
+#. Spatial.Allied
+msgctxt "Spatial.Allied"
+msgid "allied"
+msgstr "союзний"
+
 #. Spatial.Attack
 msgctxt "Spatial.Attack"
 msgid "attack"
@@ -2499,6 +2514,11 @@ msgctxt "Spatial.OnRoute"
 msgid "On route"
 msgstr "На маршруті"
 
+#. Spatial.Own
+msgctxt "Spatial.Own"
+msgid "friendly"
+msgstr "дружній"
+
 #. Spatial.Palisade
 msgctxt "Spatial.Palisade"
 msgid "Palisade"
@@ -2618,6 +2638,11 @@ msgstr "рівень {0}"
 msgctxt "Scanner.All"
 msgid "All"
 msgstr "Усе"
+
+#. Scanner.Allied
+msgctxt "Scanner.Allied"
+msgid "Allied"
+msgstr "Союзний"
 
 #. Scanner.ArtifactMarkets
 msgctxt "Scanner.ArtifactMarkets"
@@ -2773,6 +2798,11 @@ msgstr "Відкрита місцевість"
 msgctxt "Scanner.Obstacles"
 msgid "Obstacles"
 msgstr "Перешкоди"
+
+#. Scanner.Own
+msgctxt "Scanner.Own"
+msgid "Friendly"
+msgstr "Дружній"
 
 #. Scanner.Pickups
 msgctxt "Scanner.Pickups"
@@ -3399,6 +3429,11 @@ msgstr "Гравець {0} приєднався"
 msgctxt "Screens.PlayerLeftLobby"
 msgid "{0} left"
 msgstr "Гравець {0} вийшов"
+
+#. Screens.PlayerKickedFromLobby
+msgctxt "Screens.PlayerKickedFromLobby"
+msgid "{0} was kicked"
+msgstr "Гравця {0} вилучено"
 
 #. Screens.PlayerMovedToSlot
 msgctxt "Screens.PlayerMovedToSlot"

@@ -27,7 +27,7 @@ order, which is how combat covers the map.
 | Layer | Screen | Why |
 |---|---|---|
 | 0 | `MainMenuScreen` | the root of the main menu |
-| 1 | `CampaignMenuScreen`, `CustomCampaignSelectScreen`, `OnlineGameListScreen`, `CommunityMapsHomeScreen`, `AdventureLobbyMapTypeScreen`, `ChangelogScreen` | a main-menu page, over the main menu |
+| 1 | `CampaignMenuScreen`, `CustomCampaignSelectScreen`, `OnlineGameListScreen`, `CommunityMapsHomeScreen`, `AdventureLobbyMapTypeScreen`, `ChangelogScreen`, `CreditsScreen`, `DlcMenuScreen` | a main-menu page, over the main menu |
 | 2 | `TaleSelectScreen` | over the campaign menu that opens it |
 | 2 | `OnlineHostGameScreen` | over the game list that opens it |
 | 2 | `CommunityMapsCollectionScreen` | over the browser home page |
@@ -38,7 +38,6 @@ order, which is how combat covers the map.
 | 4 | `AdventureLobbyPlayersScreen` | the lobby proper, over the map pages it was reached through |
 | 5 | `CommunityMapsSearchFilterScreen` | over the results it filters |
 | 6 | `CommunityMapsModalScreen` | over every browser page: they were pushed underneath it |
-| 7 | `PlatformUserMenuScreen` | a popup over the lobby |
 | 10 | `AdventureMapScreen` | the world, under everything drawn on it |
 | 10 | `CombatScreen` | the battlefield; registered after the map, so it covers it |
 | 12 | `PreBattleMenuScreen` | under what the battle raises; the map is off the stack from the attack until the battle is over |
@@ -71,6 +70,9 @@ order, which is how combat covers the map.
 | 42 | `OptionsScreen` | over the pause menu or the main menu that opens it |
 | 44 | `SaveLoadGameScreen` | over the pause menu that opens it |
 | 46 | `CodexScreen` | over the pause menu or the main menu that opens it |
+| 47 | `PlatformUserMenuScreen` | a player's actions, over the lobby, the Players menu, the post-game statistics or the options window that opens it |
+| 48 | `ReportPlayerScreen` | opened from the player actions menu, over whatever that was opened from |
+| 90 | `BlockingMessageScreen` | the game's "please wait" message, over every page; a dialog raised over it wins |
 | 100 | `MessageDialogScreen`, `QuitToDesktopPopupScreen`, `SwitchVersionPopupScreen` | a dialog: over every page, whichever raised it |
 | 200 | `StoryTextScreen` | the story speaks over everything, dialogs included |
 | 1000 | `LoadingCompleteScreen` | nothing can be worked while the game is loading |

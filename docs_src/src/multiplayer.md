@@ -14,7 +14,7 @@ The host can enable turn timers in the lobby or in the host settings menu. When 
 
 You hear what the other players do in the lobby:
 
-- "Neurrone joined" and "Neurrone left". A player the host kicks is also said to have left, once they have gone.
+- "Neurrone joined" and "Neurrone left", or "Neurrone was kicked" when the host removes them.
 - "Neurrone moved to slot 3" when they take another slot.
 - "Neurrone chose Rana" when they change their faction, and "Neurrone moved to team 2" when they change their team. If they try several in a row, you hear only the last.
 
@@ -26,6 +26,12 @@ When another player marks themselves ready you hear "Neurrone is ready", or "Neu
 
 `F6` displays the players menu where you can gift resources and towns to allies or propose non-agression pacts with other human players.
 
+In an online game, another human player's row also has "Show Player Actions": expand the row with `Right`, or press `Enter` on the row itself. The menu mutes, blocks or reports that player.
+
+"Report" opens the Report player dialog: choose a reason, write a description, then "Send report", which is unavailable until both are filled in. It sends the report to the game's developers. `Escape` or Cancel closes the dialog without sending anything.
+
+Players you muted or blocked are listed in the Online tab of the options. Press `Enter` on a name to open the same menu and unmute or unblock them. The game only shows the tab when there is something in it, which can also be your Epic Online Services account.
+
 ### Simultaneous Turns
 
 With Simultaneous turns on, human players take their turns at the same time.
@@ -36,6 +42,10 @@ With Simultaneous turns on, human players take their turns at the same time.
 - If you attack an army that a player in the same turn is fighting, the game refuses with "Battlefield is occupied". The army's tooltip says so before you attack.
 - When an enemy in the same turn comes close, the game splits the turn. The player who has to wait hears the game's "Enemy nearby" and gets their own turn later.
 - When the host changes the turn style, the other players hear the game's notification, for example "Multiplayer turn style changed to simultaneous turns (Round 2)".
+
+### Lost Connections
+
+While the game reconnects you, or moves the game to a new host after the host left, it shows a message over everything, such as "Disconnected". The message is read, and the arrow keys review it. It goes away by itself; nothing can be pressed until then.
 
 ### Chat
 

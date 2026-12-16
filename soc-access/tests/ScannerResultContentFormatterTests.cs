@@ -77,6 +77,28 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void SaysWhichFarmOfOneItemIsAnAllys()
+        {
+            ScannerSnapshot snapshot = new ScannerSnapshot();
+            snapshot.Add("Buildings", "Friendly", Farm("entity:1", false).Clone());
+            snapshot.Add("Buildings", "Friendly", Farm("entity:2", true).Clone());
+
+            IReadOnlyList<ScannerItem> items = snapshot.Categories[0].Subcategories[0].Items;
+            Assert.AreEqual(1, items.Count);
+            Assert.AreEqual("Farm, Friendly", Describe(items[0].Instances[0]));
+            Assert.AreEqual("Farm, Allied", Describe(items[0].Instances[1]));
+        }
+
+        private static ScannerResult Farm(string key, bool allied)
+        {
+            return new ScannerResult(key, "Farm", new Vector2Int(3, 4))
+            {
+                Relationship = ScannerResultRelationship.Friendly,
+                IsAllied = allied
+            };
+        }
+
+        [TestMethod]
         public void SaysThatAStructureWasPillaged()
         {
             ScannerResult result = new ScannerResult("entity:7", "Tavern", new Vector2Int(3, 4))

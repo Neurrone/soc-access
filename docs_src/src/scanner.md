@@ -18,6 +18,8 @@ Currently visible things are read normally. Explored tiles that are not currentl
 
 Buildings and troop dwellings that were pillaged are read as `Pillaged`. Those that are not yours or an ally's are only under All, not under Enemy or Neutral, until they are repaired.
 
+Your own structures and wielders are read as `Friendly` and an ally's as `Allied`. Both are listed under Friendly, and those of the same name are instances of one item. The tile under the map cursor uses the same two words.
+
 ## Controls
 
 Results are grouped in four levels: category, subcategory, item and instance. An item is one named thing and an instance is one copy of it. This prevents multiple copies of something from clogging up the list.

@@ -640,6 +640,16 @@ msgctxt "UI.StatusExpanded"
 msgid "expanded"
 msgstr "展開"
 
+#. UI.StatusLocked
+msgctxt "UI.StatusLocked"
+msgid "locked"
+msgstr "ロック中"
+
+#. UI.StatusNotOwned
+msgctxt "UI.StatusNotOwned"
+msgid "not owned"
+msgstr "未所有"
+
 #. UI.StatusMissing
 msgctxt "UI.StatusMissing"
 msgid "missing"
@@ -1852,7 +1862,7 @@ msgstr "{0} 敵 {1}"
 #. Combat.FriendlyTroop
 msgctxt "Combat.FriendlyTroop"
 msgid "{0} friendly {1}"
-msgstr "{0} 味方 {1}"
+msgstr "{0} 自軍 {1}"
 
 #. Combat.EnemyTroops
 msgctxt "Combat.EnemyTroops"
@@ -2062,7 +2072,7 @@ msgstr "ウィールダー"
 #. Combat.YourTroops
 msgctxt "Combat.YourTroops"
 msgid "your troops"
-msgstr "味方部隊"
+msgstr "自軍部隊"
 
 #. Combat.BoltAt_0
 msgctxt "Combat.BoltAt_0"
@@ -2238,6 +2248,11 @@ msgstr "行動中"
 msgctxt "Spatial.AbilityActive"
 msgid "{0} active"
 msgstr "{0} 発動中"
+
+#. Spatial.Allied
+msgctxt "Spatial.Allied"
+msgid "allied"
+msgstr "同盟"
 
 #. Spatial.Attack
 msgctxt "Spatial.Attack"
@@ -2459,6 +2474,11 @@ msgctxt "Spatial.OnRoute"
 msgid "On route"
 msgstr "経路上"
 
+#. Spatial.Own
+msgctxt "Spatial.Own"
+msgid "friendly"
+msgstr "自軍"
+
 #. Spatial.Palisade
 msgctxt "Spatial.Palisade"
 msgid "Palisade"
@@ -2579,6 +2599,11 @@ msgctxt "Scanner.All"
 msgid "All"
 msgstr "すべて"
 
+#. Scanner.Allied
+msgctxt "Scanner.Allied"
+msgid "Allied"
+msgstr "同盟"
+
 #. Scanner.ArtifactMarkets
 msgctxt "Scanner.ArtifactMarkets"
 msgid "Artifact markets"
@@ -2662,7 +2687,7 @@ msgstr "味方"
 #. Scanner.FriendlyGates
 msgctxt "Scanner.FriendlyGates"
 msgid "Friendly gates"
-msgstr "味方の門"
+msgstr "自軍の門"
 
 #. Scanner.Knowledge
 msgctxt "Scanner.Knowledge"
@@ -2733,6 +2758,11 @@ msgstr "開けた地形"
 msgctxt "Scanner.Obstacles"
 msgid "Obstacles"
 msgstr "障害物"
+
+#. Scanner.Own
+msgctxt "Scanner.Own"
+msgid "Friendly"
+msgstr "自軍"
 
 #. Scanner.Pickups
 msgctxt "Scanner.Pickups"
@@ -3143,12 +3173,12 @@ msgstr "{0}: {1}"
 #. Combat.YourMeleeTroops
 msgctxt "Combat.YourMeleeTroops"
 msgid "your melee troops"
-msgstr "味方近接部隊"
+msgstr "自軍近接部隊"
 
 #. Combat.YourRangedTroops
 msgctxt "Combat.YourRangedTroops"
 msgid "your ranged troops"
-msgstr "味方遠隔部隊"
+msgstr "自軍遠隔部隊"
 
 #. Scanner.WestShort
 msgctxt "Scanner.WestShort"
@@ -3349,6 +3379,11 @@ msgstr "{0}が参加"
 msgctxt "Screens.PlayerLeftLobby"
 msgid "{0} left"
 msgstr "{0}が退出"
+
+#. Screens.PlayerKickedFromLobby
+msgctxt "Screens.PlayerKickedFromLobby"
+msgid "{0} was kicked"
+msgstr "{0}がキックされました"
 
 #. Screens.PlayerMovedToSlot
 msgctxt "Screens.PlayerMovedToSlot"

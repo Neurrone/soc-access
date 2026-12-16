@@ -103,7 +103,7 @@ namespace SongsOfConquestAccess.Speech.Spatial
                 case ScannerResultRelationship.Neutral:
                     return ModText.Get(ModStrings.Scanner.Neutral);
                 case ScannerResultRelationship.Friendly:
-                    return ModText.Get(ModStrings.Scanner.Friendly);
+                    return ModText.Get(result.IsAllied ? ModStrings.Scanner.Allied : ModStrings.Scanner.Own);
                 case ScannerResultRelationship.Enemy:
                     return ModText.Get(ModStrings.Scanner.Enemy);
                 default:

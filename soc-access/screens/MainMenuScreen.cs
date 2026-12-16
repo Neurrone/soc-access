@@ -11,8 +11,8 @@ using UnityEngine;
 namespace SongsOfConquestAccess.Screens
 {
     /// <summary>
-    /// The game's main menu, made navigable as a graph. Three stops: the column of menu buttons, in the
-    /// order the game draws them, the Options button in the corner, and the footer (the Discord link,
+    /// The game's main menu, made navigable as a graph. Four stops: the column of menu buttons, in the
+    /// order the game draws them, the DLC buttons beside the logo, the Options button in the corner, and the footer (the Discord link,
     /// the changelog and the game's version).
     ///
     /// Two of the entries (Extras, Multiplayer) are foldouts the game opens on hover, so there is no
@@ -28,6 +28,7 @@ namespace SongsOfConquestAccess.Screens
     public sealed class MainMenuScreen : LiveScreen<MainMenuAdapter>
     {
         private const string MenuStop = "main-menu";
+        private const string DlcStop = "dlc";
         private const string OptionsStop = "options";
         private const string FooterStop = "footer";
 
@@ -62,7 +63,8 @@ namespace SongsOfConquestAccess.Screens
                     MainMenuSources.Discord.Current,
                     MainMenuSources.Changelog.Current,
                     MainMenuSources.BetaBranch.Current,
-                    MainMenuSources.BuildInfo.Current));
+                    MainMenuSources.BuildInfo.Current),
+                MainMenuSources.Dlc.Current);
         }
 
         /// <summary>One adapter per opening and per language (adapter-lifetime-plan.md, Phase 5). No
@@ -169,6 +171,8 @@ namespace SongsOfConquestAccess.Screens
                 builder.EndGroup();
             }
 
+            BuildDlc(builder, Live.Dlc);
+
             IMenuButtonAdapter options = Live.OptionsButton;
             IMenuButtonAdapter modOptions = ModOptionsEntries.MainMenuEntry;
             bool hasOptions = options != null && options.IsVisible();
@@ -193,6 +197,42 @@ namespace SongsOfConquestAccess.Screens
             }
 
             BuildFooter(builder, Live.Footer);
+        }
+
+        /// <summary>The DLC icons, under the game's own word for them. An icon is drawn grey while the
+        /// DLC is not owned; the game hides one that cannot be bought here.</summary>
+        private static void BuildDlc(GraphBuilder builder, DlcMenus dlc)
+        {
+            if (dlc == null)
+            {
+                return;
+            }
+
+            builder.BeginStop(DlcStop);
+            builder.PushContext(SpokenLines.Clean(GameText.Get("MainMenu/DLCLabel", "DLC")));
+            for (int i = 0; i < dlc.Pages.Count; i++)
+            {
+                DlcPage page = dlc.Pages[i];
+                if (MenuButtonAdapterBase.IsButtonVisible(page.Button))
+                {
+                    builder.AddItem(new DrawnNode(
+                        ControlId.For(page.Button, "mainmenu:dlc/" + i),
+                        DlcButton(() => page.Title, page.IsOwned, () => NativeSelectionUtility.Click(page.Button)),
+                        page.Button));
+                }
+            }
+
+            builder.PopContext();
+        }
+
+        public static NodeVtable DlcButton(Func<string> title, Func<bool> isOwned, Action activate)
+        {
+            NodeVtable vtable = GraphNodes.Button(title, activate);
+            vtable.Announcements.Add(new NodeAnnouncement(
+                () => isOwned() ? null : ModText.Get(ModStrings.UI.StatusNotOwned),
+                live: true,
+                kind: AnnouncementKinds.Enabled));
+            return vtable;
         }
 
         private static void BuildFooter(GraphBuilder builder, MainMenuFooter footer)

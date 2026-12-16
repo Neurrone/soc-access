@@ -73,6 +73,29 @@ namespace SongsOfConquestAccess.Adapters
                 viewport.InverseTransformPoint(text.transform.TransformPoint(0f, top, 0f)).y);
         }
 
+        /// <summary>The same for a page the game scrolls by moving its content under the screen, with no
+        /// scroll view: the content moves only as far as it must. <paramref name="margin"/> is the part
+        /// of the parent's height, at the top and at the bottom, the source is kept out of.</summary>
+        public static void RevealByMoving(RectTransform content, RectTransform source, float margin)
+        {
+            RectTransform viewport = content != null ? content.parent as RectTransform : null;
+            if (viewport == null || source == null)
+            {
+                return;
+            }
+
+            Canvas.ForceUpdateCanvases();
+
+            Bounds bounds = RectTransformUtility.CalculateRelativeRectTransformBounds(viewport, source);
+            float inset = viewport.rect.height * margin;
+            float top = viewport.rect.max.y - inset;
+            float bottom = viewport.rect.min.y + inset;
+            float move = bounds.max.y > top ? top - bounds.max.y
+                : bounds.min.y < bottom ? bottom - bounds.min.y
+                : 0f;
+            content.anchoredPosition += new Vector2(0f, move);
+        }
+
         private static RectTransform Viewport(ScrollRect scrollRect)
         {
             return scrollRect.viewport != null

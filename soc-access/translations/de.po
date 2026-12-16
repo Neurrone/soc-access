@@ -605,6 +605,16 @@ msgctxt "UI.StatusExpanded"
 msgid "expanded"
 msgstr "aufgeklappt"
 
+#. UI.StatusLocked
+msgctxt "UI.StatusLocked"
+msgid "locked"
+msgstr "gesperrt"
+
+#. UI.StatusNotOwned
+msgctxt "UI.StatusNotOwned"
+msgid "not owned"
+msgstr "nicht im Besitz"
+
 #. UI.StatusMissing
 msgctxt "UI.StatusMissing"
 msgid "missing"
@@ -1867,7 +1877,7 @@ msgstr "{0} feindliche {1}"
 #. Combat.FriendlyTroop
 msgctxt "Combat.FriendlyTroop"
 msgid "{0} friendly {1}"
-msgstr "{0} verbündete {1}"
+msgstr "{0} freundliche {1}"
 
 #. Combat.EnemyTroops
 msgctxt "Combat.EnemyTroops"
@@ -2259,6 +2269,11 @@ msgctxt "Spatial.AbilityActive"
 msgid "{0} active"
 msgstr "{0} aktiv"
 
+#. Spatial.Allied
+msgctxt "Spatial.Allied"
+msgid "allied"
+msgstr "verbündet"
+
 #. Spatial.Attack
 msgctxt "Spatial.Attack"
 msgid "attack"
@@ -2479,6 +2494,11 @@ msgctxt "Spatial.OnRoute"
 msgid "On route"
 msgstr "Auf Route"
 
+#. Spatial.Own
+msgctxt "Spatial.Own"
+msgid "friendly"
+msgstr "freundlich"
+
 #. Spatial.Palisade
 msgctxt "Spatial.Palisade"
 msgid "Palisade"
@@ -2598,6 +2618,11 @@ msgstr "Stufe {0}"
 msgctxt "Scanner.All"
 msgid "All"
 msgstr "Alle"
+
+#. Scanner.Allied
+msgctxt "Scanner.Allied"
+msgid "Allied"
+msgstr "Verbündet"
 
 #. Scanner.ArtifactMarkets
 msgctxt "Scanner.ArtifactMarkets"
@@ -2753,6 +2778,11 @@ msgstr "Offenes Gelände"
 msgctxt "Scanner.Obstacles"
 msgid "Obstacles"
 msgstr "Hindernisse"
+
+#. Scanner.Own
+msgctxt "Scanner.Own"
+msgid "Friendly"
+msgstr "Freundlich"
 
 #. Scanner.Pickups
 msgctxt "Scanner.Pickups"
@@ -3374,6 +3404,11 @@ msgstr "{0} ist beigetreten"
 msgctxt "Screens.PlayerLeftLobby"
 msgid "{0} left"
 msgstr "{0} ist gegangen"
+
+#. Screens.PlayerKickedFromLobby
+msgctxt "Screens.PlayerKickedFromLobby"
+msgid "{0} was kicked"
+msgstr "{0} wurde aus dem Spiel entfernt"
 
 #. Screens.PlayerMovedToSlot
 msgctxt "Screens.PlayerMovedToSlot"

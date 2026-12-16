@@ -36,7 +36,7 @@ namespace SongsOfConquestAccess.Scanner
                 key,
                 () => ModText.Get(label),
                 All(),
-                Subcategory(ScannerSubcategoryKeys.Friendly, ModStrings.Scanner.Friendly),
+                Subcategory(ScannerSubcategoryKeys.Friendly, ModStrings.Scanner.Own),
                 Subcategory(ScannerSubcategoryKeys.Enemy, ModStrings.Scanner.Enemy));
         }
     }

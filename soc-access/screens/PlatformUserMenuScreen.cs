@@ -85,10 +85,11 @@ namespace SongsOfConquestAccess.Screens
             get { return "platform-user-menu"; }
         }
 
-        /// <summary>Layer 7: a popup over the lobby.</summary>
+        /// <summary>Layer 47: over whatever opens it - the lobby, the in-game Players menu (20), the
+        /// post-game statistics (33) and the options window's blocked players (42).</summary>
         public override int Layer
         {
-            get { return 7; }
+            get { return 47; }
         }
 
         /// <summary>The menu's own name, spoken once on arrival.</summary>
