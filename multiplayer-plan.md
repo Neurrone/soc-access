@@ -1753,8 +1753,9 @@ Results (what each copy said):
   count with "Neurrone" in the buffer, the host's with Stop spectating. The client ran Auto Battle
   to its end: both said the same lines; the client "Defeat!" and its result page, the host
   "Adventure map" at once while the client still held the battle, then the client's Accept.
-- Spectator keys: Backslash and Enter on the board say nothing, `,`, `.` and Space are not
-  claimed (as for a fighter on the opponent's turn), `S` reads the threat.
+- Spectator keys: Backslash and Enter on the board say nothing, `,`, `.` and Space work on
+  everyone's turn while the cursor is on the board (since 2026-12-16; they were not claimed
+  before), `S` reads the threat.
 - Not run: a spectator joining an ally's battle against another human (the side rule is the same
   partnership test); two spectators; single-player after the gate change (with no spectating
   client the new checks answer false and nothing else changed).
@@ -1916,6 +1917,22 @@ Seen in that run, not changed: Backslash on the map straight after the host's ma
 "Mod error: Could not target tile." (the log: the tile's screen position was outside the camera's
 view); after one cursor move it worked ("Not your turn"). Not checked in single-player.
 
+**Battle keys and essence, run 2026-12-16** (both copies, `mp-online` and `mp-online-allies`, and
+single-player):
+
+- `,`, `.`, their Shift forms, Space, Ctrl+R and Alt+R answer on both sides' turns, with the host
+  fighting for the hostiles: from the first turn (the hostiles' player has no deployment phase),
+  after each hand-over, during Auto Battle, on an AI's turn and while spectating an ally. The old
+  gate answered true on every turn of the hostiles' own player, so the keys reported dead were
+  pressed on the other player's turn. Backslash says nothing on the other's turn.
+- `,`, `.`, Space and Backslash need the cursor on the board. After End Turn is pressed as a button
+  the cursor stays on it through the other player's turn, and they say nothing until it returns.
+- "No essence" for the hostiles, for one's own wielder at zero (Ctrl+R) and for an enemy wielder at
+  zero (Alt+R, the client against Sanaz Trueweight).
+- A hostile troop's turn says no essence line; a wielder's troop does, also from zero ("+2 order
+  essence"). Essence taken from a neutral troop was tested by sending the game's command for it,
+  not by using the skill: "+2 chaos essence".
+
 ### B7. Online battles against a human
 
 The opponent's turn narrated, the battle timer for each side, surrender. Acceptance: a full
@@ -1945,8 +1962,7 @@ Facts, from the source and then the running game:
   every turn; no player name is said (A5's naming is for two local sides only).
 - Keys on the opponent's turn (host during the client's turn): End Turn reads "End Turn (E), button,
   unavailable" with no time row; Backslash and Enter on the board say nothing; the acting and enemy
-  troop cycles are not claimed (`CombatScreen.HasActingTroops` asks `IsLocalTurn`, as on an AI's turn
-  in single-player); inspect works ("Inspecting 6 Pikeneers. 10 / 10 health"); Ctrl+T says nothing.
+  troop cycles were not claimed in this run (they work on every turn since 2026-12-16, see B6); inspect works ("Inspecting 6 Pikeneers. 10 / 10 health"); Ctrl+T says nothing.
 - Battle timer: `BattleTurnTimerManager` runs on every client, and only the client whose team is
   current ends the turn at zero (`Commands.EndTurn`, or a random target for an off-screen troop). Each
   side's own turn starts with "2 minutes remaining" (A4's start line, not interrupting), Ctrl+T says
