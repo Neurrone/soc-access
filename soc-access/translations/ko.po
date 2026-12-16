@@ -4851,3 +4851,27 @@ msgctxt "Actions.SpeakTimeLeft"
 msgid "Speak Turn Time Left"
 msgstr "남은 턴 시간 읽기"
 
+#. Keys.Cmd
+msgctxt "Keys.Cmd"
+msgid "Cmd"
+msgstr "커맨드"
+
+#. Keys.Option
+msgctxt "Keys.Option"
+msgid "Option"
+msgstr "옵션"
+
+#. Screens.Speech
+msgctxt "Screens.Speech"
+msgid "Speech"
+msgstr "음성"
+
+#. Screens.SpeakThroughVoiceOver
+msgctxt "Screens.SpeakThroughVoiceOver"
+msgid "Speak through VoiceOver"
+msgstr "VoiceOver로 말하기"
+
+#. Screens.SpeakThroughVoiceOverTooltip
+msgctxt "Screens.SpeakThroughVoiceOverTooltip"
+msgid "Speaks through VoiceOver while it is running. VoiceOver cannot queue speech, so one line can cut off the next."
+msgstr "VoiceOver가 실행 중일 때 VoiceOver로 말합니다. VoiceOver는 음성을 대기열에 넣을 수 없으므로 한 줄이 다음 줄을 끊을 수 있습니다."

@@ -7,7 +7,7 @@ Songs of Conquest Access is a screen reader accessibility mod for Songs of Conqu
 ## Features
 
 - Full narration of menus, text, tooltips and other game UI elements through any screen reader supported by Prism
-- Support for the Windows version of the game with a keyboard
+- Support for the Windows and macOS versions of the game with a keyboard
 - Keyboard-based drag-and-drop, which is used extensively throughout the game
 - Buffer system for review of tooltips, lengthy text elements and event notifications
 - Scanner system, bookmarks and audio beacons for overworld navigation

@@ -220,6 +220,8 @@ namespace SongsOfConquestAccess
             Step("speech service", () => _speechService?.Dispose());
             _speechService = null;
             Step("bookmarks", Bookmarks.AdventureBookmarkStore.Reset);
+            // Delegates over this assembly's logger, on a static the Mac speech code reads.
+            Step("speech log seam", Speech.Mac.Log.Reset);
             Step("settings", ModSettings.Reset);
             if (Instance == this)
             {
@@ -366,6 +368,9 @@ namespace SongsOfConquestAccess
             // page open over the map (multiplayer-plan.md A4).
             TurnTimerAnnouncer.Tick(_screenManager);
             _inputRouter?.Update();
+            // Last, after everything this frame had to say: a backend that paces its own speech
+            // (the macOS system voice) plays what the frame queued and starts the next render.
+            SpeechPipeline.Update();
         }
 
         /// <summary>Whose game the mod is describing this frame: read from the game once, at the top of

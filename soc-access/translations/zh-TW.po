@@ -4851,3 +4851,27 @@ msgctxt "Actions.SpeakTimeLeft"
 msgid "Speak Turn Time Left"
 msgstr "朗讀回合剩餘時間"
 
+#. Keys.Cmd
+msgctxt "Keys.Cmd"
+msgid "Cmd"
+msgstr "Command 鍵"
+
+#. Keys.Option
+msgctxt "Keys.Option"
+msgid "Option"
+msgstr "Option 鍵"
+
+#. Screens.Speech
+msgctxt "Screens.Speech"
+msgid "Speech"
+msgstr "語音"
+
+#. Screens.SpeakThroughVoiceOver
+msgctxt "Screens.SpeakThroughVoiceOver"
+msgid "Speak through VoiceOver"
+msgstr "透過 VoiceOver 朗讀"
+
+#. Screens.SpeakThroughVoiceOverTooltip
+msgctxt "Screens.SpeakThroughVoiceOverTooltip"
+msgid "Speaks through VoiceOver while it is running. VoiceOver cannot queue speech, so one line can cut off the next."
+msgstr "VoiceOver 執行時透過它朗讀。VoiceOver 無法將語音排隊，因此一行可能會打斷下一行。"

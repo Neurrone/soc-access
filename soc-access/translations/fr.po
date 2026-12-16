@@ -5216,3 +5216,27 @@ msgctxt "Actions.SpeakTimeLeft"
 msgid "Speak Turn Time Left"
 msgstr "Annoncer le temps restant du tour"
 
+#. Keys.Cmd
+msgctxt "Keys.Cmd"
+msgid "Cmd"
+msgstr "Cmd"
+
+#. Keys.Option
+msgctxt "Keys.Option"
+msgid "Option"
+msgstr "Option"
+
+#. Screens.Speech
+msgctxt "Screens.Speech"
+msgid "Speech"
+msgstr "Synthèse vocale"
+
+#. Screens.SpeakThroughVoiceOver
+msgctxt "Screens.SpeakThroughVoiceOver"
+msgid "Speak through VoiceOver"
+msgstr "Parler via VoiceOver"
+
+#. Screens.SpeakThroughVoiceOverTooltip
+msgctxt "Screens.SpeakThroughVoiceOverTooltip"
+msgid "Speaks through VoiceOver while it is running. VoiceOver cannot queue speech, so one line can cut off the next."
+msgstr "Parle via VoiceOver lorsqu'il est actif. VoiceOver ne peut pas mettre la parole en file d'attente, une ligne peut donc couper la suivante."

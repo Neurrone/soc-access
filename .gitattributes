@@ -1,2 +1,5 @@
 soc-access/translations/*.po text eol=lf
 soc-access/translations/*.pot text eol=lf
+# Shell scripts run on macOS; a CRLF breaks the shebang line.
+*.sh text eol=lf
+macos/SongsOfConquestModded.app/Contents/MacOS/run-modded text eol=lf

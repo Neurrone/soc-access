@@ -709,6 +709,11 @@ msgctxt "Keys.ChordJoiner"
 msgid "{0}+{1}"
 msgstr ""
 
+#. Keys.Cmd
+msgctxt "Keys.Cmd"
+msgid "Cmd"
+msgstr ""
+
 #. Keys.Ctrl
 msgctxt "Keys.Ctrl"
 msgid "Ctrl"
@@ -747,6 +752,11 @@ msgstr ""
 #. Keys.NumpadEnter
 msgctxt "Keys.NumpadEnter"
 msgid "Numpad Enter"
+msgstr ""
+
+#. Keys.Option
+msgctxt "Keys.Option"
+msgid "Option"
 msgstr ""
 
 #. Keys.RightArrow
@@ -3187,6 +3197,21 @@ msgstr ""
 #. Screens.MoveAllToWielder
 msgctxt "Screens.MoveAllToWielder"
 msgid "Move all to wielder"
+msgstr ""
+
+#. Screens.Speech
+msgctxt "Screens.Speech"
+msgid "Speech"
+msgstr ""
+
+#. Screens.SpeakThroughVoiceOver
+msgctxt "Screens.SpeakThroughVoiceOver"
+msgid "Speak through VoiceOver"
+msgstr ""
+
+#. Screens.SpeakThroughVoiceOverTooltip
+msgctxt "Screens.SpeakThroughVoiceOverTooltip"
+msgid "Speaks through VoiceOver while it is running. VoiceOver cannot queue speech, so one line can cut off the next."
 msgstr ""
 
 #. Screens.StoreWielder

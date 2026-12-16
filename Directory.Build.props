@@ -1,0 +1,9 @@
+<Project>
+  <!-- A macOS build keeps its intermediate files apart from a Windows build's: obj/ records
+       absolute paths and a checkout shared between the two (this repo is built from a Windows
+       VM and from the Mac it lives on) would otherwise hand each side the other's. The output
+       folder is picked per project for the same reason (bin/mac). -->
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <BaseIntermediateOutputPath>obj/mac/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+</Project>

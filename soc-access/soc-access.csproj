@@ -12,12 +12,31 @@
     <LangVersion>7.3</LangVersion>
   </PropertyGroup>
 
-  <PropertyGroup>
+  <!-- Where the game keeps its pieces, per platform. On Windows the executable and its
+       SongsOfConquest_Data folder sit in the game folder; on macOS the game is an .app bundle
+       and the Data folder is inside it, while BepInEx and the mod's native library sit next to
+       the bundle (docs/macos.md). Every other path below is joined onto these. -->
+  <PropertyGroup Condition="!$([MSBuild]::IsOSPlatform('OSX'))">
     <BepInExCoreDir>$(GameDir)\BepInEx\core</BepInExCoreDir>
     <GameManagedDir>$(GameDir)\SongsOfConquest_Data\Managed</GameManagedDir>
     <PluginOutputDir>$(GameDir)\BepInEx\plugins\SongsOfConquestAccess</PluginOutputDir>
     <DeployTranslationsDir>$(GameDir)\BepInEx\config\SongsOfConquestAccess\translations</DeployTranslationsDir>
     <DeployBattlefieldsDir>$(GameDir)\BepInEx\config\SongsOfConquestAccess\battlefields</DeployBattlefieldsDir>
+    <LoaderOutputDir>$(MSBuildProjectDirectory)\loader\bin\$(Configuration)\net472</LoaderOutputDir>
+  </PropertyGroup>
+  <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+    <BepInExCoreDir>$(GameDir)/BepInEx/core</BepInExCoreDir>
+    <GameManagedDir>$(GameDir)/SongsOfConquest.app/Contents/Resources/Data/Managed</GameManagedDir>
+    <PluginOutputDir>$(GameDir)/BepInEx/plugins/SongsOfConquestAccess</PluginOutputDir>
+    <DeployTranslationsDir>$(GameDir)/BepInEx/config/SongsOfConquestAccess/translations</DeployTranslationsDir>
+    <DeployBattlefieldsDir>$(GameDir)/BepInEx/config/SongsOfConquestAccess/battlefields</DeployBattlefieldsDir>
+    <!-- Beside obj/mac (Directory.Build.props): a macOS build never shares an output folder
+         with a Windows one, this checkout being built from both. -->
+    <OutputPath>bin/mac/$(Configuration)/</OutputPath>
+    <LoaderOutputDir>$(MSBuildProjectDirectory)/loader/bin/mac/$(Configuration)/net472</LoaderOutputDir>
+  </PropertyGroup>
+
+  <PropertyGroup>
     <DeployDllPath>$(PluginOutputDir)\$(AssemblyName).dll</DeployDllPath>
     <DeployPdbPath>$(PluginOutputDir)\$(AssemblyName).pdb</DeployPdbPath>
     <ReleaseTemplatePluginsDir>$(MSBuildProjectDirectory)\..\release-template\BepInEx\plugins\SongsOfConquestAccess</ReleaseTemplatePluginsDir>
@@ -36,11 +55,19 @@
     <!-- MSBuild resolves references from None items before HintPath, so a DLL under these folders
          would stand in for the installed game's. -->
     <None Remove="tests\**;tools\**;loader\**" />
+    <Compile Remove="macshim\**\*.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="loader\SongsOfConquest.Access.Loader.csproj">
       <Private>false</Private>
+    </ProjectReference>
+    <!-- macOS only: the doorstop shim in front of BepInEx's preloader (macshim/Entrypoint.cs).
+         Built and deployed with the mod so a Mac build lands the whole set; nothing of it is
+         referenced from the mod's code. -->
+    <ProjectReference Include="macshim\SongsOfConquest.Access.MacShim.csproj" Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+      <Private>false</Private>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
   </ItemGroup>
 
@@ -210,6 +237,17 @@
           DestinationFolder="$(DeployBattlefieldsDir)"
           SkipUnchangedFiles="false"
           Condition="'@(ModBattlefieldFiles)' != ''" />
+    <!-- macOS only: the signed Prism and Doorstop libraries from macos/bin (macos/sign-binaries.sh)
+         sit next to the .app, where run-modded.sh and NativeLoader look for them, and the
+         launcher players point Steam at is installed executable (Copy would not keep the bit). -->
+    <Copy SourceFiles="$(MSBuildProjectDirectory)/../macos/bin/libprism.dylib;$(MSBuildProjectDirectory)/../macos/bin/libdoorstop.dylib"
+          DestinationFolder="$(GameDir)"
+          SkipUnchangedFiles="true"
+          Condition="$([MSBuild]::IsOSPlatform('OSX'))" />
+    <Exec Command="install -m 755 &quot;$(MSBuildProjectDirectory)/../macos/run-modded.sh&quot; &quot;$(GameDir)/run-modded.sh&quot;"
+          Condition="$([MSBuild]::IsOSPlatform('OSX'))" />
+    <Exec Command="rm -rf &quot;$(GameDir)/SongsOfConquestModded.app&quot; &amp;&amp; cp -R &quot;$(MSBuildProjectDirectory)/../macos/SongsOfConquestModded.app&quot; &quot;$(GameDir)/SongsOfConquestModded.app&quot; &amp;&amp; chmod 755 &quot;$(GameDir)/SongsOfConquestModded.app/Contents/MacOS/run-modded&quot;"
+          Condition="$([MSBuild]::IsOSPlatform('OSX'))" />
   </Target>
 
   <!-- The optional second install (SecondGameDir, docs/second-copy.md) gets the same files. A copy
@@ -249,13 +287,13 @@
           DestinationFiles="$(ReleaseTemplatePluginPdbPath)"
           SkipUnchangedFiles="false"
           Condition="Exists('$(TargetDir)$(AssemblyName).pdb')" />
-    <Copy SourceFiles="$(MSBuildProjectDirectory)\loader\bin\$(Configuration)\net472\SongsOfConquest.Access.Loader.dll"
+    <Copy SourceFiles="$(LoaderOutputDir)\SongsOfConquest.Access.Loader.dll"
           DestinationFiles="$(ReleaseTemplateLoaderDllPath)"
           SkipUnchangedFiles="false" />
-    <Copy SourceFiles="$(MSBuildProjectDirectory)\loader\bin\$(Configuration)\net472\SongsOfConquest.Access.Loader.pdb"
+    <Copy SourceFiles="$(LoaderOutputDir)\SongsOfConquest.Access.Loader.pdb"
           DestinationFiles="$(ReleaseTemplateLoaderPdbPath)"
           SkipUnchangedFiles="false"
-          Condition="Exists('$(MSBuildProjectDirectory)\loader\bin\$(Configuration)\net472\SongsOfConquest.Access.Loader.pdb')" />
+          Condition="Exists('$(LoaderOutputDir)\SongsOfConquest.Access.Loader.pdb')" />
     <ItemGroup>
       <ModTranslationFiles Include="$(MSBuildProjectDirectory)\translations\*.po" />
     </ItemGroup>

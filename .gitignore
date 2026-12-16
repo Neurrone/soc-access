@@ -15,3 +15,6 @@ walks/
 
 # The layout the open placement page shows (BattlefieldDump.Current), a scratch dump
 battlefields/current.*
+
+# macos/sign-binaries.sh's work folder
+macos/build/

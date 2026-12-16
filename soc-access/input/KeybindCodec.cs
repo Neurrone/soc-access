@@ -9,7 +9,7 @@ namespace SongsOfConquestAccess.Input
     /// <see cref="Scanner.ScannerCustomSlotsCodec"/> rides three whole categories in one entry.
     ///
     /// One token per binding, tokens separated by semicolons; a token is the Unity <see cref="Key"/>
-    /// enum name and the three modifier flags separated by commas - the same stable, English form
+    /// enum name and the modifier flags separated by commas - the same stable, English form
     /// <see cref="KeyboardBinding.Id"/> is built on, chosen over the spoken chord so a config written
     /// in one language reads back in another. Only <see cref="KeyboardBinding"/>s are written; a
     /// display-name fallback (the OEM1 backslash) is re-derived from the action's default when the
@@ -39,14 +39,17 @@ namespace SongsOfConquestAccess.Input
                     continue;
                 }
 
-                // The display name last, hex-encoded: the comma key prints the field separator and
+                // The display name fifth, hex-encoded: the comma key prints the field separator and
                 // the semicolon key the binding separator, and a reader of the older four-field
-                // token still reads the rest.
+                // token still reads the rest. The Command flag is a sixth field written only where
+                // it is set (a chord captured on a Mac with Command held), so every token without
+                // it reads exactly as it did before the flag existed.
                 tokens.Add(chord.Key + FieldSeparator.ToString()
                     + Flag(chord.Ctrl) + FieldSeparator
                     + Flag(chord.Shift) + FieldSeparator
                     + Flag(chord.Alt) + FieldSeparator
-                    + HexEncode(chord.DisplayName));
+                    + HexEncode(chord.DisplayName)
+                    + (chord.Cmd ? FieldSeparator + Flag(true) : string.Empty));
             }
 
             return string.Join(BindingSeparator.ToString(), tokens.ToArray());
@@ -81,7 +84,7 @@ namespace SongsOfConquestAccess.Input
             }
 
             string[] fields = token.Split(FieldSeparator);
-            if (fields.Length != 4 && fields.Length != 5)
+            if (fields.Length < 4 || fields.Length > 6)
             {
                 return null;
             }
@@ -103,8 +106,14 @@ namespace SongsOfConquestAccess.Input
                 return null;
             }
 
-            string displayName = fields.Length == 5 ? HexDecode(fields[4]) : null;
-            return new KeyboardBinding(key, ctrl, shift, alt, displayName);
+            string displayName = fields.Length >= 5 ? HexDecode(fields[4]) : null;
+            bool cmd = false;
+            if (fields.Length == 6 && !TryFlag(fields[5], out cmd))
+            {
+                return null;
+            }
+
+            return new KeyboardBinding(key, ctrl, shift, alt, displayName, cmd);
         }
 
         private static string HexEncode(string text)

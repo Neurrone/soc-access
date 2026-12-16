@@ -37,6 +37,12 @@ The REPL needs `mcs.dll` next to the loader DLL; the build deploys it and the re
 it too, as Endless Space 2's does (the evaluator is built on the first `/eval`, so with the
 server off the file is never loaded).
 
+On a Mac the same loop runs through `./run-game.sh` and `./wait-game.sh` (twins of the
+PowerShell scripts, same arguments), the game being launched as a launchd job in the GUI
+session so the system voice is the Spoken Content one; `docs/macos.md` has the setup. `POST
+/key` answers a refusal there. Never select the VoiceOver speech backend from `/eval`: it starts
+VoiceOver on the owner's Mac (AGENTS.md, macOS).
+
 ## 2. Route reference
 
 Loader routes keep answering while the mod is broken or unloaded:

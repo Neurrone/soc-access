@@ -19,19 +19,25 @@ namespace SongsOfConquestAccess.Tests
     public class ChordNamesTests
     {
         private Func<Key, string> _display;
+        private bool _spelling;
 
         [TestInitialize]
         public void Setup()
         {
             _display = ChordNames.KeyDisplayName;
+            _spelling = ChordNames.MacSpelling;
             // The game-dependent half, stubbed: no keyboard device exists in a test run.
             ChordNames.KeyDisplayName = key => key == Key.Q ? "q" : null;
+            // The Windows spelling, whatever the machine the tests run on; the Mac spelling has
+            // its own tests (MacKeysTests).
+            ChordNames.MacSpelling = false;
         }
 
         [TestCleanup]
         public void Cleanup()
         {
             ChordNames.KeyDisplayName = _display;
+            ChordNames.MacSpelling = _spelling;
         }
 
         [TestMethod]

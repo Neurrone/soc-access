@@ -276,6 +276,7 @@
             public static readonly ModString Backslash = new ModString("Keys.Backslash", "Backslash");
             public static readonly ModString Backspace = new ModString("Keys.Backspace", "Backspace");
             public static readonly ModString ChordJoiner = new ModString("Keys.ChordJoiner", "{0}+{1}");
+            public static readonly ModString Cmd = new ModString("Keys.Cmd", "Cmd");
             public static readonly ModString Ctrl = new ModString("Keys.Ctrl", "Ctrl");
             public static readonly ModString DownArrow = new ModString("Keys.DownArrow", "Down arrow");
             public static readonly ModString End = new ModString("Keys.End", "End");
@@ -284,6 +285,7 @@
             public static readonly ModString Home = new ModString("Keys.Home", "Home");
             public static readonly ModString LeftArrow = new ModString("Keys.LeftArrow", "Left arrow");
             public static readonly ModString NumpadEnter = new ModString("Keys.NumpadEnter", "Numpad Enter");
+            public static readonly ModString Option = new ModString("Keys.Option", "Option");
             public static readonly ModString RightArrow = new ModString("Keys.RightArrow", "Right arrow");
             public static readonly ModString Shift = new ModString("Keys.Shift", "Shift");
             public static readonly ModString Space = new ModString("Keys.Space", "Space");
@@ -834,6 +836,10 @@
             public static readonly ModString MoveAllRight = new ModString("Screens.MoveAllRight", "Move all right");
             public static readonly ModString MoveAllToDefence = new ModString("Screens.MoveAllToDefence", "Move all to defence");
             public static readonly ModString MoveAllToWielder = new ModString("Screens.MoveAllToWielder", "Move all to wielder");
+            // The Speech tab of the mod options, drawn on macOS only.
+            public static readonly ModString Speech = new ModString("Screens.Speech", "Speech");
+            public static readonly ModString SpeakThroughVoiceOver = new ModString("Screens.SpeakThroughVoiceOver", "Speak through VoiceOver");
+            public static readonly ModString SpeakThroughVoiceOverTooltip = new ModString("Screens.SpeakThroughVoiceOverTooltip", "Speaks through VoiceOver while it is running. VoiceOver cannot queue speech, so one line can cut off the next.");
             public static readonly ModString StoreWielder = new ModString("Screens.StoreWielder", "Store wielder");
             public static readonly ModString LeftRightDistribution = new ModString("Screens.LeftRightDistribution", "Left: {0}, right: {1}");
             public static readonly ModString MultiEssenceSpells = new ModString("Screens.MultiEssenceSpells", "Multi-essence spells");

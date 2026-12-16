@@ -15,3 +15,7 @@ The Audio tab holds `Play tile sound cues`, the master switch for the mod's soun
 ## Long Directions
 
 Scanner directions are spoken in a short form by default, such as `3ne` for three tiles to the northeast. Enable this option to hear the full wording instead, such as `3 northeast`.
+
+## Speech (macOS only)
+
+On a Mac, the Speech tab holds `Speak through VoiceOver`, off by default. Turn it on to hear the mod through VoiceOver while VoiceOver is running; VoiceOver cannot queue speech, so one line can cut off the next. See [Playing on a Mac](macos.md#speech).

@@ -46,6 +46,17 @@ After adding, removing, or changing a `ModString` or `ModPluralString`, run `dot
 
 Prefer fast text search over manual browsing when tracing the game code.
 
+## macOS
+
+The mod runs on the Mac build of the game too; `docs/macos.md` holds the developer notes (injection, speech, keys, build, dev loop, release) and `docs_src/src/macos.md` the player's page. The rules that matter when changing code:
+
+- The Windows path is never changed for the Mac. Mac-specific behaviour sits behind `Platform.IsMacOS` (speech) or `MacKeys.Active` (input) and is confined to `soc-access/speech/mac/` (the system voice and its native plumbing), the macOS branch of `SpeechService`, `input/MacKeys.cs`, the key-press stop in `AccessibilityInputRouter`, `ModSettings.Speech.cs`, the Speech tab of `ModOptionsScreen`, and `soc-access/macshim/` (the doorstop shim that lets BepInEx 5 patch on Apple Silicon).
+- Speech on a Mac is chosen in this order: VoiceOver through Prism when `Speak through VoiceOver` is on and its process runs, then the highest-priority Prism plugin backend from `~/Library/Application Support/*/prism/*.dylib`, then the system voice. The mod never asks Prism for its best backend: Prism's VoiceOver backend speaks through AppleScript, which launches VoiceOver when it is not running, and reports itself supported either way. VoiceOver is created by name, and only while its process is running. The choice is made again only through `SpeechService.VoiceOverSettingChanged`. Never select the VoiceOver backend in a dev-server test.
+- Modifier keys: Ctrl stays the physical Control key (the game reads it for Ctrl+click and troop splits), Alt is Option, and only a Ctrl+arrow chord becomes Cmd+arrow (Mission Control owns Ctrl+arrows); `MacKeys.cs` is the one place the rule lives.
+- The launch option names `SongsOfConquestModded.app`, a bundle whose script runs `run-modded.sh --open`, which opens the game's own bundle with the loader's variables. Steam on Apple Silicon spawns a launch-option command asking for x86_64 first, so a script launch option needs Rosetta (gone on macOS 27 without a reinstall), while a bundle is opened through LaunchServices natively. A bundle that exec-ed the game itself would start it without keyboard focus.
+- The native libraries (`libdoorstop.dylib`, `libprism.dylib`, the shim's dylib) are committed signed and notarized in `macos/bin`; after a change under `soc-access/macshim/`, run `macos/sign-binaries.sh` on a Mac and commit `macos/bin`, or `macos/package.ps1` refuses to package.
+- Dev loop twins: `./run-game.sh`, `./wait-game.sh`, `./decompile.sh`, with the same arguments as the PowerShell scripts; the release is cut on Windows. `POST /key` is Windows-only. The Mac BepInEx build's `ConfigFile` static initializer runs eagerly under Mono, so the tests initialize BepInEx paths first (`tests/BepInExPathsFixture.cs`).
+
 ## Coding Style & Naming Conventions
 
 Use C# conventions: 4-space indentation, PascalCase for types and public members, camelCase for locals and private fields unless the surrounding code already uses underscore-prefixed fields. Types and members are public by default, as in Endless Space 2 Access, so the dev server's REPL can name any of them; use `private` for what a type keeps to itself and never `internal`. Avoid repeating words in file names. For example, use `adapters/ContinueMenuButton.cs` instead of `adapters/ContinueMenuButtonAdapter.cs` to avoid repeating adapter.
