@@ -2316,3 +2316,31 @@ Muted, through the dev routes, Steam host and Epic client: a new lobby, `mp-onli
   human's troop starts its turn, as on one's own.
 - Not run: "X is ready" and "X ended their turn" beside a third player who is not, a random map
   made again in the lobby, and a ready player losing the connection.
+
+### Run of 2026-12-17: player actions, Report player, the Wait message, the Online tab, the bug reporter
+
+Muted, through the dev routes, `mp-online` (Steam host, Epic client) and both main menus. No player
+report and no bug report was sent, and neither Send button was pressed.
+
+- Player actions open from the lobby, the Players menu ("Neurrone, group, Team 1, red, enemy,
+  collapsed", then "Show Player Actions, button") and the Online tab's "Muted players, Neurrone,
+  button", each time over the page they came from, and closing returns to the same row. In the
+  lobby the host's copy has no such button for the client.
+- Report player: "Report player", "Player: Neurrone, 1 of 5", reason, description, Cancel, and
+  "Send report, button, unavailable" until a reason and a text are given. Cancel closes it and a
+  new opening is empty. Fixed: the reasons were read as localization keys, which is what the game
+  draws.
+- Mute and unmute: the row under "Muted players" goes and the cursor lands on the Online tab.
+- Wait message: header and message, changed texts, one over another, a popup over it, and the focus
+  coming back; one and two frames say nothing, nor does the one a host migration shows. A real
+  reconnect: "Disconnected", "You got disconnected from the game, trying to reconnect... 2 of 2"
+  when it lasts; a quick one is gone before it is read. Fixed: the page under a new message read
+  its button as unavailable, and the map announced itself between the question and the message.
+- Bug reporter: every window read. Fixed: slider tooltips, the text of a found issue, and the game's
+  "Wait...". The search was not pressed, because it sends the typed text to the tracker; the
+  windows after it were opened by `/eval`, the list with made-up issues. Its known-issues line stays.
+- The old host that reconnects after a migration lands on a map with no HUD, round 0 and no
+  player in control, while the new host still reads "Disconnected". Seen once, cause not looked for.
+- Builds: 0.04 to 0.11 ms.
+- Not run: Block, Link, the search in the bug reporter, both Send buttons, Escape as a real key, and
+  a reconnect in a battle.
