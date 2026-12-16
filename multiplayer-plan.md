@@ -2344,3 +2344,25 @@ report and no bug report was sent, and neither Send button was pressed.
 - Builds: 0.04 to 0.11 ms.
 - Not run: Block, Link, the search in the bug reporter, both Send buttons, Escape as a real key, and
   a reconnect in a battle.
+
+### Run of 2026-12-17: players without a slot, the Name field, the old host after a migration
+
+Muted, through the dev routes, two copies: lobbies, and `mp-online` for the migration.
+
+- Without a slot: "Player 0001 joined, no slot", "Player 0001 has no slot", "You have no slot",
+  "Player 0001 moved to slot 3", "Player 0001 was kicked", each once. Leaving a slot and taking
+  another at once says only the move. The row "Unassigned Players, Player 0001, no slot, 1 of 1"
+  comes and goes with them. The map with too few slots was made by editing a map's player count in
+  memory, since the list has none. Game settings: "Name, editable, Neurrone's Arcane Buffoonery".
+- Fixed: after Join, the cursor read the slot's old name ("Empty, Not ready") and nothing corrected
+  it; the new name is now read when the game draws it.
+- The old host after a migration: the game's fault, left alone. It came back with no team in two of
+  two valid tries. In one, with the mod's patches and frame update off on both copies, it stood on
+  a map with no HUD and only the Game Menu worked. In the other, mod on, the first Reconnect ended
+  on the "Disconnected" question again and a second one failed too. The new host's server has no
+  record of which team the old host held (`_reconnectMapping`) and no password record for any team,
+  so `CheckPassword` refuses every join. Way out: the old host quits to the main menu, the new host
+  picks "Save Game & Quit to Main Menu", loads that save from the Online tab and gives the code;
+  tried, and both had their own teams back.
+- Not run: starting the game while a player has no slot, a map that ships with one slot, three real
+  players. Nothing is said when the game itself puts you back in a slot.
