@@ -3104,6 +3104,11 @@ msgctxt "Screens.EntityAnnouncements"
 msgid "Entity announcements"
 msgstr ""
 
+#. Screens.LogoGraphic
+msgctxt "Screens.LogoGraphic"
+msgid "Graphic, {0} logo"
+msgstr ""
+
 #. Screens.GraphType
 msgctxt "Screens.GraphType"
 msgid "Graph type"

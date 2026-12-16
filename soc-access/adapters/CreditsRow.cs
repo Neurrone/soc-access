@@ -9,8 +9,11 @@ namespace SongsOfConquestAccess.Adapters
     {
         public readonly List<CreditsBlock> Children = new List<CreditsBlock>();
 
-        /// <summary>The text ready to be spoken, or null for a box.</summary>
+        /// <summary>The text ready to be spoken, or null for a box and for a logo.</summary>
         public string Text;
+
+        /// <summary>Whose logo the picture is, or null for anything else.</summary>
+        public string LogoName;
 
         /// <summary>A heading over the names that follow it, not a name.</summary>
         public bool IsHeading;
@@ -26,7 +29,8 @@ namespace SongsOfConquestAccess.Adapters
         public object Source;
     }
 
-    /// <summary>One line of the credits: a heading, a name, or a name and the roles drawn beside it.</summary>
+    /// <summary>One line of the credits: a heading, a name, a name and the roles drawn beside it, or a
+    /// logo.</summary>
     public sealed class CreditsRow
     {
         public readonly List<string> Texts = new List<string>();
@@ -34,6 +38,13 @@ namespace SongsOfConquestAccess.Adapters
         public readonly List<object> Sources = new List<object>();
 
         public bool IsHeading;
+
+        /// <summary>Whose logo the line is, or null where it is text.</summary>
+        public string LogoName;
+
+        /// <summary>A logo is drawn here, or just above: what follows belongs to the company it stands
+        /// for and not to the heading before it.</summary>
+        public bool StartsSection;
 
         public CreditsRow(params CreditsBlock[] blocks)
         {
@@ -60,8 +71,36 @@ namespace SongsOfConquestAccess.Adapters
         {
             List<CreditsRow> rows = new List<CreditsRow>();
             Append(rows, block);
-            rows.RemoveAll(row => row.Texts.Count == 0);
+            rows.RemoveAll(row => row.Texts.Count == 0 && row.LogoName == null);
+            RemoveNamedLogos(rows);
             return rows;
+        }
+
+        /// <summary>A logo whose name the line above or below it says is not read as well.</summary>
+        private static void RemoveNamedLogos(List<CreditsRow> rows)
+        {
+            for (int i = rows.Count - 1; i >= 0; i--)
+            {
+                string name = rows[i].LogoName;
+                if (name == null || !(Says(rows, i - 1, name) || Says(rows, i + 1, name)))
+                {
+                    continue;
+                }
+
+                if (i + 1 < rows.Count)
+                {
+                    rows[i + 1].StartsSection = true;
+                }
+
+                rows.RemoveAt(i);
+            }
+        }
+
+        private static bool Says(List<CreditsRow> rows, int index, string name)
+        {
+            return index >= 0
+                && index < rows.Count
+                && rows[index].Texts.Exists(text => text.IndexOf(name, StringComparison.OrdinalIgnoreCase) >= 0);
         }
 
         private static void Append(List<CreditsRow> rows, CreditsBlock block)
@@ -69,6 +108,14 @@ namespace SongsOfConquestAccess.Adapters
             if (block.Text != null)
             {
                 rows.Add(new CreditsRow(block));
+                return;
+            }
+
+            if (block.LogoName != null)
+            {
+                CreditsRow logo = new CreditsRow { LogoName = block.LogoName, StartsSection = true };
+                logo.Sources.Add(block.Source);
+                rows.Add(logo);
                 return;
             }
 
@@ -123,6 +170,7 @@ namespace SongsOfConquestAccess.Adapters
         private static bool IsColumn(CreditsBlock block)
         {
             return block.Text == null
+                && block.LogoName == null
                 && !block.IsHorizontal
                 && block.Children.TrueForAll(entry => entry.Text != null && !entry.IsHeading);
         }
