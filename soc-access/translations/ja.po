@@ -2239,6 +2239,11 @@ msgctxt "Spatial.AbilityActive"
 msgid "{0} active"
 msgstr "{0} 発動中"
 
+#. Spatial.Allied
+msgctxt "Spatial.Allied"
+msgid "allied"
+msgstr "同盟"
+
 #. Spatial.Attack
 msgctxt "Spatial.Attack"
 msgid "attack"
@@ -2458,6 +2463,11 @@ msgstr "経路プレビューなし"
 msgctxt "Spatial.OnRoute"
 msgid "On route"
 msgstr "経路上"
+
+#. Spatial.Own
+msgctxt "Spatial.Own"
+msgid "friendly"
+msgstr "自軍"
 
 #. Spatial.Palisade
 msgctxt "Spatial.Palisade"
@@ -2738,6 +2748,11 @@ msgstr "開けた地形"
 msgctxt "Scanner.Obstacles"
 msgid "Obstacles"
 msgstr "障害物"
+
+#. Scanner.Own
+msgctxt "Scanner.Own"
+msgid "Friendly"
+msgstr "自軍"
 
 #. Scanner.Pickups
 msgctxt "Scanner.Pickups"

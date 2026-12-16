@@ -2239,6 +2239,11 @@ msgctxt "Spatial.AbilityActive"
 msgid "{0} active"
 msgstr "{0} etkin"
 
+#. Spatial.Allied
+msgctxt "Spatial.Allied"
+msgid "allied"
+msgstr "müttefik"
+
 #. Spatial.Attack
 msgctxt "Spatial.Attack"
 msgid "attack"
@@ -2458,6 +2463,11 @@ msgstr "rota önizlemesi yok"
 msgctxt "Spatial.OnRoute"
 msgid "On route"
 msgstr "Rotada"
+
+#. Spatial.Own
+msgctxt "Spatial.Own"
+msgid "friendly"
+msgstr "dost"
 
 #. Spatial.Palisade
 msgctxt "Spatial.Palisade"
@@ -2738,6 +2748,11 @@ msgstr "Açık arazi"
 msgctxt "Scanner.Obstacles"
 msgid "Obstacles"
 msgstr "Engeller"
+
+#. Scanner.Own
+msgctxt "Scanner.Own"
+msgid "Friendly"
+msgstr "Dost"
 
 #. Scanner.Pickups
 msgctxt "Scanner.Pickups"

@@ -2279,6 +2279,11 @@ msgctxt "Spatial.AbilityActive"
 msgid "{0} active"
 msgstr "{0}: діє"
 
+#. Spatial.Allied
+msgctxt "Spatial.Allied"
+msgid "allied"
+msgstr "союзний"
+
 #. Spatial.Attack
 msgctxt "Spatial.Attack"
 msgid "attack"
@@ -2498,6 +2503,11 @@ msgstr "немає попереднього перегляду маршруту"
 msgctxt "Spatial.OnRoute"
 msgid "On route"
 msgstr "На маршруті"
+
+#. Spatial.Own
+msgctxt "Spatial.Own"
+msgid "friendly"
+msgstr "дружній"
 
 #. Spatial.Palisade
 msgctxt "Spatial.Palisade"
@@ -2778,6 +2788,11 @@ msgstr "Відкрита місцевість"
 msgctxt "Scanner.Obstacles"
 msgid "Obstacles"
 msgstr "Перешкоди"
+
+#. Scanner.Own
+msgctxt "Scanner.Own"
+msgid "Friendly"
+msgstr "Дружній"
 
 #. Scanner.Pickups
 msgctxt "Scanner.Pickups"

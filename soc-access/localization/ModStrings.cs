@@ -303,6 +303,7 @@
         {
             public static readonly ModString AbilityActive = new ModString("Spatial.AbilityActive", "{0} active");
             public static readonly ModString Acting = new ModString("Spatial.Acting", "acting");
+            public static readonly ModString Allied = new ModString("Spatial.Allied", "allied");
             public static readonly ModString Attack = new ModString("Spatial.Attack", "attack");
             public static readonly ModString AttackRange = new ModString("Spatial.AttackRange", "Attack range");
             public static readonly ModString AridTrees = new ModString("Spatial.AridTrees", "Arid trees");
@@ -375,6 +376,9 @@
             public static readonly ModString NextTurn = new ModString("Spatial.NextTurn", "next turn");
             public static readonly ModString NoRoutePreview = new ModString("Spatial.NoRoutePreview", "no route preview");
             public static readonly ModString OnRoute = new ModString("Spatial.OnRoute", "On route");
+            // The player's own, as Allied is an ally's. Apart from Friendly, which covers both: some languages
+            // say that with their word for allied.
+            public static readonly ModString Own = new ModString("Spatial.Own", "friendly");
             public static readonly ModString Palisade = new ModString("Spatial.Palisade", "Palisade");
             public static readonly ModString PositionAndMapSize = new ModString("Spatial.PositionAndMapSize", "Position {0}, {1}. Map is {2} by {3}.");
             public static readonly ModString RangeAndMovement = new ModString("Spatial.RangeAndMovement", "{0} and movement range");
@@ -1153,6 +1157,9 @@
             public static readonly ModString Objectives = new ModString("Scanner.Objectives", "Objectives");
             public static readonly ModString OpenGround = new ModString("Scanner.OpenGround", "Open ground");
             public static readonly ModString Obstacles = new ModString("Scanner.Obstacles", "Obstacles");
+            // The player's own, as Allied is an ally's. Apart from Friendly, which covers both: some languages
+            // say that with their word for allied.
+            public static readonly ModString Own = new ModString("Scanner.Own", "Friendly");
             public static readonly ModString Pickups = new ModString("Scanner.Pickups", "Pickups");
             public static readonly ModString Power = new ModString("Scanner.Power", "Power");
             public static readonly ModString Revealed = new ModString("Scanner.Revealed", "Revealed");

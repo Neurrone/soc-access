@@ -809,6 +809,11 @@ msgctxt "Spatial.Acting"
 msgid "acting"
 msgstr ""
 
+#. Spatial.Allied
+msgctxt "Spatial.Allied"
+msgid "allied"
+msgstr ""
+
 #. Spatial.Attack
 msgctxt "Spatial.Attack"
 msgid "attack"
@@ -1147,6 +1152,11 @@ msgstr ""
 #. Spatial.OnRoute
 msgctxt "Spatial.OnRoute"
 msgid "On route"
+msgstr ""
+
+#. Spatial.Own
+msgctxt "Spatial.Own"
+msgid "friendly"
 msgstr ""
 
 #. Spatial.Palisade
@@ -4407,6 +4417,11 @@ msgstr ""
 #. Scanner.Obstacles
 msgctxt "Scanner.Obstacles"
 msgid "Obstacles"
+msgstr ""
+
+#. Scanner.Own
+msgctxt "Scanner.Own"
+msgid "Friendly"
 msgstr ""
 
 #. Scanner.Pickups

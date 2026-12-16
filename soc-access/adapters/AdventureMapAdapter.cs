@@ -870,7 +870,9 @@ namespace SongsOfConquestAccess.Adapters
                 }
 
                 string mapEntityRelationship = GetMapEntityRelationship(entity, localTeamId);
-                tile.MapEntityRelationship = FormatSpatialRelationship(mapEntityRelationship);
+                tile.MapEntityRelationship = FormatSpatialRelationship(
+                    mapEntityRelationship,
+                    _facade.MapEntities.GetOwningTeamId(entity) == localTeamId);
                 tile.MapEntityRelationshipKind = ScannerRelationship(mapEntityRelationship);
                 if (selectedCommander != null && _facade.Level.CanMoveToAndInteract(entity.Id, selectedCommander.Id))
                 {
@@ -1568,7 +1570,7 @@ namespace SongsOfConquestAccess.Adapters
                 Raw = commander,
                 Name = AdventureMapEntityLabel.GetCommanderName(_facade, commander),
                 IsSelected = ReferenceEquals(commander, selectedCommander),
-                Relationship = FormatSpatialRelationship(relationship),
+                Relationship = FormatSpatialRelationship(relationship, commander != null && commander.TeamId == localTeamId),
                 RelationshipKind = ScannerRelationship(relationship),
                 IsOwnedByLocalTeam = commander != null && commander.TeamId == localTeamId,
                 MovementLabel = GameText.Get(_localizationHandler, "Commanders/Tooltip/Movement", string.Empty)

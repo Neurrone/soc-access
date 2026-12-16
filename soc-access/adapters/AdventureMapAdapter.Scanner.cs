@@ -541,7 +541,7 @@ namespace SongsOfConquestAccess.Adapters
                 {
                     NotVisible = !tile.IsVisible,
                     Relationship = ScannerRelationship(relationship),
-                    IsAllied = relationship == "friendly" && commander.TeamId != localTeamId,
+                    IsAllied = relationship == "friendly" ? commander.TeamId != localTeamId : (bool?)null,
                     StableReference = commander.Id,
                     EntityCategory = AdventureEntityCategory.Wielder
                 };
@@ -1209,7 +1209,9 @@ namespace SongsOfConquestAccess.Adapters
                     ? GameText.Get(_localizationHandler, "Adventure/Tooltips/PreVisitPillaged", string.Empty)
                     : null,
                 Relationship = ScannerRelationship(relationship),
-                IsAllied = relationship == "friendly" && _facade.MapEntities.GetOwningTeamId(entity) != localTeamId,
+                IsAllied = relationship == "friendly"
+                    ? _facade.MapEntities.GetOwningTeamId(entity) != localTeamId
+                    : (bool?)null,
                 StableReference = entity.Id,
                 EntityCategory = ClassifyMapEntity(entity)
             };
@@ -1504,7 +1506,9 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
-        private static string FormatSpatialRelationship(string value)
+        /// <summary>The owner word of a tile. <paramref name="ownedByLocalTeam"/> tells the player's own
+        /// from an ally's, which are both "friendly".</summary>
+        public static string FormatSpatialRelationship(string value, bool ownedByLocalTeam)
         {
             if (string.IsNullOrWhiteSpace(value))
             {
@@ -1514,7 +1518,7 @@ namespace SongsOfConquestAccess.Adapters
             switch (value)
             {
                 case "friendly":
-                    return ModText.Get(ModStrings.Spatial.Friendly);
+                    return ModText.Get(ownedByLocalTeam ? ModStrings.Spatial.Own : ModStrings.Spatial.Allied);
                 case "enemy":
                     return ModText.Get(ModStrings.Spatial.Enemy);
                 default:

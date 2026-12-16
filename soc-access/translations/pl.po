@@ -2279,6 +2279,11 @@ msgctxt "Spatial.AbilityActive"
 msgid "{0} active"
 msgstr "{0}: działa"
 
+#. Spatial.Allied
+msgctxt "Spatial.Allied"
+msgid "allied"
+msgstr "sojuszniczy"
+
 #. Spatial.Attack
 msgctxt "Spatial.Attack"
 msgid "attack"
@@ -2498,6 +2503,11 @@ msgstr "brak podglądu trasy"
 msgctxt "Spatial.OnRoute"
 msgid "On route"
 msgstr "Na trasie"
+
+#. Spatial.Own
+msgctxt "Spatial.Own"
+msgid "friendly"
+msgstr "przyjazny"
 
 #. Spatial.Palisade
 msgctxt "Spatial.Palisade"
@@ -2778,6 +2788,11 @@ msgstr "Otwarty teren"
 msgctxt "Scanner.Obstacles"
 msgid "Obstacles"
 msgstr "Przeszkody"
+
+#. Scanner.Own
+msgctxt "Scanner.Own"
+msgid "Friendly"
+msgstr "Przyjazne"
 
 #. Scanner.Pickups
 msgctxt "Scanner.Pickups"

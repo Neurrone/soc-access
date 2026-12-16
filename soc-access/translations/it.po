@@ -2259,6 +2259,11 @@ msgctxt "Spatial.AbilityActive"
 msgid "{0} active"
 msgstr "{0} in corso"
 
+#. Spatial.Allied
+msgctxt "Spatial.Allied"
+msgid "allied"
+msgstr "alleato"
+
 #. Spatial.Attack
 msgctxt "Spatial.Attack"
 msgid "attack"
@@ -2479,6 +2484,11 @@ msgctxt "Spatial.OnRoute"
 msgid "On route"
 msgstr "Sul percorso"
 
+#. Spatial.Own
+msgctxt "Spatial.Own"
+msgid "friendly"
+msgstr "tuo"
+
 #. Spatial.Palisade
 msgctxt "Spatial.Palisade"
 msgid "Palisade"
@@ -2602,7 +2612,7 @@ msgstr "Tutto"
 #. Scanner.Allied
 msgctxt "Scanner.Allied"
 msgid "Allied"
-msgstr "Di un alleato"
+msgstr "Alleato"
 
 #. Scanner.ArtifactMarkets
 msgctxt "Scanner.ArtifactMarkets"
@@ -2758,6 +2768,11 @@ msgstr "Terreno aperto"
 msgctxt "Scanner.Obstacles"
 msgid "Obstacles"
 msgstr "Ostacoli"
+
+#. Scanner.Own
+msgctxt "Scanner.Own"
+msgid "Friendly"
+msgstr "Tuo"
 
 #. Scanner.Pickups
 msgctxt "Scanner.Pickups"

@@ -2239,6 +2239,11 @@ msgctxt "Spatial.AbilityActive"
 msgid "{0} active"
 msgstr "{0} 활성"
 
+#. Spatial.Allied
+msgctxt "Spatial.Allied"
+msgid "allied"
+msgstr "동맹"
+
 #. Spatial.Attack
 msgctxt "Spatial.Attack"
 msgid "attack"
@@ -2458,6 +2463,11 @@ msgstr "경로 미리보기 없음"
 msgctxt "Spatial.OnRoute"
 msgid "On route"
 msgstr "경로상"
+
+#. Spatial.Own
+msgctxt "Spatial.Own"
+msgid "friendly"
+msgstr "내 소유"
 
 #. Spatial.Palisade
 msgctxt "Spatial.Palisade"
@@ -2738,6 +2748,11 @@ msgstr "열린 지형"
 msgctxt "Scanner.Obstacles"
 msgid "Obstacles"
 msgstr "장애물"
+
+#. Scanner.Own
+msgctxt "Scanner.Own"
+msgid "Friendly"
+msgstr "내 소유"
 
 #. Scanner.Pickups
 msgctxt "Scanner.Pickups"
