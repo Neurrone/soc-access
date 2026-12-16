@@ -1929,7 +1929,7 @@ single-player):
   the cursor stays on it through the other player's turn, and they say nothing until it returns.
   **Decided (owner, 2026-12-16):** a turn another human plays moves the cursor to the acting troop
   as one's own does; a turn the AI plays, Auto Battle included, does not
-  (`BattleFacadeState.IsHumanTurnOf`). Coded, not yet run in the game.
+  (`BattleFacadeState.IsHumanTurnOf`). Run 2026-12-17, below.
 - "No essence" for the hostiles, for one's own wielder at zero (Ctrl+R) and for an enemy wielder at
   zero (Alt+R, the client against Sanaz Trueweight).
 - A hostile troop's turn says no essence line; a wielder's troop does, also from zero ("+2 order
@@ -2290,3 +2290,29 @@ where said.
   placement and battle.
 - Map build 0.26 to 0.79 ms; own sight 0.015 to 0.03 ms after a command, 0.001 ms otherwise.
 - Not run: an AI ally, and a battle with an ally's troops beside the player's.
+
+### Run of 2026-12-17: lobby lines, turn ends, the cursor on another human's battle turn
+
+Muted, through the dev routes, Steam host and Epic client: a new lobby, `mp-online-sim-rivals`,
+`mp-online-sim`, `mp-online`; then `test` and `mp-rivals` on the Steam copy. No code changed.
+
+- Lobby: "Player 0001 joined", "left", "was kicked" (at once, with no "left" after; once after a
+  reload), "moved to slot 3", "moved to team 1", "chose Rana". Four picks in a third of a second say
+  the last; two picks over a second apart say both. A map change says none on the client. Wielder,
+  colour and one's own changes say nothing. The lines go on under the chat and the game settings,
+  not while the host is choosing another map.
+- Ready: "All other players ready", "All players ready", "Player 0001 is not ready"; an AI's seat
+  does not count. Both lobby announcers cost 0.02 ms a frame together.
+- Simultaneous turns: "All other players ended their turn", "Player 0001 cancelled their end of
+  turn", also under the Game Menu, and after the player's own battle for an end made during it. The
+  player who had ended already hears nothing for the last one.
+- Strict turns: human to human says only "Player 0001's turn". Human to AI said nothing in three
+  tries: the AI's turn was over, and the round with it, before the half second the line waits.
+- "Spectate Neurrone's battle, button".
+- Battle cursor: one turn line and one troop readout from End Turn and from the turn order, for two
+  enemy troops in a row, with the other player first, on both sides of a fight for the hostiles,
+  and for a spectator. `,`, `.` and Space answered at once. No move on an AI's or Auto Battle's turn,
+  online or in single-player, nor under the Game Menu or chat. Inspect mode is left when another
+  human's troop starts its turn, as on one's own.
+- Not run: "X is ready" and "X ended their turn" beside a third player who is not, a random map
+  made again in the lobby, and a ready player losing the connection.
