@@ -205,7 +205,7 @@ namespace SongsOfConquestAccess.Screens
                     break;
 
                 case BugReportWindow.Loading:
-                    Take(ref start, Text(builder, "loading:text", () => ModText.Get(ModStrings.Screens.BugReportSending)));
+                    Take(ref start, Text(builder, "loading:text", () => live.LoadingText));
                     break;
 
                 case BugReportWindow.Feedback:
@@ -311,7 +311,8 @@ namespace SongsOfConquestAccess.Screens
                 () => null,
                 () => captured.Label != null ? captured.Label() : null,
                 (sign, large) => { if (captured.Adjust != null) captured.Adjust(sign, large); },
-                () => captured.Enabled);
+                () => captured.Enabled,
+                captured.Tooltip);
             return Place(builder, key, vtable, slider.Subject);
         }
 
@@ -343,7 +344,8 @@ namespace SongsOfConquestAccess.Screens
             NodeVtable vtable = GraphNodes.Button(
                 () => SearchRowLabel(captured.Title, captured.State, captured.Upvotes),
                 () => { if (captured.Click != null) captured.Click(); },
-                () => captured.Enabled);
+                () => captured.Enabled,
+                captured.Tooltip);
             return Place(builder, key, vtable, issue.Subject);
         }
 

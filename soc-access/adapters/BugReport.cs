@@ -67,6 +67,7 @@ namespace SongsOfConquestAccess.Adapters
         public bool Enabled;
         public bool Visible;
         public Component Subject;
+        public Tooltip Tooltip;
         public Action<int, bool> Adjust;
     }
 
@@ -92,6 +93,9 @@ namespace SongsOfConquestAccess.Adapters
         public string Upvotes;
         public bool Enabled;
         public Component Subject;
+
+        // The issue's text, which the game draws beside the list while the pointer is on the row.
+        public Tooltip Tooltip;
         public Action Click;
     }
 
@@ -130,6 +134,8 @@ namespace SongsOfConquestAccess.Adapters
 
         IList<string> ErrorLines { get; }
         BugReportButton ErrorOkButton { get; }
+
+        string LoadingText { get; }
 
         IList<string> FeedbackLines { get; }
         BugReportButton DiscordButton { get; }
@@ -172,6 +178,7 @@ namespace SongsOfConquestAccess.Adapters
         private static readonly FieldInfo SliderTextMeshField = AccessTools.Field(typeof(UISlider), "_textMesh");
         private static readonly FieldInfo EntryPoolField = AccessTools.Field(typeof(BugReporterListSearchResultWindow), "_entryPool");
         private static readonly FieldInfo EntryIssueField = AccessTools.Field(typeof(BugReporterSearchResultEntry), "_issue");
+        private static readonly MethodInfo ParseDescriptionMethod = AccessTools.Method(typeof(BugReporterListSearchResultWindow), "ParseDescriptionText");
 
         private readonly UITransform _menuContainer;
         private readonly UITextMesh _headerText;
@@ -223,6 +230,9 @@ namespace SongsOfConquestAccess.Adapters
         // Error window controls.
         private readonly UITextMesh _errText;
         private readonly UIButton _errButton;
+
+        // The loading window keeps no handle on its one drawn text.
+        private readonly UITextMesh _loadingText;
 
         // Feedback window controls.
         private readonly UITextMesh _fbDescription;
@@ -288,6 +298,8 @@ namespace SongsOfConquestAccess.Adapters
 
             _errText = Field<UITextMesh>(_error, "_text");
             _errButton = Field<UIButton>(_error, "_button");
+
+            _loadingText = _loading != null ? _loading.GetComponentInChildren<UITextMesh>(true) : null;
 
             _fbDescription = Field<UITextMesh>(_feedback, "_descriptionText");
             _fbDiscordButton = Field<UIButton>(_feedback, "_discordButton");
@@ -500,6 +512,13 @@ namespace SongsOfConquestAccess.Adapters
             get { return ButtonOf(_errButton, null); }
         }
 
+        // ---- Loading ----
+
+        public string LoadingText
+        {
+            get { return Clean(_loadingText); }
+        }
+
         // ---- Feedback ----
 
         public IList<string> FeedbackLines
@@ -540,6 +559,7 @@ namespace SongsOfConquestAccess.Adapters
 
                 bool hasState = statusBackground != null && statusBackground.gameObject.activeSelf;
                 UIButton clickButton = button;
+                object issue = EntryIssueField != null ? EntryIssueField.GetValue(entry) : null;
                 issues.Add(new BugReportIssue
                 {
                     Title = Clean(subject),
@@ -547,11 +567,25 @@ namespace SongsOfConquestAccess.Adapters
                     Upvotes = Clean(upVotes),
                     Enabled = clickButton != null && clickButton.Interactable,
                     Subject = clickButton,
+                    Tooltip = new Tooltip(() => IssueLines(issue), null, isLong: () => true),
                     Click = clickButton == null ? (Action)null : () => NativeSelectionUtility.Click(clickButton),
                 });
             }
 
             return issues;
+        }
+
+        // The text the window draws for a hovered row, cut down from the issue by the window's own method.
+        private static IReadOnlyList<string> IssueLines(object issue)
+        {
+            PropertyInfo description = issue != null ? AccessTools.Property(issue.GetType(), "Description") : null;
+            string text = description != null ? description.GetValue(issue, null) as string : null;
+            if (string.IsNullOrEmpty(text) || ParseDescriptionMethod == null)
+            {
+                return new string[0];
+            }
+
+            return new List<string>(Lines((string)ParseDescriptionMethod.Invoke(null, new object[] { text })));
         }
 
         // One record per widget for the life of the adapter, its snapshot fields written afresh on
@@ -654,6 +688,7 @@ namespace SongsOfConquestAccess.Adapters
                     // reverts UITextMesh.Text to the prefab placeholder ("Le Severity...").
                     Label = () => SpokenLines.Clean(UITextMeshTextUtility.GetEffectiveText(SliderTextMesh(captured))),
                     Subject = captured,
+                    Tooltip = TooltipFor(captured),
                     Adjust = (sign, large) => Adjust(captured, sign, large),
                 };
                 _sliderRecords[slider] = record;

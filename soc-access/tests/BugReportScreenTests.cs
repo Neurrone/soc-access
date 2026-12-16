@@ -114,6 +114,25 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void SearchRowReadsTheIssueTextTheGameShowsOnHover()
+        {
+            BugReportIssue issue = new BugReportIssue
+            {
+                Title = "Broken tooltip",
+                Upvotes = "12",
+                Enabled = true,
+                Tooltip = new Tooltip(() => new[] { "Bug Description", "It is empty." }, null),
+            };
+            GraphRender render = Render(new BugReportStub
+            {
+                ActiveWindow = BugReportWindow.ListSearchResult,
+                Issues = new List<BugReportIssue> { issue },
+            });
+
+            CollectionAssert.Contains(NodeBuffer.Lines(Node(render, "list:issue-0")), "It is empty.");
+        }
+
+        [TestMethod]
         public void ScreenNameFollowsTheHeader()
         {
             Assert.AreEqual("Welcome to the bug reporter",
@@ -205,6 +224,8 @@ namespace SongsOfConquestAccess.Tests
 
             public IList<string> ErrorLines { get; set; }
             public BugReportButton ErrorOkButton { get; set; }
+
+            public string LoadingText { get; set; }
 
             public IList<string> FeedbackLines { get; set; }
             public BugReportButton DiscordButton { get; set; }

@@ -2894,11 +2894,6 @@ msgctxt "Screens.Battle"
 msgid "Battle"
 msgstr ""
 
-#. Screens.BugReportSending
-msgctxt "Screens.BugReportSending"
-msgid "Sending report..."
-msgstr ""
-
 #. Screens.BugReportSearchResult
 msgctxt "Screens.BugReportSearchResult"
 msgid "{0}, {1}, {2}"

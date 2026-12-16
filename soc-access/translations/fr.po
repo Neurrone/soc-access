@@ -4275,11 +4275,6 @@ msgctxt "Screens.KeybindShadowed"
 msgid "While the mod's {0} is active, the game's {1} will not fire."
 msgstr "Tant que {0} du mod est actif, {1} du jeu ne se déclenchera pas."
 
-#. Screens.BugReportSending
-msgctxt "Screens.BugReportSending"
-msgid "Sending report..."
-msgstr "Envoi du rapport..."
-
 #. Screens.BugReportSearchResult
 msgctxt "Screens.BugReportSearchResult"
 msgid "{0}, {1}, {2}"
