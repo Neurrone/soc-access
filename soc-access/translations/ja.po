@@ -640,6 +640,16 @@ msgctxt "UI.StatusExpanded"
 msgid "expanded"
 msgstr "展開"
 
+#. UI.StatusLocked
+msgctxt "UI.StatusLocked"
+msgid "locked"
+msgstr "ロック中"
+
+#. UI.StatusNotOwned
+msgctxt "UI.StatusNotOwned"
+msgid "not owned"
+msgstr "未所有"
+
 #. UI.StatusMissing
 msgctxt "UI.StatusMissing"
 msgid "missing"

@@ -74,10 +74,11 @@ namespace SongsOfConquestAccess.Adapters
         private readonly List<IMenuButtonAdapter> _topLevelItems;
         private IMenuButtonAdapter _optionsButton;
 
-        public MainMenuAdapter(MainMenu mainMenu, MainMenuFooter footer = null)
+        public MainMenuAdapter(MainMenu mainMenu, MainMenuFooter footer = null, DlcMenus dlc = null)
         {
             _mainMenu = mainMenu;
             Footer = footer;
+            Dlc = dlc;
             ExtrasFoldout = new NativeFoldoutAdapter(
                 new StandardMenuButtonAdapter(
                     GetFoldoutButton(ExtrasFoldoutRef(_mainMenu)),
@@ -138,6 +139,9 @@ namespace SongsOfConquestAccess.Adapters
         }
 
         public MainMenuFooter Footer { get; private set; }
+
+        /// <summary>The DLC pages and the icons beside the logo that open them.</summary>
+        public DlcMenus Dlc { get; private set; }
 
         public NativeFoldoutAdapter ExtrasFoldout { get; private set; }
 

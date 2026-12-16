@@ -605,6 +605,16 @@ msgctxt "UI.StatusExpanded"
 msgid "expanded"
 msgstr "expandido"
 
+#. UI.StatusLocked
+msgctxt "UI.StatusLocked"
+msgid "locked"
+msgstr "bloqueado"
+
+#. UI.StatusNotOwned
+msgctxt "UI.StatusNotOwned"
+msgid "not owned"
+msgstr "no adquirido"
+
 #. UI.StatusMissing
 msgctxt "UI.StatusMissing"
 msgid "missing"

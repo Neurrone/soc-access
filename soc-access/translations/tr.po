@@ -640,6 +640,16 @@ msgctxt "UI.StatusExpanded"
 msgid "expanded"
 msgstr "genişletilmiş"
 
+#. UI.StatusLocked
+msgctxt "UI.StatusLocked"
+msgid "locked"
+msgstr "kilitli"
+
+#. UI.StatusNotOwned
+msgctxt "UI.StatusNotOwned"
+msgid "not owned"
+msgstr "sahip değilsiniz"
+
 #. UI.StatusMissing
 msgctxt "UI.StatusMissing"
 msgid "missing"

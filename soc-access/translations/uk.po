@@ -660,6 +660,16 @@ msgctxt "UI.StatusExpanded"
 msgid "expanded"
 msgstr "розгорнуто"
 
+#. UI.StatusLocked
+msgctxt "UI.StatusLocked"
+msgid "locked"
+msgstr "заблоковано"
+
+#. UI.StatusNotOwned
+msgctxt "UI.StatusNotOwned"
+msgid "not owned"
+msgstr "не придбано"
+
 #. UI.StatusMissing
 msgctxt "UI.StatusMissing"
 msgid "missing"

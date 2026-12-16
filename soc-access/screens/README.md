@@ -27,7 +27,7 @@ order, which is how combat covers the map.
 | Layer | Screen | Why |
 |---|---|---|
 | 0 | `MainMenuScreen` | the root of the main menu |
-| 1 | `CampaignMenuScreen`, `CustomCampaignSelectScreen`, `OnlineGameListScreen`, `CommunityMapsHomeScreen`, `AdventureLobbyMapTypeScreen`, `ChangelogScreen`, `CreditsScreen` | a main-menu page, over the main menu |
+| 1 | `CampaignMenuScreen`, `CustomCampaignSelectScreen`, `OnlineGameListScreen`, `CommunityMapsHomeScreen`, `AdventureLobbyMapTypeScreen`, `ChangelogScreen`, `CreditsScreen`, `DlcMenuScreen` | a main-menu page, over the main menu |
 | 2 | `TaleSelectScreen` | over the campaign menu that opens it |
 | 2 | `OnlineHostGameScreen` | over the game list that opens it |
 | 2 | `CommunityMapsCollectionScreen` | over the browser home page |

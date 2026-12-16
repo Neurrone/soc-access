@@ -708,6 +708,8 @@
             public static readonly ModString StatusExpanded = new ModString("UI.StatusExpanded", "expanded");
             public static readonly ModString StatusBattleLost = new ModString("UI.StatusBattleLost", "battle lost");
             public static readonly ModString StatusMissing = new ModString("UI.StatusMissing", "missing");
+            public static readonly ModString StatusLocked = new ModString("UI.StatusLocked", "locked");
+            public static readonly ModString StatusNotOwned = new ModString("UI.StatusNotOwned", "not owned");
             public static readonly ModString StatusNotChecked = new ModString("UI.StatusNotChecked", "not checked");
             public static readonly ModString StatusUnchecked = new ModString("UI.StatusUnchecked", "unchecked");
             public static readonly ModString StatusUnavailable = new ModString("UI.StatusUnavailable", "unavailable");

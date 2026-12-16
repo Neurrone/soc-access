@@ -4,6 +4,7 @@ using SongsOfConquest.Client.Menu.Main;
 using SongsOfConquest.Client.Menu.Popup;
 using SongsOfConquest.ClientView.Menu.Main;
 using SongsOfConquest.Credits;
+using SongsOfConquestAccess.Adapters;
 
 namespace SongsOfConquestAccess.Screens
 {
@@ -67,6 +68,13 @@ namespace SongsOfConquestAccess.Screens
         /// <summary>The Discord link, the only <c>OpenURL</c> in the main menu's own scene.</summary>
         public static readonly ScreenSource<OpenURL> Discord =
             ScreenSource<OpenURL>.FromRootWalk(MainMenuScene);
+
+        /// <summary>The DLC pages and their buttons, off the component of the main menu's popup canvas
+        /// that creates them.</summary>
+        public static readonly AdaptedSource<MainMenuDLCMenuAddressableLoader, DlcMenus> Dlc =
+            new AdaptedSource<MainMenuDLCMenuAddressableLoader, DlcMenus>(
+                ScreenSource<MainMenuDLCMenuAddressableLoader>.FromRootWalk(MainMenuScene),
+                loader => new DlcMenus(loader));
 
         /// <summary>The changelog's button and text, and the way to its window.</summary>
         public static readonly ScreenSource<ReadURL> Changelog =

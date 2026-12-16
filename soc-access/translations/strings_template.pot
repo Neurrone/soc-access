@@ -2674,6 +2674,16 @@ msgctxt "UI.StatusMissing"
 msgid "missing"
 msgstr ""
 
+#. UI.StatusLocked
+msgctxt "UI.StatusLocked"
+msgid "locked"
+msgstr ""
+
+#. UI.StatusNotOwned
+msgctxt "UI.StatusNotOwned"
+msgid "not owned"
+msgstr ""
+
 #. UI.StatusNotChecked
 msgctxt "UI.StatusNotChecked"
 msgid "not checked"
