@@ -28,3 +28,7 @@ When the game starts, you should hear
 ```text
 Songs of Conquest Access <version> ready
 ```
+
+## macOS
+
+The mod also runs on the Mac version of the game. See [Playing on a Mac](macos.md) for how to install it there.

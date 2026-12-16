@@ -2,6 +2,7 @@
 
 - [Introduction](intro.md)
 - [Installation](installation.md)
+- [Playing on a Mac](macos.md)
 - [Getting Started](getting-started.md)
 - [Tooltips](tooltips.md)
 - [Buffers](buffers.md)
