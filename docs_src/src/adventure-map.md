@@ -71,6 +71,8 @@ Press `P` to hear every entity within the look around radius as a short sound, o
 
 Entities revealed during exploration are announced. They can also be found in a separate category in the [scanner](scanner.md).
 
+Allies share what they see. Only what your own wielders and structures uncover is announced, and other wielders are announced when they come into or leave the sight of your own wielders and structures. What an ally uncovers is silent, but you can still find it with the cursor and the scanner. The movement of an ally's wielders is not announced.
+
 ### Bookmarks
 
 Bookmarks let you save adventure map locations and return to them later. There are ten bookmark slots, using the number keys `1` through `9` and `0`.

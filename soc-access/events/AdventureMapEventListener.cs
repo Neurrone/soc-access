@@ -33,6 +33,9 @@ namespace SongsOfConquestAccess.Events
         // The new-round popup, if the game has built it: whether it waits for a confirm says whether
         // the game names the incoming player itself.
         private readonly Func<AdventureNewRoundPopup> _newRoundPopup;
+        // What the team in control's own wielders and structures see: with an ally the fog shows what
+        // the ally sees too, and only what the player's own side sees or uncovers is announced.
+        private readonly AdventureOwnVision _ownVision;
         private IPlatformNameManager _platformNames;
         // The turn the map last saw in Update, and what was said for the turn that started since,
         // held until it next runs. Update runs only while the map is the top screen, so a hand-over
@@ -74,6 +77,7 @@ namespace SongsOfConquestAccess.Events
             _humanAdventureControllerFacade = humanAdventureControllerFacade;
             _localizationHandler = localizationHandler;
             _fogManager = fogManager;
+            _ownVision = new AdventureOwnVision(facade);
             _revealedRegistry = revealedRegistry;
             _newRoundPopup = newRoundPopup;
         }
@@ -333,6 +337,7 @@ namespace SongsOfConquestAccess.Events
         private void HandleCommand(ICommandResponse response)
         {
             RaiseMapChanged();
+            _ownVision.Invalidate();
             KillCommanderCommand.Response killed = response as KillCommanderCommand.Response;
             if (killed != null && ContextNamesTheGamesTeam())
             {
@@ -349,7 +354,7 @@ namespace SongsOfConquestAccess.Events
 
             SpawnCommanderCommand.Response spawned = response as SpawnCommanderCommand.Response;
             ICommanderState commander = spawned != null ? spawned.commander : null;
-            if (!IsLocalCommander(commander) || !_knownLocalCommanderIds.Add(commander.Id))
+            if (!IsOwnCommander(commander) || !_knownLocalCommanderIds.Add(commander.Id))
             {
                 return;
             }
@@ -601,11 +606,13 @@ namespace SongsOfConquestAccess.Events
                 return;
             }
 
-            bool revealedNonLocalCommander = !IsLocalCommander(commander)
+            _ownVision.Refresh(GetLocalTeamId());
+            bool revealedNonLocalCommander = !IsOwnCommander(commander)
                 && TrackNonLocalCommanderVisibility(commander, announceTransitions: true);
-            if (IsLocalCommander(commander))
+            if (IsOwnCommander(commander))
             {
                 InvalidateDiscoverySweep();
+                RememberTrail(commander, payload.path);
             }
 
             if (!ShouldPublishCommanderPositionEvent(commander, commander.Position))
@@ -623,7 +630,7 @@ namespace SongsOfConquestAccess.Events
                 commander.Id,
                 GetCommanderName(commander),
                 commander.Position,
-                IsLocalCommander(commander)));
+                IsOwnCommander(commander)));
         }
 
         private void HandleCommanderTeleported(TeleportCommanderCommand.Response response)
@@ -637,9 +644,10 @@ namespace SongsOfConquestAccess.Events
                 return;
             }
 
-            bool revealedNonLocalCommander = !IsLocalCommander(commander)
+            _ownVision.Refresh(GetLocalTeamId());
+            bool revealedNonLocalCommander = !IsOwnCommander(commander)
                 && TrackNonLocalCommanderVisibility(commander, announceTransitions: true);
-            if (IsLocalCommander(commander))
+            if (IsOwnCommander(commander))
             {
                 InvalidateDiscoverySweep();
             }
@@ -670,6 +678,9 @@ namespace SongsOfConquestAccess.Events
                 return;
             }
 
+            // The game says a structure is built before it says the command is done.
+            _ownVision.Invalidate();
+            _ownVision.Refresh(GetLocalTeamId());
             EnsureDiscoveryBaseline();
             IMapEntity entity = _facade != null && _facade.MapEntities != null
                 ? _facade.MapEntities.Get(entityId)
@@ -700,6 +711,7 @@ namespace SongsOfConquestAccess.Events
             }
 
             bool added = AddKnownMapEntityDiscoveries();
+            Memory.OwnTrail.Clear();
             added = RefreshNonLocalCommanderVisibility(announceTransitions: true) || added;
             if (added)
             {
@@ -792,6 +804,17 @@ namespace SongsOfConquestAccess.Events
             Memory.HasDiscoverySweepKey = false;
         }
 
+        /// <summary>Keeps what an own wielder's walk uncovered until the fog update that shows it
+        /// (<see cref="HandleFogUpdated"/>). Only a team with an ally needs it: without one, whatever
+        /// the fog uncovers is its own.</summary>
+        private void RememberTrail(ICommanderState commander, Lavapotion.Pathfinding.PathNode[] path)
+        {
+            if (_ownVision.IsShared)
+            {
+                AdventureOwnVision.AddTrail(Memory.OwnTrail, commander, path);
+            }
+        }
+
         private bool AddKnownMapEntityDiscoveries()
         {
             if (_facade == null || _facade.MapEntities == null)
@@ -814,6 +837,7 @@ namespace SongsOfConquestAccess.Events
                 return false;
             }
 
+            _ownVision.Refresh(GetLocalTeamId());
             bool added = false;
             foreach (IMapEntity entity in entities)
             {
@@ -862,6 +886,15 @@ namespace SongsOfConquestAccess.Events
                 }
             }
 
+            // An ally's sight uncovered it, or named it better, and the player's own side did not: it is
+            // found, and not news now or when the player's own wielder gets there.
+            if (_ownVision.IsShared && !UncoveredByOwnSide(entity))
+            {
+                Memory.DiscoveredMapEntityIds.Add(entity.Id);
+                Memory.DiscoveredMapEntityNameSignaturesById[entity.Id] = signature;
+                return false;
+            }
+
             string label = GetMapEntityName(entity);
             if (string.IsNullOrWhiteSpace(label))
             {
@@ -882,6 +915,12 @@ namespace SongsOfConquestAccess.Events
                 revealTile,
                 entity.Id,
                 AdventureMapRevealedKind.MapEntity);
+        }
+
+        private bool UncoveredByOwnSide(IMapEntity entity)
+        {
+            List<VisionCircle> trail = Memory.OwnTrail;
+            return AdventureMapVisibility.IsAnyMapEntityTile(entity, tile => _ownVision.Uncovers(tile, trail));
         }
 
         private long GetDiscoverySweepKey()
@@ -970,12 +1009,13 @@ namespace SongsOfConquestAccess.Events
                 return false;
             }
 
+            _ownVision.Refresh(GetLocalTeamId());
             HashSet<int> seen = _seenNonLocalCommanderIds;
             seen.Clear();
             bool added = false;
             foreach (ICommanderState commander in commanders)
             {
-                if (commander == null || IsLocalCommander(commander))
+                if (commander == null || IsOwnCommander(commander))
                 {
                     continue;
                 }
@@ -990,7 +1030,7 @@ namespace SongsOfConquestAccess.Events
 
         private bool TrackNonLocalCommanderVisibility(ICommanderState commander, bool announceTransitions)
         {
-            if (commander == null || IsLocalCommander(commander))
+            if (commander == null || IsOwnCommander(commander))
             {
                 return false;
             }
@@ -1001,7 +1041,7 @@ namespace SongsOfConquestAccess.Events
                 return false;
             }
 
-            bool visible = IsPointVisible(commander.Position);
+            bool visible = IsPointVisible(commander.Position) && _ownVision.Sees(commander.Position);
             bool wasVisible;
             Memory.LastVisibleNonLocalCommanders.TryGetValue(commander.Id, out wasVisible);
             Memory.LastVisibleNonLocalCommanders[commander.Id] = visible;
@@ -1365,20 +1405,39 @@ namespace SongsOfConquestAccess.Events
                 return false;
             }
 
-            if (IsLocalCommander(commander))
+            if (IsOwnCommander(commander))
             {
                 return true;
             }
 
-            return _fogManager != null && _fogManager.IsVisible(tile);
+            // An ally's every step is the ally's business, even beside the player's own wielder: its
+            // coming into sight and leaving it are announced (TrackNonLocalCommanderVisibility).
+            if (_facade.Teams.IsInPartnership(GetLocalTeamId(), commander.TeamId))
+            {
+                return false;
+            }
+
+            return _fogManager != null && _fogManager.IsVisible(tile) && _ownVision.Sees(tile);
         }
 
         /// <summary>
-        /// Whether the wielder is the map's own: the team in control's, or a local partner's (a hot-seat
-        /// ally). Not every local team's: in a hot-seat game between rivals the other human's wielders
-        /// are an enemy's, revealed and lost from view like any other (multiplayer-plan.md A3). A
-        /// game with one local team answers as before, so an AI ally's wielders stay not the map's own.
+        /// Whether the wielder is the team in control's. An ally's is not, whether the ally is an AI, on
+        /// another machine or the other player of a hot-seat game: each player hears of their own
+        /// wielders, and of any other as it comes into or leaves their own side's sight.
         /// </summary>
+        private bool IsOwnCommander(ICommanderState commander)
+        {
+            if (commander == null || _facade == null || _facade.Teams == null)
+            {
+                return false;
+            }
+
+            int team = GetLocalTeamId();
+            return team >= 0 && commander.TeamId == team && _facade.Teams.GetIsLocal(team);
+        }
+
+        /// <summary>Whether the wielder is the team in control's or a hot-seat ally's, whose existing
+        /// wielders are not recruits when the ally's own turn revives one.</summary>
         private bool IsLocalCommander(ICommanderState commander)
         {
             if (commander == null || _facade == null || _facade.Teams == null)
@@ -1435,6 +1494,10 @@ namespace SongsOfConquestAccess.Events
             // find. See AdventureMapEntityLabel.GetMapEntityNameSignature.
             public readonly Dictionary<int, string> DiscoveredMapEntityNameSignaturesById = new Dictionary<int, string>();
 
+            // The circles the player's own wielders have walked through since the last fog update, kept
+            // only with an ally (AdventureOwnVision.Uncovers).
+            public readonly List<VisionCircle> OwnTrail = new List<VisionCircle>();
+
             public int LastExplorationLength = -1;
             public long LastDiscoverySweepKey;
             public bool HasDiscoverySweepKey;
@@ -1451,6 +1514,7 @@ namespace SongsOfConquestAccess.Events
                 PendingHiddenWielders.Clear();
                 DiscoveredMapEntityIds.Clear();
                 DiscoveredMapEntityNameSignaturesById.Clear();
+                OwnTrail.Clear();
                 LastExplorationLength = -1;
                 HasDiscoverySweepKey = false;
                 Baselined = false;

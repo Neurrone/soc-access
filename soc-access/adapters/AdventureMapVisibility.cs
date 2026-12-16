@@ -144,6 +144,21 @@ namespace SongsOfConquestAccess.Adapters
                 && entity.CanHover();
         }
 
+        /// <summary>Whether any tile the entity occupies passes <paramref name="test"/>.</summary>
+        public static bool IsAnyMapEntityTile(IMapEntity entity, Func<Vector2Int, bool> test)
+        {
+            List<Vector2Int> footprint = GetMapEntityFootprint(entity);
+            for (int i = 0; i < footprint.Count; i++)
+            {
+                if (test(footprint[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private static List<Vector2Int> GetMapEntityFootprint(IMapEntity entity)
         {
             List<Vector2Int> footprint = new List<Vector2Int>();
