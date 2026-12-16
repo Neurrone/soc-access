@@ -541,6 +541,7 @@ namespace SongsOfConquestAccess.Adapters
                 {
                     NotVisible = !tile.IsVisible,
                     Relationship = ScannerRelationship(relationship),
+                    IsAllied = relationship == "friendly" && commander.TeamId != localTeamId,
                     StableReference = commander.Id,
                     EntityCategory = AdventureEntityCategory.Wielder
                 };
@@ -1198,6 +1199,8 @@ namespace SongsOfConquestAccess.Adapters
             }
 
             string name = FirstNonEmpty(tile.MapEntityName, GetMapEntityName(entity));
+            int localTeamId = GetLocalTeamId();
+            string relationship = GetMapEntityRelationship(entity, localTeamId);
             return new ScannerResult(ScannerKey("entity", entity.Id), name, tile.Position)
             {
                 NotVisible = !tile.IsVisible,
@@ -1205,7 +1208,8 @@ namespace SongsOfConquestAccess.Adapters
                 PillagedLabel = entity.GetIsPillaged()
                     ? GameText.Get(_localizationHandler, "Adventure/Tooltips/PreVisitPillaged", string.Empty)
                     : null,
-                Relationship = ScannerRelationship(GetMapEntityRelationship(entity, GetLocalTeamId())),
+                Relationship = ScannerRelationship(relationship),
+                IsAllied = relationship == "friendly" && _facade.MapEntities.GetOwningTeamId(entity) != localTeamId,
                 StableReference = entity.Id,
                 EntityCategory = ClassifyMapEntity(entity)
             };

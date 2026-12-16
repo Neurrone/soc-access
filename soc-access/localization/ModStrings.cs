@@ -1118,6 +1118,7 @@
         public static class Scanner
         {
             public static readonly ModString All = new ModString("Scanner.All", "All");
+            public static readonly ModString Allied = new ModString("Scanner.Allied", "Allied");
             public static readonly ModString ArtifactMarkets = new ModString("Scanner.ArtifactMarkets", "Artifact markets");
             public static readonly ModString Attackable = new ModString("Scanner.Attackable", "Attackable");
             public static readonly ModString Barriers = new ModString("Scanner.Barriers", "Barriers");

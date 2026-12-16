@@ -2579,6 +2579,11 @@ msgctxt "Scanner.All"
 msgid "All"
 msgstr "전체"
 
+#. Scanner.Allied
+msgctxt "Scanner.Allied"
+msgid "Allied"
+msgstr "동맹"
+
 #. Scanner.ArtifactMarkets
 msgctxt "Scanner.ArtifactMarkets"
 msgid "Artifact markets"
