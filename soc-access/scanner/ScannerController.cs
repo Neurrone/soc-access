@@ -27,6 +27,12 @@ namespace SongsOfConquestAccess.Scanner
         private string _announcedSubcategoryKey;
         private string _announcedItemKey;
 
+        // The custom category the single-key walk last stepped through and every result it held then,
+        // which is what a result is new against. Kept apart from the snapshot because every other
+        // scanner key replaces the snapshot without the walk having offered what is in it.
+        private string _walkedCategoryKey;
+        private readonly HashSet<string> _walkedKeys = new HashSet<string>(StringComparer.Ordinal);
+
         public ScannerController(
             Func<Vector2Int, ScannerSnapshot> snapshotBuilder,
             Func<Vector2Int> cursorProvider,
@@ -346,7 +352,10 @@ namespace SongsOfConquestAccess.Scanner
         ///
         /// The walk answers "nearest first from where I am", so a cursor that
         /// has left the origin the snapshot was sorted from starts a fresh
-        /// sweep rather than continuing the old one. Everything downstream, the
+        /// sweep rather than continuing the old one, and so does a category that
+        /// holds something it did not at the last press: going on from the old
+        /// entry would leave the find behind the player or far ahead of them.
+        /// Results that went away do not restart it. Everything downstream, the
         /// jump, the bearing readout, the return key and the beep, acts on
         /// whatever this lands on exactly as it does for the paging cycles.
         /// </summary>
@@ -372,12 +381,13 @@ namespace SongsOfConquestAccess.Scanner
             if (IsSeatedInCustomCategory(categoryKey) && IsCursorAtSortOrigin())
             {
                 ReseatResultState state = RebuildAndReseatCurrentResult();
-                if (IsSeatedInCustomCategory(categoryKey))
+                if (IsSeatedInCustomCategory(categoryKey) && !HasNewResults(categoryKey, BuildFlatWalk()))
                 {
-                    return StepFlatWalk(delta, state.LocatedCurrent);
+                    return StepFlatWalk(categoryKey, delta, state.LocatedCurrent);
                 }
 
-                // The reseat landed outside the category, so the walk restarts.
+                // The reseat landed outside the category, or the category holds
+                // something new, so the walk restarts.
                 // It restarts on the snapshot the reseat just built: same
                 // cursor, same press, nothing has happened in between, so
                 // scanning the map a second time would only produce it again.
@@ -387,9 +397,50 @@ namespace SongsOfConquestAccess.Scanner
             return RestartFlatWalk(categoryKey, delta, rebuildSnapshot: true);
         }
 
-        private ScannerCommandResult StepFlatWalk(int delta, bool locatedCurrent)
+        /// <summary>
+        /// Whether the category holds a thing it did not when this walk last
+        /// answered a press. Nothing is new to a category not walked yet.
+        /// Terrain and unexplored ground never count: their keys are made of
+        /// their tiles, so every step that explores an edge would read as a find.
+        /// </summary>
+        private bool HasNewResults(string categoryKey, List<FlatWalkEntry> walk)
+        {
+            if (_walkedCategoryKey != categoryKey)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < walk.Count; i++)
+            {
+                ScannerResult result = walk[i].Result;
+                if (result != null
+                    && (result.Kind == ScannerResultKind.Point || result.Kind == ScannerResultKind.CommanderZoneOfControl)
+                    && !_walkedKeys.Contains(result.Key))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void RememberWalk(string categoryKey, List<FlatWalkEntry> walk)
+        {
+            _walkedCategoryKey = categoryKey;
+            _walkedKeys.Clear();
+            for (int i = 0; i < walk.Count; i++)
+            {
+                if (walk[i].Result != null)
+                {
+                    _walkedKeys.Add(walk[i].Result.Key);
+                }
+            }
+        }
+
+        private ScannerCommandResult StepFlatWalk(string categoryKey, int delta, bool locatedCurrent)
         {
             List<FlatWalkEntry> walk = BuildFlatWalk();
+            RememberWalk(categoryKey, walk);
             if (walk.Count == 0)
             {
                 return NoResults();
@@ -420,7 +471,9 @@ namespace SongsOfConquestAccess.Scanner
         /// on top of it, which is what a jump to that very entry leaves behind.
         /// The press asked to move, so it steps on instead of landing where the
         /// player already is: that is what turns a jump-and-press rhythm into a
-        /// nearest-neighbour hop across the map.
+        /// nearest-neighbour hop across the map. With something new in the
+        /// category, both keys step to the nearest entry after it, so stepping
+        /// back does not start at the far end.
         /// </summary>
         private ScannerCommandResult RestartFlatWalk(string categoryKey, int delta, bool rebuildSnapshot)
         {
@@ -479,6 +532,8 @@ namespace SongsOfConquestAccess.Scanner
             _instanceIndex = 0;
 
             List<FlatWalkEntry> walk = BuildFlatWalk();
+            bool hasNewResults = HasNewResults(categoryKey, walk);
+            RememberWalk(categoryKey, walk);
             if (walk.Count == 0)
             {
                 return NoResults();
@@ -491,7 +546,7 @@ namespace SongsOfConquestAccess.Scanner
                 && walk[0].Result.Key == previousKey
                 && walk[0].Result.Position == origin)
             {
-                position = WrapIndex(0, walk.Count, delta);
+                position = hasNewResults ? 1 : WrapIndex(0, walk.Count, delta);
             }
 
             _itemIndex = walk[position].ItemIndex;

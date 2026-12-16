@@ -48,6 +48,8 @@ You can define up to 3 custom categories in the adventure map or in combat. Thes
 
 For example, an "Explorer" custom category could include unvisited pickups, resource generators, wielders or settlements that don't belong to you. Results in custom categories are still available in the `Page up` / `Page down` sequence. If this was the first custom category, use `,` and `Shift+,` to cycle through results and either `Home` or `J` to move the cursor to it; cycling through results in custom categories this way is more convenient than using the normal 4-level hierarchy.
 
+Each press goes on from the last result, and starts again from the nearest one when you have moved the cursor or the category has new results.
+
 These 3 hotkeys are only available in the adventure map because they conflict with commands on the combat screen.
 
 ## Adventure Map Features

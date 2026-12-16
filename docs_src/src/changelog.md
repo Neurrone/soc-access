@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed the custom category keys (`,`, `.`, `/` and their Shift versions) going on from the middle of the list when the category has new results; they now start again from the nearest one
+
 ### macOS
 
 - The mod now runs on the Mac version of the game from Steam, on Apple Silicon and Intel Macs. Install it with the macOS release zip and its `install.sh`; see [Playing on a Mac](macos.md)
