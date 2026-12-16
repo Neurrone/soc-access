@@ -209,11 +209,10 @@ namespace SongsOfConquestAccess.Adapters
                 List<string> lines = new List<string>();
                 AddIfNotEmpty(lines, plainTextDetails.Title);
                 AddIfNotEmpty(lines, plainTextDetails.Text);
-                return lines.Count == 0 ? EmptyLines : lines;
+                return MissingText.Without(lines);
             }
 
-            IReadOnlyList<string> detailsLines = DetailsTextUtility.ToLines(details, localization);
-            return detailsLines.Count == 0 ? EmptyLines : detailsLines;
+            return MissingText.Without(DetailsTextUtility.ToLines(details, localization));
         }
 
         public static void ShowVisualTooltip(VisualTooltipMetadata metadata)

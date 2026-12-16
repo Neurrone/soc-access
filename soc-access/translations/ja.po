@@ -3380,6 +3380,26 @@ msgctxt "Screens.PlayerJoinedLobby"
 msgid "{0} joined"
 msgstr "{0}が参加"
 
+#. Screens.PlayerJoinedLobbyWithoutSlot
+msgctxt "Screens.PlayerJoinedLobbyWithoutSlot"
+msgid "{0} joined, no slot"
+msgstr "{0}が参加、スロットなし"
+
+#. Screens.PlayerHasNoSlot
+msgctxt "Screens.PlayerHasNoSlot"
+msgid "{0} has no slot"
+msgstr "{0}はスロットなし"
+
+#. Screens.YouHaveNoSlot
+msgctxt "Screens.YouHaveNoSlot"
+msgid "You have no slot"
+msgstr "あなたはスロットなし"
+
+#. Screens.NoSlot
+msgctxt "Screens.NoSlot"
+msgid "no slot"
+msgstr "スロットなし"
+
 #. Screens.PlayerLeftLobby
 msgctxt "Screens.PlayerLeftLobby"
 msgid "{0} left"

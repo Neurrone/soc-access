@@ -50,6 +50,9 @@ namespace SongsOfConquestAccess.Screens
     /// it does not (the online lobby's own slot and its empty slot). The row's ready state and its
     /// DLC requirement are parts of the primary, both being drawn beside the name.
     ///
+    /// The players without a slot follow the slots, as drawn: a name each under the game's own
+    /// "Unassigned Players" heading.
+    ///
     /// Escape is CLAIMED and presses the drawn Back button: <c>LobbyMenu</c>, <c>LobbyPlayerMenu</c>
     /// and <c>LobbyNavigation</c> register no input callback at all (decompiled; the navigation only
     /// UNregisters), so the key would otherwise do nothing here.
@@ -89,6 +92,11 @@ namespace SongsOfConquestAccess.Screens
         [ModOwned("row key strings by index, the same for every lobby")]
         private readonly Dictionary<int, string> _rowKeys = new Dictionary<int, string>();
 
+        // Outlives the page's adapter, so that a slot lost while the host was choosing another map is
+        // said when they are back. Keyed on the lobby.
+        [Scoped(ContextPart.Subject)]
+        private readonly LobbySeatMemory _seatMemory = new LobbySeatMemory();
+
         /// <summary>The lobby page, off the lobby navigator (<see cref="LobbySources"/>).</summary>
         protected override object ResolveMenu()
         {
@@ -107,7 +115,8 @@ namespace SongsOfConquestAccess.Screens
                 LobbySources.PlayerMenu.Current,
                 LobbySources.MapSettings.Current,
                 LobbySources.LobbyButtons.Current,
-                LobbySources.MultiplayerPanel.Current);
+                LobbySources.MultiplayerPanel.Current,
+                _seatMemory);
         }
 
         /// <summary>One adapter per showing and per language (adapter-lifetime-plan.md, Phase 5): one menu
@@ -198,6 +207,7 @@ namespace SongsOfConquestAccess.Screens
         private void BuildPlayers(GraphBuilder builder)
         {
             IReadOnlyList<AdventureLobbyPlayersAdapter.PlayerSlotItem> slots = Live.GetPlayerSlots();
+            IReadOnlyList<AdventureLobbyPlayersAdapter.UnassignedPlayerItem> unassigned = Live.GetUnassignedPlayers();
             GraphSheet sheet = new GraphSheet(builder, SheetKey);
             // The adapter hands back the same slot list while the entries the game is drawing and the
             // teams they sit in are unchanged - but a slot the game KEEPS can still be joined, left or
@@ -208,7 +218,9 @@ namespace SongsOfConquestAccess.Screens
                 slots,
                 Live.PlayersLabel,
                 SheetSnapshot.Words(SettingCaptions()),
-                Shape(slots)
+                Shape(slots),
+                unassigned,
+                Live.UnassignedPlayersLabel
             };
             if (!_table.TryReplay(sheet, keys))
             {
@@ -227,6 +239,18 @@ namespace SongsOfConquestAccess.Screens
                     }
 
                     sheet.RowAt(Primary(slot), RowKey(i), Cells(slot), slot.Entry);
+                }
+
+                if (unassigned.Count > 0)
+                {
+                    sheet.Region(Live.UnassignedPlayersLabel);
+                    for (int i = 0; i < unassigned.Count; i++)
+                    {
+                        AdventureLobbyPlayersAdapter.UnassignedPlayerItem player = unassigned[i];
+                        NodeVtable vtable = GraphNodes.Text(() => player.Name);
+                        vtable.Announcements.Add(GraphNodes.ValuePart(() => ModText.Get(ModStrings.Screens.NoSlot)));
+                        sheet.Row(vtable, UnassignedRowKey(i), player.Entry);
+                    }
                 }
 
                 sheet.Finish();
@@ -743,6 +767,20 @@ namespace SongsOfConquestAccess.Screens
         {
             items.Add(item);
             lefts.Add(left);
+        }
+
+        /// <summary>The same for the rows of players without a slot, kept in the same table under
+        /// numbers no slot has.</summary>
+        private string UnassignedRowKey(int index)
+        {
+            string key;
+            if (!_rowKeys.TryGetValue(-1 - index, out key))
+            {
+                key = "lobby-player-unassigned-" + (index + 1);
+                _rowKeys.Add(-1 - index, key);
+            }
+
+            return key;
         }
 
         /// <summary>The row's identity, minted once per position and handed back as the same string

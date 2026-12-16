@@ -11,7 +11,7 @@ namespace SongsOfConquestAccess.Screens
 {
     /// <summary>
     /// Says when another player joins or leaves the online lobby, takes another slot, or changes their
-    /// faction or team. Called once a frame from <c>SocAccessMod.Update</c>, for the reason
+    /// faction or team, and when anyone, the local player included, is left without a slot. Called once a frame from <c>SocAccessMod.Update</c>, for the reason
     /// <see cref="LobbyReadyAnnouncer"/> is, and before it, so a player is said to have joined before
     /// they are said to be ready. What has been said is on the lobby's adapter. Every line is said
     /// without interrupting. An AI's seat has no client and so says nothing. Another player's starting
@@ -54,6 +54,13 @@ namespace SongsOfConquestAccess.Screens
 
         private static string Text(LobbyPlayerLine line, AdventureLobbyPlayersAdapter lobby)
         {
+            if (line.Id == lobby.LocalClientId)
+            {
+                return line.Kind == LobbyPlayerLineKind.LostSeat
+                    ? ModText.Get(ModStrings.Screens.YouHaveNoSlot)
+                    : null;
+            }
+
             string name = lobby.RememberedPlayerName(line.Id);
             if (string.IsNullOrWhiteSpace(name))
             {
@@ -64,6 +71,10 @@ namespace SongsOfConquestAccess.Screens
             {
                 case LobbyPlayerLineKind.Joined:
                     return ModText.Get(ModStrings.Screens.PlayerJoinedLobby, name);
+                case LobbyPlayerLineKind.JoinedWithoutSeat:
+                    return ModText.Get(ModStrings.Screens.PlayerJoinedLobbyWithoutSlot, name);
+                case LobbyPlayerLineKind.LostSeat:
+                    return ModText.Get(ModStrings.Screens.PlayerHasNoSlot, name);
                 case LobbyPlayerLineKind.Left:
                     return ModText.Get(ModStrings.Screens.PlayerLeftLobby, name);
                 case LobbyPlayerLineKind.Kicked:

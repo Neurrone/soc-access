@@ -941,6 +941,14 @@
             public static readonly ModString AllOtherPlayersReady = new ModString("Screens.AllOtherPlayersReady", "All other players ready");
             /// <summary>In the online lobby: another player has come in. {0} is their name.</summary>
             public static readonly ModString PlayerJoinedLobby = new ModString("Screens.PlayerJoinedLobby", "{0} joined");
+            /// <summary>In the online lobby: another player has come in, and every slot was taken.</summary>
+            public static readonly ModString PlayerJoinedLobbyWithoutSlot = new ModString("Screens.PlayerJoinedLobbyWithoutSlot", "{0} joined, no slot");
+            /// <summary>In the online lobby: another player who had a slot is now without one.</summary>
+            public static readonly ModString PlayerHasNoSlot = new ModString("Screens.PlayerHasNoSlot", "{0} has no slot");
+            /// <summary>In the online lobby: the player at this keyboard had a slot and is now without one.</summary>
+            public static readonly ModString YouHaveNoSlot = new ModString("Screens.YouHaveNoSlot", "You have no slot");
+            /// <summary>In the online lobby's list of players, after the name of one without a slot.</summary>
+            public static readonly ModString NoSlot = new ModString("Screens.NoSlot", "no slot");
             /// <summary>In the online lobby: another player has gone.</summary>
             public static readonly ModString PlayerLeftLobby = new ModString("Screens.PlayerLeftLobby", "{0} left");
             /// <summary>In the online lobby: the host has kicked another player.</summary>
