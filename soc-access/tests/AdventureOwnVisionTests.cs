@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Lavapotion.Pathfinding;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -67,6 +68,15 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void ScoutingIsMeasuredFromTheTeamsOwnSideOnly()
+        {
+            AdventureOwnVision vision = Vision(Own, Ally);
+
+            Assert.AreEqual(ScoutingDetailLevel.Close, vision.ScoutingLevel(new Vector2Int(11, 10)));
+            Assert.AreEqual(ScoutingDetailLevel.VeryFar, vision.ScoutingLevel(new Vector2Int(70, 10)), "beside the ally's wielder");
+        }
+
+        [TestMethod]
         public void StructuresAreReadAgainOnlyAfterACommand()
         {
             AdventureOwnVision vision = Vision(Own, Ally);
@@ -89,6 +99,9 @@ namespace SongsOfConquestAccess.Tests
                     .With("GetPartnershipByTeamId", new GameFake<IPartnershipState>()
                         .With("get_TeamsInPartnership", partnership)
                         .Object)
+                    .Object)
+                .With("get_Level", new GameFake<IClientLevelFacade>()
+                    .With("Distance", args => Math.Abs(((Vector2Int)args[0]).x - ((Vector2Int)args[1]).x))
                     .Object)
                 .With("get_Commanders", new GameFake<IClientCommanderFacade>()
                     .With("GetForTeam", args => new[] { (int)args[0] == Own ? _ownWielder : allyWielder })

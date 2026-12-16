@@ -79,9 +79,15 @@ namespace SongsOfConquestAccess.Adapters
         /// whatever language is current, so a caller that remembers a name can tell a real change
         /// from a translated one. The scouting PROVIDER is deliberately left out: it names whichever
         /// friendly unit happens to be nearest and changes with nearly every step, while what the
-        /// entity is called does not turn on it.
+        /// entity is called does not turn on it. <paramref name="scout"/> answers the scouting detail in
+        /// the game's place, for a caller asking what one team of a partnership has made out
+        /// (<see cref="AdventureOwnVision.ScoutingLevel"/>); null asks the game, which answers for the
+        /// partnership.
         /// </summary>
-        public static string GetMapEntityNameSignature(IClientAdventureFacade facade, IMapEntity entity)
+        public static string GetMapEntityNameSignature(
+            IClientAdventureFacade facade,
+            IMapEntity entity,
+            Func<Vector2Int, ScoutingDetailLevel> scout = null)
         {
             if (entity == null)
             {
@@ -103,7 +109,7 @@ namespace SongsOfConquestAccess.Adapters
                 "|",
                 entity.Name ?? string.Empty,
                 "|",
-                (int)GetScouting(facade, entity).DetailLevel,
+                (int)(scout != null ? scout(ScoutingPosition(entity)) : GetScouting(facade, entity).DetailLevel),
                 "|",
                 essenceVariant);
         }
@@ -144,7 +150,8 @@ namespace SongsOfConquestAccess.Adapters
 
             string before = GetMapEntityName(
                 facade, selectionHandler, localization, entity, (ScoutingDetailLevel)previousLevel);
-            string now = GetMapEntityName(facade, selectionHandler, localization, entity, null);
+            string now = GetMapEntityName(
+                facade, selectionHandler, localization, entity, (ScoutingDetailLevel)level);
             return string.Equals(before, now, StringComparison.Ordinal);
         }
 
@@ -267,22 +274,6 @@ namespace SongsOfConquestAccess.Adapters
                 return new ScoutingInfo(ScoutingDetailLevel.VeryFar, null);
             }
 
-            Vector2Int scoutingPosition = entity.Position;
-            try
-            {
-                ILocationComponent location;
-                Vector2Int centerPoint;
-                if (entity.TryGetComponent<ILocationComponent>(out location)
-                    && location.TryCalculateCenterPoint(out centerPoint))
-                {
-                    scoutingPosition = centerPoint;
-                }
-            }
-            catch (Exception exception)
-            {
-                LogOnce.Warn("AdventureMapEntityLabel: reading a map entity's centre point", exception);
-            }
-
             ITeamState localTeam = facade.Teams.LocalTeamInControl;
             if (localTeam == null)
             {
@@ -291,7 +282,7 @@ namespace SongsOfConquestAccess.Adapters
 
             try
             {
-                var scouting = facade.CalculateScoutingDetailLevel(scoutingPosition, localTeam);
+                var scouting = facade.CalculateScoutingDetailLevel(ScoutingPosition(entity), localTeam);
                 return new ScoutingInfo(scouting.Item1, scouting.Item2);
             }
             catch (Exception exception)
@@ -299,6 +290,26 @@ namespace SongsOfConquestAccess.Adapters
                 LogOnce.Warn("AdventureMapEntityLabel: reading a tile's scouting detail level", exception);
                 return new ScoutingInfo(ScoutingDetailLevel.VeryFar, null);
             }
+        }
+
+        private static Vector2Int ScoutingPosition(IMapEntity entity)
+        {
+            try
+            {
+                ILocationComponent location;
+                Vector2Int centerPoint;
+                if (entity.TryGetComponent<ILocationComponent>(out location)
+                    && location.TryCalculateCenterPoint(out centerPoint))
+                {
+                    return centerPoint;
+                }
+            }
+            catch (Exception exception)
+            {
+                LogOnce.Warn("AdventureMapEntityLabel: reading a map entity's centre point", exception);
+            }
+
+            return entity.Position;
         }
 
         private static string CaptureLabel(IDetails details, ILocalizationHandler localization)

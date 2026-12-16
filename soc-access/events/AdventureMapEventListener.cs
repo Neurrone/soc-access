@@ -764,6 +764,7 @@ namespace SongsOfConquestAccess.Events
                 return;
             }
 
+            _ownVision.Refresh(GetLocalTeamId());
             foreach (IMapEntity entity in entities)
             {
                 if (!ShouldConsiderMapEntityDiscovery(entity))
@@ -1469,7 +1470,12 @@ namespace SongsOfConquestAccess.Events
 
         private string GetMapEntityNameSignature(IMapEntity entity)
         {
-            return AdventureMapEntityLabel.GetMapEntityNameSignature(_facade, entity);
+            // With an ally, what the player's own side has made out: an ally walking up to an artifact
+            // and off again would otherwise rename it twice.
+            return AdventureMapEntityLabel.GetMapEntityNameSignature(
+                _facade,
+                entity,
+                _ownVision.IsShared ? _ownVision.ScoutingLevel : (Func<Vector2Int, ScoutingDetailLevel>)null);
         }
 
         /// <summary>

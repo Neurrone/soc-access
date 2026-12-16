@@ -1,6 +1,8 @@
+using System;
 using System.Collections.Generic;
 using Lavapotion.Pathfinding;
 using SongsOfConquest.Client.Gamestate;
+using SongsOfConquest.Client.Gamestate.Facade;
 using SongsOfConquest.Common.Entities;
 using SongsOfConquest.Common.Entities.Adventure;
 using SongsOfConquest.Common.Gamestate;
@@ -29,6 +31,9 @@ namespace SongsOfConquestAccess.Adapters
         // built: the same radius around every tile it blocks (CommonLevelFacade.ExploreMapEntity).
         private readonly List<VisionCircle> _structures = new List<VisionCircle>();
         private readonly List<VisionCircle> _structuresUncover = new List<VisionCircle>();
+
+        // The same radius around the tile the game measures scouting from, the structure's position.
+        private readonly List<VisionCircle> _structureScouts = new List<VisionCircle>();
 
         // Reading the structures walks every map entity. Who owns what, and how far it sees, changes
         // only when the game executes a command, so they are read again after one (Invalidate) or for
@@ -94,6 +99,30 @@ namespace SongsOfConquestAccess.Adapters
             return Sees(tile) || AnyCovers(trail, tile) || AnyCovers(_structuresUncover, tile);
         }
 
+        /// <summary>How much of what stands on a tile the team's own side has made out: the game's
+        /// <c>CalculateScoutingDetailLevel</c>, which takes the whole partnership, over the team's own
+        /// wielders and structures.</summary>
+        public ScoutingDetailLevel ScoutingLevel(Vector2Int tile)
+        {
+            int margin = Math.Max(Margin(_wielders, tile), Margin(_structureScouts, tile));
+            return margin >= 10
+                ? ScoutingDetailLevel.Complete
+                : margin >= 4
+                    ? ScoutingDetailLevel.Close
+                    : margin >= 2 ? ScoutingDetailLevel.Far : ScoutingDetailLevel.VeryFar;
+        }
+
+        private int Margin(List<VisionCircle> circles, Vector2Int tile)
+        {
+            int best = 0;
+            for (int i = 0; i < circles.Count; i++)
+            {
+                best = Math.Max(best, circles[i].Radius - _facade.Level.Distance(circles[i].Center, tile));
+            }
+
+            return best;
+        }
+
         /// <summary>What an own wielder uncovered on the way, which the game explores for every point of
         /// its path at once (<c>MoveCommanderCommand</c>) while the wielder itself already stands at the
         /// end.</summary>
@@ -138,6 +167,7 @@ namespace SongsOfConquestAccess.Adapters
         {
             _structures.Clear();
             _structuresUncover.Clear();
+            _structureScouts.Clear();
             IEnumerable<IMapEntity> entities = _facade.MapEntities != null
                 ? _facade.MapEntities.GetAllOwnedEntities(_team)
                 : null;
@@ -160,6 +190,11 @@ namespace SongsOfConquestAccess.Adapters
                     _structures,
                     FootprintCenter.GetTile(entity.Position, location != null ? location.Footprint : null),
                     radius);
+                if (entity.IsVisibleInGame)
+                {
+                    AddCircle(_structureScouts, entity.Position, radius);
+                }
+
                 if (location == null || location.CalculatedBlockingPoints == null)
                 {
                     continue;
@@ -217,6 +252,16 @@ namespace SongsOfConquestAccess.Adapters
     {
         private readonly Vector2Int _center;
         private readonly int _radius;
+
+        public Vector2Int Center
+        {
+            get { return _center; }
+        }
+
+        public int Radius
+        {
+            get { return _radius; }
+        }
 
         public VisionCircle(Vector2Int center, int radius)
         {
