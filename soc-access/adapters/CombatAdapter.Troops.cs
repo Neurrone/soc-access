@@ -502,15 +502,10 @@ namespace SongsOfConquestAccess.Adapters
             return troopIds;
         }
 
-        public bool TryGetTroopPosition(int troopId, out Vector2Int position, bool requireLocalCurrentTurn)
+        public bool TryGetTroopPosition(int troopId, out Vector2Int position, bool requireHumanTurn)
         {
             position = Vector2Int.zero;
             if (_facade == null || _facade.Teams == null)
-            {
-                return false;
-            }
-
-            if (requireLocalCurrentTurn && !BattleFacadeState.IsLocalHumanTurn(_facade))
             {
                 return false;
             }
@@ -521,8 +516,7 @@ namespace SongsOfConquestAccess.Adapters
                 return false;
             }
 
-            int localTeamId = GetLocalTeamId();
-            if (requireLocalCurrentTurn && localTeamId >= 0 && troop.TeamId != localTeamId)
+            if (requireHumanTurn && !BattleFacadeState.IsHumanTurnOf(_facade, troop.TeamId))
             {
                 return false;
             }

@@ -1927,6 +1927,9 @@ single-player):
   pressed on the other player's turn. Backslash says nothing on the other's turn.
 - `,`, `.`, Space and Backslash need the cursor on the board. After End Turn is pressed as a button
   the cursor stays on it through the other player's turn, and they say nothing until it returns.
+  **Decided (owner, 2026-12-16):** a turn another human plays moves the cursor to the acting troop
+  as one's own does; a turn the AI plays, Auto Battle included, does not
+  (`BattleFacadeState.IsHumanTurnOf`). Coded, not yet run in the game.
 - "No essence" for the hostiles, for one's own wielder at zero (Ctrl+R) and for an enemy wielder at
   zero (Alt+R, the client against Sanaz Trueweight).
 - A hostile troop's turn says no essence line; a wielder's troop does, also from zero ("+2 order

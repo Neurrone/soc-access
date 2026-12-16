@@ -599,16 +599,18 @@ namespace SongsOfConquestAccess.Adapters
                 }
             }
 
-            Vector2Int localTroopPosition;
-            if (TryGetInitialLocalTroopPosition(out localTroopPosition))
+            Vector2Int troopPosition;
+            if (TryGetInitialTroopPosition(out troopPosition))
             {
-                return localTroopPosition;
+                return troopPosition;
             }
 
             return Vector2Int.zero;
         }
 
-        private bool TryGetInitialLocalTroopPosition(out Vector2Int position)
+        /// <summary>The acting troop, when it is the local side's or a human's, as a turn's start moves
+        /// the cursor; otherwise the first troop of the local side.</summary>
+        private bool TryGetInitialTroopPosition(out Vector2Int position)
         {
             position = Vector2Int.zero;
             int localTeamId = GetLocalTeamId();
@@ -619,7 +621,7 @@ namespace SongsOfConquestAccess.Adapters
 
             IBattleTroopState current = GetCurrentTroop();
             if (current != null
-                && current.TeamId == localTeamId
+                && (current.TeamId == localTeamId || BattleFacadeState.IsHumanTurnOf(_facade, current.TeamId))
                 && current.GetIsAlive()
                 && IsValidTile(current.Position))
             {

@@ -67,6 +67,8 @@ The following hotkeys work anywhere on the combat screen:
 - `Ctrl+R`: read your essence
 - `Alt+R`: read enemy essence
 
+When a troop's turn starts, focus moves to it on the hex grid, from the HUD controls too, if you or another human player controls it. Focus stays where it is when the AI plays the turn, including during Auto Battle.
+
 The keys that only read or move focus also work while it is not your turn, and while you spectate an ally's battle.
 
 ### Inspect Mode

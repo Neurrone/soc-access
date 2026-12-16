@@ -156,6 +156,33 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
+        /// <summary>
+        /// Whether the turn that has begun is a human's, on this machine or another, and belongs to the
+        /// side given (the new turn's troop's). The game keeps the same AI mode for a side on every
+        /// client: off for a human, also one fighting for the hostiles, and <c>AutoBattle</c> or
+        /// <c>On</c> for a side the AI plays. A local side is compared with the one the queue has
+        /// reached (<see cref="LocalTeamId"/>).
+        /// </summary>
+        public static bool IsHumanTurnOf(IClientBattleFacade facade, int teamId)
+        {
+            try
+            {
+                ITeamState current = facade != null && facade.Teams != null ? facade.Teams.Current : null;
+                if (current == null || current.AiMode != AiMode.Off)
+                {
+                    return false;
+                }
+
+                int actingTeamId = facade.Teams.IsCurrentLocal ? LocalTeamId(facade) : current.Id;
+                return actingTeamId < 0 || teamId == actingTeamId;
+            }
+            catch (Exception exception)
+            {
+                LogOnce.Warn("BattleFacadeState.IsHumanTurnOf", exception);
+                return false;
+            }
+        }
+
         /// <summary>Whether both sides of the battle are played on this machine: a battle between two
         /// hot-seat players. False in single-player and online, where one side at most is local.</summary>
         public static bool BothSidesLocal(IClientBattleFacade facade)
