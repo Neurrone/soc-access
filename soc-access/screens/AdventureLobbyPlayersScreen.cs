@@ -92,6 +92,11 @@ namespace SongsOfConquestAccess.Screens
         [ModOwned("row key strings by index, the same for every lobby")]
         private readonly Dictionary<int, string> _rowKeys = new Dictionary<int, string>();
 
+        // Outlives the page's adapter, so that a slot lost while the host was choosing another map is
+        // said when they are back. Keyed on the lobby.
+        [Scoped(ContextPart.Subject)]
+        private readonly LobbySeatMemory _seatMemory = new LobbySeatMemory();
+
         /// <summary>The lobby page, off the lobby navigator (<see cref="LobbySources"/>).</summary>
         protected override object ResolveMenu()
         {
@@ -110,7 +115,8 @@ namespace SongsOfConquestAccess.Screens
                 LobbySources.PlayerMenu.Current,
                 LobbySources.MapSettings.Current,
                 LobbySources.LobbyButtons.Current,
-                LobbySources.MultiplayerPanel.Current);
+                LobbySources.MultiplayerPanel.Current,
+                _seatMemory);
         }
 
         /// <summary>One adapter per showing and per language (adapter-lifetime-plan.md, Phase 5): one menu

@@ -10,9 +10,51 @@ namespace SongsOfConquestAccess.Tests
     {
         private const int Local = 0;
 
-        private readonly LobbyPlayerWatch _watch = new LobbyPlayerWatch();
+        private readonly LobbySeatMemory _memory = new LobbySeatMemory();
+        private LobbyPlayerWatch _watch;
         private float _now;
         private string _map = "first";
+
+        [TestInitialize]
+        public void Open()
+        {
+            OpenPage("lobby");
+        }
+
+        [TestMethod]
+        public void ASeatLostWhileThePageWasAwayIsSaidOnTheReturnAndNothingElseIs()
+        {
+            Hear(Player(Local, 1), Player(1, 2), Player(2, 4), Player(3, 8), Player(4, 0));
+            OpenPage("lobby");
+
+            // 1 lost their seat, 2 moved, 3 left, 4 had none, 5 and 6 came.
+            LobbyPlayer[] back = { Player(Local, 1), Player(1, 0), Player(2, 2), Player(4, 0), Player(5, 4), Player(6, 0) };
+            Assert.AreEqual("", Hear(back));
+            Assert.AreEqual("", Hear(back));
+            Assert.AreEqual("LostSeat 1", Hear(back));
+
+            OpenPage("lobby");
+            Assert.AreEqual("", Hear(back) + Hear(back) + Hear(back));
+        }
+
+        [TestMethod]
+        public void SeatsGivenBackMomentsAfterTheReturnSayNothing()
+        {
+            Hear(Player(Local, 1), Player(1, 2));
+            OpenPage("lobby");
+            Step(0.1f, Player(Local, 0), Player(1, 0));
+            LobbyPlayer[] back = { Player(Local, 1), Player(1, 2) };
+            Assert.AreEqual("", Hear(back) + Hear(back) + Hear(back));
+        }
+
+        [TestMethod]
+        public void AnotherLobbyStartsFresh()
+        {
+            Hear(Player(Local, 1), Player(1, 2));
+            OpenPage("another lobby");
+            LobbyPlayer[] there = { Player(Local, 0), Player(1, 0) };
+            Assert.AreEqual("", Hear(there) + Hear(there) + Hear(there));
+        }
 
         [TestMethod]
         public void OpeningTheLobbyOnlyNotesWhoIsThere()
@@ -167,6 +209,11 @@ namespace SongsOfConquestAccess.Tests
             Hear(Player(Local, 1, faction: 1), Player(1, 2));
             Assert.AreEqual("", Hear(Player(Local, 4, faction: 1), Player(1, 2)));
             Assert.AreEqual("", Hear(Player(Local, 4, faction: 2, partnership: 3), Player(1, 2)));
+        }
+
+        private void OpenPage(string lobby)
+        {
+            _watch = new LobbyPlayerWatch(_memory.For(lobby));
         }
 
         // Two seconds of frames with the players as given, and everything said during them.

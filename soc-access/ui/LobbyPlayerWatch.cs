@@ -65,7 +65,8 @@ namespace SongsOfConquestAccess.UI
     /// after either, they are only noted. A player without a seat may be between two, or about to be
     /// given one, so having none is answered only once it has held for <see cref="NoSeatSettleSeconds"/>,
     /// or <see cref="JoinSeatSettleSeconds"/> for a player who has just come in. The local player is
-    /// answered only for losing their seat.
+    /// answered only for losing their seat. A player who held a seat when the page was last showing
+    /// this lobby, and has none when it shows again, has lost it; nothing else done in between is said.
     /// </summary>
     public sealed class LobbyPlayerWatch
     {
@@ -131,6 +132,7 @@ namespace SongsOfConquestAccess.UI
             public float ChoicesQuietUntil;
         }
 
+        private readonly Dictionary<int, int> _seatsHeld;
         private readonly Dictionary<int, Entry> _entries = new Dictionary<int, Entry>();
         private readonly List<LobbyPlayerLine> _lines = new List<LobbyPlayerLine>();
         private readonly List<int> _gone = new List<int>();
@@ -139,6 +141,13 @@ namespace SongsOfConquestAccess.UI
         private float _quietUntil;
         private object _map;
         private int _observation;
+
+        /// <param name="seatsHeld">The seats held when the lobby was last watched, by client id
+        /// (<see cref="LobbySeatMemory"/>); read when the watch starts and kept up to date from then on.</param>
+        public LobbyPlayerWatch(Dictionary<int, int> seatsHeld)
+        {
+            _seatsHeld = seatsHeld;
+        }
 
         /// <summary>Whether a player is in the lobby and their seats have settled, so that the name drawn
         /// for them is theirs.</summary>
@@ -170,7 +179,8 @@ namespace SongsOfConquestAccess.UI
                 return _lines;
             }
 
-            if (!_started)
+            bool starting = !_started;
+            if (starting)
             {
                 _started = true;
                 _quietUntil = now + ChoiceSettleSeconds;
@@ -183,6 +193,19 @@ namespace SongsOfConquestAccess.UI
             TakeKicks(localId);
             for (int i = 0; i < players.Count; i++)
             {
+                int held;
+                if (starting && _seatsHeld.TryGetValue(players[i].Id, out held))
+                {
+                    _entries[players[i].Id] = new Entry
+                    {
+                        IsIn = players[i].Id != localId,
+                        Seats = players[i].Seats,
+                        SettledSeats = held,
+                        SeatsSince = now,
+                        ChoicesQuietUntil = now + ChoiceSettleSeconds
+                    };
+                }
+
                 if (players[i].Id != localId)
                 {
                     ObservePlayer(now, players[i], mapChanged);
@@ -194,7 +217,20 @@ namespace SongsOfConquestAccess.UI
             }
 
             ObserveAbsent(now);
+            HoldSeats();
             return _lines;
+        }
+
+        private void HoldSeats()
+        {
+            _seatsHeld.Clear();
+            foreach (KeyValuePair<int, Entry> pair in _entries)
+            {
+                if (pair.Value.SettledSeats != 0 && !pair.Value.IsKicked)
+                {
+                    _seatsHeld[pair.Key] = pair.Value.SettledSeats;
+                }
+            }
         }
 
         private bool IsLocalPlayerIn(IReadOnlyList<LobbyPlayer> players, int localId)

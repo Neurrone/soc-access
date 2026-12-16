@@ -107,10 +107,13 @@ namespace SongsOfConquestAccess.Adapters
             LobbyPlayerMenu playerMenu,
             LobbyMapSettings mapSettings,
             LobbyMenuButtons.Settings lobbyButtons,
-            LobbyMultiplayerPanel multiplayerPanel)
+            LobbyMultiplayerPanel multiplayerPanel,
+            LobbySeatMemory seatMemory)
         {
             _menu = menu;
             _facade = menu != null ? LobbyFacadeRef(menu) : null;
+            // The facade is made with the network game, so it is another object in another lobby.
+            PlayerWatch = new LobbyPlayerWatch(seatMemory.For(_facade));
             _localization = menu != null ? LocalizationRef(menu) : GlobalLocalizationVariables.LocalizationHandler;
             _navigation = navigation;
             _playerMenu = playerMenu;
@@ -440,8 +443,8 @@ namespace SongsOfConquestAccess.Adapters
         private readonly Dictionary<int, KeyValuePair<int, string>> _playerNames = new Dictionary<int, KeyValuePair<int, string>>();
 
         /// <summary>What has been said about the other players. Per showing of the lobby, so opening it
-        /// only notes them.</summary>
-        public LobbyPlayerWatch PlayerWatch { get; } = new LobbyPlayerWatch();
+        /// only notes them, but for who held a seat the last time this lobby showed.</summary>
+        public LobbyPlayerWatch PlayerWatch { get; private set; }
 
         /// <summary>The game's description of the lobby's map: another object each time the host sets a
         /// map, also when a random map is made again under the same path.</summary>
