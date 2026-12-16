@@ -72,7 +72,7 @@ namespace SongsOfConquestAccess.Adapters
             Reason = new MenuRowDropdown(
                 "reason",
                 () => Text("Common/ReportPlayerPopup/ReasonPlaceholder"),
-                () => MenuRows.DropdownOptions(_reason),
+                ReasonOptions,
                 // Not MenuRows.DropdownValue, which answers the first entry for the popup's -1.
                 () => _reason.DropdownValue,
                 value => MenuRows.SetDropdownValue(_reason, value),
@@ -152,6 +152,23 @@ namespace SongsOfConquestAccess.Adapters
             record.Label = string.IsNullOrWhiteSpace(label) ? Text(fallbackKey) : label;
             record.Visible = MenuButtonAdapterBase.IsButtonVisible(button);
             return record;
+        }
+
+        // The game fills the list when the popup is made, before its texts are loaded, so every option is
+        // left as its bare localization key, on screen too.
+        private IReadOnlyList<string> ReasonOptions()
+        {
+            List<string> options = new List<string>(MenuRows.DropdownOptions(_reason));
+            for (int i = 0; i < options.Count; i++)
+            {
+                string text = Text(options[i]);
+                if (!string.IsNullOrEmpty(text))
+                {
+                    options[i] = text;
+                }
+            }
+
+            return options;
         }
 
         private string Text(string key)
