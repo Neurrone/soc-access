@@ -15,12 +15,16 @@ The host can enable turn timers in the lobby or in the host settings menu. When 
 You hear what the other players do in the lobby:
 
 - "Neurrone joined" and "Neurrone left", or "Neurrone was kicked" when the host removes them.
-- "Neurrone moved to slot 3" when they take another slot.
+- "Neurrone joined, no slot" when they join and every slot is taken.
+- "Neurrone moved to slot 3" when they take another slot, or get one after having none.
+- "Neurrone has no slot" when they lose their slot or leave it without taking another, and "You have no slot" when that happens to you. This comes about five seconds later, so a quick change of slots does not trigger it.
 - "Neurrone chose Rana" when they change their faction, and "Neurrone moved to team 2" when they change their team. If they try several in a row, you hear only the last.
+
+Players without a slot are listed after the slots, for example "Neurrone, no slot". They cannot play unless they get a slot: the game removes them from the lobby when the host starts it.
 
 The starting wielder another player picks is not announced, because the game shows it as unknown to everyone else.
 
-When another player marks themselves ready you hear "Neurrone is ready", or "Neurrone is not ready" when they take it back. When everyone else is ready you hear "All other players ready" instead, and "All players ready" once that includes you. AI players and empty seats do not count.
+When another player marks themselves ready you hear "Neurrone is ready", or "Neurrone is not ready" when they take it back. When everyone else is ready you hear "All other players ready" instead, and "All players ready" once that includes you. AI players, empty seats and players without a slot do not count.
 
 ### Players Menu
 

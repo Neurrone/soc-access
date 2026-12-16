@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 
 namespace SongsOfConquestAccess.UI
@@ -22,11 +23,17 @@ namespace SongsOfConquestAccess.UI
     public enum LobbyPlayerLineKind
     {
         Joined,
+
+        /// <summary>The player has come in and got no seat: said in place of <see cref="Joined"/>.</summary>
+        JoinedWithoutSeat,
         Left,
         Kicked,
 
         /// <summary>The player took another seat; the value is its team id.</summary>
         MovedSeat,
+
+        /// <summary>The player had a seat and has none. The one line the local player gets too.</summary>
+        LostSeat,
 
         /// <summary>The value is the faction index.</summary>
         ChoseFaction,
@@ -55,12 +62,17 @@ namespace SongsOfConquestAccess.UI
     /// <see cref="PresenceSettleSeconds"/>, a faction or team once it has held for
     /// <see cref="ChoiceSettleSeconds"/>, so only the last of several picks is said. The game resets a
     /// seat's faction and team when someone takes it and every seat's when the map changes: for a while
-    /// after either, they are only noted. The local player is never answered.
+    /// after either, they are only noted. A player without a seat may be between two, or about to be
+    /// given one, so having none is answered only once it has held for <see cref="NoSeatSettleSeconds"/>,
+    /// or <see cref="JoinSeatSettleSeconds"/> for a player who has just come in. The local player is
+    /// answered only for losing their seat.
     /// </summary>
     public sealed class LobbyPlayerWatch
     {
         public const float PresenceSettleSeconds = 0.5f;
         public const float ChoiceSettleSeconds = 1f;
+        public const float JoinSeatSettleSeconds = 2f;
+        public const float NoSeatSettleSeconds = 5f;
 
         private struct Choice
         {
@@ -110,6 +122,9 @@ namespace SongsOfConquestAccess.UI
             public int SettledSeats;
             public int Seats;
             public float SeatsSince;
+
+            // Known to have no seat, so the next one is said, also when it is the one they had.
+            public bool HasNoSeat;
 
             public Choice Faction;
             public Choice Partnership;
@@ -165,12 +180,16 @@ namespace SongsOfConquestAccess.UI
             bool mapChanged = !Equals(map, _map);
             _map = map;
             _observation++;
-            TakeKicks();
+            TakeKicks(localId);
             for (int i = 0; i < players.Count; i++)
             {
                 if (players[i].Id != localId)
                 {
                     ObservePlayer(now, players[i], mapChanged);
+                }
+                else
+                {
+                    ObserveLocalPlayer(now, players[i]);
                 }
             }
 
@@ -178,25 +197,36 @@ namespace SongsOfConquestAccess.UI
             return _lines;
         }
 
-        private static bool IsLocalPlayerIn(IReadOnlyList<LobbyPlayer> players, int localId)
+        private bool IsLocalPlayerIn(IReadOnlyList<LobbyPlayer> players, int localId)
         {
             for (int i = 0; i < players.Count; i++)
             {
                 if (players[i].Id == localId)
                 {
-                    return !players[i].Arriving;
+                    // Once in, they stay in while the lobby lets somebody else in.
+                    return _started || !players[i].Arriving;
                 }
             }
 
             return false;
         }
 
-        private void TakeKicks()
+        private void TakeKicks(int localId)
         {
             for (int i = 0; i < _kicked.Count; i++)
             {
                 Entry entry;
-                if (_entries.TryGetValue(_kicked[i], out entry) && entry.IsIn)
+                if (!_entries.TryGetValue(_kicked[i], out entry))
+                {
+                    continue;
+                }
+
+                if (_kicked[i] == localId)
+                {
+                    // The game tells them itself.
+                    entry.IsKicked = true;
+                }
+                else if (entry.IsIn)
                 {
                     entry.IsIn = false;
                     entry.IsKicked = true;
@@ -206,6 +236,42 @@ namespace SongsOfConquestAccess.UI
             }
 
             _kicked.Clear();
+        }
+
+        private void ObserveLocalPlayer(float now, LobbyPlayer player)
+        {
+            Entry entry;
+            if (!_entries.TryGetValue(player.Id, out entry))
+            {
+                entry = new Entry();
+                _entries[player.Id] = entry;
+            }
+
+            entry.Observation = _observation;
+            if (player.Seats != entry.Seats)
+            {
+                entry.Seats = player.Seats;
+                entry.SeatsSince = now;
+            }
+
+            if (entry.Seats != 0)
+            {
+                entry.SettledSeats = entry.Seats;
+            }
+            else if (!entry.IsKicked)
+            {
+                ObserveNoSeat(now, player.Id, entry);
+            }
+        }
+
+        private void ObserveNoSeat(float now, int id, Entry entry)
+        {
+            if (entry.SettledSeats != 0 && now - entry.SeatsSince >= NoSeatSettleSeconds)
+            {
+                entry.SettledSeats = 0;
+                entry.HasNoSeat = true;
+                _lines.Add(new LobbyPlayerLine(LobbyPlayerLineKind.LostSeat, id));
+            }
         }
 
         private void ObservePlayer(float now, LobbyPlayer player, bool mapChanged)
@@ -233,6 +299,13 @@ namespace SongsOfConquestAccess.UI
                 _entries[player.Id] = entry;
             }
 
+            if (player.Seats != entry.Seats)
+            {
+                entry.Seats = player.Seats;
+                entry.SeatsSince = now;
+                entry.ChoicesQuietUntil = now + ChoiceSettleSeconds;
+            }
+
             if (!entry.IsIn)
             {
                 if (player.Arriving)
@@ -244,18 +317,24 @@ namespace SongsOfConquestAccess.UI
                 {
                     entry.IsIn = !player.Arriving;
                 }
-                else if (now - entry.ArrivedAt >= PresenceSettleSeconds)
+                else if (now - Math.Max(entry.ArrivedAt, entry.SeatsSince)
+                    >= (entry.Seats != 0 ? PresenceSettleSeconds : JoinSeatSettleSeconds))
                 {
                     entry.IsIn = true;
-                    _lines.Add(new LobbyPlayerLine(LobbyPlayerLineKind.Joined, player.Id));
+                    entry.HasNoSeat = entry.Seats == 0;
+                    _lines.Add(new LobbyPlayerLine(
+                        entry.HasNoSeat ? LobbyPlayerLineKind.JoinedWithoutSeat : LobbyPlayerLineKind.Joined, player.Id));
                 }
             }
 
-            if (player.Seats != entry.Seats)
+            if (entry.IsIn && entry.Seats == 0)
             {
-                entry.Seats = player.Seats;
-                entry.SeatsSince = now;
-                entry.ChoicesQuietUntil = now + ChoiceSettleSeconds;
+                if (now < _quietUntil && entry.SettledSeats == 0)
+                {
+                    entry.HasNoSeat = true;
+                }
+
+                ObserveNoSeat(now, player.Id, entry);
             }
 
             if (mapChanged)
@@ -266,14 +345,15 @@ namespace SongsOfConquestAccess.UI
             if (entry.Seats != 0 && entry.Seats != entry.SettledSeats && now - entry.SeatsSince >= PresenceSettleSeconds)
             {
                 // The seat a player is first given goes with their arrival; giving up one of two seats
-                // is not a move.
+                // is not a move. A player known to have no seat is said to take any they get.
                 int taken = entry.Seats & ~entry.SettledSeats;
-                if (entry.SettledSeats != 0 && taken != 0 && now >= _quietUntil)
+                if ((entry.SettledSeats != 0 || entry.HasNoSeat) && taken != 0 && now >= _quietUntil)
                 {
                     _lines.Add(new LobbyPlayerLine(LobbyPlayerLineKind.MovedSeat, player.Id, FirstSeat(taken)));
                 }
 
                 entry.SettledSeats = entry.Seats;
+                entry.HasNoSeat = false;
             }
 
             if (player.Seats == 0 || now < entry.ChoicesQuietUntil)

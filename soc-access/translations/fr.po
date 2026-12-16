@@ -3405,6 +3405,26 @@ msgctxt "Screens.PlayerJoinedLobby"
 msgid "{0} joined"
 msgstr "{0} a rejoint la partie"
 
+#. Screens.PlayerJoinedLobbyWithoutSlot
+msgctxt "Screens.PlayerJoinedLobbyWithoutSlot"
+msgid "{0} joined, no slot"
+msgstr "{0} a rejoint la partie, sans emplacement"
+
+#. Screens.PlayerHasNoSlot
+msgctxt "Screens.PlayerHasNoSlot"
+msgid "{0} has no slot"
+msgstr "{0} n'a pas d'emplacement"
+
+#. Screens.YouHaveNoSlot
+msgctxt "Screens.YouHaveNoSlot"
+msgid "You have no slot"
+msgstr "Vous n'avez pas d'emplacement"
+
+#. Screens.NoSlot
+msgctxt "Screens.NoSlot"
+msgid "no slot"
+msgstr "sans emplacement"
+
 #. Screens.PlayerLeftLobby
 msgctxt "Screens.PlayerLeftLobby"
 msgid "{0} left"

@@ -3430,6 +3430,26 @@ msgctxt "Screens.PlayerJoinedLobby"
 msgid "{0} joined"
 msgstr "Гравець {0} приєднався"
 
+#. Screens.PlayerJoinedLobbyWithoutSlot
+msgctxt "Screens.PlayerJoinedLobbyWithoutSlot"
+msgid "{0} joined, no slot"
+msgstr "Гравець {0} приєднався, немає місця"
+
+#. Screens.PlayerHasNoSlot
+msgctxt "Screens.PlayerHasNoSlot"
+msgid "{0} has no slot"
+msgstr "У гравця {0} немає місця"
+
+#. Screens.YouHaveNoSlot
+msgctxt "Screens.YouHaveNoSlot"
+msgid "You have no slot"
+msgstr "У вас немає місця"
+
+#. Screens.NoSlot
+msgctxt "Screens.NoSlot"
+msgid "no slot"
+msgstr "немає місця"
+
 #. Screens.PlayerLeftLobby
 msgctxt "Screens.PlayerLeftLobby"
 msgid "{0} left"

@@ -46,6 +46,8 @@ namespace SongsOfConquestAccess.Adapters
 
         private static readonly FieldInfo ActiveEntriesField =
             AccessTools.Field(typeof(LobbyPlayerMenu), "_activeEntries");
+        private static readonly FieldInfo UnassignedEntriesField =
+            AccessTools.Field(typeof(LobbyPlayerMenu), "_unassignedPlayerEntries");
         private static readonly FieldInfo MapSettingsChangeButtonField =
             AccessTools.Field(typeof(LobbyMapSettings), "_changeMapSettingsButton");
         private static readonly FieldInfo MapSettingsMixedFactionsToggleField =
@@ -85,6 +87,11 @@ namespace SongsOfConquestAccess.Adapters
         private readonly List<LobbyPlayerEntry> _entryScratch = new List<LobbyPlayerEntry>();
         private List<PlayerSlotItem> _playerSlots;
         private int _playerSlotsSignature;
+
+        // The same for the players without a slot, drawn under the rows.
+        private readonly List<LobbyUnassignedPlayerEntry> _unassignedScratch = new List<LobbyUnassignedPlayerEntry>();
+        private List<UnassignedPlayerItem> _unassignedPlayers;
+        private string _unassignedPlayersLabel;
 
         // The five row-button names, read once each. The lobby has its own options button, which
         // changes the language without the page closing; the screen's slot then builds a new adapter.
@@ -133,7 +140,7 @@ namespace SongsOfConquestAccess.Adapters
         // where a kick is a seat emptied. The player at this keyboard gets the game's own message.
         private void HandleClientKicked(OnClientKickedPayload payload)
         {
-            if (payload.Reason == KickReason.KickedByHost && payload.ClientId != LocalClientId)
+            if (payload.Reason == KickReason.KickedByHost)
             {
                 PlayerWatch.Kick(payload.ClientId);
             }
@@ -168,6 +175,13 @@ namespace SongsOfConquestAccess.Adapters
         public string PlayersLabel
         {
             get { return SpokenText.Get(_localization, "Common/Players", string.Empty); }
+        }
+
+        /// <summary>The heading drawn over the players without a slot, from the key its label has in
+        /// the lobby's prefab.</summary>
+        public string UnassignedPlayersLabel
+        {
+            get { return _unassignedPlayersLabel ?? (_unassignedPlayersLabel = SpokenText.Get(_localization, "Lobby/LobbyPlayerMenu/UnassignedPlayers", string.Empty)); }
         }
 
         /// <summary>The name the map preview panel draws over its picture.</summary>
@@ -322,6 +336,43 @@ namespace SongsOfConquestAccess.Adapters
             _playerSlots = slots;
             _playerSlotsSignature = signature;
             return _playerSlots;
+        }
+
+        /// <summary>The players without a slot as the game draws them under the rows, in its order and
+        /// none while somebody is being let in. The game makes the entries again on every refresh, so
+        /// the list is rebuilt when they are other objects.</summary>
+        public IReadOnlyList<UnassignedPlayerItem> GetUnassignedPlayers()
+        {
+            List<LobbyUnassignedPlayerEntry> entries = _playerMenu != null && UnassignedEntriesField != null
+                ? UnassignedEntriesField.GetValue(_playerMenu) as List<LobbyUnassignedPlayerEntry>
+                : null;
+
+            _unassignedScratch.Clear();
+            for (int i = 0; entries != null && i < entries.Count; i++)
+            {
+                if (entries[i] != null && ((Component)entries[i]).gameObject.activeInHierarchy)
+                {
+                    _unassignedScratch.Add(entries[i]);
+                }
+            }
+
+            bool same = _unassignedPlayers != null && _unassignedPlayers.Count == _unassignedScratch.Count;
+            for (int i = 0; same && i < _unassignedScratch.Count; i++)
+            {
+                same = ReferenceEquals(_unassignedPlayers[i].Entry, _unassignedScratch[i]);
+            }
+
+            if (!same)
+            {
+                _unassignedPlayers = new List<UnassignedPlayerItem>(_unassignedScratch.Count);
+                for (int i = 0; i < _unassignedScratch.Count; i++)
+                {
+                    _unassignedPlayers.Add(new UnassignedPlayerItem(_unassignedScratch[i]));
+                }
+            }
+
+            _unassignedScratch.Clear();
+            return _unassignedPlayers;
         }
 
         /// <summary>Which players' ready marks have been said. Per showing of the lobby, so opening it
@@ -590,6 +641,27 @@ namespace SongsOfConquestAccess.Adapters
         {
             MainMenuSceneLoader loader = MainMenuSceneLoader.UnsafeInstance;
             return loader != null && loader.CurrentlyLoadedScene == sceneType;
+        }
+
+        /// <summary>A connected player without a slot, of whom the game draws only the name.</summary>
+        public sealed class UnassignedPlayerItem
+        {
+            private static readonly FieldInfo NameTextField = AccessTools.Field(typeof(LobbyUnassignedPlayerEntry), "_nameText");
+
+            private readonly UITextMesh _nameText;
+
+            public UnassignedPlayerItem(LobbyUnassignedPlayerEntry entry)
+            {
+                Entry = entry;
+                _nameText = NameTextField != null ? NameTextField.GetValue(entry) as UITextMesh : null;
+            }
+
+            public Component Entry { get; private set; }
+
+            public string Name
+            {
+                get { return _nameText != null ? SpokenLines.Clean(_nameText.Text) : string.Empty; }
+            }
         }
 
         public sealed class PlayerSlotItem

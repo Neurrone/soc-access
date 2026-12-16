@@ -78,13 +78,66 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
-        public void ChangingSeatsIsOneLineHoweverLongThePlayerHasNone()
+        public void ChangingSeatsIsOneLineWithAMomentBetweenThem()
         {
             Hear(Player(Local, 1), Player(1, 2, faction: 3, partnership: 1));
             Assert.AreEqual("", Hear(Player(Local, 1), Player(1, 0)));
             Assert.AreEqual("MovedSeat 1 3", Hear(Player(Local, 1), Player(1, 8, faction: 99, partnership: 3)));
             Hear(Player(Local, 1), Player(1, 0));
             Assert.AreEqual("", Hear(Player(Local, 1), Player(1, 8, faction: 99, partnership: 3)));
+        }
+
+        [TestMethod]
+        public void LosingASeatIsSaidOnceAndThenAnySeatTakenIs()
+        {
+            Hear(Player(Local, 1), Player(1, 2));
+            Hear(Player(Local, 1), Player(1, 0));
+            Hear(Player(Local, 1), Player(1, 0));
+            Assert.AreEqual("LostSeat 1", Hear(Player(Local, 1), Player(1, 0)));
+            Assert.AreEqual("", Hear(Player(Local, 1), Player(1, 0)));
+            Assert.AreEqual("MovedSeat 1 1", Hear(Player(Local, 1), Player(1, 2)));
+        }
+
+        [TestMethod]
+        public void JoiningWithoutASeatIsOneLineAndTheFirstSeatIsSaid()
+        {
+            Hear(Player(Local, 1));
+            Assert.AreEqual("", Hear(Player(Local, 1), Arriving(1)));
+            Step(1f, Player(Local, 1), Player(1, 0));
+            Assert.AreEqual("JoinedWithoutSeat 1", Hear(Player(Local, 1), Player(1, 0)));
+            for (int i = 0; i < 3; i++)
+            {
+                Assert.AreEqual("", Hear(Player(Local, 1), Player(1, 0)));
+            }
+
+            Assert.AreEqual("MovedSeat 1 2", Hear(Player(Local, 1), Player(1, 4)));
+        }
+
+        [TestMethod]
+        public void APlayerWithoutASeatWhenTheLobbyOpensIsSaidOnlyToTakeOne()
+        {
+            Assert.AreEqual("", Hear(Player(Local, 1), Player(1, 0)));
+            Assert.AreEqual("MovedSeat 1 1", Hear(Player(Local, 1), Player(1, 2)));
+        }
+
+        [TestMethod]
+        public void TheLocalPlayerLosingTheirSeatIsSaidAlsoWhileSomeoneIsLetIn()
+        {
+            Hear(Player(Local, 1), Player(1, 2));
+            Hear(Player(Local, 0), Player(1, 2));
+            Hear(Arriving(Local), Player(1, 2), Arriving(2));
+            Assert.AreEqual("LostSeat 0", Hear(Arriving(Local), Player(1, 2), Arriving(2)));
+            Assert.AreEqual("Joined 2", Hear(Player(Local, 0), Player(1, 2), Player(2, 4)));
+        }
+
+        [TestMethod]
+        public void TheLocalPlayerBeingKickedIsNotSaid()
+        {
+            Hear(Player(Local, 1), Player(1, 2));
+            _watch.Kick(Local);
+            Hear(Player(Local, 0), Player(1, 2));
+            Hear(Player(Local, 0), Player(1, 2));
+            Assert.AreEqual("", Hear(Player(Local, 0), Player(1, 2)));
         }
 
         [TestMethod]
@@ -137,7 +190,8 @@ namespace SongsOfConquestAccess.Tests
         private static string Describe(LobbyPlayerLine line)
         {
             bool bare = line.Kind == LobbyPlayerLineKind.Joined || line.Kind == LobbyPlayerLineKind.Left
-                || line.Kind == LobbyPlayerLineKind.Kicked;
+                || line.Kind == LobbyPlayerLineKind.Kicked || line.Kind == LobbyPlayerLineKind.JoinedWithoutSeat
+                || line.Kind == LobbyPlayerLineKind.LostSeat;
             return line.Kind + " " + line.Id + (bare ? "" : " " + line.Value);
         }
 
