@@ -714,7 +714,7 @@ namespace SongsOfConquestAccess.Screens
                     ModStrings.Screens.CurrentTroop,
                     BuildTroopLabel(hud.GetCurrentTroopInfo(), hud.IsTroopOnBoard(hud.GetCurrentTroopId())));
                 NodeVtable vtable = hud.IsTroopOnBoard(hud.GetCurrentTroopId())
-                    ? GraphNodes.Button(label, () => MoveCursorToTroop(hud.GetCurrentTroopId(), requireLocalCurrentTurn: false))
+                    ? GraphNodes.Button(label, () => MoveCursorToTroop(hud.GetCurrentTroopId(), requireHumanTurn: false))
                     : GraphNodes.Text(label);
                 builder.AddItem(new SyntheticNode(ControlId.Structural("combat:current-troop"), vtable));
             }
@@ -814,7 +814,7 @@ namespace SongsOfConquestAccess.Screens
                 NodeVtable vtable = item.IsOnBoard
                     ? GraphNodes.Button(
                         () => BuildQueueItemLabel(item),
-                        () => MoveCursorToTroop(item.TroopId, requireLocalCurrentTurn: false),
+                        () => MoveCursorToTroop(item.TroopId, requireHumanTurn: false),
                         null,
                         item.Tooltip)
                     : GraphNodes.Text(() => BuildQueueItemLabel(item), null, item.Tooltip);
@@ -1153,28 +1153,29 @@ namespace SongsOfConquestAccess.Screens
 
         // ---- the cursor, driven from elsewhere ----
 
-        /// <summary>The narration's "a new turn has begun": the cursor goes to the troop, but only
-        /// while the battlefield is the page the player is on - a pause menu or a popup over it keeps
-        /// its own cursor, as it did when the narrator looked the screen up itself.</summary>
+        /// <summary>The narration's "a new turn has begun": the cursor goes to the troop when a
+        /// human plays it, the local player or another (never on a turn the AI plays), but only while
+        /// the battlefield is the page the player is on - a pause menu or a popup over it keeps its own
+        /// cursor, as it did when the narrator looked the screen up itself.</summary>
         private void HandleActingTroopFocusRequest(int troopId)
         {
             if (IsCurrentScreen)
             {
-                MoveCursorToLocalActingTroop(troopId);
+                MoveCursorToActingTroop(troopId);
             }
         }
 
-        public void MoveCursorToLocalActingTroop(int troopId)
+        public void MoveCursorToActingTroop(int troopId)
         {
-            MoveCursorToTroop(troopId, requireLocalCurrentTurn: true);
+            MoveCursorToTroop(troopId, requireHumanTurn: true);
         }
 
-        public bool MoveCursorToTroop(int troopId, bool requireLocalCurrentTurn)
+        public bool MoveCursorToTroop(int troopId, bool requireHumanTurn)
         {
             Vector2Int position;
             if (Live == null
                 || Grid() == null
-                || !Live.TryGetTroopPosition(troopId, out position, requireLocalCurrentTurn))
+                || !Live.TryGetTroopPosition(troopId, out position, requireHumanTurn))
             {
                 return false;
             }
@@ -1345,7 +1346,7 @@ namespace SongsOfConquestAccess.Screens
                 return true;
             }
 
-            bool moved = MoveCursorToTroop(result.TroopId, requireLocalCurrentTurn: false);
+            bool moved = MoveCursorToTroop(result.TroopId, requireHumanTurn: false);
             if (!moved)
             {
                 cycle?.Reset();
