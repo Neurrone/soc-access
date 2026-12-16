@@ -55,11 +55,19 @@
     <!-- MSBuild resolves references from None items before HintPath, so a DLL under these folders
          would stand in for the installed game's. -->
     <None Remove="tests\**;tools\**;loader\**" />
+    <Compile Remove="macshim\**\*.cs" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="loader\SongsOfConquest.Access.Loader.csproj">
       <Private>false</Private>
+    </ProjectReference>
+    <!-- macOS only: the doorstop shim in front of BepInEx's preloader (macshim/Entrypoint.cs).
+         Built and deployed with the mod so a Mac build lands the whole set; nothing of it is
+         referenced from the mod's code. -->
+    <ProjectReference Include="macshim\SongsOfConquest.Access.MacShim.csproj" Condition="$([MSBuild]::IsOSPlatform('OSX'))">
+      <Private>false</Private>
+      <ReferenceOutputAssembly>false</ReferenceOutputAssembly>
     </ProjectReference>
   </ItemGroup>
 

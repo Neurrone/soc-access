@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <Import Project="..\GamePaths.props" Condition="Exists('..\GamePaths.props')" />
+  <!-- macOS only: the doorstop target that stands in front of BepInEx's preloader on Apple Silicon
+       (Entrypoint.cs says why). Built on the Mac alone and deployed into BepInEx/core next to the
+       preloader; the Windows build never references it. -->
+  <PropertyGroup>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>SongsOfConquest.Access.MacShim</AssemblyName>
+    <RootNamespace>SongsOfConquestAccess.MacShim</RootNamespace>
+    <Version>1.0.0</Version>
+    <BepInExCoreDir>$(GameDir)/BepInEx/core</BepInExCoreDir>
+    <OutputPath>bin/mac/$(Configuration)/</OutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" PrivateAssets="all" />
+    <Reference Include="MonoMod.RuntimeDetour"><HintPath>$(BepInExCoreDir)/MonoMod.RuntimeDetour.dll</HintPath><Private>false</Private></Reference>
+    <Reference Include="MonoMod.Utils"><HintPath>$(BepInExCoreDir)/MonoMod.Utils.dll</HintPath><Private>false</Private></Reference>
+  </ItemGroup>
+  <PropertyGroup>
+    <NativeDylib>$(OutputPath)libSongsOfConquest.Access.MacShim.dylib</NativeDylib>
+  </PropertyGroup>
+  <!-- The native writer (native/jitwrite.c), one clang call, arm64 only: the shim is used on
+       Apple Silicon alone. Rebuilt when the source is newer than the library. -->
+  <Target Name="BuildNativeWriter" AfterTargets="Build"
+          Condition="$([MSBuild]::IsOSPlatform('OSX'))"
+          Inputs="native/jitwrite.c" Outputs="$(NativeDylib)">
+    <!-- xcrun's SDK rather than clang's default: the Command Line Tools' newest SDK on this
+         machine carried an architecture its linker refused ("tapi error: malformed file"). -->
+    <Exec Command="clang -isysroot &quot;`xcrun --sdk macosx --show-sdk-path`&quot; -arch arm64 -O2 -dynamiclib -o &quot;$(NativeDylib)&quot; native/jitwrite.c" />
+  </Target>
+  <Target Name="DeployMacShim" AfterTargets="BuildNativeWriter"
+          Condition="$([MSBuild]::IsOSPlatform('OSX')) and Exists('$(GameDir)') and '$(DeployToGame)' != 'false'">
+    <Copy SourceFiles="$(TargetPath);$(NativeDylib)" DestinationFolder="$(BepInExCoreDir)" SkipUnchangedFiles="true" />
+  </Target>
+</Project>
