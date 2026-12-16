@@ -71,6 +71,7 @@ order, which is how combat covers the map.
 | 44 | `SaveLoadGameScreen` | over the pause menu that opens it |
 | 46 | `CodexScreen` | over the pause menu or the main menu that opens it |
 | 47 | `PlatformUserMenuScreen` | a player's actions, over the lobby, the Players menu, the post-game statistics or the options window that opens it |
+| 48 | `ReportPlayerScreen` | opened from the player actions menu, over whatever that was opened from |
 | 100 | `MessageDialogScreen`, `QuitToDesktopPopupScreen`, `SwitchVersionPopupScreen` | a dialog: over every page, whichever raised it |
 | 200 | `StoryTextScreen` | the story speaks over everything, dialogs included |
 | 1000 | `LoadingCompleteScreen` | nothing can be worked while the game is loading |

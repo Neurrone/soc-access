@@ -28,6 +28,8 @@ When another player marks themselves ready you hear "Neurrone is ready", or "Neu
 
 In an online game, another human player's row also has "Show Player Actions": expand the row with `Right`, or press `Enter` on the row itself. The menu mutes, blocks or reports that player.
 
+"Report" opens the Report player dialog: choose a reason, write a description, then "Send report", which is unavailable until both are filled in. It sends the report to the game's developers. `Escape` or Cancel closes the dialog without sending anything.
+
 ### Simultaneous Turns
 
 With Simultaneous turns on, human players take their turns at the same time.
