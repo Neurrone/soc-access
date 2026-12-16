@@ -11,6 +11,7 @@
 - In Spanish, French, Italian, Brazilian Portuguese, Japanese, Korean and Chinese, your own structures and wielders on the map, and your own troops and gates in battle, are now read with a word for your own, instead of one that can also mean an ally's
 - In Spanish, French, Italian, Brazilian Portuguese and Chinese, the Friendly subcategory of the adventure map's scanner is now named for both your own and allied things
 - In German, Polish, Russian and Ukrainian, your own troops in an attack preview are now read as friendly instead of allied
+- The message the game shows over everything while it waits for something, such as "Verifying Connection" after pressing Privacy Policy in the options, is now read, and the arrow keys review it until it goes away by itself
 
 ### macOS
 

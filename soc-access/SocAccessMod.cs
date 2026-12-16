@@ -328,6 +328,7 @@ namespace SongsOfConquestAccess
             screens.Register(new SaveLoadGameScreen());
             screens.Register(new CodexScreen());
             screens.Register(new ReportPlayerScreen());
+            screens.Register(new BlockingMessageScreen());
 
             screens.Register(new MessageDialogScreen());
             screens.Register(new BugReportScreen());

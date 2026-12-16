@@ -19,10 +19,10 @@ namespace SongsOfConquestAccess.Screens
     /// only ends the edit. The game's selection is cleared, not moved to the button, while the cursor
     /// is on Confirm: a selected button is pressed by the game's own submit key.
     ///
-    /// While the game sends, its blocking message covers the popup: the form is replaced by that
-    /// message, which also takes Confirm away until the answer is in. A failure raises a system popup
-    /// with Try Again and Cancel, which <see cref="MessageDialogScreen"/> reads; success closes the
-    /// popup without a word from the game.
+    /// While the game sends, its blocking message covers the popup and <see cref="BlockingMessageScreen"/>
+    /// covers this page; the message also makes Confirm non-interactable, so a second press does
+    /// nothing. A failure raises a system popup with Try Again and Cancel, which
+    /// <see cref="MessageDialogScreen"/> reads; success closes the popup without a word from the game.
     ///
     /// ESCAPE is the game's: <c>ReportPlayerPopup.Show</c> registers <c>UI.Cancel</c>, which is Escape
     /// on the keyboard (multiplayer-plan.md, A0), on its <c>Close</c>.
@@ -64,7 +64,7 @@ namespace SongsOfConquestAccess.Screens
         }
 
         /// <summary>Layer 48: over the player actions menu and everything that opens it, under the
-        /// system popup the game raises when sending fails.</summary>
+        /// blocking message shown while it sends and the system popup the game raises when that fails.</summary>
         public override int Layer
         {
             get { return 48; }
@@ -97,14 +97,6 @@ namespace SongsOfConquestAccess.Screens
         public void BuildInto(GraphBuilder builder, IReportPlayerAdapter live)
         {
             builder.BeginStop(Stop);
-
-            if (live.WaitingLines.Count > 0)
-            {
-                builder.AddItem(new SyntheticNode(
-                    ControlId.For(Marker("report-player:waiting"), "report-player:waiting"),
-                    GraphNodes.Paragraphs(() => live.WaitingLines)));
-                return;
-            }
 
             ControlId player = ControlId.For(Marker("report-player:player"), "report-player:player");
             builder.AddItem(new SyntheticNode(player, GraphNodes.Text(() => live.PlayerText)));

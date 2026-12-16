@@ -51,15 +51,6 @@ namespace SongsOfConquestAccess.Tests
             Assert.AreEqual(0, stub.ConfirmPresses);
         }
 
-        [TestMethod]
-        public void TheBlockingMessageReplacesTheForm()
-        {
-            GraphRender render = Render(new Stub { WaitingLines = new[] { "Report player", "Wait..." } });
-
-            Assert.IsNotNull(Node(render, "report-player:waiting"));
-            Assert.IsNull(Node(render, "report-player:confirm"));
-        }
-
         private static GraphRender Render(Stub stub)
         {
             GraphBuilder builder = new GraphBuilder();
@@ -115,7 +106,6 @@ namespace SongsOfConquestAccess.Tests
             public BugReportField Description { get; private set; }
             public BugReportButton Confirm { get; private set; }
             public BugReportButton Cancel { get; private set; }
-            public IList<string> WaitingLines { get; set; } = new string[0];
         }
     }
 }

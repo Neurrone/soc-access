@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using HarmonyLib;
 using SongsOfConquest;
-using SongsOfConquest.Client.Menu;
 using SongsOfConquest.Client.Menu.Popup;
 using SongsOfConquest.Client.UI;
 using SongsOfConquest.Common.Localization;
@@ -27,10 +26,6 @@ namespace SongsOfConquestAccess.Adapters
         BugReportField Description { get; }
         BugReportButton Confirm { get; }
         BugReportButton Cancel { get; }
-
-        /// <summary>The blocking message the game draws over the popup while it sends the report;
-        /// empty when none is up.</summary>
-        IList<string> WaitingLines { get; }
     }
 
     /// <summary>
@@ -52,12 +47,6 @@ namespace SongsOfConquestAccess.Adapters
             AccessTools.FieldRefAccess<ReportPlayerPopup, UIButton>("_cancelButton");
         private static readonly AccessTools.FieldRef<ReportPlayerPopup, ILocalizationHandler> LocalizationRef =
             AccessTools.FieldRefAccess<ReportPlayerPopup, ILocalizationHandler>("_localizationHandler");
-        private static readonly AccessTools.FieldRef<ReportPlayerPopup, IBlockingSystemMessageMenu> BlockingMessageRef =
-            AccessTools.FieldRefAccess<ReportPlayerPopup, IBlockingSystemMessageMenu>("_blockingSystemMessage");
-        private static readonly AccessTools.FieldRef<BlockingSystemMessageMenu, BlockingSystemMessageMenu.Settings> BlockingSettingsRef =
-            AccessTools.FieldRefAccess<BlockingSystemMessageMenu, BlockingSystemMessageMenu.Settings>("_settings");
-
-        private static readonly string[] NoLines = new string[0];
 
         private readonly ReportPlayerPopup _popup;
         private readonly ILocalizationHandler _localization;
@@ -66,8 +55,6 @@ namespace SongsOfConquestAccess.Adapters
         private readonly UITextMeshInputField _description;
         private readonly UIButton _confirm;
         private readonly UIButton _cancel;
-        private readonly IBlockingSystemMessageMenu _blockingMessage;
-        private readonly BlockingSystemMessageMenu.Settings _blockingSettings;
         private readonly BugReportField _descriptionRecord;
         private readonly BugReportButton _confirmRecord;
         private readonly BugReportButton _cancelRecord;
@@ -81,9 +68,6 @@ namespace SongsOfConquestAccess.Adapters
             _description = DescriptionRef(popup);
             _confirm = ConfirmRef(popup);
             _cancel = CancelRef(popup);
-            _blockingMessage = BlockingMessageRef(popup);
-            BlockingSystemMessageMenu blocking = _blockingMessage as BlockingSystemMessageMenu;
-            _blockingSettings = blocking != null ? BlockingSettingsRef(blocking) : null;
 
             Reason = new MenuRowDropdown(
                 "reason",
@@ -150,23 +134,6 @@ namespace SongsOfConquestAccess.Adapters
         public BugReportButton Cancel
         {
             get { return Refresh(_cancelRecord, _cancel, "Common/Cancel"); }
-        }
-
-        public IList<string> WaitingLines
-        {
-            get
-            {
-                if (_blockingMessage == null || !_blockingMessage.IsOpen || _blockingSettings == null)
-                {
-                    return NoLines;
-                }
-
-                return SpokenLines.Of(new[]
-                {
-                    UITextMeshTextUtility.GetEffectiveText(_blockingSettings.HeaderText),
-                    UITextMeshTextUtility.GetEffectiveText(_blockingSettings.DescriptionText),
-                });
-            }
         }
 
         private static BugReportButton Record(UIButton button)

@@ -41,6 +41,10 @@ With Simultaneous turns on, human players take their turns at the same time.
 - When an enemy in the same turn comes close, the game splits the turn. The player who has to wait hears the game's "Enemy nearby" and gets their own turn later.
 - When the host changes the turn style, the other players hear the game's notification, for example "Multiplayer turn style changed to simultaneous turns (Round 2)".
 
+### Lost Connections
+
+While the game reconnects you, or moves the game to a new host after the host left, it shows a message over everything, such as "Disconnected". The message is read, and the arrow keys review it. It goes away by itself; nothing can be pressed until then.
+
 ### Chat
 
 Press `O` on the map or in combat, or the Chat button, to open the chat. On the map the button is in the Kingdom tab stop, in combat it is in the Menu tab stop, and the lobby panel has one too.
