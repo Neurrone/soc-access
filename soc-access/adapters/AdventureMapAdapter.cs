@@ -11,6 +11,7 @@ using SongsOfConquest.Client.Adventure;
 using SongsOfConquest.Client.Adventure.Map;
 using SongsOfConquest.Client.Adventure.Menu;
 using SongsOfConquest.Client.Adventure.View;
+using SongsOfConquest.Client.Entities.Adventure;
 using SongsOfConquest.Client.Gamestate;
 using SongsOfConquest.Client.Gamestate.Facade;
 using SongsOfConquest.Client.Grid;
@@ -83,6 +84,7 @@ namespace SongsOfConquestAccess.Adapters
         private readonly Func<AdventureMapRevealedRegistry> _revealedRegistry;
         private readonly ICommandWaiter _commandWaiter;
         private readonly IBattleManager _battleManager;
+        private readonly IAdventureMapEntityViewManager _entityViews;
         private readonly ISceneLoader _sceneLoader;
         private readonly MethodInfo _worldToPointMethod;
         private readonly MethodInfo _pointToWorldMethod;
@@ -213,6 +215,7 @@ namespace SongsOfConquestAccess.Adapters
             _revealedRegistry = revealedRegistry;
             _commandWaiter = Reflect.Resolve<ICommandWaiter>(container);
             _battleManager = Reflect.Resolve<IBattleManager>(container);
+            _entityViews = Reflect.Resolve<IAdventureMapEntityViewManager>(container);
             _sceneLoader = ProjectContext.HasInstance && ProjectContext.Instance.Container != null
                 ? ProjectContext.Instance.Container.TryResolve<ISceneLoader>()
                 : null;

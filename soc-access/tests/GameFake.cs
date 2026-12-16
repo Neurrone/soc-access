@@ -7,7 +7,7 @@ namespace SongsOfConquestAccess.Tests
 {
     /// <summary>One of the game's interfaces answering only the members a test names, by method name
     /// (a property is <c>get_Name</c>). Every other member answers its type's default, and
-    /// <c>TryGetComponent&lt;T&gt;</c> answers from the components given.</summary>
+    /// <c>TryGetComponent&lt;T&gt;</c> and <c>HasComponent&lt;T&gt;</c> answer from the components given.</summary>
     public sealed class GameFake<T> : RealProxy where T : class
     {
         private readonly Dictionary<string, Func<object[], object>> _members =
@@ -53,6 +53,10 @@ namespace SongsOfConquestAccess.Tests
                 Type wanted = method.GetGenericArguments()[0];
                 args[0] = _components.Find(component => wanted.IsInstanceOfType(component));
                 result = args[0] != null;
+            }
+            else if (method.Name == "HasComponent" && method.IsGenericMethod)
+            {
+                result = _components.Exists(method.GetGenericArguments()[0].IsInstanceOfType);
             }
             else if (_members.TryGetValue(method.Name, out answer))
             {

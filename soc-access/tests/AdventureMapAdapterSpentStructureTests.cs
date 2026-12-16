@@ -1,4 +1,5 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SongsOfConquest.Client.MapEntities;
 using SongsOfConquest.Common.Entities;
 using SongsOfConquest.Common.Entities.Adventure;
 using SongsOfConquestAccess.Adapters;
@@ -20,7 +21,9 @@ namespace SongsOfConquestAccess.Tests
                 .WithComponent(new GameFake<IIsBuildingComponent>().With("get_State", state).Object)
                 .Object;
 
-            Assert.AreEqual(spent, AdventureMapAdapter.IsSpentStructure(building, relationship));
+            Assert.AreEqual(
+                spent,
+                AdventureMapAdapter.IsSpentStructure(relationship, AdventureMapAdapter.ShowsPillaged(building, true, null)));
         }
 
         [TestMethod]
@@ -36,7 +39,21 @@ namespace SongsOfConquestAccess.Tests
                     .Object)
                 .Object;
 
-            Assert.AreEqual(spent, AdventureMapAdapter.IsSpentStructure(dwelling, "neutral"));
+            Assert.AreEqual(
+                spent,
+                AdventureMapAdapter.IsSpentStructure("neutral", AdventureMapAdapter.ShowsPillaged(dwelling, true, null)));
+        }
+
+        [TestMethod]
+        [DataRow(true, ReplacementArtState.Normal, false)]
+        [DataRow(false, ReplacementArtState.Pillaged, true)]
+        public void OutOfSightAStructureIsAsItWasLastSeen(bool pillagedSince, ReplacementArtState drawn, bool shown)
+        {
+            IMapEntity dwelling = new GameFake<IMapEntity>()
+                .WithComponent(new GameFake<ITroopDwellingComponent>().With("get_IsPillaged", pillagedSince).Object)
+                .Object;
+
+            Assert.AreEqual(shown, AdventureMapAdapter.ShowsPillaged(dwelling, false, entity => drawn));
         }
     }
 }

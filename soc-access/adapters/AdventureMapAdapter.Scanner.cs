@@ -11,10 +11,12 @@ using SongsOfConquest.Client.Adventure;
 using SongsOfConquest.Client.Adventure.Map;
 using SongsOfConquest.Client.Adventure.Menu;
 using SongsOfConquest.Client.Adventure.View;
+using SongsOfConquest.Client.Entities;
 using SongsOfConquest.Client.Gamestate;
 using SongsOfConquest.Client.Gamestate.Facade;
 using SongsOfConquest.Client.Grid;
 using SongsOfConquest.Client.InputManagement;
+using SongsOfConquest.Client.MapEntities;
 using SongsOfConquest.Client.Menu.Loading;
 using SongsOfConquest.Client.Menu.Tooltip;
 using SongsOfConquest.Client.UI;
@@ -493,7 +495,7 @@ namespace SongsOfConquestAccess.Adapters
                 return true;
             }
 
-            if (IsSpentStructure(entity, GetMapEntityRelationship(entity, teamId)))
+            if (IsSpentStructure(GetMapEntityRelationship(entity, teamId), ShowsPillaged(entity)))
             {
                 return true;
             }
@@ -1205,7 +1207,7 @@ namespace SongsOfConquestAccess.Adapters
             {
                 NotVisible = !tile.IsVisible,
                 Unvisited = IsScannerPickupEntity(entity) && IsUnvisited(entity),
-                PillagedLabel = entity.GetIsPillaged()
+                PillagedLabel = ShowsPillaged(entity) && !entity.IsBroken()
                     ? GameText.Get(_localizationHandler, "Adventure/Tooltips/PreVisitPillaged", string.Empty)
                     : null,
                 Relationship = ScannerRelationship(relationship),
@@ -1245,7 +1247,7 @@ namespace SongsOfConquestAccess.Adapters
                     break;
                 case MapEntityCategory.Building:
                     snapshot.Add(ScannerCategoryKeys.Buildings, ScannerSubcategoryKeys.All, result.Clone());
-                    if (!IsSpentStructure(entity, GetMapEntityRelationship(entity, GetLocalTeamId())))
+                    if (!IsSpentStructure(GetMapEntityRelationship(entity, GetLocalTeamId()), ShowsPillaged(entity)))
                     {
                         snapshot.Add(ScannerCategoryKeys.Buildings, relationship, result.Clone());
                     }
@@ -1275,7 +1277,7 @@ namespace SongsOfConquestAccess.Adapters
             if (entity.HasComponent<IRecruitmentPoolComponent>() || entity.HasComponent<ITroopDwellingComponent>())
             {
                 snapshot.Add(ScannerCategoryKeys.TroopSources, ScannerSubcategoryKeys.All, result.Clone());
-                if (!IsSpentStructure(entity, GetMapEntityRelationship(entity, GetLocalTeamId())))
+                if (!IsSpentStructure(GetMapEntityRelationship(entity, GetLocalTeamId()), ShowsPillaged(entity)))
                 {
                     snapshot.Add(ScannerCategoryKeys.TroopSources, relationship, result.Clone());
                 }
@@ -1321,11 +1323,71 @@ namespace SongsOfConquestAccess.Adapters
         /// never are: they are the owner's to repair. Read from the game each scan, so a repaired one
         /// comes back.
         /// </summary>
-        public static bool IsSpentStructure(IMapEntity entity, string relationship)
+        public static bool IsSpentStructure(string relationship, bool showsPillaged)
         {
-            return entity != null
-                && relationship != "friendly"
-                && (entity.GetIsPillaged() || entity.IsBroken());
+            return relationship != "friendly" && showsPillaged;
+        }
+
+        /// <summary>Whether the map shows this structure in ruins, pillaged or broken. Out of sight the
+        /// game keeps the picture from when it was last seen and gives no tooltip, so that picture is
+        /// read there, not the state, which would tell the player of a raid they did not see.</summary>
+        private bool ShowsPillaged(IMapEntity entity)
+        {
+            return ShowsPillaged(entity, CanExposeMapEntityTooltipDetails(entity), DrawnState);
+        }
+
+        public static bool ShowsPillaged(
+            IMapEntity entity,
+            bool inSight,
+            Func<IMapEntity, ReplacementArtState> drawnState)
+        {
+            if (entity == null
+                || !(entity.HasComponent<IIsBuildingComponent>()
+                    || entity.HasComponent<ITroopDwellingComponent>()
+                    || entity.HasComponent<IIsBrokenComponent>()))
+            {
+                return false;
+            }
+
+            return inSight
+                ? entity.GetIsPillaged() || entity.IsBroken()
+                : drawnState(entity) == ReplacementArtState.Pillaged;
+        }
+
+        private static readonly FieldInfo DrawnStateField =
+            AccessTools.Field(typeof(ReplacementArtController), "_currentState");
+
+        // Each structure's picture and the view it was found under: the game makes a new view when it
+        // rebuilds the map.
+        private readonly Dictionary<int, KeyValuePair<IMapEntityView, ReplacementArtController>> _replacementArt =
+            new Dictionary<int, KeyValuePair<IMapEntityView, ReplacementArtController>>();
+
+        private ReplacementArtState DrawnState(IMapEntity entity)
+        {
+            IMapEntityView view;
+            if (_entityViews == null || !_entityViews.TryGetView(entity.Id, out view) || view == null)
+            {
+                return ReplacementArtState.Normal;
+            }
+
+            KeyValuePair<IMapEntityView, ReplacementArtController> found;
+            if (!_replacementArt.TryGetValue(entity.Id, out found) || !ReferenceEquals(found.Key, view))
+            {
+                found = FindReplacementArt(view);
+                _replacementArt[entity.Id] = found;
+            }
+
+            ReplacementArtController art = found.Value;
+            return art != null && DrawnStateField != null
+                ? (ReplacementArtState)DrawnStateField.GetValue(art)
+                : ReplacementArtState.Normal;
+        }
+
+        private static KeyValuePair<IMapEntityView, ReplacementArtController> FindReplacementArt(IMapEntityView view)
+        {
+            return new KeyValuePair<IMapEntityView, ReplacementArtController>(
+                view,
+                view.gameObject.GetComponentInChildren<ReplacementArtController>(true));
         }
 
         private static bool IsScannerPickupEntity(IMapEntity entity)
