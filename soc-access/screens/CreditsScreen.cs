@@ -51,6 +51,14 @@ namespace SongsOfConquestAccess.Screens
             get { return Live != null ? Live.Title : null; }
         }
 
+        /// <summary>The page hides its header band as it closes, and the cursor standing on Back or
+        /// Options falls onto a row: that is the page leaving, not a move, and stays silent while the
+        /// band is gone.</summary>
+        public override bool IsWorkable
+        {
+            get { return Live != null && Live.BackButton != null && Live.BackButton.IsVisible(); }
+        }
+
         /// <summary>Escape presses it, which runs the handler the game's own Escape runs
         /// (<c>MainMenuManager.HandleBackClicked</c>).</summary>
         public override IMenuButtonAdapter BackButton
