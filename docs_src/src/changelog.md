@@ -3,6 +3,9 @@
 ## Unreleased
 
 - In battle, the keys that move between troops (`,`, `.` and their `Shift` forms) and `Space` now also work while it is not your turn; `Space` moves to the troop whose turn it is, on either side. `Ctrl+R` and `Alt+R` say "No essence" instead of nothing when there is none
+- Fixed the custom category keys (`,`, `.`, `/` and their Shift versions) going on from the middle of the list when the category has new results; they now start again from the nearest one
+- Fixed the scanner still listing enemy and neutral buildings and troop dwellings that were already pillaged under Enemy and Neutral; they are now only under All, read as "Pillaged", until repaired, and are no longer listed among the reachable entities
+- With an ally in the game, including an AI ally, the movement of their wielders and what they uncover is no longer announced. Other wielders are announced as revealed or no longer visible when they come into or leave the sight of your own wielders and structures
 
 ### macOS
 

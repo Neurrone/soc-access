@@ -117,6 +117,11 @@ namespace SongsOfConquestAccess.Scanner
                 key += ":unvisited";
             }
 
+            if (!string.IsNullOrEmpty(result.PillagedLabel))
+            {
+                key += ":pillaged";
+            }
+
             return result.NotVisible ? key + ":unseen" : key;
         }
 

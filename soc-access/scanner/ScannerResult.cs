@@ -102,6 +102,10 @@ namespace SongsOfConquestAccess.Scanner
 
         public bool Unvisited { get; set; }
 
+        /// <summary>The game's own word for a pillaged building or dwelling, and null for anything
+        /// that is not pillaged.</summary>
+        public string PillagedLabel { get; set; }
+
         /// <summary>
         /// Whether the troop whose turn it is can attack this. Set by the
         /// screens that have an acting troop to answer for, and left alone
@@ -132,6 +136,7 @@ namespace SongsOfConquestAccess.Scanner
             {
                 NotVisible = NotVisible,
                 Unvisited = Unvisited,
+                PillagedLabel = PillagedLabel,
                 Attackable = Attackable,
                 Relationship = Relationship,
                 StableReference = StableReference,

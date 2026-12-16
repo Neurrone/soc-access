@@ -36,7 +36,7 @@ The mod mentions if a tile is unexplored or currently unseen.
 
 - `Enter`: perform the primary action on the focused tile, corresponding to a left-click. If the tile has a selectable entity such as a building, this brings up the entity's menu for further interaction. Otherwise, this clears the wielder's destination.
 - `\`: perform the secondary action on the focused tile, corresponding to a right-click. Press once on a tile to set it as the destination. Press again to actually move. If the tile has an interactable entity and the wielder is nearby, this causes your wielder to interact with the entity.
-- `A`: get a summary of entities reachable by the current wielder excluding visited pickups or friendly resource generators
+- `A`: get a summary of entities reachable by the current wielder excluding visited pickups, friendly resource generators, and enemy or neutral buildings and troop dwellings that were pillaged
 - `Ctrl+D`: describe the position of the cursor and the size of the map, for example "Position 12, 34. Map is 80 by 96."
 - `P`: play a sonar sweep of the entities around the cursor
 - `W`: select the next wielder
@@ -70,6 +70,8 @@ Press `P` to hear every entity within the look around radius as a short sound, o
 ### Revealed Entity Announcements
 
 Entities revealed during exploration are announced. They can also be found in a separate category in the [scanner](scanner.md).
+
+Allies share what they see. Only what your own wielders and structures uncover is announced, and other wielders are announced when they come into or leave the sight of your own wielders and structures. What an ally uncovers is silent, but you can still find it with the cursor and the scanner. The movement of an ally's wielders is not announced.
 
 ### Bookmarks
 

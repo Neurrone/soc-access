@@ -120,6 +120,71 @@ namespace SongsOfConquestAccess.Tests
             Assert.IsFalse(restarted.Wrapped);
         }
 
+        /// <summary>
+        /// The cursor has not moved, so the walk would go on from the entry it was on, and the things
+        /// found since would be behind it or far ahead of it. Both keys start over, nearest first.
+        /// </summary>
+        [TestMethod]
+        [DataRow(1)]
+        [DataRow(-1)]
+        public void NewResultsStartTheWalkAtTheTop(int delta)
+        {
+            Vector2Int cursor = Vector2Int.zero;
+            bool found = false;
+            ScannerController controller = CreateController(() => cursor, () => SnapshotWithAFind(found));
+
+            Repeat(controller, 1, 3);
+            found = true;
+            // Another scanner key scans the map again in between; the find is still new to this walk.
+            controller.ExecuteSpeakDistanceAndDirection();
+            ScannerCommandResult restarted = controller.ExecuteMoveCustomCategoryEntry(CategoryKey, delta);
+            ScannerCommandResult next = controller.ExecuteMoveCustomCategoryEntry(CategoryKey, 1);
+
+            Assert.AreEqual("chest:near", restarted.Result.Key);
+            Assert.AreEqual(1, restarted.ResultIndex);
+            Assert.AreEqual(4, restarted.ResultCount);
+            Assert.IsFalse(restarted.Wrapped);
+            Assert.AreEqual("gold", next.Result.Key);
+        }
+
+        [TestMethod]
+        public void WalkGoesOnWhenAResultOnlyWentAway()
+        {
+            Vector2Int cursor = Vector2Int.zero;
+            bool present = true;
+            ScannerController controller = CreateController(() => cursor, () => SnapshotWithAFind(present));
+
+            Repeat(controller, 1, 2);
+            present = false;
+            ScannerCommandResult next = controller.ExecuteMoveCustomCategoryEntry(CategoryKey, 1);
+
+            Assert.AreEqual("chest:far", next.Result.Key);
+            Assert.AreEqual(3, next.ResultIndex);
+        }
+
+        /// <summary>A stretch of terrain is keyed by its tiles, so exploring its edge gives it another
+        /// key without making it another thing.</summary>
+        [TestMethod]
+        public void TerrainThatGrewIsNotANewResult()
+        {
+            Vector2Int cursor = Vector2Int.zero;
+            string key = "group:water:3";
+            ScannerController controller = CreateController(
+                () => cursor,
+                () =>
+                {
+                    ScannerResult water = Result(key, "Water", 5, 0);
+                    water.Kind = ScannerResultKind.TerrainGroup;
+                    return BuildSnapshot(Result("chest:near", "Chest", 1, 0), Result("gold", "Gold", 2, 0), water);
+                });
+
+            controller.ExecuteMoveCustomCategoryEntry(CategoryKey, 1);
+            key = "group:water:4";
+            ScannerCommandResult next = controller.ExecuteMoveCustomCategoryEntry(CategoryKey, 1);
+
+            Assert.AreEqual("gold", next.Result.Key);
+        }
+
         [TestMethod]
         public void CursorParkedOnTheCurrentEntryStepsOnInsteadOfRelanding()
         {
@@ -286,6 +351,16 @@ namespace SongsOfConquestAccess.Tests
             Assert.AreNotEqual("gold", stepped.Result.Key);
             Assert.AreEqual(2, stepped.ResultCount);
             Assert.IsTrue(stepped.ResultIndex >= 1 && stepped.ResultIndex <= 2);
+        }
+
+        private static ScannerSnapshot SnapshotWithAFind(bool found)
+        {
+            ScannerResult near = Result("chest:near", "Chest", 1, 0);
+            ScannerResult gold = Result("gold", "Gold", 2, 0);
+            ScannerResult far = Result("chest:far", "Chest", 3, 0);
+            return found
+                ? BuildSnapshot(near, gold, far, Result("shrine", "Shrine", 4, 0))
+                : BuildSnapshot(near, gold, far);
         }
 
         private static ScannerCommandResult Repeat(ScannerController controller, int delta, int times)

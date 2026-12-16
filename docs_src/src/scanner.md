@@ -16,6 +16,8 @@ On the adventure map, scanner results will only show you what you have explored.
 
 Currently visible things are read normally. Explored tiles that are not currently visible are read as `Unseen` (i.e, in fog of war).
 
+Buildings and troop dwellings that were pillaged are read as `Pillaged`. Those that are not yours or an ally's are only under All, not under Enemy or Neutral, until they are repaired.
+
 ## Controls
 
 Results are grouped in four levels: category, subcategory, item and instance. An item is one named thing and an instance is one copy of it. This prevents multiple copies of something from clogging up the list.
@@ -47,6 +49,8 @@ You can define up to 3 custom categories in the adventure map or in combat. Thes
 - `/` or `Shift+/`: cycles through results of custom category 3
 
 For example, an "Explorer" custom category could include unvisited pickups, resource generators, wielders or settlements that don't belong to you. Results in custom categories are still available in the `Page up` / `Page down` sequence. If this was the first custom category, use `,` and `Shift+,` to cycle through results and either `Home` or `J` to move the cursor to it; cycling through results in custom categories this way is more convenient than using the normal 4-level hierarchy.
+
+Each press goes on from the last result, and starts again from the nearest one when you have moved the cursor or the category has new results.
 
 These 3 hotkeys are only available in the adventure map because they conflict with commands on the combat screen.
 
