@@ -294,7 +294,7 @@ namespace SongsOfConquestAccess.Screens
         /// edge, so a button the game slid sideways without hiding anything keeps the order it was
         /// recorded in until something else rebuilds the table.
         /// </summary>
-        private static string Shape(IReadOnlyList<AdventureLobbyPlayersAdapter.PlayerSlotItem> slots)
+        private string Shape(IReadOnlyList<AdventureLobbyPlayersAdapter.PlayerSlotItem> slots)
         {
             StringBuilder shape = new StringBuilder();
             for (int i = 0; i < slots.Count; i++)
@@ -305,7 +305,7 @@ namespace SongsOfConquestAccess.Screens
                     continue;
                 }
 
-                shape.Append(slot.Name).Append('\u0001');
+                shape.Append(slot.Name).Append('\u0001').Append(Live.IsLocalSlot(slot) ? '1' : '0');
                 Drawn(shape, slot.PlayerActionsButton);
                 Drawn(shape, slot.FactionButton);
                 Drawn(shape, slot.ColorButton);
@@ -371,6 +371,9 @@ namespace SongsOfConquestAccess.Screens
             NodeVtable vtable = drawn
                 ? GraphNodes.Button(() => it.Name, () => actions.Activate(), null, actions.Tooltip)
                 : GraphNodes.Text(() => it.Name, null, it.Tooltip);
+            // Watched on the player's own slot: pressing Join takes its button away a moment before the
+            // game draws their name, so the cursor first reads the slot as it was before.
+            vtable.Announcements[0].Live = Live.IsLocalSlot(it);
             vtable.Announcements.Add(GraphNodes.ValuePart(() => ReadyText(it)));
             vtable.Announcements.Add(GraphNodes.ValuePart(() => it.DlcRequirementText));
             vtable.OnFocusVisual = it.FocusNative;

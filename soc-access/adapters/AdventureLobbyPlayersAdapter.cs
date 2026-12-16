@@ -423,6 +423,12 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
+        /// <summary>Whether the player at this keyboard holds the slot.</summary>
+        public bool IsLocalSlot(PlayerSlotItem slot)
+        {
+            return _facade != null && slot.TeamId >= 0 && _facade.GetClientForTeam(slot.TeamId) == LocalClientId;
+        }
+
         /// <summary>The name drawn on the first seat a client holds, or null.</summary>
         public string PlayerName(int clientId)
         {
