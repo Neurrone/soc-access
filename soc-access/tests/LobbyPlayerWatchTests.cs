@@ -48,6 +48,29 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void AKickIsSaidAtOnceAndInPlaceOfLeaving()
+        {
+            Hear(Player(Local, 1), Player(1, 2));
+            _watch.Kick(1);
+            Assert.AreEqual("Kicked 1", Step(0.1f, Player(Local, 1), Player(1, 2)));
+            Assert.AreEqual("", Hear(Player(Local, 1), Player(1, 0)));
+            Assert.AreEqual("", Hear(Player(Local, 1)));
+
+            Assert.AreEqual("Joined 1", Hear(Player(Local, 1), Player(1, 2)));
+            Assert.AreEqual("Left 1", Hear(Player(Local, 1)));
+        }
+
+        [TestMethod]
+        public void AKickedPlayerGivenASeatAgainHasJoined()
+        {
+            Hear(Player(Local, 1), Player(1, 2));
+            _watch.Kick(1);
+            Hear(Player(Local, 1), Player(1, 0));
+            Assert.AreEqual("Joined 1", Hear(Player(Local, 1), Player(1, 4)));
+            Assert.AreEqual("Left 1", Hear(Player(Local, 1)));
+        }
+
+        [TestMethod]
         public void TheLocalPlayerLosingTheConnectionSaysNothing()
         {
             Hear(Player(Local, 1), Player(1, 2));
@@ -113,7 +136,8 @@ namespace SongsOfConquestAccess.Tests
 
         private static string Describe(LobbyPlayerLine line)
         {
-            bool bare = line.Kind == LobbyPlayerLineKind.Joined || line.Kind == LobbyPlayerLineKind.Left;
+            bool bare = line.Kind == LobbyPlayerLineKind.Joined || line.Kind == LobbyPlayerLineKind.Left
+                || line.Kind == LobbyPlayerLineKind.Kicked;
             return line.Kind + " " + line.Id + (bare ? "" : " " + line.Value);
         }
 

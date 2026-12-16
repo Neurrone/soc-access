@@ -14,7 +14,7 @@ The host can enable turn timers in the lobby or in the host settings menu. When 
 
 You hear what the other players do in the lobby:
 
-- "Neurrone joined" and "Neurrone left". A player the host kicks is also said to have left, once they have gone.
+- "Neurrone joined" and "Neurrone left", or "Neurrone was kicked" when the host removes them.
 - "Neurrone moved to slot 3" when they take another slot.
 - "Neurrone chose Rana" when they change their faction, and "Neurrone moved to team 2" when they change their team. If they try several in a row, you hear only the last.
 

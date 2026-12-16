@@ -24,7 +24,7 @@ using UnityEngine.UI;
 
 namespace SongsOfConquestAccess.Adapters
 {
-    public sealed class AdventureLobbyPlayersAdapter : IPresent
+    public sealed class AdventureLobbyPlayersAdapter : IPresent, IDisposable
     {
         private static readonly AccessTools.FieldRef<LobbyMenu, CanvasGroup> CanvasGroupRef =
             AccessTools.FieldRefAccess<LobbyMenu, CanvasGroup>("_canvasGroup");
@@ -78,6 +78,7 @@ namespace SongsOfConquestAccess.Adapters
         private readonly LobbyMenuButtons.Settings _lobbyButtonsSettings;
         private readonly MultiplayerPanelItem _multiplayerPanel;
         private readonly IClientLobbyFacade _facade;
+        private readonly IClientCommandsLobbyFacade _commands;
         private readonly ILocalizationHandler _localization;
 
         // The rows the lobby is drawing, kept while the game's own row list is unchanged.
@@ -113,6 +114,29 @@ namespace SongsOfConquestAccess.Adapters
                 : null;
             BackButton = CreateBackButton();
             OptionsButton = CreateOptionsButton();
+            _commands = _facade != null ? _facade.Commands : null;
+            if (_commands != null)
+            {
+                _commands.OnClientKicked += HandleClientKicked;
+            }
+        }
+
+        public void Dispose()
+        {
+            if (_commands != null)
+            {
+                _commands.OnClientKicked -= HandleClientKicked;
+            }
+        }
+
+        // The game tells every client who was kicked, and keeps no trace of it in the lobby's state,
+        // where a kick is a seat emptied. The player at this keyboard gets the game's own message.
+        private void HandleClientKicked(OnClientKickedPayload payload)
+        {
+            if (payload.Reason == KickReason.KickedByHost && payload.ClientId != LocalClientId)
+            {
+                PlayerWatch.Kick(payload.ClientId);
+            }
         }
 
         public object SourceKey
