@@ -270,6 +270,21 @@ msgctxt "Events.PlayerTurn"
 msgid "{0}'s turn"
 msgstr "{0}의 차례"
 
+#. Events.PlayerEndedTurn
+msgctxt "Events.PlayerEndedTurn"
+msgid "{0} ended their turn"
+msgstr "{0} 님이 턴을 종료했습니다"
+
+#. Events.PlayerCancelledEndTurn
+msgctxt "Events.PlayerCancelledEndTurn"
+msgid "{0} cancelled their end of turn"
+msgstr "{0} 님이 턴 종료를 취소했습니다"
+
+#. Events.AllOtherPlayersEndedTurn
+msgctxt "Events.AllOtherPlayersEndedTurn"
+msgid "All other players ended their turn"
+msgstr "다른 모든 플레이어가 턴을 종료했습니다"
+
 #. Events.RecruitedWielder
 msgctxt "Events.RecruitedWielder"
 msgid "Recruited wielder {0}"
@@ -1198,6 +1213,11 @@ msgstr "대기 중"
 msgctxt "Screens.TurnOrderBattle"
 msgid "in battle"
 msgstr "전투 중"
+
+#. Screens.SpectatePlayerBattle
+msgctxt "Screens.SpectatePlayerBattle"
+msgid "Spectate {0}'s battle"
+msgstr "{0} 님의 전투 관전"
 
 #. Screens.WielderDead
 msgctxt "Screens.WielderDead"
@@ -3299,6 +3319,51 @@ msgstr "준비 안 됨"
 msgctxt "Screens.Ready"
 msgid "Ready"
 msgstr "준비 완료"
+
+#. Screens.PlayerReady
+msgctxt "Screens.PlayerReady"
+msgid "{0} is ready"
+msgstr "{0} 님이 준비를 마쳤습니다"
+
+#. Screens.PlayerNotReady
+msgctxt "Screens.PlayerNotReady"
+msgid "{0} is not ready"
+msgstr "{0} 님이 준비를 취소했습니다"
+
+#. Screens.AllPlayersReady
+msgctxt "Screens.AllPlayersReady"
+msgid "All players ready"
+msgstr "모든 플레이어 준비 완료"
+
+#. Screens.AllOtherPlayersReady
+msgctxt "Screens.AllOtherPlayersReady"
+msgid "All other players ready"
+msgstr "다른 모든 플레이어 준비 완료"
+
+#. Screens.PlayerJoinedLobby
+msgctxt "Screens.PlayerJoinedLobby"
+msgid "{0} joined"
+msgstr "{0} 님이 참가했습니다"
+
+#. Screens.PlayerLeftLobby
+msgctxt "Screens.PlayerLeftLobby"
+msgid "{0} left"
+msgstr "{0} 님이 나갔습니다"
+
+#. Screens.PlayerMovedToSlot
+msgctxt "Screens.PlayerMovedToSlot"
+msgid "{0} moved to slot {1}"
+msgstr "{0} 님이 슬롯 {1}(으)로 이동했습니다"
+
+#. Screens.PlayerChoseFaction
+msgctxt "Screens.PlayerChoseFaction"
+msgid "{0} chose {1}"
+msgstr "{0} 님이 {1}을(를) 선택했습니다"
+
+#. Screens.PlayerMovedToTeam
+msgctxt "Screens.PlayerMovedToTeam"
+msgid "{0} moved to team {1}"
+msgstr "{0} 님이 팀 {1}(으)로 이동했습니다"
 
 #. Actions.SpeakBookmarkDirection
 msgctxt "Actions.SpeakBookmarkDirection"

@@ -300,6 +300,157 @@ namespace SongsOfConquestAccess.Adapters
             return _playerSlots;
         }
 
+        /// <summary>Which players' ready marks have been said. Per showing of the lobby, so opening it
+        /// only notes them.</summary>
+        public PlayerFlagWatch ReadyWatch { get; } = new PlayerFlagWatch();
+
+        /// <summary>The client at this keyboard.</summary>
+        public int LocalClientId
+        {
+            get { return _facade != null ? _facade.LocalClientId : -1; }
+        }
+
+        /// <summary>Every human in a seat, by client id, with the ready mark the game's Start Game
+        /// button asks about (<c>LobbyMenuButtons.AllTeamsAreReady</c>: the seats that have a client;
+        /// an AI's and an empty seat do not count). Set Ready marks every seat its client holds, so a
+        /// client in two seats is one player.</summary>
+        public void ReadPlayersReady(List<PlayerFlag> into)
+        {
+            into.Clear();
+            ILobbyTeamState[] teams = _facade != null ? _facade.AllTeams : null;
+            for (int i = 0; teams != null && i < teams.Length; i++)
+            {
+                ILobbyTeamState team = teams[i];
+                int client = team != null && team.AiMode == AiMode.Off ? _facade.GetClientForTeam(team.Id) : -1;
+                if (client < 0)
+                {
+                    continue;
+                }
+
+                int at = 0;
+                while (at < into.Count && into[at].Id != client)
+                {
+                    at++;
+                }
+
+                int seat = 1 << team.Id;
+                if (at == into.Count)
+                {
+                    into.Add(new PlayerFlag(client, team.IsReadyToStart, seat));
+                }
+                else
+                {
+                    into[at] = new PlayerFlag(client, into[at].Value && team.IsReadyToStart, into[at].Seats | seat);
+                }
+            }
+        }
+
+        /// <summary>The name drawn on the first seat a client holds, or null.</summary>
+        public string PlayerName(int clientId)
+        {
+            IReadOnlyList<PlayerSlotItem> slots = GetPlayerSlots();
+            for (int i = 0; _facade != null && i < slots.Count; i++)
+            {
+                if (_facade.GetClientForTeam(slots[i].TeamId) == clientId)
+                {
+                    return slots[i].Name;
+                }
+            }
+
+            return null;
+        }
+
+        // The name of each player in the lobby and the seats they held when it was read: a player who
+        // has left has no row to read it from.
+        private readonly Dictionary<int, KeyValuePair<int, string>> _playerNames = new Dictionary<int, KeyValuePair<int, string>>();
+
+        /// <summary>What has been said about the other players. Per showing of the lobby, so opening it
+        /// only notes them.</summary>
+        public LobbyPlayerWatch PlayerWatch { get; } = new LobbyPlayerWatch();
+
+        /// <summary>The game's description of the lobby's map: another object each time the host sets a
+        /// map, also when a random map is made again under the same path.</summary>
+        public object Map
+        {
+            get { return _facade != null ? _facade.CurrentMap : null; }
+        }
+
+        /// <summary>Everyone connected to the lobby, in a seat or not (the game lists the ones without a
+        /// seat below the rows).</summary>
+        public void ReadPlayers(List<LobbyPlayer> into)
+        {
+            into.Clear();
+            if (_facade == null)
+            {
+                return;
+            }
+
+            bool handshaking = _facade.HandshakeState == LobbyHandshakeState.Handshaking;
+            int[] clients = _facade.GetAllClients();
+            for (int i = 0; i < clients.Length; i++)
+            {
+                into.Add(new LobbyPlayer { Id = clients[i], Arriving = handshaking });
+            }
+
+            ILobbyTeamState[] teams = _facade.AllTeams;
+            for (int i = 0; i < teams.Length; i++)
+            {
+                ILobbyTeamState team = teams[i];
+                int client = team != null && team.AiMode == AiMode.Off ? _facade.GetClientForTeam(team.Id) : -1;
+                for (int at = 0; client >= 0 && at < into.Count; at++)
+                {
+                    if (into[at].Id != client)
+                    {
+                        continue;
+                    }
+
+                    LobbyPlayer player = into[at];
+                    if (player.Seats == 0)
+                    {
+                        player.Faction = team.FactionIndex;
+                        player.Partnership = team.PartnershipIndex;
+                        player.Arriving = false;
+                    }
+
+                    player.Seats |= 1 << team.Id;
+                    into[at] = player;
+                    break;
+                }
+            }
+        }
+
+        /// <summary>Read the name of every settled player not read since they took their seat.</summary>
+        public void RememberPlayerNames(List<LobbyPlayer> players)
+        {
+            for (int i = 0; i < players.Count; i++)
+            {
+                LobbyPlayer player = players[i];
+                KeyValuePair<int, string> known;
+                if (!PlayerWatch.IsSettled(player.Id)
+                    || (_playerNames.TryGetValue(player.Id, out known) && known.Key == player.Seats))
+                {
+                    continue;
+                }
+
+                string name = PlayerName(player.Id) ?? SpokenLines.Clean(_facade.GetClientName(player.Id));
+                _playerNames[player.Id] = new KeyValuePair<int, string>(player.Seats, name);
+            }
+        }
+
+        /// <summary>The name last read for a player, also once they have left, or null.</summary>
+        public string RememberedPlayerName(int clientId)
+        {
+            KeyValuePair<int, string> known;
+            return _playerNames.TryGetValue(clientId, out known) ? known.Value : null;
+        }
+
+        /// <summary>A faction's name as the rows read it.</summary>
+        public string FactionName(int factionIndex)
+        {
+            IReadOnlyList<PlayerSlotItem> slots = GetPlayerSlots();
+            return slots.Count > 0 ? slots[0].FactionName(factionIndex) : null;
+        }
+
         public LobbyPlayerSettingsItem GetSettingsItem()
         {
             UIButton button = _mapSettings != null && MapSettingsChangeButtonField != null
@@ -600,15 +751,15 @@ namespace SongsOfConquestAccess.Adapters
             private string GetFactionLabel()
             {
                 ILobbyTeamState team = _entry != null ? _entry.LobbyTeamState : null;
-                if (team == null)
-                {
-                    return string.Empty;
-                }
+                return team != null ? FactionName(team.FactionIndex) : string.Empty;
+            }
 
+            public string FactionName(int factionIndex)
+            {
                 return LobbyLabels.Faction(
                     _adapter != null ? _adapter._localization : null,
                     Reflect.Get<IFactionLookup>(_entry, FactionLookupField),
-                    team.FactionIndex);
+                    factionIndex);
             }
 
             private string GetColorLabel()

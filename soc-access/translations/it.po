@@ -270,6 +270,21 @@ msgctxt "Events.PlayerTurn"
 msgid "{0}'s turn"
 msgstr "Turno di {0}"
 
+#. Events.PlayerEndedTurn
+msgctxt "Events.PlayerEndedTurn"
+msgid "{0} ended their turn"
+msgstr "{0} ha terminato il turno"
+
+#. Events.PlayerCancelledEndTurn
+msgctxt "Events.PlayerCancelledEndTurn"
+msgid "{0} cancelled their end of turn"
+msgstr "{0} ha annullato la fine del turno"
+
+#. Events.AllOtherPlayersEndedTurn
+msgctxt "Events.AllOtherPlayersEndedTurn"
+msgid "All other players ended their turn"
+msgstr "Tutti gli altri giocatori hanno terminato il turno"
+
 #. Events.RecruitedWielder
 msgctxt "Events.RecruitedWielder"
 msgid "Recruited wielder {0}"
@@ -1198,6 +1213,11 @@ msgstr "in attesa"
 msgctxt "Screens.TurnOrderBattle"
 msgid "in battle"
 msgstr "in battaglia"
+
+#. Screens.SpectatePlayerBattle
+msgctxt "Screens.SpectatePlayerBattle"
+msgid "Spectate {0}'s battle"
+msgstr "Osserva la battaglia di {0}"
 
 #. Screens.WielderDead
 msgctxt "Screens.WielderDead"
@@ -3324,6 +3344,51 @@ msgstr "Non pronto"
 msgctxt "Screens.Ready"
 msgid "Ready"
 msgstr "Pronto"
+
+#. Screens.PlayerReady
+msgctxt "Screens.PlayerReady"
+msgid "{0} is ready"
+msgstr "{0} è pronto"
+
+#. Screens.PlayerNotReady
+msgctxt "Screens.PlayerNotReady"
+msgid "{0} is not ready"
+msgstr "{0} non è pronto"
+
+#. Screens.AllPlayersReady
+msgctxt "Screens.AllPlayersReady"
+msgid "All players ready"
+msgstr "Tutti i giocatori sono pronti"
+
+#. Screens.AllOtherPlayersReady
+msgctxt "Screens.AllOtherPlayersReady"
+msgid "All other players ready"
+msgstr "Tutti gli altri giocatori sono pronti"
+
+#. Screens.PlayerJoinedLobby
+msgctxt "Screens.PlayerJoinedLobby"
+msgid "{0} joined"
+msgstr "{0} si è unito"
+
+#. Screens.PlayerLeftLobby
+msgctxt "Screens.PlayerLeftLobby"
+msgid "{0} left"
+msgstr "{0} è uscito"
+
+#. Screens.PlayerMovedToSlot
+msgctxt "Screens.PlayerMovedToSlot"
+msgid "{0} moved to slot {1}"
+msgstr "{0} è passato al posto {1}"
+
+#. Screens.PlayerChoseFaction
+msgctxt "Screens.PlayerChoseFaction"
+msgid "{0} chose {1}"
+msgstr "{0} ha scelto {1}"
+
+#. Screens.PlayerMovedToTeam
+msgctxt "Screens.PlayerMovedToTeam"
+msgid "{0} moved to team {1}"
+msgstr "{0} è passato alla squadra {1}"
 
 #. Actions.SpeakBookmarkDirection
 msgctxt "Actions.SpeakBookmarkDirection"

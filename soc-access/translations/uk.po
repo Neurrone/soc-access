@@ -290,6 +290,21 @@ msgctxt "Events.PlayerTurn"
 msgid "{0}'s turn"
 msgstr "Хід гравця {0}"
 
+#. Events.PlayerEndedTurn
+msgctxt "Events.PlayerEndedTurn"
+msgid "{0} ended their turn"
+msgstr "Гравець {0} завершив хід"
+
+#. Events.PlayerCancelledEndTurn
+msgctxt "Events.PlayerCancelledEndTurn"
+msgid "{0} cancelled their end of turn"
+msgstr "Гравець {0} скасував завершення ходу"
+
+#. Events.AllOtherPlayersEndedTurn
+msgctxt "Events.AllOtherPlayersEndedTurn"
+msgid "All other players ended their turn"
+msgstr "Усі інші гравці завершили хід"
+
 #. Events.RecruitedWielder
 msgctxt "Events.RecruitedWielder"
 msgid "Recruited wielder {0}"
@@ -1218,6 +1233,11 @@ msgstr "очікує"
 msgctxt "Screens.TurnOrderBattle"
 msgid "in battle"
 msgstr "у бою"
+
+#. Screens.SpectatePlayerBattle
+msgctxt "Screens.SpectatePlayerBattle"
+msgid "Spectate {0}'s battle"
+msgstr "Спостерігати за битвою гравця {0}"
 
 #. Screens.WielderDead
 msgctxt "Screens.WielderDead"
@@ -3349,6 +3369,51 @@ msgstr "Не готовий"
 msgctxt "Screens.Ready"
 msgid "Ready"
 msgstr "Готовий"
+
+#. Screens.PlayerReady
+msgctxt "Screens.PlayerReady"
+msgid "{0} is ready"
+msgstr "Гравець {0} готовий"
+
+#. Screens.PlayerNotReady
+msgctxt "Screens.PlayerNotReady"
+msgid "{0} is not ready"
+msgstr "Гравець {0} не готовий"
+
+#. Screens.AllPlayersReady
+msgctxt "Screens.AllPlayersReady"
+msgid "All players ready"
+msgstr "Усі гравці готові"
+
+#. Screens.AllOtherPlayersReady
+msgctxt "Screens.AllOtherPlayersReady"
+msgid "All other players ready"
+msgstr "Усі інші гравці готові"
+
+#. Screens.PlayerJoinedLobby
+msgctxt "Screens.PlayerJoinedLobby"
+msgid "{0} joined"
+msgstr "Гравець {0} приєднався"
+
+#. Screens.PlayerLeftLobby
+msgctxt "Screens.PlayerLeftLobby"
+msgid "{0} left"
+msgstr "Гравець {0} вийшов"
+
+#. Screens.PlayerMovedToSlot
+msgctxt "Screens.PlayerMovedToSlot"
+msgid "{0} moved to slot {1}"
+msgstr "Гравець {0} перейшов на місце {1}"
+
+#. Screens.PlayerChoseFaction
+msgctxt "Screens.PlayerChoseFaction"
+msgid "{0} chose {1}"
+msgstr "Гравець {0} вибрав: {1}"
+
+#. Screens.PlayerMovedToTeam
+msgctxt "Screens.PlayerMovedToTeam"
+msgid "{0} moved to team {1}"
+msgstr "Гравець {0} перейшов до команди {1}"
 
 #. Actions.SpeakBookmarkDirection
 msgctxt "Actions.SpeakBookmarkDirection"

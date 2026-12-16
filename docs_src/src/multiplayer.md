@@ -10,6 +10,18 @@ The host can enable turn timers in the lobby or in the host settings menu. When 
 - A "Time left" row shows the remaining time: on the map in the turn order tab stop, in combat in the End Turn tab stop, and before a battle in the buttons tab stop.
 - `Ctrl+T` speaks the time left, on the map, before a battle and in combat. It says nothing when there is no timer.
 
+### The Online Lobby
+
+You hear what the other players do in the lobby:
+
+- "Neurrone joined" and "Neurrone left". A player the host kicks is also said to have left, once they have gone.
+- "Neurrone moved to slot 3" when they take another slot.
+- "Neurrone chose Rana" when they change their faction, and "Neurrone moved to team 2" when they change their team. If they try several in a row, you hear only the last.
+
+The starting wielder another player picks is not announced, because the game shows it as unknown to everyone else.
+
+When another player marks themselves ready you hear "Neurrone is ready", or "Neurrone is not ready" when they take it back. When everyone else is ready you hear "All other players ready" instead, and "All players ready" once that includes you. AI players and empty seats do not count.
+
 ### Players Menu
 
 `F6` displays the players menu where you can gift resources and towns to allies or propose non-agression pacts with other human players.
@@ -19,6 +31,8 @@ The host can enable turn timers in the lobby or in the host settings menu. When 
 With Simultaneous turns on, human players take their turns at the same time.
 
 - End Turn reads "Ready(E)". After you press it, it reads "Ready – Waiting for all players" until the others are done, and your row in the turn order reads ready.
+- When another player ends their turn you hear "Neurrone ended their turn", or "Neurrone cancelled their end of turn" when they take it back. If you are the only one still playing you hear "All other players ended their turn" instead. A turn ended while you are in a battle is spoken when you are back on the map.
+- With Simultaneous turns off, a turn that passes straight to another human player is spoken as theirs, for example "Neurrone's turn", and not also as the last player's end.
 - If you attack an army that a player in the same turn is fighting, the game refuses with "Battlefield is occupied". The army's tooltip says so before you attack.
 - When an enemy in the same turn comes close, the game splits the turn. The player who has to wait hears the game's "Enemy nearby" and gets their own turn later.
 - When the host changes the turn style, the other players hear the game's notification, for example "Multiplayer turn style changed to simultaneous turns (Round 2)".

@@ -216,6 +216,12 @@
             public static readonly ModString PingSent = new ModString("Events.PingSent", "Pinged {0}");
             public static readonly ModString PlayerPinged = new ModString("Events.PlayerPinged", "{0} pinged {1}");
             public static readonly ModString PlayerTurn = new ModString("Events.PlayerTurn", "{0}'s turn");
+            /// <summary>Online: another player has ended their turn on the map. {0} is their name.</summary>
+            public static readonly ModString PlayerEndedTurn = new ModString("Events.PlayerEndedTurn", "{0} ended their turn");
+            /// <summary>Online: another player who had ended their turn is playing it again.</summary>
+            public static readonly ModString PlayerCancelledEndTurn = new ModString("Events.PlayerCancelledEndTurn", "{0} cancelled their end of turn");
+            /// <summary>Online: every player but the local one has now ended their turn.</summary>
+            public static readonly ModString AllOtherPlayersEndedTurn = new ModString("Events.AllOtherPlayersEndedTurn", "All other players ended their turn");
             public static readonly ModString RecruitedWielder = new ModString("Events.RecruitedWielder", "Recruited wielder {0}");
             public static readonly ModString Revealed = new ModString("Events.Revealed", "Revealed {0}");
             public static readonly ModString RouteCostInTurns = new ModString("Events.RouteCostInTurns", "{0} in {1} turns");
@@ -918,6 +924,24 @@
             public static readonly ModString Purchase = new ModString("Screens.Purchase", "Purchase");
             public static readonly ModString Quickbar = new ModString("Screens.Quickbar", "Quickbar");
             public static readonly ModString Ready = new ModString("Screens.Ready", "Ready");
+            /// <summary>In the online lobby: another player has pressed Set Ready. {0} is their name.</summary>
+            public static readonly ModString PlayerReady = new ModString("Screens.PlayerReady", "{0} is ready");
+            /// <summary>In the online lobby: another player has taken their ready mark back.</summary>
+            public static readonly ModString PlayerNotReady = new ModString("Screens.PlayerNotReady", "{0} is not ready");
+            /// <summary>In the online lobby: every player, the local one included, is now ready.</summary>
+            public static readonly ModString AllPlayersReady = new ModString("Screens.AllPlayersReady", "All players ready");
+            /// <summary>In the online lobby: every player but the local one is now ready.</summary>
+            public static readonly ModString AllOtherPlayersReady = new ModString("Screens.AllOtherPlayersReady", "All other players ready");
+            /// <summary>In the online lobby: another player has come in. {0} is their name.</summary>
+            public static readonly ModString PlayerJoinedLobby = new ModString("Screens.PlayerJoinedLobby", "{0} joined");
+            /// <summary>In the online lobby: another player has gone, by themselves or kicked by the host.</summary>
+            public static readonly ModString PlayerLeftLobby = new ModString("Screens.PlayerLeftLobby", "{0} left");
+            /// <summary>In the online lobby: another player has taken another seat. {1} is the number the row draws.</summary>
+            public static readonly ModString PlayerMovedToSlot = new ModString("Screens.PlayerMovedToSlot", "{0} moved to slot {1}");
+            /// <summary>In the online lobby: another player has changed their faction. {1} is its name.</summary>
+            public static readonly ModString PlayerChoseFaction = new ModString("Screens.PlayerChoseFaction", "{0} chose {1}");
+            /// <summary>In the online lobby: another player has changed which team (partnership) they are in. {1} is its number.</summary>
+            public static readonly ModString PlayerMovedToTeam = new ModString("Screens.PlayerMovedToTeam", "{0} moved to team {1}");
             public static readonly ModString ReadEnemyInfluence = new ModString("Screens.ReadEnemyInfluence", "Read attack, deadly and movement range for enemies on tiles in combat");
             public static readonly ModString ReadLongTooltips = new ModString("Screens.ReadLongTooltips", "Read long tooltips");
             public static readonly ModString ReadLongTooltipsTooltip = new ModString("Screens.ReadLongTooltipsTooltip", "Whether long tooltips like wielder and troop information are automatically read");
@@ -1004,6 +1028,9 @@
             public static readonly ModString TurnOrderWaiting = new ModString("Screens.TurnOrderWaiting", "waiting");
             /// <summary>A turn-order entry's state: the team is fighting a battle.</summary>
             public static readonly ModString TurnOrderBattle = new ModString("Screens.TurnOrderBattle", "in battle");
+            /// <summary>The button on an ally's turn-order entry that opens the battle they are fighting:
+            /// {0} is the ally's name.</summary>
+            public static readonly ModString SpectatePlayerBattle = new ModString("Screens.SpectatePlayerBattle", "Spectate {0}'s battle");
             public static readonly ModString UnknownSpell = new ModString("Screens.UnknownSpell", "unknown spell");
             public static readonly ModString Volume = new ModString("Screens.Volume", "Volume");
             public static readonly ModString WielderAnnouncements = new ModString("Screens.WielderAnnouncements", "Wielder announcements");

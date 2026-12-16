@@ -1238,7 +1238,7 @@ namespace SongsOfConquestAccess.Screens
                     if (hud.IsTeamQueueSpectateButtonVisible(index))
                     {
                         NodeVtable spectate = GraphNodes.Button(
-                            () => hud.GetTeamQueueSpectateButtonLabel(index),
+                            () => SpectateText(hud, index),
                             () => hud.ClickTeamQueueSpectateButton(index),
                             () => hud.IsTeamQueueSpectateButtonEnabled(index));
                         spectate.OnFocusVisual = () => hud.FocusTeamQueueSpectateButton(index);
@@ -1269,6 +1269,16 @@ namespace SongsOfConquestAccess.Screens
                 default:
                     return null;
             }
+        }
+
+        /// <summary>The spectate button, named after the player whose battle it opens: the game's own
+        /// "Spectate battle" where the name cannot be read.</summary>
+        private static string SpectateText(AdventureHudAdapter hud, int index)
+        {
+            string name = hud.GetTeamQueueEntryPlayerName(index);
+            return string.IsNullOrWhiteSpace(name)
+                ? hud.GetTeamQueueSpectateButtonLabel(index)
+                : ModText.Get(ModStrings.Screens.SpectatePlayerBattle, name);
         }
 
         /// <summary>The entry's beacons badge, "Claimed Beacons of Power: 0", in the badge's own caption.</summary>
