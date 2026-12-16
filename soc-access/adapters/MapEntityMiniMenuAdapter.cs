@@ -334,7 +334,7 @@ namespace SongsOfConquestAccess.Adapters
                     rows.Count,
                     entry,
                     label,
-                    () => FirstTooltipWithLines(icon, text)));
+                    () => DrawnWithRow(entry, FirstTooltipWithLines(icon, text))));
             }
 
             _rowsEntity = entity;
@@ -558,6 +558,15 @@ namespace SongsOfConquestAccess.Adapters
         private string GetEssenceName(EssenceType essenceType)
         {
             return EssenceText.Name(Localization, essenceType);
+        }
+
+        /// <summary>A row's tooltip, aimed at nothing while the row is still inactive: the game cannot draw
+        /// it yet, and the aim that appears with the row is what makes the navigator draw it.</summary>
+        private static Tooltip DrawnWithRow(Component row, Tooltip tooltip)
+        {
+            return tooltip == null || GameObjects.IsLive(row)
+                ? tooltip
+                : new Tooltip(() => tooltip.TextLines, null, isLong: () => tooltip.IsLong);
         }
 
         private Tooltip FirstTooltipWithLines(params Component[] components)
