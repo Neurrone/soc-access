@@ -193,6 +193,18 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void AddKeepsAPillagedStructureApartFromAnIntactOne()
+        {
+            ScannerSnapshot snapshot = new ScannerSnapshot();
+            ScannerResult pillaged = Sided("entity:1", 1, 0, ScannerResultRelationship.Neutral);
+            pillaged.PillagedLabel = "Pillaged";
+            snapshot.Add("Buildings", "All", pillaged);
+            snapshot.Add("Buildings", "All", Sided("entity:2", 3, 0, ScannerResultRelationship.Neutral));
+
+            Assert.AreEqual(2, snapshot.Categories[0].Subcategories[0].Items.Count);
+        }
+
+        [TestMethod]
         public void AddKeepsOneItemPerResultWhenTheSubcategoryIsFlat()
         {
             ScannerSnapshot snapshot = new ScannerSnapshot();

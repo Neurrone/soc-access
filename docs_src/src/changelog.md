@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Fixed the custom category keys (`,`, `.`, `/` and their Shift versions) going on from the middle of the list when the category has new results; they now start again from the nearest one
+- Fixed the scanner still listing enemy and neutral buildings and troop dwellings that were already pillaged under Enemy and Neutral; they are now only under All, read as "Pillaged", until repaired, and are no longer listed among the reachable entities
 
 ### macOS
 

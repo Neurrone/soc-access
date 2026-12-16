@@ -16,6 +16,8 @@ On the adventure map, scanner results will only show you what you have explored.
 
 Currently visible things are read normally. Explored tiles that are not currently visible are read as `Unseen` (i.e, in fog of war).
 
+Buildings and troop dwellings that were pillaged are read as `Pillaged`. Those that are not yours or an ally's are only under All, not under Enemy or Neutral, until they are repaired.
+
 ## Controls
 
 Results are grouped in four levels: category, subcategory, item and instance. An item is one named thing and an instance is one copy of it. This prevents multiple copies of something from clogging up the list.

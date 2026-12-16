@@ -493,6 +493,11 @@ namespace SongsOfConquestAccess.Adapters
                 return true;
             }
 
+            if (IsSpentStructure(entity, GetMapEntityRelationship(entity, teamId)))
+            {
+                return true;
+            }
+
             return entity.Category == MapEntityCategory.ResourceGenerator
                 && GetMapEntityRelationship(entity, teamId) == "friendly";
         }
@@ -1197,6 +1202,9 @@ namespace SongsOfConquestAccess.Adapters
             {
                 NotVisible = !tile.IsVisible,
                 Unvisited = IsScannerPickupEntity(entity) && IsUnvisited(entity),
+                PillagedLabel = entity.GetIsPillaged()
+                    ? GameText.Get(_localizationHandler, "Adventure/Tooltips/PreVisitPillaged", string.Empty)
+                    : null,
                 Relationship = ScannerRelationship(GetMapEntityRelationship(entity, GetLocalTeamId())),
                 StableReference = entity.Id,
                 EntityCategory = ClassifyMapEntity(entity)
@@ -1233,7 +1241,11 @@ namespace SongsOfConquestAccess.Adapters
                     break;
                 case MapEntityCategory.Building:
                     snapshot.Add(ScannerCategoryKeys.Buildings, ScannerSubcategoryKeys.All, result.Clone());
-                    snapshot.Add(ScannerCategoryKeys.Buildings, relationship, result.Clone());
+                    if (!IsSpentStructure(entity, GetMapEntityRelationship(entity, GetLocalTeamId())))
+                    {
+                        snapshot.Add(ScannerCategoryKeys.Buildings, relationship, result.Clone());
+                    }
+
                     break;
             }
         }
@@ -1259,7 +1271,10 @@ namespace SongsOfConquestAccess.Adapters
             if (entity.HasComponent<IRecruitmentPoolComponent>() || entity.HasComponent<ITroopDwellingComponent>())
             {
                 snapshot.Add(ScannerCategoryKeys.TroopSources, ScannerSubcategoryKeys.All, result.Clone());
-                snapshot.Add(ScannerCategoryKeys.TroopSources, relationship, result.Clone());
+                if (!IsSpentStructure(entity, GetMapEntityRelationship(entity, GetLocalTeamId())))
+                {
+                    snapshot.Add(ScannerCategoryKeys.TroopSources, relationship, result.Clone());
+                }
             }
         }
 
@@ -1292,6 +1307,21 @@ namespace SongsOfConquestAccess.Adapters
             }
 
             snapshot.Add(ScannerCategoryKeys.Pickups, subcategory, result.Clone());
+        }
+
+        /// <summary>
+        /// Whether someone else's building or dwelling has nothing left to take: pillaged already, or
+        /// broken. It stays under All, which lists what is on the map, and leaves the Neutral and Enemy
+        /// lists, which are the ones looked through for things to pillage or recruit from. A neutral
+        /// dwelling is spent too, though any wielder may pay to repair it. The team's own and an ally's
+        /// never are: they are the owner's to repair. Read from the game each scan, so a repaired one
+        /// comes back.
+        /// </summary>
+        public static bool IsSpentStructure(IMapEntity entity, string relationship)
+        {
+            return entity != null
+                && relationship != "friendly"
+                && (entity.GetIsPillaged() || entity.IsBroken());
         }
 
         private static bool IsScannerPickupEntity(IMapEntity entity)

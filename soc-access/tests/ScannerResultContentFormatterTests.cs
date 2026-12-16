@@ -77,6 +77,19 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void SaysThatAStructureWasPillaged()
+        {
+            ScannerResult result = new ScannerResult("entity:7", "Tavern", new Vector2Int(3, 4))
+            {
+                InstanceLabel = "Tavern",
+                Relationship = ScannerResultRelationship.Neutral,
+                PillagedLabel = "Pillaged"
+            };
+
+            StringAssert.Contains(Describe(result.Clone()), "Pillaged");
+        }
+
+        [TestMethod]
         public void HonoursADisabledElement()
         {
             ScannerResult result = new ScannerResult("entity:7", "Gold mine", new Vector2Int(3, 4))
