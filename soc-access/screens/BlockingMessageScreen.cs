@@ -51,6 +51,13 @@ namespace SongsOfConquestAccess.Screens
             return _open.HasStayed(base.IsActive(), Time.frameCount);
         }
 
+        /// <summary>The game has the message up but it has not stayed long enough to be this screen.
+        /// </summary>
+        public bool IsJustUp
+        {
+            get { return base.IsActive() && !_open.HasStayed(true, Time.frameCount); }
+        }
+
         public override string Key
         {
             get { return "blocking-message"; }

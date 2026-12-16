@@ -1574,11 +1574,20 @@ namespace SongsOfConquestAccess.UI
             }
         }
 
+        // The game's blocking message makes every control of the page under it unavailable from its
+        // first frame, before it counts as a screen that covers the page.
+        private bool UnderNewMessage()
+        {
+            ScreenManager manager = _screen.Manager;
+            BlockingMessageScreen message = manager != null ? manager.Registered<BlockingMessageScreen>() : null;
+            return message != null && message.IsJustUp;
+        }
+
         private bool Workable()
         {
             try
             {
-                return _screen == null || _screen.IsWorkable;
+                return _screen == null || (_screen.IsWorkable && !UnderNewMessage());
             }
             catch (Exception e)
             {
