@@ -1882,7 +1882,7 @@ msgstr "{0} wrogi {1}"
 #. Combat.FriendlyTroop
 msgctxt "Combat.FriendlyTroop"
 msgid "{0} friendly {1}"
-msgstr "{0} sojuszniczy {1}"
+msgstr "{0} przyjazny {1}"
 
 #. Combat.EnemyTroops
 msgctxt "Combat.EnemyTroops"

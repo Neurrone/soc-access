@@ -1867,7 +1867,7 @@ msgstr "{0} feindliche {1}"
 #. Combat.FriendlyTroop
 msgctxt "Combat.FriendlyTroop"
 msgid "{0} friendly {1}"
-msgstr "{0} verbündete {1}"
+msgstr "{0} freundliche {1}"
 
 #. Combat.EnemyTroops
 msgctxt "Combat.EnemyTroops"

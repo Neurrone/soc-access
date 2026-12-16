@@ -1852,7 +1852,7 @@ msgstr "{0} 敵方 {1}"
 #. Combat.FriendlyTroop
 msgctxt "Combat.FriendlyTroop"
 msgid "{0} friendly {1}"
-msgstr "{0} 友方 {1}"
+msgstr "{0} 己方 {1}"
 
 #. Combat.EnemyTroops
 msgctxt "Combat.EnemyTroops"
@@ -2672,12 +2672,12 @@ msgstr "實體"
 #. Scanner.Friendly
 msgctxt "Scanner.Friendly"
 msgid "Friendly"
-msgstr "友方"
+msgstr "己方與盟友"
 
 #. Scanner.FriendlyGates
 msgctxt "Scanner.FriendlyGates"
 msgid "Friendly gates"
-msgstr "友方城門"
+msgstr "己方城門"
 
 #. Scanner.Knowledge
 msgctxt "Scanner.Knowledge"

@@ -541,7 +541,7 @@ namespace SongsOfConquestAccess.Adapters
                 {
                     NotVisible = !tile.IsVisible,
                     Relationship = ScannerRelationship(relationship),
-                    IsAllied = relationship == "friendly" ? commander.TeamId != localTeamId : (bool?)null,
+                    IsAllied = relationship == "friendly" && commander.TeamId != localTeamId,
                     StableReference = commander.Id,
                     EntityCategory = AdventureEntityCategory.Wielder
                 };
@@ -1209,9 +1209,7 @@ namespace SongsOfConquestAccess.Adapters
                     ? GameText.Get(_localizationHandler, "Adventure/Tooltips/PreVisitPillaged", string.Empty)
                     : null,
                 Relationship = ScannerRelationship(relationship),
-                IsAllied = relationship == "friendly"
-                    ? _facade.MapEntities.GetOwningTeamId(entity) != localTeamId
-                    : (bool?)null,
+                IsAllied = relationship == "friendly" && _facade.MapEntities.GetOwningTeamId(entity) != localTeamId,
                 StableReference = entity.Id,
                 EntityCategory = ClassifyMapEntity(entity)
             };

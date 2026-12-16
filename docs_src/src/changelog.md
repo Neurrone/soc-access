@@ -8,7 +8,9 @@
 - Fixed the scanner still listing enemy and neutral buildings and troop dwellings that were already pillaged under Enemy and Neutral; they are now only under All, read as "Pillaged", until repaired, and are no longer listed among the reachable entities
 - With an ally in the game, including an AI ally, the movement of their wielders and what they uncover is no longer announced. Other wielders are announced as revealed or no longer visible when they come into or leave the sight of your own wielders and structures
 - The scanner and the tile under the map cursor now read an ally's structures and wielders as "allied" instead of "friendly"; the scanner still lists them under Friendly
-- In Spanish, French, Italian, Brazilian Portuguese, Japanese, Korean and Chinese, your own structures and wielders on the map are now read with a word for your own, instead of one that can also mean an ally's
+- In Spanish, French, Italian, Brazilian Portuguese, Japanese, Korean and Chinese, your own structures and wielders on the map, and your own troops and gates in battle, are now read with a word for your own, instead of one that can also mean an ally's
+- In Spanish, French, Italian, Brazilian Portuguese and Chinese, the Friendly subcategory of the adventure map's scanner is now named for both your own and allied things
+- In German, Polish, Russian and Ukrainian, your own troops in an attack preview are now read as friendly instead of allied
 
 ### macOS
 

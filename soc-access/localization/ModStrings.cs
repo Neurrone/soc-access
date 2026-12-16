@@ -1157,8 +1157,8 @@
             public static readonly ModString Objectives = new ModString("Scanner.Objectives", "Objectives");
             public static readonly ModString OpenGround = new ModString("Scanner.OpenGround", "Open ground");
             public static readonly ModString Obstacles = new ModString("Scanner.Obstacles", "Obstacles");
-            // The player's own, as Allied is an ally's. Apart from Friendly, which covers both: some languages
-            // say that with their word for allied.
+            // The player's own, as Allied is an ally's, and the player's side of a battle. Apart from Friendly,
+            // the adventure map's subcategory, which holds the player's own and allied things.
             public static readonly ModString Own = new ModString("Scanner.Own", "Friendly");
             public static readonly ModString Pickups = new ModString("Scanner.Pickups", "Pickups");
             public static readonly ModString Power = new ModString("Scanner.Power", "Power");

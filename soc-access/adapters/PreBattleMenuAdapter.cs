@@ -394,7 +394,7 @@ namespace SongsOfConquestAccess.Adapters
                         // already said it. No relationship either, since the
                         // item name says whose it is.
                         ItemLabel = own
-                            ? ModText.Get(ModStrings.Scanner.Friendly)
+                            ? ModText.Get(ModStrings.Scanner.Own)
                             : ModText.Get(ModStrings.Scanner.Enemy),
                         InstanceLabel = DescribeSpawnPointOccupant(tile)
                     };

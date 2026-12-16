@@ -1852,7 +1852,7 @@ msgstr "{0} 敵 {1}"
 #. Combat.FriendlyTroop
 msgctxt "Combat.FriendlyTroop"
 msgid "{0} friendly {1}"
-msgstr "{0} 味方 {1}"
+msgstr "{0} 自軍 {1}"
 
 #. Combat.EnemyTroops
 msgctxt "Combat.EnemyTroops"
@@ -2062,7 +2062,7 @@ msgstr "ウィールダー"
 #. Combat.YourTroops
 msgctxt "Combat.YourTroops"
 msgid "your troops"
-msgstr "味方部隊"
+msgstr "自軍部隊"
 
 #. Combat.BoltAt_0
 msgctxt "Combat.BoltAt_0"
@@ -2677,7 +2677,7 @@ msgstr "味方"
 #. Scanner.FriendlyGates
 msgctxt "Scanner.FriendlyGates"
 msgid "Friendly gates"
-msgstr "味方の門"
+msgstr "自軍の門"
 
 #. Scanner.Knowledge
 msgctxt "Scanner.Knowledge"
@@ -3163,12 +3163,12 @@ msgstr "{0}: {1}"
 #. Combat.YourMeleeTroops
 msgctxt "Combat.YourMeleeTroops"
 msgid "your melee troops"
-msgstr "味方近接部隊"
+msgstr "自軍近接部隊"
 
 #. Combat.YourRangedTroops
 msgctxt "Combat.YourRangedTroops"
 msgid "your ranged troops"
-msgstr "味方遠隔部隊"
+msgstr "自軍遠隔部隊"
 
 #. Scanner.WestShort
 msgctxt "Scanner.WestShort"

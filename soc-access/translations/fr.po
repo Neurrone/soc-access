@@ -1867,7 +1867,7 @@ msgstr "{0} troupe ennemie {1}"
 #. Combat.FriendlyTroop
 msgctxt "Combat.FriendlyTroop"
 msgid "{0} friendly {1}"
-msgstr "{0} troupe alliée {1}"
+msgstr "{0} {1} à vous"
 
 #. Combat.EnemyTroops
 msgctxt "Combat.EnemyTroops"
@@ -2692,12 +2692,12 @@ msgstr "Entités"
 #. Scanner.Friendly
 msgctxt "Scanner.Friendly"
 msgid "Friendly"
-msgstr "Allié"
+msgstr "À vous ou alliés"
 
 #. Scanner.FriendlyGates
 msgctxt "Scanner.FriendlyGates"
 msgid "Friendly gates"
-msgstr "Portes alliées"
+msgstr "Vos portes"
 
 #. Scanner.Knowledge
 msgctxt "Scanner.Knowledge"

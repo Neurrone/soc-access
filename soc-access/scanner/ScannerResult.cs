@@ -115,10 +115,10 @@ namespace SongsOfConquestAccess.Scanner
 
         public ScannerResultRelationship Relationship { get; set; }
 
-        /// <summary>Whether a friendly result is an ally's (true) or the player's own (false), and null
-        /// where friendly only names a side, as in battle. Only what is said turns on it: an ally's
-        /// farm shares the item, subcategory and cue of the player's own.</summary>
-        public bool? IsAllied { get; set; }
+        /// <summary>Whether a friendly result is an ally's and not the player's own. Only what is said
+        /// turns on it: an ally's farm shares the item, subcategory and cue of the player's own. Never
+        /// set in a battle, where the friendly side is the player's or the one being watched.</summary>
+        public bool IsAllied { get; set; }
 
         public ScannerResultKind Kind { get; set; }
 

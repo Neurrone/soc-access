@@ -1852,7 +1852,7 @@ msgstr "{0} 적 {1}"
 #. Combat.FriendlyTroop
 msgctxt "Combat.FriendlyTroop"
 msgid "{0} friendly {1}"
-msgstr "{0} 아군 {1}"
+msgstr "{0} 내 {1}"
 
 #. Combat.EnemyTroops
 msgctxt "Combat.EnemyTroops"
@@ -2062,7 +2062,7 @@ msgstr "위더"
 #. Combat.YourTroops
 msgctxt "Combat.YourTroops"
 msgid "your troops"
-msgstr "아군 부대"
+msgstr "내 부대"
 
 #. Combat.BoltAt_0
 msgctxt "Combat.BoltAt_0"
@@ -2677,7 +2677,7 @@ msgstr "아군"
 #. Scanner.FriendlyGates
 msgctxt "Scanner.FriendlyGates"
 msgid "Friendly gates"
-msgstr "아군 관문"
+msgstr "내 관문"
 
 #. Scanner.Knowledge
 msgctxt "Scanner.Knowledge"
@@ -3163,12 +3163,12 @@ msgstr "{0}: {1}"
 #. Combat.YourMeleeTroops
 msgctxt "Combat.YourMeleeTroops"
 msgid "your melee troops"
-msgstr "아군 근접 부대"
+msgstr "내 근접 부대"
 
 #. Combat.YourRangedTroops
 msgctxt "Combat.YourRangedTroops"
 msgid "your ranged troops"
-msgstr "아군 원거리 부대"
+msgstr "내 원거리 부대"
 
 #. Scanner.WestShort
 msgctxt "Scanner.WestShort"
