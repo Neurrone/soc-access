@@ -4851,6 +4851,16 @@ msgctxt "Actions.SpeakTimeLeft"
 msgid "Speak Turn Time Left"
 msgstr "남은 턴 시간 읽기"
 
+#. Keys.Cmd
+msgctxt "Keys.Cmd"
+msgid "Cmd"
+msgstr "커맨드"
+
+#. Keys.Option
+msgctxt "Keys.Option"
+msgid "Option"
+msgstr "옵션"
+
 #. Screens.Speech
 msgctxt "Screens.Speech"
 msgid "Speech"

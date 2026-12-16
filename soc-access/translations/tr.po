@@ -4851,6 +4851,16 @@ msgctxt "Actions.SpeakTimeLeft"
 msgid "Speak Turn Time Left"
 msgstr "Kalan tur süresini seslendir"
 
+#. Keys.Cmd
+msgctxt "Keys.Cmd"
+msgid "Cmd"
+msgstr "Cmd"
+
+#. Keys.Option
+msgctxt "Keys.Option"
+msgid "Option"
+msgstr "Option"
+
 #. Screens.Speech
 msgctxt "Screens.Speech"
 msgid "Speech"

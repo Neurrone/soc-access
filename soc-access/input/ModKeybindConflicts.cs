@@ -219,13 +219,14 @@ namespace SongsOfConquestAccess.Input
             KeyboardBinding chord = binding as KeyboardBinding;
             if (chord != null)
             {
-                return new Chord(chord.Ctrl, chord.Shift, chord.Alt, KeyToken(chord.Key));
+                // The chord as it is on this platform (MacKeys): what the game could collide with.
+                return new Chord(chord.CtrlHere, chord.Shift, chord.Alt, KeyToken(chord.Key), chord.CmdHere);
             }
 
             KeyboardDisplayNameBinding literal = binding as KeyboardDisplayNameBinding;
             if (literal != null && !string.IsNullOrEmpty(literal.DisplayName))
             {
-                return new Chord(literal.Ctrl, literal.Shift, literal.Alt, literal.DisplayName.Trim().ToLowerInvariant());
+                return new Chord(literal.Ctrl, literal.Shift, literal.Alt, literal.DisplayName.Trim().ToLowerInvariant(), literal.Cmd);
             }
 
             return null;
@@ -272,6 +273,7 @@ namespace SongsOfConquestAccess.Input
             bool ctrl = false;
             bool shift = false;
             bool alt = false;
+            bool cmd = false;
             string main = null;
             for (int i = 0; i < parts.Length; i++)
             {
@@ -285,9 +287,15 @@ namespace SongsOfConquestAccess.Input
                 {
                     shift = true;
                 }
-                else if (lower.Contains("alt"))
+                else if (lower.Contains("alt") || lower.Contains("option"))
                 {
                     alt = true;
+                }
+                else if (lower.Contains("command") || lower.Contains("cmd") || lower.Contains("windows") || lower.Contains("meta"))
+                {
+                    // The same control is Command on a Mac and the Windows key elsewhere, and
+                    // Unity's display string names it by the platform.
+                    cmd = true;
                 }
                 else
                 {
@@ -295,7 +303,7 @@ namespace SongsOfConquestAccess.Input
                 }
             }
 
-            return new Chord(ctrl, shift, alt, GameToken(main));
+            return new Chord(ctrl, shift, alt, GameToken(main), cmd);
         }
 
         /// <summary>A game display part reduced to a comparable token: lower-cased and stripped of the
@@ -344,10 +352,16 @@ namespace SongsOfConquestAccess.Input
         public sealed class Chord
         {
             public Chord(bool ctrl, bool shift, bool alt, string keyToken)
+                : this(ctrl, shift, alt, keyToken, false)
+            {
+            }
+
+            public Chord(bool ctrl, bool shift, bool alt, string keyToken, bool cmd)
             {
                 Ctrl = ctrl;
                 Shift = shift;
                 Alt = alt;
+                Cmd = cmd;
                 KeyToken = keyToken ?? string.Empty;
             }
 
@@ -357,6 +371,9 @@ namespace SongsOfConquestAccess.Input
 
             public bool Alt { get; private set; }
 
+            /// <summary>The Command key (<see cref="MacKeys"/>).</summary>
+            public bool Cmd { get; private set; }
+
             public string KeyToken { get; private set; }
 
             public bool Equals(Chord other)
@@ -365,6 +382,7 @@ namespace SongsOfConquestAccess.Input
                     && Ctrl == other.Ctrl
                     && Shift == other.Shift
                     && Alt == other.Alt
+                    && Cmd == other.Cmd
                     && !string.IsNullOrEmpty(KeyToken)
                     && string.Equals(KeyToken, other.KeyToken, StringComparison.Ordinal);
             }

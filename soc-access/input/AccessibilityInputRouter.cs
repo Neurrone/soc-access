@@ -98,9 +98,10 @@ namespace SongsOfConquestAccess.Input
         {
             // A chord is not typing: Ctrl+R and Alt+R are the mod's own commands, and the character
             // Windows still produces for them must not land in a search (ES2's TypedText.Frame makes
-            // the same cut). Shift is typing - capitals.
+            // the same cut); on a Mac a Cmd chord is the app menu's or the mod's, never typing.
+            // Shift is typing - capitals.
             KeyboardStateSnapshot state = KeyboardStateSnapshot.Capture();
-            if (state.Ctrl || state.Alt)
+            if (state.Ctrl || state.Alt || state.Cmd)
             {
                 return;
             }
@@ -145,10 +146,10 @@ namespace SongsOfConquestAccess.Input
         }
 
         // Whether a bare letter (or a space continuing a search) is the focused graph screen's to
-        // hear. A chord with Ctrl or Alt held is not typing; Shift is (capitals).
+        // hear. A chord with Ctrl, Alt or Cmd held is not typing; Shift is (capitals).
         private bool TakesTypedKey(Key key, KeyboardStateSnapshot state)
         {
-            if (state == null || state.Ctrl || state.Alt)
+            if (state == null || state.Ctrl || state.Alt || state.Cmd)
             {
                 return false;
             }
@@ -489,7 +490,7 @@ namespace SongsOfConquestAccess.Input
                 // where that character sits on the Backslash key (see ModSettings.ApplyKeybindOverride).
                 KeyboardStateSnapshot captureState = KeyboardStateSnapshot.Capture();
                 ModKeyCapture.Complete(new KeyboardBinding(
-                    captureKey, captureState.Ctrl, captureState.Shift, captureState.Alt, keyControl.displayName));
+                    captureKey, captureState.Ctrl, captureState.Shift, captureState.Alt, keyControl.displayName, captureState.Cmd));
                 return true;
             }
 
@@ -686,11 +687,12 @@ namespace SongsOfConquestAccess.Input
 
         public sealed class KeyboardStateSnapshot
         {
-            private KeyboardStateSnapshot(bool ctrl, bool shift, bool alt)
+            private KeyboardStateSnapshot(bool ctrl, bool shift, bool alt, bool cmd)
             {
                 Ctrl = ctrl;
                 Shift = shift;
                 Alt = alt;
+                Cmd = cmd;
             }
 
             public bool Ctrl { get; private set; }
@@ -699,20 +701,31 @@ namespace SongsOfConquestAccess.Input
 
             public bool Alt { get; private set; }
 
+            /// <summary>The Command key on a Mac (the Windows key elsewhere, which the input system
+            /// reports on the same control). Part of every match, so a chord the operating system
+            /// or the app menu owns never doubles as the bare key's gesture (<see cref="MacKeys"/>).</summary>
+            public bool Cmd { get; private set; }
+
             public static KeyboardStateSnapshot Capture()
             {
                 Keyboard keyboard = Keyboard.current;
                 if (keyboard == null)
                 {
-                    return new KeyboardStateSnapshot(false, false, false);
+                    return new KeyboardStateSnapshot(false, false, false, false);
                 }
 
                 return new KeyboardStateSnapshot(
                     keyboard.leftCtrlKey.isPressed || keyboard.rightCtrlKey.isPressed,
                     keyboard.leftShiftKey.isPressed || keyboard.rightShiftKey.isPressed,
-                    keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed);
+                    keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed,
+                    keyboard.leftCommandKey.isPressed || keyboard.rightCommandKey.isPressed);
             }
 
+            /// <summary>A snapshot made by hand, for a test with no keyboard device.</summary>
+            public static KeyboardStateSnapshot Of(bool ctrl, bool shift, bool alt, bool cmd = false)
+            {
+                return new KeyboardStateSnapshot(ctrl, shift, alt, cmd);
+            }
         }
     }
 }

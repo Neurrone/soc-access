@@ -4,12 +4,13 @@ namespace SongsOfConquestAccess.Input
 {
     public sealed class KeyboardBinding : InputBinding
     {
-        public KeyboardBinding(Key key, bool ctrl = false, bool shift = false, bool alt = false, string displayName = null)
+        public KeyboardBinding(Key key, bool ctrl = false, bool shift = false, bool alt = false, string displayName = null, bool cmd = false)
         {
             Key = key;
             Ctrl = ctrl;
             Shift = shift;
             Alt = alt;
+            Cmd = cmd;
             DisplayName = displayName ?? string.Empty;
         }
 
@@ -22,11 +23,30 @@ namespace SongsOfConquestAccess.Input
         /// the backslash is the Backslash key.</summary>
         public string DisplayName { get; private set; }
 
+        /// <summary>The DECLARED modifiers - what the compiled-in default or the captured chord
+        /// said. What the chord is on the running platform is <see cref="CtrlHere"/> and
+        /// <see cref="CmdHere"/> (<see cref="MacKeys"/>); Shift and Alt mean the same everywhere.</summary>
         public bool Ctrl { get; private set; }
 
         public bool Shift { get; private set; }
 
         public bool Alt { get; private set; }
+
+        /// <summary>The Command key, a modifier only a Mac has. False for every compiled-in default;
+        /// true for a chord captured with Command held, which the codec keeps.</summary>
+        public bool Cmd { get; private set; }
+
+        /// <summary>Whether the chord holds the Control key on this platform.</summary>
+        public bool CtrlHere
+        {
+            get { return Ctrl && !MacKeys.CtrlBecomesCmd(this); }
+        }
+
+        /// <summary>Whether the chord holds the Command key on this platform.</summary>
+        public bool CmdHere
+        {
+            get { return Cmd || MacKeys.CtrlBecomesCmd(this); }
+        }
 
         public override string Id
         {
@@ -39,7 +59,10 @@ namespace SongsOfConquestAccess.Input
                     + ":shift="
                     + Shift
                     + ":alt="
-                    + Alt;
+                    + Alt
+                    // Appended only where it is set, so the id of every chord that has no Command
+                    // in it reads as it always has.
+                    + (Cmd ? ":cmd=True" : string.Empty);
             }
         }
 
@@ -54,9 +77,10 @@ namespace SongsOfConquestAccess.Input
             return keyControl != null
                 && KeyAliases.Canonical(Key) == KeyAliases.Canonical(keyControl.keyCode)
                 && state != null
-                && state.Ctrl == Ctrl
+                && state.Ctrl == CtrlHere
                 && state.Shift == Shift
-                && state.Alt == Alt;
+                && state.Alt == Alt
+                && state.Cmd == CmdHere;
         }
     }
 }

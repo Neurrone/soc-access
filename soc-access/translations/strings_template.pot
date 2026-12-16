@@ -709,6 +709,11 @@ msgctxt "Keys.ChordJoiner"
 msgid "{0}+{1}"
 msgstr ""
 
+#. Keys.Cmd
+msgctxt "Keys.Cmd"
+msgid "Cmd"
+msgstr ""
+
 #. Keys.Ctrl
 msgctxt "Keys.Ctrl"
 msgid "Ctrl"
@@ -747,6 +752,11 @@ msgstr ""
 #. Keys.NumpadEnter
 msgctxt "Keys.NumpadEnter"
 msgid "Numpad Enter"
+msgstr ""
+
+#. Keys.Option
+msgctxt "Keys.Option"
+msgid "Option"
 msgstr ""
 
 #. Keys.RightArrow

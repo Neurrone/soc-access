@@ -4851,6 +4851,16 @@ msgctxt "Actions.SpeakTimeLeft"
 msgid "Speak Turn Time Left"
 msgstr "ターンの残り時間を読み上げ"
 
+#. Keys.Cmd
+msgctxt "Keys.Cmd"
+msgid "Cmd"
+msgstr "コマンド"
+
+#. Keys.Option
+msgctxt "Keys.Option"
+msgid "Option"
+msgstr "オプション"
+
 #. Screens.Speech
 msgctxt "Screens.Speech"
 msgid "Speech"

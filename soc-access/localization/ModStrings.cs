@@ -276,6 +276,7 @@
             public static readonly ModString Backslash = new ModString("Keys.Backslash", "Backslash");
             public static readonly ModString Backspace = new ModString("Keys.Backspace", "Backspace");
             public static readonly ModString ChordJoiner = new ModString("Keys.ChordJoiner", "{0}+{1}");
+            public static readonly ModString Cmd = new ModString("Keys.Cmd", "Cmd");
             public static readonly ModString Ctrl = new ModString("Keys.Ctrl", "Ctrl");
             public static readonly ModString DownArrow = new ModString("Keys.DownArrow", "Down arrow");
             public static readonly ModString End = new ModString("Keys.End", "End");
@@ -284,6 +285,7 @@
             public static readonly ModString Home = new ModString("Keys.Home", "Home");
             public static readonly ModString LeftArrow = new ModString("Keys.LeftArrow", "Left arrow");
             public static readonly ModString NumpadEnter = new ModString("Keys.NumpadEnter", "Numpad Enter");
+            public static readonly ModString Option = new ModString("Keys.Option", "Option");
             public static readonly ModString RightArrow = new ModString("Keys.RightArrow", "Right arrow");
             public static readonly ModString Shift = new ModString("Keys.Shift", "Shift");
             public static readonly ModString Space = new ModString("Keys.Space", "Space");

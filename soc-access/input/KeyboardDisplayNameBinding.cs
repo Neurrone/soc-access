@@ -5,12 +5,13 @@ namespace SongsOfConquestAccess.Input
 {
     public sealed class KeyboardDisplayNameBinding : InputBinding
     {
-        public KeyboardDisplayNameBinding(string displayName, bool ctrl = false, bool shift = false, bool alt = false)
+        public KeyboardDisplayNameBinding(string displayName, bool ctrl = false, bool shift = false, bool alt = false, bool cmd = false)
         {
             DisplayName = displayName ?? string.Empty;
             Ctrl = ctrl;
             Shift = shift;
             Alt = alt;
+            Cmd = cmd;
         }
 
         public string DisplayName { get; private set; }
@@ -20,6 +21,11 @@ namespace SongsOfConquestAccess.Input
         public bool Shift { get; private set; }
 
         public bool Alt { get; private set; }
+
+        /// <summary>The Command key (<see cref="KeyboardBinding.Cmd"/>). A display-name binding is
+        /// only ever a punctuation key, never an arrow, so there is no Ctrl-to-Cmd rule to apply
+        /// here: the declared flags are the chord on every platform.</summary>
+        public bool Cmd { get; private set; }
 
         public override string Id
         {
@@ -32,7 +38,8 @@ namespace SongsOfConquestAccess.Input
                     + ":shift="
                     + Shift
                     + ":alt="
-                    + Alt;
+                    + Alt
+                    + (Cmd ? ":cmd=True" : string.Empty);
             }
         }
 
@@ -47,7 +54,8 @@ namespace SongsOfConquestAccess.Input
                 && state != null
                 && state.Ctrl == Ctrl
                 && state.Shift == Shift
-                && state.Alt == Alt;
+                && state.Alt == Alt
+                && state.Cmd == Cmd;
         }
     }
 }

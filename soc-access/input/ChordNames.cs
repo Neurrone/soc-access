@@ -35,6 +35,13 @@ namespace SongsOfConquestAccess.Input
         /// </summary>
         public static Func<Key, string> KeyDisplayName = UnityDisplayName;
 
+        /// <summary>
+        /// Whether the chord is spelled the Mac way: the Alt modifier is the Option key there and is
+        /// named so, and a chord may hold the Command key (<see cref="MacKeys"/>). Read from the
+        /// platform once; a test sets it to hear either spelling.
+        /// </summary>
+        public static bool MacSpelling = MacKeys.Active;
+
         /// <summary>The chord at <paramref name="bindingIndex"/> of the action called
         /// <paramref name="actionKey"/>, or null where the action or that binding does not
         /// exist.</summary>
@@ -56,7 +63,9 @@ namespace SongsOfConquestAccess.Input
             KeyboardBinding chord = binding as KeyboardBinding;
             if (chord != null)
             {
-                return Compose(chord.Ctrl, chord.Shift, chord.Alt, KeyName(chord.Key));
+                // The chord as it is on this platform, not as declared: a Ctrl+arrow default is
+                // Cmd+arrow on a Mac and is spoken so.
+                return Compose(chord.CtrlHere, chord.Shift, chord.Alt, chord.CmdHere, KeyName(chord.Key));
             }
 
             // A display-name binding IS its display character - the keyboard that prints a backslash
@@ -64,10 +73,10 @@ namespace SongsOfConquestAccess.Input
             KeyboardDisplayNameBinding literal = binding as KeyboardDisplayNameBinding;
             return literal == null
                 ? null
-                : Compose(literal.Ctrl, literal.Shift, literal.Alt, literal.DisplayName);
+                : Compose(literal.Ctrl, literal.Shift, literal.Alt, literal.Cmd, literal.DisplayName);
         }
 
-        private static string Compose(bool ctrl, bool shift, bool alt, string key)
+        private static string Compose(bool ctrl, bool shift, bool alt, bool cmd, string key)
         {
             if (string.IsNullOrEmpty(key))
             {
@@ -87,7 +96,14 @@ namespace SongsOfConquestAccess.Input
 
             if (alt)
             {
-                Append(name, ModText.Get(ModStrings.Keys.Alt));
+                // The same physical key is Alt on Windows and Option on a Mac, and a Mac player
+                // knows it by the word printed on it.
+                Append(name, ModText.Get(MacSpelling ? ModStrings.Keys.Option : ModStrings.Keys.Alt));
+            }
+
+            if (cmd)
+            {
+                Append(name, ModText.Get(ModStrings.Keys.Cmd));
             }
 
             Append(name, key);
