@@ -26,6 +26,8 @@ When another player marks themselves ready you hear "Neurrone is ready", or "Neu
 
 `F6` displays the players menu where you can gift resources and towns to allies or propose non-agression pacts with other human players.
 
+In an online game, another human player's row also has "Show Player Actions": expand the row with `Right`, or press `Enter` on the row itself. The menu mutes, blocks or reports that player.
+
 ### Simultaneous Turns
 
 With Simultaneous turns on, human players take their turns at the same time.
