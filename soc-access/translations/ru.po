@@ -3385,6 +3385,31 @@ msgctxt "Screens.AllOtherPlayersReady"
 msgid "All other players ready"
 msgstr "Все остальные игроки готовы"
 
+#. Screens.PlayerJoinedLobby
+msgctxt "Screens.PlayerJoinedLobby"
+msgid "{0} joined"
+msgstr "Игрок {0} присоединился"
+
+#. Screens.PlayerLeftLobby
+msgctxt "Screens.PlayerLeftLobby"
+msgid "{0} left"
+msgstr "Игрок {0} вышел"
+
+#. Screens.PlayerMovedToSlot
+msgctxt "Screens.PlayerMovedToSlot"
+msgid "{0} moved to slot {1}"
+msgstr "Игрок {0} перешёл на место {1}"
+
+#. Screens.PlayerChoseFaction
+msgctxt "Screens.PlayerChoseFaction"
+msgid "{0} chose {1}"
+msgstr "Игрок {0} выбрал: {1}"
+
+#. Screens.PlayerMovedToTeam
+msgctxt "Screens.PlayerMovedToTeam"
+msgid "{0} moved to team {1}"
+msgstr "Игрок {0} перешёл в команду {1}"
+
 #. Actions.SpeakBookmarkDirection
 msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"

@@ -12,6 +12,14 @@ The host can enable turn timers in the lobby or in the host settings menu. When 
 
 ### The Online Lobby
 
+You hear what the other players do in the lobby:
+
+- "Neurrone joined" and "Neurrone left". A player the host kicks is also said to have left, once they have gone.
+- "Neurrone moved to slot 3" when they take another slot.
+- "Neurrone chose Rana" when they change their faction, and "Neurrone moved to team 2" when they change their team. If they try several in a row, you hear only the last.
+
+The starting wielder another player picks is not announced, because the game shows it as unknown to everyone else.
+
 When another player marks themselves ready you hear "Neurrone is ready", or "Neurrone is not ready" when they take it back. When everyone else is ready you hear "All other players ready" instead, and "All players ready" once that includes you. AI players and empty seats do not count.
 
 ### Players Menu

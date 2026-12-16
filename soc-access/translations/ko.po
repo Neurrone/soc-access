@@ -3335,6 +3335,31 @@ msgctxt "Screens.AllOtherPlayersReady"
 msgid "All other players ready"
 msgstr "다른 모든 플레이어 준비 완료"
 
+#. Screens.PlayerJoinedLobby
+msgctxt "Screens.PlayerJoinedLobby"
+msgid "{0} joined"
+msgstr "{0} 님이 참가했습니다"
+
+#. Screens.PlayerLeftLobby
+msgctxt "Screens.PlayerLeftLobby"
+msgid "{0} left"
+msgstr "{0} 님이 나갔습니다"
+
+#. Screens.PlayerMovedToSlot
+msgctxt "Screens.PlayerMovedToSlot"
+msgid "{0} moved to slot {1}"
+msgstr "{0} 님이 슬롯 {1}(으)로 이동했습니다"
+
+#. Screens.PlayerChoseFaction
+msgctxt "Screens.PlayerChoseFaction"
+msgid "{0} chose {1}"
+msgstr "{0} 님이 {1}을(를) 선택했습니다"
+
+#. Screens.PlayerMovedToTeam
+msgctxt "Screens.PlayerMovedToTeam"
+msgid "{0} moved to team {1}"
+msgstr "{0} 님이 팀 {1}(으)로 이동했습니다"
+
 #. Actions.SpeakBookmarkDirection
 msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"

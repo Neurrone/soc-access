@@ -1,0 +1,130 @@
+using System.Collections.Generic;
+using System.Linq;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SongsOfConquestAccess.UI;
+
+namespace SongsOfConquestAccess.Tests
+{
+    [TestClass]
+    public sealed class LobbyPlayerWatchTests
+    {
+        private const int Local = 0;
+
+        private readonly LobbyPlayerWatch _watch = new LobbyPlayerWatch();
+        private float _now;
+        private string _map = "first";
+
+        [TestMethod]
+        public void OpeningTheLobbyOnlyNotesWhoIsThere()
+        {
+            Assert.AreEqual("", Hear(Player(Local, 1), Player(1, 2, faction: 3)));
+        }
+
+        [TestMethod]
+        public void JoiningIsOneLineWithoutTheSeatAndItsDefaults()
+        {
+            Hear(Player(Local, 1));
+            Step(0.1f, Player(Local, 1), Player(1, 0));
+            Step(0.1f, Player(Local, 1), Player(1, 2, faction: 3, partnership: 0));
+            Assert.AreEqual("Joined 1", Hear(Player(Local, 1), Player(1, 2, faction: 99, partnership: 1)));
+        }
+
+        [TestMethod]
+        public void APlayerStillBeingLetInHasNotJoined()
+        {
+            Hear(Player(Local, 1));
+            Assert.AreEqual("", Hear(Player(Local, 1), Arriving(1)));
+            Assert.AreEqual("", Hear(Player(Local, 1)));
+            Hear(Player(Local, 1), Arriving(2));
+            Assert.AreEqual("Joined 2", Hear(Player(Local, 1), Player(2, 2)));
+        }
+
+        [TestMethod]
+        public void LeavingIsSaidOnce()
+        {
+            Hear(Player(Local, 1), Player(1, 2));
+            Assert.AreEqual("Left 1", Hear(Player(Local, 1)));
+            Assert.AreEqual("", Hear(Player(Local, 1)));
+        }
+
+        [TestMethod]
+        public void TheLocalPlayerLosingTheConnectionSaysNothing()
+        {
+            Hear(Player(Local, 1), Player(1, 2));
+            Assert.AreEqual("", Hear());
+        }
+
+        [TestMethod]
+        public void ChangingSeatsIsOneLineHoweverLongThePlayerHasNone()
+        {
+            Hear(Player(Local, 1), Player(1, 2, faction: 3, partnership: 1));
+            Assert.AreEqual("", Hear(Player(Local, 1), Player(1, 0)));
+            Assert.AreEqual("MovedSeat 1 3", Hear(Player(Local, 1), Player(1, 8, faction: 99, partnership: 3)));
+            Hear(Player(Local, 1), Player(1, 0));
+            Assert.AreEqual("", Hear(Player(Local, 1), Player(1, 8, faction: 99, partnership: 3)));
+        }
+
+        [TestMethod]
+        public void OnlyTheLastOfSeveralPicksIsSaid()
+        {
+            Hear(Player(Local, 1), Player(1, 2, faction: 1));
+            Assert.AreEqual("", Step(0.1f, Player(Local, 1), Player(1, 2, faction: 2)));
+            Assert.AreEqual("", Step(0.9f, Player(Local, 1), Player(1, 2, faction: 3)));
+            Assert.AreEqual("", Step(0.9f, Player(Local, 1), Player(1, 2, faction: 4)));
+            Assert.AreEqual("ChoseFaction 1 4", Hear(Player(Local, 1), Player(1, 2, faction: 4)));
+            Assert.AreEqual("MovedTeam 1 2", Hear(Player(Local, 1), Player(1, 2, faction: 4, partnership: 2)));
+        }
+
+        [TestMethod]
+        public void AMapChangeSaysNoChoices()
+        {
+            Hear(Player(Local, 1), Player(1, 2, faction: 1, partnership: 0));
+            _map = "second";
+            Step(0.1f, Player(Local, 1), Player(1, 2, faction: 1, partnership: 0));
+            Assert.AreEqual("", Hear(Player(Local, 1), Player(1, 2, faction: 99, partnership: 1)));
+            Assert.AreEqual("ChoseFaction 1 1", Hear(Player(Local, 1), Player(1, 2, faction: 1, partnership: 1)));
+        }
+
+        [TestMethod]
+        public void TheLocalPlayersOwnChangesSayNothing()
+        {
+            Hear(Player(Local, 1, faction: 1), Player(1, 2));
+            Assert.AreEqual("", Hear(Player(Local, 4, faction: 1), Player(1, 2)));
+            Assert.AreEqual("", Hear(Player(Local, 4, faction: 2, partnership: 3), Player(1, 2)));
+        }
+
+        // Two seconds of frames with the players as given, and everything said during them.
+        private string Hear(params LobbyPlayer[] players)
+        {
+            List<string> heard = new List<string>();
+            for (int i = 0; i < 20; i++)
+            {
+                heard.Add(Step(0.1f, players));
+            }
+
+            return string.Join(", ", heard.Where(line => line.Length > 0));
+        }
+
+        private string Step(float seconds, params LobbyPlayer[] players)
+        {
+            _now += seconds;
+            return string.Join(", ", _watch.Observe(_now, players, Local, _map).Select(Describe));
+        }
+
+        private static string Describe(LobbyPlayerLine line)
+        {
+            bool bare = line.Kind == LobbyPlayerLineKind.Joined || line.Kind == LobbyPlayerLineKind.Left;
+            return line.Kind + " " + line.Id + (bare ? "" : " " + line.Value);
+        }
+
+        private static LobbyPlayer Player(int id, int seats, int faction = 0, int partnership = 0)
+        {
+            return new LobbyPlayer { Id = id, Seats = seats, Faction = faction, Partnership = partnership };
+        }
+
+        private static LobbyPlayer Arriving(int id)
+        {
+            return new LobbyPlayer { Id = id, Arriving = true };
+        }
+    }
+}
