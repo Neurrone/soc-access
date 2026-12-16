@@ -1,4 +1,6 @@
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SongsOfConquest;
+using SongsOfConquest.Common;
 using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Events.Combat;
 using SongsOfConquestAccess.Localization;
@@ -31,6 +33,14 @@ namespace SongsOfConquestAccess.Tests
             Assert.AreEqual(CombatHudSide.Defender, CombatAdapter.HudSideOf(8, 1, 8));
             Assert.IsNull(CombatAdapter.HudSideOf(2, 1, 8));
             Assert.IsNull(CombatAdapter.HudSideOf(-1, -1, 8));
+        }
+
+        [TestMethod]
+        public void OnlyAnArmyWithAWielderGainsEssence()
+        {
+            Assert.IsTrue(CombatAdapter.GainsEssence(1, new CommanderReference("Wielder")));
+            Assert.IsFalse(CombatAdapter.GainsEssence(0, new CommanderReference("Wielder")));
+            Assert.IsFalse(CombatAdapter.GainsEssence(1, new CommanderReference(NeutralCommanderTypes.MrFake)));
         }
 
         [TestMethod]

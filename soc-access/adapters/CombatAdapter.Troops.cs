@@ -191,6 +191,31 @@ namespace SongsOfConquestAccess.Adapters
             return troop.TeamId == _facade.Teams.AttackingTeam.Id ? BeamFacing.Right : BeamFacing.Left;
         }
 
+        /// <summary>Whether the game draws a troop's essence going to this army: the test of its
+        /// <c>BattleEffectsSystem.HandleTroopGeneratedEssence</c>. An army without a wielder (neutral
+        /// hostiles, a building's defenders) gains no essence, though the game still runs the command.</summary>
+        public bool ShowsEssenceGeneration(int receivingCommanderId)
+        {
+            try
+            {
+                ICommanderState commander = _facade != null && _facade.Commanders != null ? _facade.Commanders.Get(receivingCommanderId) : null;
+                return commander != null && GainsEssence(commander.TeamFactionIndex, commander.Reference);
+            }
+            catch (Exception exception)
+            {
+                _faults.Report("ShowsEssenceGeneration", exception);
+                return true;
+            }
+        }
+
+        public static bool GainsEssence(int teamFactionIndex, CommanderReference commander)
+        {
+            return teamFactionIndex != 0
+                && !commander.Equals(new CommanderReference(NeutralCommanderTypes.MrFake))
+                && !commander.Equals(new CommanderReference(NeutralCommanderTypes.Ghost))
+                && !commander.Equals(new CommanderReference(NeutralCommanderTypes.MrBuilding));
+        }
+
         public int GetCommanderGeneratedEssenceAmount(int commanderId, EssenceType essenceType)
         {
             try

@@ -427,6 +427,11 @@ namespace SongsOfConquestAccess.Adapters
             TroopGenerateEssenceCommand.Response essence = response as TroopGenerateEssenceCommand.Response;
             if (essence != null)
             {
+                if (!adapter.ShowsEssenceGeneration(essence.ReceivingCommanderId))
+                {
+                    return;
+                }
+
                 Enqueue(CombatNarrationItem.Create(
                     CombatNarrationItemKind.EssenceGenerated,
                     new EssenceGeneratedEvent(
