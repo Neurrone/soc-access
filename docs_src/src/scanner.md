@@ -16,7 +16,7 @@ On the adventure map, scanner results will only show you what you have explored.
 
 Currently visible things are read normally. Explored tiles that are not currently visible are read as `Unseen` (i.e, in fog of war).
 
-Buildings and troop dwellings that were pillaged are read as `Pillaged`. Those that are not yours or an ally's are only under All, not under Enemy or Neutral, until they are repaired.
+Buildings and troop dwellings that were pillaged are read as `Pillaged`. Those that are not yours or an ally's are only under All, not under Enemy or Neutral, until they are repaired. Out of sight they are read as you last saw them, as the game draws them.
 
 Your own structures and wielders are read as `Friendly` and an ally's as `Allied`. Both are listed under Friendly, and those of the same name are instances of one item. The tile under the map cursor uses the same two words.
 

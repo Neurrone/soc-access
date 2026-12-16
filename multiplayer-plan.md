@@ -2263,3 +2263,27 @@ online. Recommendation: (c), which owner decision 3 already allows where the gam
 the hand-over, and which hot-seat never reaches (the incoming player's own popup names it).
 **Decided (owner, 2026-12-14): (b) and (c), and the waiting player reads whatever the game draws.
 Done (A1's waiting-player note).**
+
+### Run of 2026-12-17: own sight, allied words, pillaged structures, comma
+
+Muted, through the dev routes, in `mp-allies` (hot-seat), `mp-online-sim` and
+`mp-online-allies` (Steam host, Epic client), and `test` (no ally). Moves were teleports except
+where said.
+
+- Own sight. The ally moving out of the player's sight, uncovering objects there, and an enemy
+  seen only by the ally: nothing said on the player's copy, during the player's own turn
+  (`mp-online-sim`) too, and the scanner lists the objects. Into and out of the range of the
+  player's wielder, and of the town alone: "Revealed Mehry Wondercraft", "Mehry Wondercraft no
+  longer visible", also when the ally walked out by their own keys. Own finds are said; objects
+  the ally had already uncovered are not said again. Fixed: an ally near an artifact in the
+  player's sight renamed it ("Revealed Mace (green)", then "Revealed Artifact").
+- Pillaged. A dwelling and a peasant hut leave Neutral and the reachable list, read "Pillaged"
+  under All, and come back when repaired. Fixed: one pillaged in the fog read "Pillaged" at once;
+  the game draws it intact and gives no tooltip until it is seen again, and the mod now reads
+  what is drawn.
+- Comma and Shift+comma start at the nearest result after one appeared with the cursor still.
+- "Friendly" and "Allied" in one Friendly list, two mines of one name in one stop; the words swap
+  at the hand-over. In Spanish: "Propio", "Aliado", "Propios y aliados", and "Propio" in
+  placement and battle.
+- Map build 0.26 to 0.79 ms; own sight 0.015 to 0.03 ms after a command, 0.001 ms otherwise.
+- Not run: an AI ally, and a battle with an ally's troops beside the player's.
