@@ -3300,6 +3300,26 @@ msgctxt "Screens.Ready"
 msgid "Ready"
 msgstr "준비 완료"
 
+#. Screens.PlayerReady
+msgctxt "Screens.PlayerReady"
+msgid "{0} is ready"
+msgstr "{0} 님이 준비를 마쳤습니다"
+
+#. Screens.PlayerNotReady
+msgctxt "Screens.PlayerNotReady"
+msgid "{0} is not ready"
+msgstr "{0} 님이 준비를 취소했습니다"
+
+#. Screens.AllPlayersReady
+msgctxt "Screens.AllPlayersReady"
+msgid "All players ready"
+msgstr "모든 플레이어 준비 완료"
+
+#. Screens.AllOtherPlayersReady
+msgctxt "Screens.AllOtherPlayersReady"
+msgid "All other players ready"
+msgstr "다른 모든 플레이어 준비 완료"
+
 #. Actions.SpeakBookmarkDirection
 msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"

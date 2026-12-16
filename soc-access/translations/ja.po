@@ -3300,6 +3300,26 @@ msgctxt "Screens.Ready"
 msgid "Ready"
 msgstr "準備完了"
 
+#. Screens.PlayerReady
+msgctxt "Screens.PlayerReady"
+msgid "{0} is ready"
+msgstr "{0}が準備完了"
+
+#. Screens.PlayerNotReady
+msgctxt "Screens.PlayerNotReady"
+msgid "{0} is not ready"
+msgstr "{0}が準備完了を取り消し"
+
+#. Screens.AllPlayersReady
+msgctxt "Screens.AllPlayersReady"
+msgid "All players ready"
+msgstr "全プレイヤーが準備完了"
+
+#. Screens.AllOtherPlayersReady
+msgctxt "Screens.AllOtherPlayersReady"
+msgid "All other players ready"
+msgstr "他の全プレイヤーが準備完了"
+
 #. Actions.SpeakBookmarkDirection
 msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"

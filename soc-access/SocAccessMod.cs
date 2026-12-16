@@ -367,6 +367,8 @@ namespace SongsOfConquestAccess
             // The turn timers speak from here, not from a screen, so their warnings go on under any
             // page open over the map (multiplayer-plan.md A4).
             TurnTimerAnnouncer.Tick(_screenManager);
+            // So do the other players' ready marks in the lobby, under the chat or a settings page.
+            LobbyReadyAnnouncer.Tick(_screenManager);
             _inputRouter?.Update();
             // Last, after everything this frame had to say: a backend that paces its own speech
             // (the macOS system voice) plays what the frame queued and starts the next render.

@@ -917,6 +917,14 @@
             public static readonly ModString Purchase = new ModString("Screens.Purchase", "Purchase");
             public static readonly ModString Quickbar = new ModString("Screens.Quickbar", "Quickbar");
             public static readonly ModString Ready = new ModString("Screens.Ready", "Ready");
+            /// <summary>In the online lobby: another player has pressed Set Ready. {0} is their name.</summary>
+            public static readonly ModString PlayerReady = new ModString("Screens.PlayerReady", "{0} is ready");
+            /// <summary>In the online lobby: another player has taken their ready mark back.</summary>
+            public static readonly ModString PlayerNotReady = new ModString("Screens.PlayerNotReady", "{0} is not ready");
+            /// <summary>In the online lobby: every player, the local one included, is now ready.</summary>
+            public static readonly ModString AllPlayersReady = new ModString("Screens.AllPlayersReady", "All players ready");
+            /// <summary>In the online lobby: every player but the local one is now ready.</summary>
+            public static readonly ModString AllOtherPlayersReady = new ModString("Screens.AllOtherPlayersReady", "All other players ready");
             public static readonly ModString ReadEnemyInfluence = new ModString("Screens.ReadEnemyInfluence", "Read attack, deadly and movement range for enemies on tiles in combat");
             public static readonly ModString ReadLongTooltips = new ModString("Screens.ReadLongTooltips", "Read long tooltips");
             public static readonly ModString ReadLongTooltipsTooltip = new ModString("Screens.ReadLongTooltipsTooltip", "Whether long tooltips like wielder and troop information are automatically read");

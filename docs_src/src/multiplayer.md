@@ -10,6 +10,10 @@ The host can enable turn timers in the lobby or in the host settings menu. When 
 - A "Time left" row shows the remaining time: on the map in the turn order tab stop, in combat in the End Turn tab stop, and before a battle in the buttons tab stop.
 - `Ctrl+T` speaks the time left, on the map, before a battle and in combat. It says nothing when there is no timer.
 
+### The Online Lobby
+
+When another player marks themselves ready you hear "Neurrone is ready", or "Neurrone is not ready" when they take it back. When everyone else is ready you hear "All other players ready" instead, and "All players ready" once that includes you. AI players and empty seats do not count.
+
 ### Players Menu
 
 `F6` displays the players menu where you can gift resources and towns to allies or propose non-agression pacts with other human players.

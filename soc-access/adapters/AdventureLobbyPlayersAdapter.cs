@@ -300,6 +300,66 @@ namespace SongsOfConquestAccess.Adapters
             return _playerSlots;
         }
 
+        /// <summary>Which players' ready marks have been said. Per showing of the lobby, so opening it
+        /// only notes them.</summary>
+        public PlayerFlagWatch ReadyWatch { get; } = new PlayerFlagWatch();
+
+        /// <summary>The client at this keyboard.</summary>
+        public int LocalClientId
+        {
+            get { return _facade != null ? _facade.LocalClientId : -1; }
+        }
+
+        /// <summary>Every human in a seat, by client id, with the ready mark the game's Start Game
+        /// button asks about (<c>LobbyMenuButtons.AllTeamsAreReady</c>: the seats that have a client;
+        /// an AI's and an empty seat do not count). Set Ready marks every seat its client holds, so a
+        /// client in two seats is one player.</summary>
+        public void ReadPlayersReady(List<PlayerFlag> into)
+        {
+            into.Clear();
+            ILobbyTeamState[] teams = _facade != null ? _facade.AllTeams : null;
+            for (int i = 0; teams != null && i < teams.Length; i++)
+            {
+                ILobbyTeamState team = teams[i];
+                int client = team != null && team.AiMode == AiMode.Off ? _facade.GetClientForTeam(team.Id) : -1;
+                if (client < 0)
+                {
+                    continue;
+                }
+
+                int at = 0;
+                while (at < into.Count && into[at].Id != client)
+                {
+                    at++;
+                }
+
+                int seat = 1 << team.Id;
+                if (at == into.Count)
+                {
+                    into.Add(new PlayerFlag(client, team.IsReadyToStart, seat));
+                }
+                else
+                {
+                    into[at] = new PlayerFlag(client, into[at].Value && team.IsReadyToStart, into[at].Seats | seat);
+                }
+            }
+        }
+
+        /// <summary>The name drawn on the first seat a client holds, or null.</summary>
+        public string PlayerName(int clientId)
+        {
+            IReadOnlyList<PlayerSlotItem> slots = GetPlayerSlots();
+            for (int i = 0; _facade != null && i < slots.Count; i++)
+            {
+                if (_facade.GetClientForTeam(slots[i].TeamId) == clientId)
+                {
+                    return slots[i].Name;
+                }
+            }
+
+            return null;
+        }
+
         public LobbyPlayerSettingsItem GetSettingsItem()
         {
             UIButton button = _mapSettings != null && MapSettingsChangeButtonField != null
