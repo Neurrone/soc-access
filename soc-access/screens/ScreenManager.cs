@@ -361,7 +361,7 @@ namespace SongsOfConquestAccess.Screens
 
             GraphScreen graph = current as GraphScreen;
             int settle = graph != null ? ArrivalSettleFrames(graph) : 0;
-            if (graph != null && (settle > 0 || ArrivalWaits(graph)) && navigator != null)
+            if (graph != null && (settle > 0 || ArrivalWaits(graph) || MessageJustUp) && navigator != null)
             {
                 // The name waits with the arrival and is said by the navigator, or not at all.
                 navigator.SettleArrival(settle);
@@ -370,6 +370,18 @@ namespace SongsOfConquestAccess.Screens
             {
                 // Queued, not interrupting: the focused control's readout follows it.
                 Safe(graph.SayName, graph, "SayName");
+            }
+        }
+
+        /// <summary>Whether the game's blocking message has just come up. It makes every control of the
+        /// page under it unavailable from its first frame, before it counts as a screen that covers the
+        /// page, so for those frames the page neither arrives nor reports a change.</summary>
+        public bool MessageJustUp
+        {
+            get
+            {
+                BlockingMessageScreen message = Registered<BlockingMessageScreen>();
+                return message != null && message.IsJustUp;
             }
         }
 
