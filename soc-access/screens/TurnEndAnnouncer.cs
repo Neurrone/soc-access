@@ -13,10 +13,14 @@ namespace SongsOfConquestAccess.Screens
     /// in the turn order. Called once a frame from <c>SocAccessMod.Update</c> rather than from the map's
     /// screen, so it goes on while a town or any other page is open over the map. In a battle the map is
     /// gone and nothing is read; what changed meanwhile is said once the map is back, unless the round
-    /// has changed.
+    /// has changed. Being the last one still playing also plays a sound.
     /// </summary>
     public static class TurnEndAnnouncer
     {
+        // The game's own sound for its turn timer appearing (AdventureTurnTimerHUD.Show). Its other
+        // timer sound means the last 30 seconds are running out, so it is not used here.
+        private const string LastOnePlayingSound = "Common_TurnTimerShow";
+
         public static void Tick(ScreenManager screens)
         {
             SocAccessMod mod = SocAccessMod.Instance;
@@ -45,6 +49,11 @@ namespace SongsOfConquestAccess.Screens
                 {
                     bool everyone = lines[i].Kind == PlayerLineKind.AllOthersDone;
                     string name = everyone ? null : turns.Name(game, lines[i].Id);
+                    if (everyone)
+                    {
+                        NativeSoundUtility.PostEvent(LastOnePlayingSound);
+                    }
+
                     if (everyone || !string.IsNullOrWhiteSpace(name))
                     {
                         AccessibilityEventBus.Publish(new TurnEndedEvent(lines[i].Kind, name));
