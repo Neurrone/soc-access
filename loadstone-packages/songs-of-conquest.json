@@ -1,0 +1,16 @@
+{
+  "manifestVersion": 1,
+  "kind": "game",
+  "id": "songs-of-conquest",
+  "name": "Songs of Conquest",
+  "detect": {
+    "steam": { "appId": 867210, "dirName": "SongsOfConquest" },
+    "gog": {},
+    "epic": {},
+    "markers": ["SongsOfConquest.exe", "SongsOfConquest.app"]
+  },
+  "userData": {
+    "windows": "${localLow}/Lavapotion/SongsOfConquest",
+    "macos": "${home}/Library/Application Support/Lavapotion/SongsOfConquest"
+  }
+}

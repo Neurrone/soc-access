@@ -1,0 +1,7 @@
+{
+  "mode": "single-mod",
+  "mod": "songs-of-conquest-access",
+  "title": "Songs of Conquest Access Installer",
+  "registries": ["github:Neurrone/soc-access"],
+  "lockRegistries": true
+}

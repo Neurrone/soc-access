@@ -1,0 +1,33 @@
+# Builds the Windows and macOS installers: Loadstone with installer/profile.json baked in.
+# fetch-installers.ps1 downloads the result for a release. Run it again only when the profile or
+# the Loadstone commit below changes; the installers download the mod, so they do not depend on
+# its version.
+#
+# The Loadstone commit is named twice and both must match: GitHub allows no variable in `uses`.
+# package-loadstone.ps1 reads `loadstone-ref` and requires the local Loadstone checkout to be at
+# the same commit, because running installers compare Loadstone versions to update themselves.
+name: Build installers
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installers:
+    uses: bradjrenshaw/loadstone/.github/workflows/build-installer.yml@9062579754cceb5d238ee389d70bf45e5190030a
+    with:
+      profile: installer/profile.json
+      windows-name: SongsOfConquestAccessInstaller
+      macos-name: Songs of Conquest Access Installer
+      bundle-id: io.github.neurrone.soc-access.installer
+      dmg-name: SongsOfConquestAccessInstaller.dmg
+      loadstone-ref: 9062579754cceb5d238ee389d70bf45e5190030a
+    # Without these the macOS installer is not signed and macOS blocks it on first open.
+    secrets:
+      MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+      MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+      MACOS_NOTARY_KEY: ${{ secrets.MACOS_NOTARY_KEY }}
+      MACOS_NOTARY_KEY_ID: ${{ secrets.MACOS_NOTARY_KEY_ID }}
+      MACOS_NOTARY_ISSUER: ${{ secrets.MACOS_NOTARY_ISSUER }}

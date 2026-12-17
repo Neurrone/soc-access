@@ -1,12 +1,11 @@
 # macOS
 
-The mod runs on the Mac build of the game from Steam (Unity 6.3, universal, Mono), on Apple Silicon as its native arm64 slice and on Intel. The player-facing account is the manual's "Playing on a Mac" page, `docs_src/src/macos.md`, which also ships as the README of the macOS release zip. This page is for development.
+The mod runs on the Mac build of the game from Steam (Unity 6.3, universal, Mono), on Apple Silicon as its native arm64 slice and on Intel. The player-facing account is the manual's "Playing on a Mac" page, `docs_src/src/macos.md`. This page is for development.
 
 ## Layout
 
 - `macos/run-modded.sh`: the launcher, deployed next to the game's .app.
 - `macos/SongsOfConquestModded.app`: the bundle Steam's launch option names; its only content is a script that runs `run-modded.sh --open`.
-- `macos/install.sh`, `macos/uninstall.sh`: the player's installer and uninstaller, shipped in the release zip.
 - `macos/sign-binaries.sh`, `macos/package.ps1`, `macos/bin/`: the release (see Releasing).
 - `soc-access/macshim/`: the Doorstop target on Apple Silicon (see Injection).
 - `soc-access/speech/mac/`: the system voice and the native plumbing (Objective-C runtime, dlopen, the log seam).
@@ -73,7 +72,7 @@ Releases ship prebuilt native libraries, so a release is cut on Windows as befor
 
 - Whenever `soc-access/macshim/` changes, or a pinned version in `macos/sign-binaries.sh` is bumped, run that script on a Mac and commit `macos/bin`. It needs `SOC_SIGN_IDENTITY`, the Developer ID Application identity, and `SOC_NOTARY_PROFILE`, a `notarytool` keychain profile, both from the environment, so no identity is committed. It refuses to run if `soc-access/macshim/` has uncommitted changes. It fetches the pinned Prism, Doorstop and BepInEx releases and checks their SHA-256, builds the shim against that BepInEx, signs the three dylibs with the hardened runtime and a secure timestamp, submits them to Apple's notary service and waits for acceptance, verifies the signatures, and writes `macos/bin` with BepInEx's macOS core and the license texts. A dylib cannot be stapled, so Gatekeeper checks the notarization online on first load.
 - `macos/bin/SOURCE` records the git tree of `soc-access/macshim/` the shim was built from. `macos/package.ps1` compares it with `HEAD:soc-access/macshim` and fails when they differ, so a release cannot ship a shim older than its source.
-- `build_release.ps1` runs `macos/package.ps1` after the Windows zip, and `create-release.ps1` uploads `SongsOfConquestAccess-macOS-v<version>.zip` with the other assets. The zip holds `macos/bin`, the Release build from `release-template`, the launcher, the bundle, the two scripts and the "Playing on a Mac" page as `README.md`, all under one top folder. Each entry carries Unix permissions, so the scripts stay executable when the zip is made on Windows.
+- `build_release.ps1` runs `macos/package.ps1` after the Windows zip, and `create-release.ps1` uploads `SongsOfConquestAccess-macOS-v<version>.zip` with the other assets ([releasing.md](releasing.md) has the whole procedure). The zip holds `macos/bin`, the Release build from `release-template`, the launcher and the bundle, laid out for the routes in `loadstone-packages/songs-of-conquest-access.json`, which the installer follows. Each entry carries Unix permissions, so the scripts stay executable when the zip is made on Windows.
 - `.gitattributes` keeps shell scripts LF on every checkout; the packager refuses a script with CRLF line endings.
 
 ## Third-party code

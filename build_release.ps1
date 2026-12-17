@@ -23,7 +23,7 @@ if (-not (Test-Path $templateDir)) {
 $pluginDir = Join-Path $templateDir "BepInEx\plugins\SongsOfConquestAccess"
 $pluginDll = Join-Path $pluginDir "SongsOfConquest.Access.dll"
 $loaderDll = Join-Path $pluginDir "SongsOfConquest.Access.Loader.dll"
-$zipPath = Join-Path $releaseDir "SongsOfConquestAccess-v$version.zip"
+$zipPath = Join-Path $releaseDir "SongsOfConquestAccess-Windows-v$version.zip"
 
 Push-Location $scriptDir
 try {

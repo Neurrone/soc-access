@@ -2,6 +2,13 @@
 
 ## V1.1
 
+### Installer
+
+The mod has a new installer, built on the Loadstone mod manager. Download it from the [installation page](installation.md) to update to this version, as the previous installer cannot. Your settings and bookmarks are kept.
+
+- The installer now also has a Launch button and is available in all of the game's languages
+- GOG copies of the game are no longer found automatically; use the Browse button to select the game's folder
+
 ### Multiplayer
 
 Multiplayer games are now fully supported, see the [multiplayer page](multiplayer.md) for details.
@@ -36,7 +43,7 @@ Multiplayer games are now fully supported, see the [multiplayer page](multiplaye
 
 ### macOS
 
-The mod now works with the Apple Silicon and Intel Mac versions of the game thanks to Rashad Naqeeb. Install it with the macOS release zip and its `install.sh`; see [Playing on a Mac](macos.md)
+The mod now works with the Apple Silicon and Intel Mac versions of the game thanks to Rashad Naqeeb. It has an installer of its own; see [Playing on a Mac](macos.md)
 
 - On a Mac the mod speaks with the Spoken Content voice and rate from System Settings, with no gap between queued lines, unless another screen reader installed a speech plugin for it. A new Speech tab in the mod settings can send speech through VoiceOver instead while VoiceOver is running
 - The review buffer keys are `Cmd+Arrow keys` and the table keys `Cmd+Option+Arrow keys` on a Mac, because macOS keeps `Ctrl+Arrow keys` for Mission Control; every other key is unchanged, and key names say `Option` and `Cmd`

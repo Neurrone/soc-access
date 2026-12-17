@@ -5,12 +5,12 @@ The mod runs on the Mac version of the game from Steam, on Apple Silicon and Int
 ## Installing
 
 1. Launch Songs of Conquest once from Steam without the mod and quit from the main menu.
-2. Download `SongsOfConquestAccess-macOS-v<version>.zip` from the [latest release](https://github.com/Neurrone/soc-access/releases/latest/) and unzip it anywhere.
-3. In Terminal, run `./install.sh` from the unzipped folder. It places the mod next to the game, clears the quarantine flag macOS puts on downloaded files, and prints a launch option line. If the game is not in Steam's usual place, pass the folder that contains `SongsOfConquest.app` as the argument.
-4. In Steam, right-click Songs of Conquest, choose Properties, General, Launch Options, and paste the line the installer printed, quotes included: `"<game folder>/SongsOfConquestModded.app" %command%`.
+2. Download [SongsOfConquestAccessInstaller.dmg](https://github.com/Neurrone/soc-access/releases/latest/download/SongsOfConquestAccessInstaller.dmg), open it, and copy Songs of Conquest Access Installer to your Applications folder.
+3. Open the installer from Applications and press Install. If the game is not in Steam's usual place, first use the Browse button to select the folder that contains `SongsOfConquest.app`.
+4. The installer puts a launch option on the clipboard. In Steam, right-click Songs of Conquest, choose Properties, General, Launch Options, and paste it, quotes included: `"<game folder>/SongsOfConquestModded.app" %command%`.
 5. Launch the game from Steam. You should hear `Songs of Conquest Access <version> ready` once the main menu is up.
 
-To update, run the new version's `install.sh`; your settings are kept. To remove the mod, run `./uninstall.sh` (add `--purge` to remove the settings file too) and clear the launch option in Steam.
+To update, open the installer again; your settings are kept. To remove the mod, use the installer's Uninstall button and clear the launch option in Steam, or the game won't start.
 
 ## Speech
 
@@ -36,4 +36,3 @@ A few of the mod's keys are also macOS shortcuts. While such a shortcut is turne
 ## Known issues
 
 - A letter typed right after an `Option` chord can arrive as an accented character in a type-ahead search, because macOS treats `Option+E`, `Option+U`, `Option+I` and `Option+N` as dead keys. Press the letter again.
-- There is no graphical installer for the Mac; `install.sh` runs in Terminal.

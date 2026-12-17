@@ -84,8 +84,10 @@ if ($VersionTag -notmatch '^v.+') {
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
 $releaseDir = Join-Path $scriptDir "releases"
 $changelogPath = Join-Path $scriptDir "docs_src\src\changelog.md"
-$zipPath = Join-Path $releaseDir "SongsOfConquestAccess-$VersionTag.zip"
+$zipPath = Join-Path $releaseDir "SongsOfConquestAccess-Windows-$VersionTag.zip"
 $installerPath = Join-Path $releaseDir "SongsOfConquestAccessInstaller.exe"
+$macInstallerPath = Join-Path $releaseDir "SongsOfConquestAccessInstaller.dmg"
+$loadstoneManifestPath = Join-Path $releaseDir "loadstone-release.json"
 $macZipPath = Join-Path $releaseDir "SongsOfConquestAccess-macOS-$VersionTag.zip"
 $releaseTitle = "V$($VersionTag.Substring(1))"
 
@@ -101,7 +103,11 @@ try {
     }
 
     if (-not (Test-Path -LiteralPath $installerPath -PathType Leaf)) {
-        Fail "Installer not found: $installerPath"
+        Fail "Installer not found: $installerPath; run fetch-installers.ps1"
+    }
+
+    if (-not (Test-Path -LiteralPath $macInstallerPath -PathType Leaf)) {
+        Fail "macOS installer not found: $macInstallerPath; run fetch-installers.ps1"
     }
 
     if (-not (Test-Path -LiteralPath $macZipPath -PathType Leaf)) {
@@ -115,15 +121,18 @@ try {
 
     $releaseNotes = Get-ChangelogSection -ChangelogPath $changelogPath -ReleaseTitle $releaseTitle
     $notesFile = Join-Path ([System.IO.Path]::GetTempPath()) "SongsOfConquestAccess-$VersionTag-release-notes.md"
-    Set-Content -LiteralPath $notesFile -Value $releaseNotes -Encoding UTF8
+    # Without a byte-order mark, which Loadstone would keep as part of the notes.
+    [System.IO.File]::WriteAllText($notesFile, $releaseNotes)
 
     try {
         if ($null -eq (Get-Command gh -ErrorAction SilentlyContinue)) {
             Fail "GitHub CLI executable 'gh' was not found on PATH."
         }
 
+        & (Join-Path $scriptDir "package-loadstone.ps1") -Version $VersionTag.Substring(1) -NotesFile $notesFile
+
         Invoke-Checked "GitHub release creation" {
-            & gh release create $VersionTag $zipPath $installerPath $macZipPath --title $releaseTitle --notes-file $notesFile
+            & gh release create $VersionTag $zipPath $macZipPath $installerPath $macInstallerPath $loadstoneManifestPath --title $releaseTitle --notes-file $notesFile
         }
     }
     finally {

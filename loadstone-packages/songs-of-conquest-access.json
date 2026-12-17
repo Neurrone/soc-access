@@ -1,0 +1,207 @@
+{
+  "manifestVersion": 2,
+  "id": "songs-of-conquest-access",
+  "name": "Songs of Conquest Access",
+  "description": {
+    "en": "Screen reader accessibility for Songs of Conquest, for blind and visually impaired players: speaks the menus, the adventure map and battles, with full keyboard control.",
+    "de": "Screenreader-Unterstützung für Songs of Conquest, für blinde und sehbehinderte Spieler: liest Menüs, Abenteuerkarte und Kämpfe vor, mit vollständiger Tastatursteuerung.",
+    "es": "Accesibilidad con lector de pantalla para Songs of Conquest, para jugadores ciegos y con discapacidad visual: lee los menús, el mapa de aventura y las batallas, con control completo por teclado.",
+    "fr": "Accessibilité par lecteur d'écran pour Songs of Conquest, pour les joueurs aveugles et malvoyants : lit les menus, la carte d'aventure et les batailles, avec un contrôle complet au clavier.",
+    "it": "Accessibilità con screen reader per Songs of Conquest, per giocatori ciechi e ipovedenti: legge i menu, la mappa dell'avventura e le battaglie, con controllo completo da tastiera.",
+    "ja": "視覚障害のあるプレイヤーのための、Songs of Conquest のスクリーンリーダー対応 Mod です。メニュー、アドベンチャーマップ、戦闘を読み上げ、すべてキーボードで操作できます。",
+    "ko": "시각장애인 플레이어를 위한 Songs of Conquest 스크린 리더 접근성 모드입니다. 메뉴, 모험 지도, 전투를 읽어 주며 모든 조작을 키보드로 할 수 있습니다.",
+    "pl": "Obsługa czytników ekranu w Songs of Conquest dla graczy niewidomych i słabowidzących: odczytuje menu, mapę przygody i bitwy, z pełnym sterowaniem z klawiatury.",
+    "pt-BR": "Acessibilidade com leitor de tela para Songs of Conquest, para jogadores cegos e com baixa visão: lê os menus, o mapa de aventura e as batalhas, com controle completo pelo teclado.",
+    "ru": "Поддержка программ экранного доступа в Songs of Conquest для незрячих и слабовидящих игроков: озвучивает меню, карту приключений и сражения, с полным управлением с клавиатуры.",
+    "tr": "Görme engelli ve az gören oyuncular için Songs of Conquest ekran okuyucu erişilebilirliği: menüleri, macera haritasını ve savaşları okur, tam klavye kontrolü sağlar.",
+    "uk": "Підтримка програм зчитування з екрана в Songs of Conquest для незрячих гравців і гравців зі слабким зором: озвучує меню, карту пригод і битви, з повним керуванням з клавіатури.",
+    "zh-Hans": "为 Songs of Conquest 提供屏幕阅读器支持，面向盲人和视障玩家：朗读菜单、冒险地图和战斗，并支持全键盘操作。",
+    "zh-Hant": "為 Songs of Conquest 提供螢幕閱讀器支援，適用於全盲與視障玩家：朗讀選單、冒險地圖和戰鬥，並支援全鍵盤操作。"
+  },
+  "authors": ["Neurrone", "Rashad Naqeeb"],
+  "game": "songs-of-conquest",
+  "platforms": ["windows", "macos"],
+  "distributions": {
+    "steam": "supported",
+    "gog": "supported",
+    "epic": "supported"
+  },
+  "install": [
+    {
+      "step": "expect",
+      "checks": [
+        {
+          "not": { "processRunning": "SongsOfConquest" },
+          "message": {
+            "en": "Songs of Conquest is running. Quit the game, then try again.",
+            "de": "Songs of Conquest läuft gerade. Beende das Spiel und versuche es dann erneut.",
+            "es": "Songs of Conquest se está ejecutando. Cierra el juego e inténtalo de nuevo.",
+            "fr": "Songs of Conquest est en cours d'exécution. Quittez le jeu, puis réessayez.",
+            "it": "Songs of Conquest è in esecuzione. Chiudi il gioco e riprova.",
+            "ja": "Songs of Conquest が実行中です。ゲームを終了してから、もう一度お試しください。",
+            "ko": "Songs of Conquest가 실행 중입니다. 게임을 종료한 후 다시 시도하세요.",
+            "pl": "Gra Songs of Conquest jest uruchomiona. Zamknij ją i spróbuj ponownie.",
+            "pt-BR": "Songs of Conquest está em execução. Feche o jogo e tente novamente.",
+            "ru": "Игра Songs of Conquest запущена. Закройте её и попробуйте снова.",
+            "tr": "Songs of Conquest çalışıyor. Oyunu kapatıp yeniden deneyin.",
+            "uk": "Гру Songs of Conquest запущено. Закрийте її та спробуйте ще раз.",
+            "zh-Hans": "Songs of Conquest 正在运行。请退出游戏后重试。",
+            "zh-Hant": "Songs of Conquest 正在執行。請結束遊戲後再試一次。"
+          }
+        }
+      ]
+    },
+    {
+      "step": "extract-archive",
+      "routes": [
+        { "from": "BepInEx/core/**", "to": "${gameDir}/BepInEx/core" },
+        { "from": "BepInEx/plugins/SongsOfConquestAccess/**", "to": "${gameDir}/BepInEx/plugins/SongsOfConquestAccess" },
+        { "from": "BepInEx/config/SongsOfConquestAccess/**", "to": "${gameDir}/BepInEx/config/SongsOfConquestAccess" },
+        { "from": ".doorstop_version", "to": "${gameDir}/.doorstop_version", "when": { "platform": "windows" } },
+        { "from": "doorstop_config.ini", "to": "${gameDir}/doorstop_config.ini", "when": { "platform": "windows" } },
+        { "from": "winhttp.dll", "to": "${gameDir}/winhttp.dll", "when": { "platform": "windows" } },
+        { "from": "prism.dll", "to": "${gameDir}/prism.dll", "when": { "platform": "windows" } },
+        { "from": "byctrl-x64.dll", "to": "${gameDir}/byctrl-x64.dll", "when": { "platform": "windows" } },
+        { "from": "byctrl.conf", "to": "${gameDir}/byctrl.conf", "when": { "platform": "windows" } },
+        { "from": "libdoorstop.dylib", "to": "${gameDir}/libdoorstop.dylib", "when": { "platform": "macos" } },
+        { "from": "libprism.dylib", "to": "${gameDir}/libprism.dylib", "when": { "platform": "macos" } },
+        { "from": "run-modded.sh", "to": "${gameDir}/run-modded.sh", "when": { "platform": "macos" } },
+        { "from": "SongsOfConquestModded.app/**", "to": "${gameDir}/SongsOfConquestModded.app", "when": { "platform": "macos" } },
+        { "from": "licenses/**", "to": "${gameDir}/BepInEx/plugins/SongsOfConquestAccess/licenses", "when": { "platform": "macos" } }
+      ]
+    },
+    {
+      "step": "edit-ini",
+      "file": "${gameDir}/BepInEx/config/BepInEx.cfg",
+      "createIfMissing": true,
+      "ops": [
+        { "op": "set", "section": "Chainloader", "key": "HideManagerGameObject", "value": true }
+      ]
+    },
+    {
+      "step": "expect",
+      "checks": [
+        {
+          "fileExists": "${gameDir}/BepInEx/plugins/SongsOfConquestAccess/SongsOfConquest.Access.Loader.dll",
+          "message": {
+            "en": "The download didn't contain the mod.",
+            "de": "Der Download enthielt die Mod nicht.",
+            "es": "La descarga no contenía el mod.",
+            "fr": "Le téléchargement ne contenait pas le mod.",
+            "it": "Il download non conteneva la mod.",
+            "ja": "ダウンロードしたファイルに Mod が含まれていませんでした。",
+            "ko": "다운로드한 파일에 모드가 들어 있지 않습니다.",
+            "pl": "Pobrany plik nie zawierał moda.",
+            "pt-BR": "O download não continha o mod.",
+            "ru": "В загруженном файле нет мода.",
+            "tr": "İndirilen dosyada mod yoktu.",
+            "uk": "У завантаженому файлі немає мода.",
+            "zh-Hans": "下载的文件中没有该模组。",
+            "zh-Hant": "下載的檔案中沒有此模組。"
+          }
+        }
+      ]
+    },
+    {
+      "step": "notice",
+      "when": { "platform": "macos", "not": { "steamLaunchOptions": "SongsOfConquestModded.app" } },
+      "message": {
+        "en": "One step remains. In Steam, open Songs of Conquest's Properties, and under General paste the line now on the clipboard into Launch Options.",
+        "de": "Ein Schritt fehlt noch. Öffne in Steam die Eigenschaften von Songs of Conquest und füge unter Allgemein die Zeile aus der Zwischenablage in die Startoptionen ein.",
+        "es": "Queda un paso. En Steam, abre las propiedades de Songs of Conquest y, en General, pega la línea que está en el portapapeles en Parámetros de lanzamiento.",
+        "fr": "Il reste une étape. Dans Steam, ouvrez les propriétés de Songs of Conquest et, sous Général, collez la ligne du presse-papiers dans les options de lancement.",
+        "it": "Resta un passaggio. In Steam, apri le proprietà di Songs of Conquest e, in Generali, incolla la riga negli appunti nelle opzioni di avvio.",
+        "ja": "あと 1 つ手順が残っています。Steam で Songs of Conquest のプロパティを開き、「一般」の「起動オプション」に、クリップボードの行を貼り付けてください。",
+        "ko": "한 단계가 남았습니다. Steam에서 Songs of Conquest의 속성을 열고 일반의 시작 옵션에 클립보드에 있는 줄을 붙여넣으세요.",
+        "pl": "Pozostał jeden krok. W Steam otwórz właściwości gry Songs of Conquest i w sekcji Ogólne wklej wiersz ze schowka do opcji uruchamiania.",
+        "pt-BR": "Falta uma etapa. No Steam, abra as propriedades de Songs of Conquest e, em Geral, cole a linha da área de transferência nas opções de inicialização.",
+        "ru": "Остался один шаг. В Steam откройте свойства Songs of Conquest и в разделе «Общие» вставьте строку из буфера обмена в параметры запуска.",
+        "tr": "Bir adım kaldı. Steam'de Songs of Conquest özelliklerini açın ve Genel bölümündeki Başlatma Seçenekleri'ne panodaki satırı yapıştırın.",
+        "uk": "Залишився один крок. У Steam відкрийте властивості Songs of Conquest і в розділі «Загальне» вставте рядок із буфера обміну в параметри запуску.",
+        "zh-Hans": "还剩一步。在 Steam 中打开 Songs of Conquest 的属性，在“通用”下将剪贴板中的这一行粘贴到“启动选项”。",
+        "zh-Hant": "還剩一個步驟。在 Steam 中開啟 Songs of Conquest 的內容，在「一般」下將剪貼簿中的這一行貼到「啟動選項」。"
+      },
+      "clipboard": "\"${gameDir}/SongsOfConquestModded.app\" %command%"
+    }
+  ],
+  "uninstall": [
+    {
+      "step": "notice",
+      "when": { "platform": "macos", "steamLaunchOptions": "SongsOfConquestModded.app" },
+      "message": {
+        "en": "In Steam, open Songs of Conquest's Properties and clear Launch Options. The game won't start from Steam until you do.",
+        "de": "Öffne in Steam die Eigenschaften von Songs of Conquest und leere die Startoptionen. Vorher startet das Spiel nicht über Steam.",
+        "es": "En Steam, abre las propiedades de Songs of Conquest y borra los parámetros de lanzamiento. Hasta entonces, el juego no se iniciará desde Steam.",
+        "fr": "Dans Steam, ouvrez les propriétés de Songs of Conquest et videz les options de lancement. Sans cela, le jeu ne démarrera pas depuis Steam.",
+        "it": "In Steam, apri le proprietà di Songs of Conquest e svuota le opzioni di avvio. Fino ad allora il gioco non si avvierà da Steam.",
+        "ja": "Steam で Songs of Conquest のプロパティを開き、起動オプションを空にしてください。空にするまで、ゲームは Steam から起動しません。",
+        "ko": "Steam에서 Songs of Conquest의 속성을 열고 시작 옵션을 비우세요. 그 전에는 Steam에서 게임이 시작되지 않습니다.",
+        "pl": "W Steam otwórz właściwości gry Songs of Conquest i wyczyść opcje uruchamiania. Do tego czasu gra nie uruchomi się ze Steam.",
+        "pt-BR": "No Steam, abra as propriedades de Songs of Conquest e limpe as opções de inicialização. Até lá, o jogo não iniciará pelo Steam.",
+        "ru": "В Steam откройте свойства Songs of Conquest и очистите параметры запуска. До этого игра не будет запускаться из Steam.",
+        "tr": "Steam'de Songs of Conquest özelliklerini açın ve Başlatma Seçenekleri'ni temizleyin. Bunu yapana kadar oyun Steam'den başlamaz.",
+        "uk": "У Steam відкрийте властивості Songs of Conquest і очистьте параметри запуску. До цього гра не запускатиметься зі Steam.",
+        "zh-Hans": "在 Steam 中打开 Songs of Conquest 的属性并清空“启动选项”。在此之前，无法从 Steam 启动游戏。",
+        "zh-Hant": "在 Steam 中開啟 Songs of Conquest 的內容並清空「啟動選項」。在此之前，無法從 Steam 啟動遊戲。"
+      }
+    }
+  ],
+  "userData": [
+    "${gameDir}/BepInEx/config/songs.of.conquest.access.cfg",
+    "${gameDir}/BepInEx/config/SongsOfConquestAccess/bookmarks"
+  ],
+  "launch": [
+    {
+      "step": "notice",
+      "when": { "platform": "macos", "not": { "steamLaunchOptions": "SongsOfConquestModded.app" } },
+      "message": {
+        "en": "In Steam, open Songs of Conquest's Properties, and under General paste the line now on the clipboard into Launch Options.",
+        "de": "Öffne in Steam die Eigenschaften von Songs of Conquest und füge unter Allgemein die Zeile aus der Zwischenablage in die Startoptionen ein.",
+        "es": "En Steam, abre las propiedades de Songs of Conquest y, en General, pega la línea que está en el portapapeles en Parámetros de lanzamiento.",
+        "fr": "Dans Steam, ouvrez les propriétés de Songs of Conquest et, sous Général, collez la ligne du presse-papiers dans les options de lancement.",
+        "it": "In Steam, apri le proprietà di Songs of Conquest e, in Generali, incolla la riga negli appunti nelle opzioni di avvio.",
+        "ja": "Steam で Songs of Conquest のプロパティを開き、「一般」の「起動オプション」に、クリップボードの行を貼り付けてください。",
+        "ko": "Steam에서 Songs of Conquest의 속성을 열고 일반의 시작 옵션에 클립보드에 있는 줄을 붙여넣으세요.",
+        "pl": "W Steam otwórz właściwości gry Songs of Conquest i w sekcji Ogólne wklej wiersz ze schowka do opcji uruchamiania.",
+        "pt-BR": "No Steam, abra as propriedades de Songs of Conquest e, em Geral, cole a linha da área de transferência nas opções de inicialização.",
+        "ru": "В Steam откройте свойства Songs of Conquest и в разделе «Общие» вставьте строку из буфера обмена в параметры запуска.",
+        "tr": "Steam'de Songs of Conquest özelliklerini açın ve Genel bölümündeki Başlatma Seçenekleri'ne panodaki satırı yapıştırın.",
+        "uk": "У Steam відкрийте властивості Songs of Conquest і в розділі «Загальне» вставте рядок із буфера обміну в параметри запуску.",
+        "zh-Hans": "在 Steam 中打开 Songs of Conquest 的属性，在“通用”下将剪贴板中的这一行粘贴到“启动选项”。",
+        "zh-Hant": "在 Steam 中開啟 Songs of Conquest 的內容，在「一般」下將剪貼簿中的這一行貼到「啟動選項」。"
+      },
+      "clipboard": "\"${gameDir}/SongsOfConquestModded.app\" %command%"
+    },
+    {
+      "step": "expect",
+      "when": { "platform": "macos" },
+      "checks": [
+        {
+          "steamLaunchOptions": "SongsOfConquestModded.app",
+          "message": {
+            "en": "Steam isn't set up to load the mod yet. Set the launch option, then press Launch again.",
+            "de": "Steam ist noch nicht für die Mod eingerichtet. Setze die Startoption und starte das Spiel dann erneut.",
+            "es": "Steam aún no está configurado para cargar el mod. Pon el parámetro de lanzamiento y vuelve a iniciar el juego.",
+            "fr": "Steam n'est pas encore configuré pour charger le mod. Définissez l'option de lancement, puis relancez le jeu.",
+            "it": "Steam non è ancora configurato per caricare la mod. Imposta l'opzione di avvio, poi avvia di nuovo il gioco.",
+            "ja": "Steam はまだ Mod を読み込むように設定されていません。起動オプションを設定してから、もう一度起動してください。",
+            "ko": "Steam이 아직 모드를 불러오도록 설정되지 않았습니다. 시작 옵션을 설정한 후 다시 실행하세요.",
+            "pl": "Steam nie jest jeszcze skonfigurowany do wczytywania moda. Ustaw opcję uruchamiania i uruchom grę ponownie.",
+            "pt-BR": "O Steam ainda não está configurado para carregar o mod. Defina a opção de inicialização e inicie o jogo novamente.",
+            "ru": "Steam ещё не настроен для загрузки мода. Задайте параметр запуска и запустите игру снова.",
+            "tr": "Steam henüz modu yükleyecek şekilde ayarlanmadı. Başlatma seçeneğini ayarlayıp oyunu yeniden başlatın.",
+            "uk": "Steam ще не налаштовано на завантаження мода. Задайте параметр запуску й запустіть гру знову.",
+            "zh-Hans": "Steam 尚未设置为加载该模组。请设置启动选项，然后重新启动游戏。",
+            "zh-Hant": "Steam 尚未設定為載入此模組。請設定啟動選項，然後重新啟動遊戲。"
+          }
+        }
+      ]
+    },
+    { "step": "open-url", "when": { "distribution": "steam" }, "url": "steam://rungameid/${steam.appId}" },
+    {
+      "step": "run",
+      "when": { "platform": "windows", "not": { "distribution": "steam" } },
+      "program": "${gameDir}/SongsOfConquest.exe"
+    }
+  ]
+}
