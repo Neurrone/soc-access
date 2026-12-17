@@ -1,54 +1,57 @@
 # Changelog
 
-## Unreleased
+## V1.1
 
-- In battle, the keys that move between troops (`,`, `.` and their `Shift` forms) and `Space` now also work while it is not your turn; `Space` moves to the troop whose turn it is, on either side. `Ctrl+R` and `Alt+R` say "No essence" instead of nothing when there is none
-- Fixed troops of an army without a wielder, such as neutral hostiles, being announced as generating essence; the game gives them none and shows none
-- Fixed the menu of a building on the map not showing the tooltip of its first line, such as the unit it recruits, on screen when the menu opens
-- Fixed the build menu not showing on screen the tooltip of the line you move to, such as the unit a building recruits
-- Fixed the custom category keys (`,`, `.`, `/` and their Shift versions) going on from the middle of the list when the category has new results; they now start again from the nearest one
-- Fixed the scanner still listing enemy and neutral buildings and troop dwellings that were already pillaged under Enemy and Neutral; they are now only under All, read as "Pillaged", until repaired, and are no longer listed among the reachable entities
+### Multiplayer
+
+Multiplayer games are now fully supported, see the [multiplayer page](multiplayer.md) for details.
+
+- In hot-seat games, each player's map cursor, scanner position and UI review buffer are now their own and are where the player left them on their next turn
+- Fixed the Players menu sometimes listing an ally under Enemies, or players out of order, when it is first opened after loading a game
+- Sending resources to an ally, or asking an AI ally for them, now says the amount moved, such as "-500", as the game shows it
+- The turn order on the adventure map now says each player's state, such as playing, waiting, ready or in battle, and their claimed Beacons of Power on maps won by beacons
 - With an ally in the game, including an AI ally, the movement of their wielders and what they uncover is no longer announced. Other wielders are announced as revealed or no longer visible when they come into or leave the sight of your own wielders and structures
 - The scanner and the tile under the map cursor now read an ally's structures and wielders as "allied" instead of "friendly"; the scanner still lists them under Friendly
 - In Spanish, French, Italian, Brazilian Portuguese, Japanese, Korean and Chinese, your own structures and wielders on the map, and your own troops and gates in battle, are now read with a word for your own, instead of one that can also mean an ally's
 - In Spanish, French, Italian, Brazilian Portuguese and Chinese, the Friendly subcategory of the adventure map's scanner is now named for both your own and allied things
 - In German, Polish, Russian and Ukrainian, your own troops in an attack preview are now read as friendly instead of allied
-- The message the game shows over everything while it waits for something, such as "Verifying Connection" after pressing Privacy Policy in the options, is now read, and the arrow keys review it until it goes away by itself
-- The credits are now read, from the main menu and at the end of a campaign: one row per name with their roles, under the headings the page draws. The page no longer scrolls by itself; it follows the row being read
-- The main menu now has the Vanir, Roots and Yulan DLC buttons, and the pages they open are read: each tale and map with whether it is locked or already played, and the button that opens the store if you don't own the DLC
-- The bug reporter now reads the tooltips of its sliders, the text of the similar issues it finds, and the game's own "Wait..." message
+
+### Combat
+
+- Fixed troops of an army without a wielder, such as neutral hostiles, being announced as generating essence even though they don't have any
+- Fixed battlefield descriptions that named two terrain features with the same words, such as "impassable cells and impassable cells block the top"; each is now named by where it is
+- Fixed troops played by Auto Battle being announced as acting, as if they were waiting for your orders
+- Fixed `\` on an enemy your troop must walk to only moving the troop next to it; it now moves and attacks in one press, as a right click does
+
+### Adventure Map
+
+- Fixed the menu of a building on the map not showing the tooltip of its first line, such as the unit it recruits, on screen when the menu opens
+- Fixed the build menu not showing on screen the tooltip of the line you move to, such as the unit a building recruits
+- Fixed the custom scanner category keys (`,`, `.`, `/` and their Shift versions) going on from the middle of the list when the category has new results; they now start again from the nearest one
+- Fixed the scanner still listing enemy and neutral buildings and troop dwellings that were already pillaged under Enemy and Neutral; they are now only under All, read as "Pillaged", until repaired, and are no longer listed among the reachable entities
+- The towns on the adventure map's HUD now say each town's level and the icon the game shows on it, such as "Can upgrade", "Available build sites", "Build queue full", or "being occupied" for your town under siege and "occupying" for a town you are taking
+- Fixed the towns on the adventure map's HUD having no tooltip; each town's details, such as its buildings, build sites and troops, are now read as the game shows them on hover
+- Fixed the threat level of an army on the adventure map being read as "Threat Level Threat Level towards ..."
+- Fixed the wielder count, such as "Wielders 1/1", not being reachable while your only wielder is selected
 
 ### macOS
 
-- The mod now runs on the Mac version of the game from Steam, on Apple Silicon and Intel Macs. Install it with the macOS release zip and its `install.sh`; see [Playing on a Mac](macos.md)
+The mod now works with the Apple Silicon and Intel Mac versions of the game thanks to Rashad Naqeeb. Install it with the macOS release zip and its `install.sh`; see [Playing on a Mac](macos.md)
+
 - On a Mac the mod speaks with the Spoken Content voice and rate from System Settings, with no gap between queued lines, unless another screen reader installed a speech plugin for it. A new Speech tab in the mod settings can send speech through VoiceOver instead while VoiceOver is running
 - The review buffer keys are `Cmd+Arrow keys` and the table keys `Cmd+Option+Arrow keys` on a Mac, because macOS keeps `Ctrl+Arrow keys` for Mission Control; every other key is unchanged, and key names say `Option` and `Cmd`
 
-## V1.1
+### Other
 
-- Multiplayer games are now fully supported, see the multiplayer chapter in the manual for details
 - Fixed tutorial slideshows reading the previous page's text when moving to a page
-- Fixed the main menu or adventure map being announced just before the bug reporter opens
-- Fixed a map hint or scripted message that replaces another one being silent; its title is now announced
-- Fixed a town or settlement opening on the Draft or Upgrade button after the previous one was closed from one of its troop pages; it now opens at the top
-- Fixed closing the Community Maps browser leaving the main menu's cursor on Continue; it now returns to the Community Maps button
+- Fixed various redundant announcements of the previous scene during scene transitions
+- Fixed a town or settlement opening on the Draft or Upgrade button after the previous one was closed from one of its troop pages
 - Fixed the campaigns on the Community Campaigns page disappearing after the game's language is changed
-- In hot-seat games, each player's map cursor, scanner position and UI review buffer are now their own and are where the player left them on their next turn
-- Fixed the threat level of an army on the adventure map being read as "Threat Level Threat Level towards ..."
-- Fixed battlefield descriptions that named two terrain features with the same words, such as "impassable cells and impassable cells block the top"; each is now named by where it is
-- Fixed troops played by Auto Battle being announced as acting, as if they were waiting for your orders
-- Fixed Backslash on an enemy your troop must walk to only moving the troop next to it; it now moves and attacks in one press, as a right click does
-- Fixed the Players menu sometimes listing an ally under Enemies, or players out of order, when it is first opened after loading a game
-- Sending resources to an ally, or asking an AI ally for them, now says the amount moved, such as "-500", as the game shows it
-- Fixed the battlefield cursor being read again just before a battle's result is announced
-- Fixed the Game Menu and Quit to Main Menu being read again after confirming Quit to Main Menu
-- The turn order on the adventure map now says each player's state, such as playing, waiting, ready or in battle, and their claimed Beacons of Power on maps won by beacons
-- Fixed the wielder count, such as "Wielders 1/1", not being reachable while your only wielder is selected
 - Fixed a save in the load menu being read as selected after switching tabs, when no save is selected
-- The towns on the adventure map's HUD now say each town's level and the icon the game shows on it, such as "Can upgrade", "Available build sites", "Build queue full", or "being occupied" for your town under siege and "occupying" for a town you are taking
-- Fixed the towns on the adventure map's HUD having no tooltip; each town's details, such as its buildings, build sites and troops, are now read as the game shows them on hover
-- A town's details, on the towns of the adventure map's HUD and under the map cursor on your own and allied towns, now count as a long tooltip like a wielder's: with Read long tooltips off they are left to the review buffer instead of being read on every arrow press
-- Fixed a troop's details on the troop bar, such as the adventure map's or a town's, still being read in full after Read long tooltips was turned off, until the troops changed; they are now left to the review buffer, like a wielder's
+- When reading of long tooltips is off, towns and troop tooltips no longer read automatically
+- The bug report, report player and credits screen are now supported
+- In multiline edit fields, `enter` inserts a new line and `escape` now exits editingcontrols
+- The modal message shown while the game waits for something is now read properly
 
 ## V1.0.2
 

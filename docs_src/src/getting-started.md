@@ -51,3 +51,5 @@ The mod announces draggable items as "draggable". To drag an item:
 ## Editing text
 
 Press `Enter` to start editing, `Enter` to commit and `Escape` to cancel editing which restores the previous contents of the edit field.
+
+In edit fields with several lines, such as the bug description in the bug reporter, `Enter` starts a new line. Press `Escape` to stop editing; what you typed is kept.
