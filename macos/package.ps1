@@ -4,9 +4,8 @@ committed macos/bin.
 
     .\macos\package.ps1 -Version 1.1.0 -Output releases
 
-Writes <Output>\SongsOfConquestAccess-macOS-v<Version>.zip, which Loadstone installs by the routes
-in loadstone-packages\songs-of-conquest-access.json; a new top-level file needs a route there. It
-holds:
+Writes <Output>\SongsOfConquestAccess-macOS-v<Version>.zip, holding one folder of the same name
+with:
 
     BepInEx\core                BepInEx's macOS core and the Apple Silicon shim, from macos/bin
     BepInEx\plugins             the mod, its loader and mcs.dll, from release-template
@@ -16,7 +15,9 @@ holds:
     libprism.dylib              sit next to the game's .app
     run-modded.sh,              the launcher and the app bundle Steam's launch option names
     SongsOfConquestModded.app
+    install.sh, uninstall.sh    the installer and uninstaller
     licenses\                   third-party license texts
+    README.md                   the "Playing on a Mac" page of the manual
 
 It runs wherever PowerShell and git run, the Windows release machine included: nothing native
 is built here. macos/bin is filled on a Mac by macos/sign-binaries.sh, and the zip entries
@@ -36,7 +37,7 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 
 $root = Split-Path -Parent (Split-Path -Parent $MyInvocation.MyCommand.Path)
 $template = Join-Path $root "release-template"
-$executables = @("run-modded.sh", "run-modded")
+$executables = @("install.sh", "uninstall.sh", "run-modded.sh", "run-modded")
 
 function Fail([string]$message) {
     throw "error: $message"
@@ -124,10 +125,13 @@ foreach ($file in Get-ChildItem -LiteralPath $configDir -Recurse -File) {
     Add-Entry "BepInEx/config/SongsOfConquestAccess/$relative" $file.FullName
 }
 
-Add-Entry "run-modded.sh" (Join-Path $root "macos/run-modded.sh")
+foreach ($path in @("macos/run-modded.sh", "macos/install.sh", "macos/uninstall.sh")) {
+    Add-Entry $path.Substring("macos/".Length) (Join-Path $root $path)
+}
 foreach ($path in Tracked "macos/SongsOfConquestModded.app") {
     Add-Entry $path.Substring("macos/".Length) (Join-Path $root $path)
 }
+Add-Entry "README.md" (Join-Path $root "docs_src/src/macos.md")
 
 New-Item -ItemType Directory -Force $Output | Out-Null
 $zipPath = Join-Path (Resolve-Path -LiteralPath $Output) "$name.zip"
@@ -146,7 +150,7 @@ try {
         if ($executable -and ([System.Text.Encoding]::ASCII.GetString($data)).Contains("`r`n")) {
             Fail "$file has CRLF line endings; .gitattributes must keep shell scripts LF"
         }
-        $entry = $zip.CreateEntry($archivePath, [System.IO.Compression.CompressionLevel]::Optimal)
+        $entry = $zip.CreateEntry("$name/$archivePath", [System.IO.Compression.CompressionLevel]::Optimal)
         $entry.LastWriteTime = $stamp
         $mode = if ($executable) { 0x1ED } else { 0x1A4 }  # 0755, 0644
         # A regular file (0100000) with that mode, in the high 16 bits.

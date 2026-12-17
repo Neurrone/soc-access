@@ -4,7 +4,7 @@
 # below); run directly, from Terminal or a double-click, it starts the modded game outside
 # Steam's launch flow.
 #
-# The installer, or the development build, puts it next to the .app with BepInEx/core,
+# install.sh, or the development build, puts it next to the .app with BepInEx/core,
 # libdoorstop.dylib and libprism.dylib. It stands in for BepInEx's own run_bepinex.sh for these
 # reasons:
 #

@@ -1,14 +1,11 @@
 <#
 Makes a release of the version in soc-access\soc-access.csproj, start to finish: checks that
 everything is ready, runs the tests, builds the Windows and macOS zips and the Windows installer,
-writes loadstone-release.json, then pushes main and the tag and publishes the GitHub release.
+then pushes main and the tag and publishes the GitHub release.
 Nothing is pushed or published unless every build succeeded. Run it again after a failure.
 
     .\create-release.ps1              the whole release
     .\create-release.ps1 -BuildOnly   everything up to the push, to check the files in releases\
-
-The macOS installer is not built here: put it at releases\SongsOfConquestAccessInstaller.dmg
-first (docs\releasing.md).
 #>
 param(
     [switch]$BuildOnly
@@ -95,28 +92,22 @@ $changelogPath = Join-Path $scriptDir "docs_src\src\changelog.md"
 $version = $project.Project.PropertyGroup |
     ForEach-Object { if ($_["Version"]) { $_["Version"].InnerText } } |
     Select-Object -First 1
-# Loadstone reads versions as semver, which has three parts.
+# The installer finds the Windows zip by its name, which must hold a three-part version.
 if ($version -notmatch '^\d+\.\d+\.\d+$') {
     Fail "The version in soc-access.csproj must have three parts, such as 1.1.0; it is '$version'."
 }
 $tag = "v$version"
 $releaseTitle = "V$version"
 
-$zipPath = Join-Path $releaseDir "SongsOfConquestAccess-Windows-$tag.zip"
+$zipPath = Join-Path $releaseDir "SongsOfConquestAccess-$tag.zip"
 $macZipPath = Join-Path $releaseDir "SongsOfConquestAccess-macOS-$tag.zip"
 $installerPath = Join-Path $releaseDir "SongsOfConquestAccessInstaller.exe"
-$macInstallerPath = Join-Path $releaseDir "SongsOfConquestAccessInstaller.dmg"
-$loadstoneManifestPath = Join-Path $releaseDir "loadstone-release.json"
 $notesFile = Join-Path ([System.IO.Path]::GetTempPath()) "SongsOfConquestAccess-$tag-release-notes.md"
 
 Push-Location $scriptDir
 try {
     # Everything that can be wrong is checked before the builds, which take minutes.
     $releaseNotes = Get-ChangelogSection -ChangelogPath $changelogPath -ReleaseTitle $releaseTitle
-
-    if (-not (Test-Path -LiteralPath $macInstallerPath -PathType Leaf)) {
-        Fail "macOS installer not found: $macInstallerPath (docs\releasing.md says how it is made)."
-    }
 
     if (-not $BuildOnly) {
         if ($null -eq (Get-Command gh -ErrorAction SilentlyContinue)) {
@@ -152,10 +143,6 @@ try {
     }
     & (Join-Path $scriptDir "build_release.ps1")
 
-    # Without a byte-order mark, which Loadstone would keep as part of the notes.
-    [System.IO.File]::WriteAllText($notesFile, $releaseNotes)
-    & (Join-Path $scriptDir "package-loadstone.ps1") -Version $version -NotesFile $notesFile
-
     if ($BuildOnly) {
         Write-Host "Built the files for $tag in $releaseDir; nothing was pushed or published."
         return
@@ -164,10 +151,10 @@ try {
     if (-not $tagged) {
         Invoke-Checked "Tagging" { & git -c tag.gpgsign=false tag -a $tag -m $releaseTitle }
     }
-    # Loadstone reads loadstone-packages from main, so it goes up with the tag.
     Invoke-Checked "Pushing main and $tag" { & git push --atomic origin main "refs/tags/$tag" }
+    [System.IO.File]::WriteAllText($notesFile, $releaseNotes)
     Invoke-Checked "GitHub release creation" {
-        & gh release create $tag $zipPath $macZipPath $installerPath $macInstallerPath $loadstoneManifestPath --verify-tag --title $releaseTitle --notes-file $notesFile
+        & gh release create $tag $zipPath $installerPath $macZipPath --verify-tag --title $releaseTitle --notes-file $notesFile
     }
 }
 finally {
