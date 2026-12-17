@@ -33,6 +33,9 @@ namespace SongsOfConquestAccess.Screens
     public sealed class BugReportScreen : LiveScreen<IBugReportAdapter>
     {
         private const string Stop = "bug-report";
+        private const string IssuesStop = "bug-report-issues";
+        private const string UpvoteStop = "bug-report-upvote";
+        private const string NewIssueStop = "bug-report-new-issue";
         private const string DetailsRegion = "bug-report-details";
         private const string ButtonsRegion = "bug-report-buttons";
 
@@ -184,12 +187,16 @@ namespace SongsOfConquestAccess.Screens
 
                 case BugReportWindow.ListSearchResult:
                     Take(ref start, Paragraphs(builder, "list:intro", live.ListSearchLines));
+                    builder.BeginStop(IssuesStop);
                     IList<BugReportIssue> issues = live.Issues;
                     for (int i = 0; i < issues.Count; i++)
                     {
                         Take(ref start, Issue(builder, "list:issue-" + i, issues[i]));
                     }
 
+                    builder.BeginStop(UpvoteStop);
+                    Take(ref start, Upvote(builder, "list:upvote", live.LastIssue));
+                    builder.BeginStop(NewIssueStop);
                     Take(ref start, Toggle(builder, "list:report-anyway", live.ReportAnywayToggle));
                     Take(ref start, Button(builder, "list:new-issue", live.NewIssueButton));
                     break;
@@ -308,8 +315,8 @@ namespace SongsOfConquestAccess.Screens
 
             BugReportSlider captured = slider;
             NodeVtable vtable = GraphNodes.Slider(
-                () => null,
-                () => captured.Label != null ? captured.Label() : null,
+                captured.Label,
+                captured.Value,
                 (sign, large) => { if (captured.Adjust != null) captured.Adjust(sign, large); },
                 () => captured.Enabled,
                 captured.Tooltip);
@@ -341,12 +348,33 @@ namespace SongsOfConquestAccess.Screens
             }
 
             BugReportIssue captured = issue;
-            NodeVtable vtable = GraphNodes.Button(
+            NodeVtable vtable = GraphNodes.Text(
                 () => SearchRowLabel(captured.Title, captured.State, captured.Upvotes),
-                () => { if (captured.Click != null) captured.Click(); },
-                () => captured.Enabled,
-                captured.Tooltip);
-            return Place(builder, key, vtable, issue.Subject);
+                tooltip: captured.Tooltip);
+            ControlId id = Place(builder, key, vtable, issue.Subject);
+            vtable.OnFocusVisual = captured.Focus;
+            vtable.OnBlurVisual = captured.Unfocus;
+            return id;
+        }
+
+        /// <summary>The vote button of the issue last focused. The game draws it on the hovered row and
+        /// hides it when the pointer leaves, so it is a stop of its own that names its issue.</summary>
+        private ControlId Upvote(GraphBuilder builder, string key, BugReportIssue issue)
+        {
+            if (issue == null)
+            {
+                return null;
+            }
+
+            BugReportIssue captured = issue;
+            NodeVtable vtable = GraphNodes.Button(
+                () => ModText.Get(ModStrings.Common.ListSeparator, captured.UpvoteLabel, captured.Title),
+                () => { if (captured.Upvote != null) captured.Upvote(); });
+            vtable.OnFocusVisual = captured.FocusUpvote;
+            vtable.OnBlurVisual = captured.Unfocus;
+            ControlId id = ControlId.For(Marker(key), key);
+            builder.AddItem(new SyntheticNode(id, vtable));
+            return id;
         }
 
         // A drawn node tied to the game component when there is one, so native selection follows the

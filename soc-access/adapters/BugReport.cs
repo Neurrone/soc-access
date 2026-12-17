@@ -7,8 +7,11 @@ using SongsOfConquest.Client.Menu.BugReporting;
 using SongsOfConquest.Client.Menu.BugReporting.Windows;
 using SongsOfConquest.Client.UI;
 using SongsOfConquest.Common.Localization;
+using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.UI;
 using UnityEngine;
+using UnityEngine.EventSystems;
+using UnityEngine.UI;
 using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.Adapters
@@ -57,13 +60,14 @@ namespace SongsOfConquestAccess.Adapters
         public Tooltip Tooltip;
     }
 
-    /// <summary>A severity or occurrence slider: the game's own composed label (concept and value in
-    /// one), and the game's own value change.</summary>
+    /// <summary>A severity or occurrence slider: the name and the value the game draws as one text,
+    /// taken apart, and the game's own value change.</summary>
     public sealed class BugReportSlider
     {
-        // Live: the game recomposes the label when the value moves, and the readout right after an
+        // Live: the game recomposes the text when the value moves, and the readout right after an
         // adjust must be the new value, not the one from the last build.
         public Func<string> Label;
+        public Func<string> Value;
         public bool Enabled;
         public bool Visible;
         public Component Subject;
@@ -85,18 +89,25 @@ namespace SongsOfConquestAccess.Adapters
     }
 
     /// <summary>A YouTrack search result the reporter listed: the native title, state and upvote count,
-    /// and the game's own click that votes for it.</summary>
+    /// and the button the game draws on the hovered row, whose click votes for it.</summary>
     public sealed class BugReportIssue
     {
         public string Title;
         public string State;
         public string Upvotes;
-        public bool Enabled;
         public Component Subject;
 
         // The issue's text, which the game draws beside the list while the pointer is on the row.
         public Tooltip Tooltip;
-        public Action Click;
+
+        // The row under the pointer, scrolled into view, and the pointer leaving it.
+        public Action Focus;
+        public Action Unfocus;
+
+        // The vote button, drawn only while the row is hovered, so focusing it hovers the row too.
+        public string UpvoteLabel;
+        public Action FocusUpvote;
+        public Action Upvote;
     }
 
     /// <summary>The bug reporter read as native facts. Component-typed members are null when the game
@@ -126,6 +137,10 @@ namespace SongsOfConquestAccess.Adapters
 
         IList<string> ListSearchLines { get; }
         IList<BugReportIssue> Issues { get; }
+
+        /// <summary>The issue last focused in the list, which is the one the vote button is for; null
+        /// until there has been one.</summary>
+        BugReportIssue LastIssue { get; }
         BugReportToggle ReportAnywayToggle { get; }
         BugReportButton NewIssueButton { get; }
 
@@ -220,6 +235,7 @@ namespace SongsOfConquestAccess.Adapters
         // List search result window controls.
         private readonly UITextMesh _lsDescription;
         private readonly Transform _lsEntryContainer;
+        private readonly ScrollRect _lsScrollRect;
         private readonly UIButton _lsNewIssueButton;
         private readonly UIToggle _lsNewIssueToggle;
 
@@ -290,6 +306,7 @@ namespace SongsOfConquestAccess.Adapters
 
             _lsDescription = Field<UITextMesh>(_listSearch, "_descriptionText");
             _lsEntryContainer = Field<Transform>(_listSearch, "_entryContainer");
+            _lsScrollRect = Field<ScrollRect>(_listSearch, "_listScrollRect");
             _lsNewIssueButton = Field<UIButton>(_listSearch, "_newIssueButton");
             _lsNewIssueToggle = Field<UIToggle>(_listSearch, "_newIssueToggle");
 
@@ -406,7 +423,7 @@ namespace SongsOfConquestAccess.Adapters
 
         public BugReportSlider SeveritySlider
         {
-            get { return SliderOf(_cSeverity); }
+            get { return SliderOf(_cSeverity, "BugReporter/ComposeIssue/SeveritySliderInfo"); }
         }
 
         public BugReportField WhyCriticalField
@@ -416,7 +433,7 @@ namespace SongsOfConquestAccess.Adapters
 
         public BugReportSlider OccurrenceSlider
         {
-            get { return SliderOf(_cOccurrence); }
+            get { return SliderOf(_cOccurrence, "BugReporter/ComposeIssue/OccurenceSliderInfo"); }
         }
 
         public BugReportToggle NotSureToggle
@@ -472,11 +489,14 @@ namespace SongsOfConquestAccess.Adapters
                     _entrySnapshotCount = count;
                     _entrySnapshotFirstIssue = firstIssue;
                     _issues = ScanIssues();
+                    LastIssue = null;
                 }
 
                 return _issues;
             }
         }
+
+        public BugReportIssue LastIssue { get; private set; }
 
         public BugReportToggle ReportAnywayToggle
         {
@@ -558,21 +578,53 @@ namespace SongsOfConquestAccess.Adapters
                 UIButton button = Field<UIButton>(entry, "_button");
 
                 bool hasState = statusBackground != null && statusBackground.gameObject.activeSelf;
-                UIButton clickButton = button;
                 object issue = EntryIssueField != null ? EntryIssueField.GetValue(entry) : null;
-                issues.Add(new BugReportIssue
+                BugReportIssue row = new BugReportIssue
                 {
                     Title = Clean(subject),
                     State = hasState ? Clean(statusText) : null,
                     Upvotes = Clean(upVotes),
-                    Enabled = clickButton != null && clickButton.Interactable,
-                    Subject = clickButton,
+                    Subject = entry,
                     Tooltip = new Tooltip(() => IssueLines(issue), null, isLong: () => true),
-                    Click = clickButton == null ? (Action)null : () => NativeSelectionUtility.Click(clickButton),
-                });
+                    Unfocus = () => Unhover(entry),
+                    UpvoteLabel = button != null ? Clean(button.GetComponentInChildren<UITextMesh>(true)) : null,
+                    FocusUpvote = () => Hover(entry, button),
+                    Upvote = () => NativeSelectionUtility.Click(button),
+                };
+                row.Focus = () =>
+                {
+                    LastIssue = row;
+                    Hover(entry, entry);
+                };
+                issues.Add(row);
             }
 
             return issues;
+        }
+
+        // With a keyboard and mouse the window draws the issue's text and the row's vote button for the
+        // hovered row only, and its list follows the selection only on a gamepad, so the row is hovered
+        // and scrolled to here. The hover goes to every handler on the row, as the mouse's does: the row
+        // itself shows the text, ActivateOnSelection the button. It comes after the selection, because
+        // the row losing the selection hides the button.
+        private void Hover(BugReporterSearchResultEntry entry, Component selected)
+        {
+            if (entry == null)
+            {
+                return;
+            }
+
+            NativeSelectionUtility.Select(selected);
+            ScrollView.Reveal(_lsScrollRect, entry.transform as RectTransform);
+            ExecuteEvents.Execute(entry.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerEnterHandler);
+        }
+
+        private static void Unhover(BugReporterSearchResultEntry entry)
+        {
+            if (entry != null)
+            {
+                ExecuteEvents.Execute(entry.gameObject, new PointerEventData(EventSystem.current), ExecuteEvents.pointerExitHandler);
+            }
         }
 
         // The text the window draws for a hovered row, cut down from the issue by the window's own method.
@@ -670,7 +722,7 @@ namespace SongsOfConquestAccess.Adapters
             return record;
         }
 
-        private BugReportSlider SliderOf(UISlider slider)
+        private BugReportSlider SliderOf(UISlider slider, string textKey)
         {
             if (slider == null)
             {
@@ -683,10 +735,8 @@ namespace SongsOfConquestAccess.Adapters
                 UISlider captured = slider;
                 record = new BugReportSlider
                 {
-                    // The game composes this label into the slider's own text mesh; read it through
-                    // GetEffectiveText, whose _stringBuilder path survives the hot-reload desync that
-                    // reverts UITextMesh.Text to the prefab placeholder ("Le Severity...").
-                    Label = () => SpokenLines.Clean(UITextMeshTextUtility.GetEffectiveText(SliderTextMesh(captured))),
+                    Label = () => SliderName(captured, textKey).TrimEnd(' ', '\u00a0', ':', '\uff1a'),
+                    Value = () => SliderText(captured).Substring(SliderName(captured, textKey).Length).Trim(),
                     Subject = captured,
                     Tooltip = TooltipFor(captured),
                     Adjust = (sign, large) => Adjust(captured, sign, large),
@@ -747,6 +797,23 @@ namespace SongsOfConquestAccess.Adapters
             int current = Mathf.RoundToInt((slider.SliderValue - min) / band);
             int next = Mathf.Clamp(current + sign * (large ? 2 : 1), 0, SliderBands);
             slider.SetSliderValue(min + next * band, sendNotify: true);
+        }
+
+        // The game composes the name and the value into the slider's own text mesh; read it through
+        // GetEffectiveText, whose _stringBuilder path survives the hot-reload desync that reverts
+        // UITextMesh.Text to the prefab placeholder ("Le Severity...").
+        private static string SliderText(UISlider slider)
+        {
+            return Clean(SliderTextMesh(slider)) ?? string.Empty;
+        }
+
+        // The part of that text before the value: the game's own "Inconvenience: {0}" with no value in
+        // it, which every language ends on. Empty when the text does not start with it, so the whole
+        // text is then the value.
+        private static string SliderName(UISlider slider, string textKey)
+        {
+            string name = SpokenLines.Clean(GameText.Get(textKey, string.Empty, string.Empty)) ?? string.Empty;
+            return SliderText(slider).StartsWith(name, StringComparison.Ordinal) ? name : string.Empty;
         }
 
         private static UITextMesh SliderTextMesh(UISlider slider)

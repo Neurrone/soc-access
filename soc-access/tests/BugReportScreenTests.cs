@@ -120,7 +120,6 @@ namespace SongsOfConquestAccess.Tests
             {
                 Title = "Broken tooltip",
                 Upvotes = "12",
-                Enabled = true,
                 Tooltip = new Tooltip(() => new[] { "Bug Description", "It is empty." }, null),
             };
             GraphRender render = Render(new BugReportStub
@@ -130,6 +129,57 @@ namespace SongsOfConquestAccess.Tests
             });
 
             CollectionAssert.Contains(NodeBuffer.Lines(Node(render, "list:issue-0")), "It is empty.");
+        }
+
+        [TestMethod]
+        public void SearchResultsAreAStopBetweenTheInstructionAndTheNewIssueControls()
+        {
+            GraphRender render = Render(new BugReportStub
+            {
+                ActiveWindow = BugReportWindow.ListSearchResult,
+                ListSearchLines = new[] { "Look through the list." },
+                Issues = new List<BugReportIssue> { new BugReportIssue { Title = "One" }, new BugReportIssue { Title = "Two" } },
+                ReportAnywayToggle = Toggle("Not in the list"),
+                NewIssueButton = Button("Report new issue"),
+            });
+
+            object intro = Node(render, "list:intro").StopKey;
+            object issues = Node(render, "list:issue-0").StopKey;
+            object newIssue = Node(render, "list:report-anyway").StopKey;
+            Assert.AreEqual(3, new HashSet<object> { intro, issues, newIssue }.Count);
+            Assert.AreEqual(issues, Node(render, "list:issue-1").StopKey);
+            Assert.AreEqual(newIssue, Node(render, "list:new-issue").StopKey);
+        }
+
+        [TestMethod]
+        public void UpvoteButtonIsAStopOfItsOwnForTheLastFocusedIssue()
+        {
+            int votes = 0;
+            BugReportIssue issue = new BugReportIssue
+            {
+                Title = "Broken tooltip",
+                UpvoteLabel = "I have the same issue",
+                Upvote = () => votes++,
+            };
+            BugReportStub stub = new BugReportStub
+            {
+                ActiveWindow = BugReportWindow.ListSearchResult,
+                Issues = new List<BugReportIssue> { issue },
+                ReportAnywayToggle = Toggle("Not in the list"),
+            };
+            Assert.IsFalse(Keys(Render(stub)).Contains("list:upvote"));
+
+            stub.LastIssue = issue;
+            GraphRender render = Render(stub);
+            GraphNode upvote = Node(render, "list:upvote");
+            Assert.AreEqual(3, new HashSet<object>
+            {
+                Node(render, "list:issue-0").StopKey, upvote.StopKey, Node(render, "list:report-anyway").StopKey,
+            }.Count);
+            CollectionAssert.Contains(NodeBuffer.Lines(upvote), "I have the same issue, Broken tooltip");
+            Assert.IsNull(Node(render, "list:issue-0").Vtable.OnActivate);
+            upvote.Vtable.OnActivate();
+            Assert.AreEqual(1, votes);
         }
 
         [TestMethod]
@@ -152,9 +202,9 @@ namespace SongsOfConquestAccess.Tests
             return new BugReportStub
             {
                 ActiveWindow = BugReportWindow.ComposeIssue,
-                SeveritySlider = Slider("Inconvenience: Minor"),
+                SeveritySlider = Slider("Inconvenience", "Minor"),
                 WhyCriticalField = new BugReportField { Label = "Why is it critical", Visible = whyCriticalVisible },
-                OccurrenceSlider = Slider("Perceived Occurrence: Often"),
+                OccurrenceSlider = Slider("Perceived Occurrence", "Often"),
                 NotSureToggle = Toggle("I'm not sure"),
                 SubjectField = Field("Subject"),
                 ActualField = Field("Actual result"),
@@ -174,9 +224,9 @@ namespace SongsOfConquestAccess.Tests
             return new BugReportField { Label = label, Value = () => string.Empty, Enabled = true, Visible = true };
         }
 
-        private static BugReportSlider Slider(string label)
+        private static BugReportSlider Slider(string label, string value)
         {
-            return new BugReportSlider { Label = () => label, Enabled = true, Visible = true };
+            return new BugReportSlider { Label = () => label, Value = () => value, Enabled = true, Visible = true };
         }
 
         private static BugReportToggle Toggle(string label)
@@ -216,6 +266,7 @@ namespace SongsOfConquestAccess.Tests
 
             public IList<string> ListSearchLines { get; set; }
             public IList<BugReportIssue> Issues { get; set; } = new List<BugReportIssue>();
+            public BugReportIssue LastIssue { get; set; }
             public BugReportToggle ReportAnywayToggle { get; set; }
             public BugReportButton NewIssueButton { get; set; }
 
