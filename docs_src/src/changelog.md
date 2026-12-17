@@ -50,7 +50,7 @@ The mod now works with the Apple Silicon and Intel Mac versions of the game than
 - Fixed a save in the load menu being read as selected after switching tabs, when no save is selected
 - When reading of long tooltips is off, towns and troop tooltips no longer read automatically
 - The bug report, report player and credits screen are now supported
-- In multiline edit fields, `enter` inserts a new line and `escape` now exits editingcontrols
+- In multiline edit fields, `enter` inserts a new line and `escape` now exits editing
 - The modal message shown while the game waits for something is now read properly
 
 ## V1.0.2

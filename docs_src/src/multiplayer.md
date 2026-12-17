@@ -35,7 +35,7 @@ Incoming messages are spoken and can be reviewed in the buffer even without the 
 
 When this option is enabled by the host, players that ended their turn are given the option to control neutral hostiles that another player is fighting. A dialog asks you to accept control within 10 seconds.
 
-Controlling neutral hostiles work identically to normal play.
+Controlling neutral hostiles works identically to normal play.
 
 ## Spectating
 
