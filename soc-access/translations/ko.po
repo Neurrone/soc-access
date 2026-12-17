@@ -3310,6 +3310,11 @@ msgctxt "UI.StatusBattleLost"
 msgid "battle lost"
 msgstr "전투 패배"
 
+#. Screens.PlayerActions
+msgctxt "Screens.PlayerActions"
+msgid "Player actions"
+msgstr "플레이어 행동"
+
 #. Screens.PlayerStats
 msgctxt "Screens.PlayerStats"
 msgid "Player stats"

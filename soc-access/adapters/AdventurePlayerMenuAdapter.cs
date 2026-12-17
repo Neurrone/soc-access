@@ -488,10 +488,7 @@ namespace SongsOfConquestAccess.Adapters
                 get
                 {
                     UIButton button = Reflect.Get<UIButton>(_entry, NameButtonField);
-                    return BuildAction(
-                        ActionKind.PlatformActions,
-                        button,
-                        () => SpokenLines.Clean(GameText.Get(_adapter != null ? _adapter._localization : null, "Lobby/LobbyPlayerMenu/ShowPlayerActions", string.Empty)));
+                    return BuildAction(ActionKind.PlatformActions, button, null);
                 }
             }
 
@@ -676,12 +673,6 @@ namespace SongsOfConquestAccess.Adapters
             {
                 get
                 {
-                    // The name button draws the player's name, which does not say what it opens.
-                    if (Kind == ActionKind.PlatformActions)
-                    {
-                        return _fallbackLabel != null ? _fallbackLabel() ?? string.Empty : string.Empty;
-                    }
-
                     Tooltip tooltip = Tooltip;
                     if (tooltip != null && tooltip.TextLines.Count > 0)
                     {

@@ -924,6 +924,7 @@
             public static readonly ModString Pitch = new ModString("Screens.Pitch", "Pitch");
             public static readonly ModString Play = new ModString("Screens.Play", "Play");
             public static readonly ModString PlayTileSoundCues = new ModString("Screens.PlayTileSoundCues", "Play tile sound cues");
+            public static readonly ModString PlayerActions = new ModString("Screens.PlayerActions", "Player actions");
             public static readonly ModString PlayerStats = new ModString("Screens.PlayerStats", "Player stats");
             public static readonly ModString PlayerStatsBattle = new ModString("Screens.PlayerStatsBattle", "Conquest - Battle");
             public static readonly ModString PlayerStatsOverall = new ModString("Screens.PlayerStatsOverall", "Conquest - Overall");

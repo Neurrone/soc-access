@@ -369,7 +369,7 @@ namespace SongsOfConquestAccess.Screens
             // No availability part: the game only draws this button while there is an action to take,
             // so "unavailable" on it would be read as the slot being unavailable.
             NodeVtable vtable = drawn
-                ? GraphNodes.Button(() => it.Name, () => actions.Activate(), null, actions.Tooltip)
+                ? GraphNodes.Button(() => it.Name, () => actions.Activate(), null, ActionsTooltip(actions))
                 : GraphNodes.Text(() => it.Name, null, it.Tooltip);
             // Watched on the player's own slot: pressing Join takes its button away a moment before the
             // game draws their name, so the cursor first reads the slot as it was before.
@@ -378,6 +378,16 @@ namespace SongsOfConquestAccess.Screens
             vtable.Announcements.Add(GraphNodes.ValuePart(() => it.DlcRequirementText));
             vtable.OnFocusVisual = it.FocusNative;
             return vtable;
+        }
+
+        /// <summary>The button's tooltip, drawn as the game's "Show Player Actions" and read by the name
+        /// the menu it opens goes by.</summary>
+        private static Tooltip ActionsTooltip(AdventureLobbyPlayersAdapter.LobbyButtonItem actions)
+        {
+            Tooltip drawn = actions.Tooltip;
+            return new Tooltip(
+                () => new[] { ModText.Get(ModStrings.Screens.PlayerActions) },
+                drawn != null ? drawn.VisualMetadata : null);
         }
 
         /// <summary>The row's ready marker, in the mod's own words. Drawn online only.</summary>

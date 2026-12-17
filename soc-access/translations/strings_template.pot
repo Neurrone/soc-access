@@ -3479,6 +3479,11 @@ msgctxt "Screens.PlayTileSoundCues"
 msgid "Play tile sound cues"
 msgstr ""
 
+#. Screens.PlayerActions
+msgctxt "Screens.PlayerActions"
+msgid "Player actions"
+msgstr ""
+
 #. Screens.PlayerStats
 msgctxt "Screens.PlayerStats"
 msgid "Player stats"

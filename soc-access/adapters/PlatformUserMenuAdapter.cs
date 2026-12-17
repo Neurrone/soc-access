@@ -29,11 +29,6 @@ namespace SongsOfConquestAccess.Adapters
             get { return _menu; }
         }
 
-        public string Title
-        {
-            get { return SpokenLines.Clean(GameText.Get(GetLocalization(), "Lobby/LobbyPlayerMenu/ShowPlayerActions", string.Empty)); }
-        }
-
         public string CancelLabel
         {
             get { return SpokenLines.Clean(GameText.Get(GetLocalization(), "Common/Cancel", string.Empty)); }

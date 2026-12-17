@@ -39,7 +39,7 @@ namespace SongsOfConquestAccess.Screens
     /// difficulty, the dead marker and the score are PARTS of it rather than lines of their own: none
     /// of them is a control. Where the game leaves the name button interactable the label takes that
     /// click; where it does not there is no click at all, as with the main menu's foldouts. The same
-    /// click is also the group's "Show Player Actions" button, because nothing in the row's readout
+    /// click is also the group's "Player actions" button, because nothing in the row's readout
     /// says that the name can be pressed.
     ///
     /// THE BAND IS ONE LINE (owner ruling 2026-09-07): the group's first child, labelled with the
@@ -259,7 +259,10 @@ namespace SongsOfConquestAccess.Screens
             {
                 AdventurePlayerMenuAdapter.ActionItem it = actions[i];
                 NodeVtable vtable = GraphNodes.Button(
-                    () => it.Label,
+                    // The name button draws the player's name, which does not say what it opens.
+                    () => it.Kind == AdventurePlayerMenuAdapter.ActionKind.PlatformActions
+                        ? ModText.Get(ModStrings.Screens.PlayerActions)
+                        : it.Label,
                     () => it.Activate(),
                     () => it.IsEnabled,
                     it.Tooltip);

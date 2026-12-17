@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using SongsOfConquest.Client.Menu;
 using SongsOfConquestAccess.Adapters;
+using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.UI;
 using SongsOfConquestAccess.UI.Graph;
 using UnityEngine;
@@ -9,8 +10,8 @@ namespace SongsOfConquestAccess.Screens
 {
     /// <summary>
     /// The lobby's player actions popup, made navigable as a graph in the dialog contract its
-    /// family's representative (<see cref="MessageDialogScreen"/>) established: one stop, the heading
-    /// as a line of its own and as the screen name, then the actions, then the way out.
+    /// family's representative (<see cref="MessageDialogScreen"/>) established: one stop, the
+    /// actions, then the way out.
     ///
     /// THE GAME HAS TWO OF THESE MENUS. <c>MenuProjectInstaller</c> binds one into the project
     /// container, which <c>OptionsMenuBlockedPlayers</c> and the post-adventure stats page use; the
@@ -22,10 +23,9 @@ namespace SongsOfConquestAccess.Screens
     /// The popup draws less than a dialog does. Measured 2026-09-06 at 1280x800 under
     /// `PlatformUserMenu`: a `PlatformUserMainContainer` at [141,122,163,41] holding one
     /// `PlatformUserButtonEntry` per action ("Set Name" here), a full-screen `UIBlocker` behind it,
-    /// and nothing else - no drawn heading and no drawn Cancel. So the heading is the menu's own
-    /// localized name ("Show Player Actions", `Lobby/LobbyPlayerMenu/ShowPlayerActions`), which the
-    /// widget screen also spoke as the container's name, and the Cancel at the end is the mod's, as
-    /// it was before: without it the keyboard has no way out but Escape.
+    /// and nothing else - no drawn heading and no drawn Cancel. So the screen's
+    /// name is the mod's, with no heading line repeating it, and the Cancel at the end is the mod's
+    /// too: without it the keyboard has no way out but Escape.
     ///
     /// Focus starts on the first action, there being no body to start on.
     ///
@@ -40,8 +40,7 @@ namespace SongsOfConquestAccess.Screens
     {
         private const string MenuStop = "platform-user-menu";
 
-        // A subject of its own for each node the popup gives no component for.
-        private readonly object _headingKey = new object();
+        // A subject of its own for the node the popup gives no component for.
         private readonly object _cancelKey = new object();
 
         // THE TWO MENUS, each adapted once per object it answers with. The game has two: the project
@@ -92,14 +91,10 @@ namespace SongsOfConquestAccess.Screens
             get { return 47; }
         }
 
-        /// <summary>The menu's own name, spoken once on arrival.</summary>
+        /// <summary>The menu's name, spoken once on arrival.</summary>
         public override string ScreenName
         {
-            get
-            {
-                string title = Live != null ? Live.Title : null;
-                return string.IsNullOrWhiteSpace(title) ? null : title;
-            }
+            get { return ModText.Get(ModStrings.Screens.PlayerActions); }
         }
 
         /// <summary>Escape: the game binds only its gamepad Cancel here, so the key would do nothing;
@@ -135,13 +130,6 @@ namespace SongsOfConquestAccess.Screens
 
             builder.BeginStop(MenuStop);
             ControlId start = null;
-
-            if (!string.IsNullOrWhiteSpace(Live.Title))
-            {
-                builder.AddItem(new SyntheticNode(
-                    ControlId.For(_headingKey, "platform-user:heading"),
-                    GraphNodes.Text(() => Live.Title)));
-            }
 
             IReadOnlyList<PlatformUserMenuAdapter.ActionItem> actions = Live.GetActions();
             for (int i = 0; i < actions.Count; i++)
