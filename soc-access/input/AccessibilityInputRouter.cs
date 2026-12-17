@@ -13,6 +13,9 @@ namespace SongsOfConquestAccess.Input
     [ModOwned("the keys the person is pressing")]
     public sealed class AccessibilityInputRouter : IDisposable, IObserver<InputEventPtr>
     {
+        // The held-key entry of an Escape that ended an edit, which no binding of the mod's claimed.
+        private const string EditEscapeId = "edit-escape";
+
         private readonly ScreenManager _screenManager;
         private readonly Dictionary<string, ActiveBindingState> _activeBindings =
             new Dictionary<string, ActiveBindingState>();
@@ -461,6 +464,15 @@ namespace SongsOfConquestAccess.Input
 
         private bool TryHandleKeyDown(KeyControl keyControl)
         {
+            // Escape in a field the mod handed the keyboard to ends the edit, which TMP does off the
+            // operating system's own key event. The game would close the whole window on the same
+            // press, so it is hidden from the game until it is released.
+            if (keyControl.keyCode == Key.Escape && GameTextEditor.AnyEditing)
+            {
+                _activeBindings[EditEscapeId] = new ActiveBindingState(Key.Escape);
+                return true;
+            }
+
             // THE STAND-DOWN, before any claim is even asked. A game text field with the keyboard owns
             // every key while it has it - the letters, the arrows walking the caret, the Backspace -
             // so the whole layer goes quiet rather than picking which keys to leave alone.

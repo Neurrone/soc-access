@@ -31,6 +31,11 @@ namespace SongsOfConquestAccess.UI
     /// TMP puts the pre-edit text back when its own Escape cancels the edit, so a text that did not
     /// change after an edit IS the cancel.
     ///
+    /// ESCAPE ends the edit and nothing else: the router hides the key from the game while an editor is
+    /// editing, so the window the field is in does not close on it, and TMP, which reads the operating
+    /// system's own key events, still ends the edit. In a box where Enter is a new line Escape is the
+    /// only way out, so there it keeps the text instead of putting the old one back.
+    ///
     /// Reload-safe by owning nothing: no events subscribed, no objects added to the scene, and the
     /// screen abandons a live edit when it loses focus or is popped.
     /// </summary>
@@ -233,6 +238,7 @@ namespace SongsOfConquestAccess.UI
             CurrentInput = field.Input;
             _sawFocus = false;
             _framesWaited = 0;
+            field.KeepTextOnEscape();
             field.Activate();
 
             // Queued, so it follows whatever the activation itself said rather than cutting it off.
@@ -246,6 +252,7 @@ namespace SongsOfConquestAccess.UI
             string before = _snapshot;
             _echo.Stop();
             field?.RestoreVirtualKeyboardCoadjutant();
+            field?.RestoreTextOnEscape();
             _editing = null;
             CurrentInput = null;
             if (ReferenceEquals(_owner, this) && _requested == null)
@@ -360,6 +367,31 @@ namespace SongsOfConquestAccess.UI
                         return string.Empty;
                     }
                 }
+            }
+
+            private bool _keepsTextOnEscape;
+
+            /// <summary>For the life of the edit, have TMP's Escape leave the typed text where Enter is
+            /// a new line.</summary>
+            public void KeepTextOnEscape()
+            {
+                if (_input != null
+                    && _input.lineType == TMPro.TMP_InputField.LineType.MultiLineNewline
+                    && _input.restoreOriginalTextOnEscape)
+                {
+                    _input.restoreOriginalTextOnEscape = false;
+                    _keepsTextOnEscape = true;
+                }
+            }
+
+            public void RestoreTextOnEscape()
+            {
+                if (_keepsTextOnEscape && _input != null)
+                {
+                    _input.restoreOriginalTextOnEscape = true;
+                }
+
+                _keepsTextOnEscape = false;
             }
 
             /// <summary>
