@@ -1,6 +1,6 @@
 # Changelog
 
-## V1.1
+## V1.1.0
 
 ### Installer
 
