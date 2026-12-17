@@ -6,8 +6,7 @@ release zips and the two installers. create-release.ps1 runs it.
     .\package-loadstone.ps1 -Version 1.1.0 -NotesFile notes.md
 
 It builds Loadstone's command-line tool from the checkout beside this repository (..\loadstone),
-or wherever LOADSTONE_DIR points. That checkout must be at the commit the installers were built
-from, the loadstone-ref of .github\workflows\build-installers.yml.
+or wherever LOADSTONE_DIR points. build-installer.ps1 checks that checkout's commit.
 #>
 param(
     [Parameter(Mandatory = $true)][string]$Version,
@@ -25,19 +24,6 @@ if ([string]::IsNullOrWhiteSpace($loadstone)) {
 $cargoToml = Join-Path $loadstone "Cargo.toml"
 if (-not (Test-Path -LiteralPath $cargoToml)) {
     throw "Loadstone checkout not found: $loadstone"
-}
-
-$workflow = Get-Content -Raw -LiteralPath (Join-Path $PSScriptRoot ".github\workflows\build-installers.yml")
-if ($workflow -notmatch '(?m)^\s*loadstone-ref:\s*([0-9a-f]{40})\s*$') {
-    throw "No loadstone-ref commit in build-installers.yml"
-}
-$pinned = $Matches[1]
-if ($workflow -notmatch "build-installer\.yml@$pinned\s") {
-    throw "build-installers.yml names two different Loadstone commits"
-}
-$head = & git -C $loadstone rev-parse HEAD
-if ($LASTEXITCODE -ne 0 -or $head -ne $pinned) {
-    throw "The Loadstone checkout is at $head, but the installers are built from $pinned; check that commit out in $loadstone"
 }
 
 # Loadstone reads which platform a zip is for only from the manifest's "packaging" block, and the
