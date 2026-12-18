@@ -19,10 +19,10 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
-        public void TheOrderIsTheStraightLineByDefault()
+        public void TheOrderIsTheWalkablePathByDefault()
         {
-            Assert.AreEqual(ScannerResultOrders.StraightLine, ModSettings.ScannerResultOrder);
-            Assert.IsFalse(ModSettings.ScannerSortsByWalkablePath);
+            Assert.AreEqual(ScannerResultOrders.WalkablePath, ModSettings.ScannerResultOrder);
+            Assert.IsTrue(ModSettings.ScannerSortsByWalkablePath);
         }
 
         [TestMethod]
@@ -103,6 +103,7 @@ namespace SongsOfConquestAccess.Tests
         [TestMethod]
         public void TheStraightLineOrderIgnoresWhatTheWalkCosts()
         {
+            ModSettings.SetScannerResultOrder(ScannerResultOrders.StraightLine);
             StubPathSource paths = new StubPathSource();
             paths.SetCost("pickup:far", 1f);
             paths.SetCost("pickup:near", 99f);

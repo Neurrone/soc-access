@@ -52,7 +52,7 @@ Clusters stay the same while you play: taking a pile or visiting a site does not
 
 Directions read to each result are line of sight distances relative to the current cursor position. They are abbreviated such as `3ne` by default, this can be configured in mod settings.
 
-By default, results are sorted by straight line distance to the cursor, which ignores the actual path a wielder would have to traverse. In mod settings, this can be changed to sort by walkable path cost instead.
+By default, results are sorted by walkable path cost from the cursor, the distance a wielder would actually have to travel. In mod settings, this can be changed to sort by straight line distance instead, which ignores the path.
 
 ## Custom Categories
 

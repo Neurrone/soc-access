@@ -15,6 +15,7 @@ Things on the overworld map that are near each other are now grouped into cluste
 - Elevation is now indicated in the same way that it already works in combat
 - On the adventure map, custom category 1 now starts as "Explorer", holding unvisited pickups, special sites, and the resource generators, wielders, settlements, troop sources and buildings that are neutral or an enemy's. It is added once for existing installations, only where the slot is empty. Otherwise, fresh installations start with the first custom category set
 - "Blocked" and "blocked by" in scanner results are now part of the Reachability or route preview announcement instead of the directions, so turning that announcement off silences them. The distance and direction keys still say them
+- Fresh installations now sort scanner results by walkable path cost instead of straight line distance. Existing installations keep their setting
 - Fixed the scanner treating something on top of a cliff as reached from the foot of it, so it was read without "blocked" and ordered as if it were close
 - A new setting in the Speech tab of the mod settings, `Speak scanner results in a spatial voice`, off by default, has scanner results on the map spoken by a system voice placed around you: on your left or right by where the result lies, muffled when it is behind the cursor, brighter when it is higher and darker when it is lower.
 

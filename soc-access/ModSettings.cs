@@ -199,7 +199,9 @@ namespace SongsOfConquestAccess
             _scannerResultOrder = config.Bind(
                 "AdventureMap",
                 "ScannerResultOrder",
-                ScannerResultOrders.StraightLine,
+                // New installs order by the walk. Every install since v1.0.0 has this entry written
+                // with its own value, so changing the default leaves them as they are.
+                ScannerResultOrders.WalkablePath,
                 "Which distance scanner results are ordered by: \"StraightLine\" or \"WalkablePath\".");
             _adventureMapUsesLongRoadDirections = config.Bind(
                 "AdventureMap",
