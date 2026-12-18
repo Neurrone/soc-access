@@ -88,6 +88,7 @@ namespace SongsOfConquestAccess.Speech.Mac
 
         private readonly IntPtr _voice; // owned (+1): the AVSpeechSynthesisVoice every line is spoken in, or Zero for AVSpeech's default
         private readonly float _rate; // AVSpeech's [0, 1] scale
+        private readonly Action<float[], double> _sink; // where finished lines go instead of the engine, or null
 
         private IntPtr _engine; // owned (+1)
         private IntPtr _player; // owned (+1)
@@ -114,18 +115,30 @@ namespace SongsOfConquestAccess.Speech.Mac
         /// AVSpeech's default; the stream takes its own reference) at <paramref name="rate"/>.
         /// Throws, with nothing left running, if the engine cannot start.</summary>
         public MacSpeechStream(IntPtr voice, float rate)
+            : this(voice, rate, null)
+        {
+        }
+
+        /// <summary>A stream that plays nothing itself: each finished line, trimmed, goes to
+        /// <paramref name="sink"/> with its sample rate, on the main thread, from <see cref="Update"/>.
+        /// The spatial voice renders this way. Null plays through the stream's own engine.</summary>
+        public MacSpeechStream(IntPtr voice, float rate, Action<float[], double> sink)
         {
             _voice = ObjC.Retain(voice);
             _rate = rate;
+            _sink = sink;
             try
             {
-                _engine = ObjC.Alloc("AVAudioEngine", "init");
-                _player = ObjC.Alloc("AVAudioPlayerNode", "init");
-                ObjC.Send(_engine, ObjC.Sel("attachNode:"), _player);
-                Connect(InitialRate);
-                if (!ObjC.SendBool(_engine, SelStartAndReturnError, IntPtr.Zero))
+                if (_sink == null)
                 {
-                    throw new InvalidOperationException("AVAudioEngine failed to start");
+                    _engine = ObjC.Alloc("AVAudioEngine", "init");
+                    _player = ObjC.Alloc("AVAudioPlayerNode", "init");
+                    ObjC.Send(_engine, ObjC.Sel("attachNode:"), _player);
+                    Connect(InitialRate);
+                    if (!ObjC.SendBool(_engine, SelStartAndReturnError, IntPtr.Zero))
+                    {
+                        throw new InvalidOperationException("AVAudioEngine failed to start");
+                    }
                 }
 
                 EnsureRenderer();
@@ -376,7 +389,14 @@ namespace SongsOfConquestAccess.Speech.Mac
                     return;
                 }
 
-                Schedule(trimmed, render.SampleRate);
+                if (_sink != null)
+                {
+                    _sink(trimmed, render.SampleRate);
+                }
+                else
+                {
+                    Schedule(trimmed, render.SampleRate);
+                }
             }
             catch (Exception e)
             {

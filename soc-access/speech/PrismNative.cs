@@ -217,6 +217,76 @@ namespace SongsOfConquestAccess.Speech
         [DllImport(Dll, EntryPoint = "prism_backend_stop", CallingConvention = CallingConvention.Cdecl)]
         public static extern PrismError BackendStop(IntPtr backend);
 
+        // --- Speaking to memory and the voice's settings (the spatial voice, Windows) ---
+
+        /// <summary>The OneCore backend's registry id (PRISM_BACKEND_ONE_CORE).</summary>
+        public const ulong BackendOneCore = 0x6797D32F0D994CB4UL;
+
+        /// <summary>The SAPI backend's registry id (PRISM_BACKEND_SAPI).</summary>
+        public const ulong BackendSapi = 0x1D6DF72422CEEE66UL;
+
+        /// <summary>PrismAudioCallback: float samples, interleaved when there is more than one
+        /// channel. Called on the thread that asked for the render.</summary>
+        [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+        public delegate void AudioCallback(IntPtr userdata, IntPtr samples, UIntPtr sampleCount, UIntPtr channels, UIntPtr sampleRate);
+
+        [DllImport(Dll, EntryPoint = "prism_backend_speak_to_memory", CallingConvention = CallingConvention.Cdecl)]
+        private static extern PrismError BackendSpeakToMemoryRaw(IntPtr backend, byte[] textUtf8, AudioCallback callback, IntPtr userdata);
+
+        public static PrismError BackendSpeakToMemory(IntPtr backend, string text, AudioCallback callback)
+        {
+            return BackendSpeakToMemoryRaw(backend, Utf8(text), callback, IntPtr.Zero);
+        }
+
+        [DllImport(Dll, EntryPoint = "prism_backend_set_volume", CallingConvention = CallingConvention.Cdecl)]
+        public static extern PrismError BackendSetVolume(IntPtr backend, float volume);
+
+        [DllImport(Dll, EntryPoint = "prism_backend_set_rate", CallingConvention = CallingConvention.Cdecl)]
+        public static extern PrismError BackendSetRate(IntPtr backend, float rate);
+
+        [DllImport(Dll, EntryPoint = "prism_backend_get_volume", CallingConvention = CallingConvention.Cdecl)]
+        public static extern PrismError BackendGetVolume(IntPtr backend, out float volume);
+
+        [DllImport(Dll, EntryPoint = "prism_backend_get_rate", CallingConvention = CallingConvention.Cdecl)]
+        public static extern PrismError BackendGetRate(IntPtr backend, out float rate);
+
+        [DllImport(Dll, EntryPoint = "prism_backend_count_voices", CallingConvention = CallingConvention.Cdecl)]
+        public static extern PrismError BackendCountVoices(IntPtr backend, out UIntPtr count);
+
+        [DllImport(Dll, EntryPoint = "prism_backend_get_voice_name", CallingConvention = CallingConvention.Cdecl)]
+        private static extern PrismError BackendGetVoiceNameRaw(IntPtr backend, UIntPtr voiceId, out IntPtr name);
+
+        public static PrismError BackendGetVoiceName(IntPtr backend, int voiceId, out string name)
+        {
+            IntPtr raw;
+            PrismError error = BackendGetVoiceNameRaw(backend, new UIntPtr((uint)voiceId), out raw);
+            name = error == PrismError.Ok ? Utf8FromPtr(raw) : null;
+            return error;
+        }
+
+        [DllImport(Dll, EntryPoint = "prism_backend_get_voice_language", CallingConvention = CallingConvention.Cdecl)]
+        private static extern PrismError BackendGetVoiceLanguageRaw(IntPtr backend, UIntPtr voiceId, out IntPtr language);
+
+        public static PrismError BackendGetVoiceLanguage(IntPtr backend, int voiceId, out string language)
+        {
+            IntPtr raw;
+            PrismError error = BackendGetVoiceLanguageRaw(backend, new UIntPtr((uint)voiceId), out raw);
+            language = error == PrismError.Ok ? Utf8FromPtr(raw) : null;
+            return error;
+        }
+
+        [DllImport(Dll, EntryPoint = "prism_backend_set_voice", CallingConvention = CallingConvention.Cdecl)]
+        public static extern PrismError BackendSetVoice(IntPtr backend, UIntPtr voiceId);
+
+        [DllImport(Dll, EntryPoint = "prism_backend_get_voice", CallingConvention = CallingConvention.Cdecl)]
+        public static extern PrismError BackendGetVoice(IntPtr backend, out UIntPtr voiceId);
+
+        [DllImport(Dll, EntryPoint = "prism_backend_get_channels", CallingConvention = CallingConvention.Cdecl)]
+        public static extern PrismError BackendGetChannels(IntPtr backend, out UIntPtr channels);
+
+        [DllImport(Dll, EntryPoint = "prism_backend_get_sample_rate", CallingConvention = CallingConvention.Cdecl)]
+        public static extern PrismError BackendGetSampleRate(IntPtr backend, out UIntPtr sampleRate);
+
         [DllImport(Dll, EntryPoint = "prism_error_string", CallingConvention = CallingConvention.Cdecl)]
         private static extern IntPtr ErrorStringRaw(PrismError error);
 

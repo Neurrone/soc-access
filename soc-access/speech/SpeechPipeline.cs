@@ -1,4 +1,5 @@
 using System;
+using SongsOfConquestAccess.Audio;
 using SongsOfConquestAccess.Dev;
 using SongsOfConquestAccess.Scopes;
 
@@ -8,6 +9,8 @@ namespace SongsOfConquestAccess.Speech
     public static class SpeechPipeline
     {
         private static SpeechService _speechService;
+        private static Action<string, bool> _screenReader;
+        private static ISpatialVoice _spatial;
 
         // The dev server's tap on the one place every spoken line passes through, so
         // GET /speech reports exactly what a listener would have heard. Set while the mod's
@@ -17,11 +20,28 @@ namespace SongsOfConquestAccess.Speech
         public static void Initialize(SpeechService speechService)
         {
             _speechService = speechService;
+            _screenReader = speechService != null ? speechService.Speak : (Action<string, bool>)null;
+        }
+
+        /// <summary>A pipeline whose screen reader is <paramref name="screenReader"/> and nothing
+        /// else: the tests' stand-in for a backend.</summary>
+        public static void Initialize(Action<string, bool> screenReader)
+        {
+            _speechService = null;
+            _screenReader = screenReader;
+        }
+
+        /// <summary>Where <see cref="OutputSpatial"/> speaks while the spatial voice setting is on.</summary>
+        public static void UseSpatialVoice(ISpatialVoice spatial)
+        {
+            _spatial = spatial;
         }
 
         public static void Shutdown()
         {
             _speechService = null;
+            _screenReader = null;
+            _spatial = null;
         }
 
         public static void Output(SpeechRequest request)
@@ -46,7 +66,48 @@ namespace SongsOfConquestAccess.Speech
                 return;
             }
 
-            _speechService.Speak(text, request.Interrupt);
+            _screenReader?.Invoke(text, request.Interrupt);
+        }
+
+        /// <summary>
+        /// A line about a place on the map, from <paramref name="placement"/> relative to the cursor.
+        /// With the spatial voice setting on and the voice up it is spoken there by the spatial voice
+        /// and never reaches the screen reader; otherwise it is <see cref="Output"/> exactly. Either
+        /// way the dev server's tap hears it. The spatial voice plays through the mod's own audio,
+        /// which a muted run silences with every other mod sound.
+        /// </summary>
+        public static void OutputSpatial(SpeechRequest request, SpatialPlacement placement)
+        {
+            ISpatialVoice spatial = _spatial;
+            if (!ModSettings.SpatialVoice || spatial == null || !spatial.Ready)
+            {
+                Output(request);
+                return;
+            }
+
+            string text = request != null ? request.Text : null;
+            if (string.IsNullOrWhiteSpace(text))
+            {
+                SocAccessMod.Instance?.LogWarning("SpeechPipeline dropped empty spatial text");
+                return;
+            }
+
+            SocAccessMod.Instance?.LogInfo("SpeechPipeline spatial output: \"" + text + "\"");
+            Observer?.Invoke(text);
+            spatial.Speak(text, placement);
+        }
+
+        /// <summary>Every key press stops the spatial voice, as a screen reader stops its own speech
+        /// on a key, so a stale line never talks over what the key makes the mod say.</summary>
+        public static void StopSpatialVoice()
+        {
+            _spatial?.Stop();
+        }
+
+        /// <summary>The spatial voice, for the Speech tab. Null when the mod is down.</summary>
+        public static ISpatialVoice Spatial
+        {
+            get { return _spatial; }
         }
 
         public static void Silence()
@@ -74,6 +135,7 @@ namespace SongsOfConquestAccess.Speech
         public static void Update()
         {
             _speechService?.Update();
+            _spatial?.Update();
         }
 
         /// <summary>The backend, for the Speech tab's levers. Null when the mod is down.</summary>

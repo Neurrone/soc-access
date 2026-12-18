@@ -496,6 +496,44 @@ namespace SongsOfConquestAccess.Dev
             });
         }
 
+        /// <summary>The spatial voice: whether it is up, its voices, and every object named after it
+        /// with its source's clip, so a reload can be checked for a stray or a source still playing.</summary>
+        public static string SpatialVoice()
+        {
+            return Guarded(json =>
+            {
+                Speech.SpatialVoice voice = Speech.SpeechPipeline.Spatial as Speech.SpatialVoice;
+                json.WritePropertyName("ready");
+                json.WriteValue(voice != null && voice.Ready);
+                json.WritePropertyName("voices");
+                json.WriteStartArray();
+                if (voice != null)
+                {
+                    foreach (Speech.SpatialVoiceEntry entry in voice.Voices)
+                    {
+                        json.WriteValue(entry.Name + " | " + entry.Language);
+                    }
+                }
+
+                json.WriteEndArray();
+                json.WritePropertyName("objects");
+                json.WriteStartArray();
+                foreach (UnityEngine.AudioSource source in UnityEngine.Resources.FindObjectsOfTypeAll<UnityEngine.AudioSource>())
+                {
+                    if (source == null || !source.gameObject.name.StartsWith("SongsOfConquestAccess_SpatialVoice", StringComparison.Ordinal))
+                    {
+                        continue;
+                    }
+
+                    json.WriteValue(
+                        source.gameObject.name + " playing=" + source.isPlaying
+                        + (source.clip != null ? " clip=" + source.clip.length.ToString("0.00") + "s " + source.clip.frequency + "Hz " + source.clip.channels + "ch" : " clip=none"));
+                }
+
+                json.WriteEndArray();
+            });
+        }
+
         /// <summary>The running battle's two sides as the game and the mod see them: each side's team,
         /// whether it is local and on AI, the team in control, the current troop's team and the side
         /// the mod words the battle for (<c>BattleFacadeState.LocalTeamId</c>).</summary>

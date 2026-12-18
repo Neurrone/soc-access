@@ -224,6 +224,7 @@ namespace SongsOfConquestAccess
             BindScannerCustomCategories(config);
             BindKeybinds(config);
             BindMacSpeech(config);
+            BindSpatialVoice(config);
         }
 
         public static void SetReadEnemyInfluence(bool value)
@@ -334,6 +335,7 @@ namespace SongsOfConquestAccess
             _scannerCustomCategories.Clear();
             _keybinds.Clear();
             ResetMacSpeech();
+            ResetSpatialVoice();
         }
 
 

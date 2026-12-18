@@ -52,6 +52,8 @@ namespace SongsOfConquestAccess
         private Harmony _harmony;
         [ModOwned("the screen reader backend")]
         private SpeechService _speechService;
+        [ModOwned("the spatial system voice")]
+        private SpatialVoice _spatialVoice;
         [ModOwned("the mod's event wiring")]
         private SpeechEventAnnouncer _speechEventAnnouncer;
         [ModOwned("the mod's event wiring")]
@@ -96,6 +98,11 @@ namespace SongsOfConquestAccess
             Logger.LogInfo("Speech initialization result: " + _speechAvailable);
             Dev.GameMute.Initialize(_host.MuteSpeech);
             SpeechPipeline.Initialize(_speechService);
+            // The spatial voice comes up whether or not its setting is on, so the Speech tab can list
+            // its voices and preview it; its own backend renders on a worker of its own.
+            _spatialVoice = new SpatialVoice(Logger);
+            _spatialVoice.Start();
+            SpeechPipeline.UseSpatialVoice(_spatialVoice);
             _reviewBufferManager = new ReviewBufferManager(
                 () => ForBattle<BattleCombatEvents>()?.Buffer,
                 () => ForPlayerNow<PlayerNotifications>()?.Buffer,
@@ -216,6 +223,9 @@ namespace SongsOfConquestAccess
             _scopes = null;
             _contextReader = null;
             _context = GameContext.None;
+            Step("spatial voice", () => _spatialVoice?.Dispose());
+            _spatialVoice = null;
+            Step("spatial voice audio", SpatialVoicePlayer.DisposeAll);
             Step("speech pipeline", SpeechPipeline.Shutdown);
             Step("speech service", () => _speechService?.Dispose());
             _speechService = null;

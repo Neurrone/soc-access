@@ -238,4 +238,26 @@ player hears groups, each placed by direction in a voice panned east or west.
     `AdventureScannerSpeechContext.BuildTileParts`), so turning reachability off silences them.
     The distance and direction keys still say them, ahead of the directions.
 - [ ] 3. Spatial system voice and its settings.
+  - 2026-12-18, the voice. `speech/SpatialVoice.cs` renders a line through a system voice
+    (`ISpatialRenderer`), places it with `audio/HeadModel.cs` and plays it through
+    `audio/SpatialVoicePlayer.cs`, one stereo `AudioSource` of the mod's own (spatialBlend 0, the
+    image baked in), one line at a time: a new line or a stop drops the one playing and any render
+    in flight, by generation. Windows: `speech/PrismMemoryVoice.cs`, a Prism context and backend of
+    its own on a worker thread (OneCore, SAPI if OneCore is missing; never a screen reader), through
+    new bindings in `PrismNative` (`speak_to_memory`, voice, rate, volume, sample rate). Mac:
+    `speech/mac/MacSpatialVoice.cs` over `MacSpeechStream` in a new sink mode that hands each
+    trimmed line over instead of playing it; compiled, unverified. The head model is Loadstar's:
+    capped level difference (12 dB) and Woodworth delay up to 0.6 ms on the far ear, far-ear
+    shadow shelf (1.5 kHz, 8 dB), a rear shelf (3 kHz) from none at due east or west to 10 dB at
+    due south, and a tilt about 1 kHz of 3 dB per level of height (9 at most), then the gain and
+    a soft limiter. Settings in `ModSettings.Speech.cs` (`[Speech]` SpatialVoice, off by default,
+    and its voice, rate, volume, boost, rear and elevation cue). `SpeechPipeline.OutputSpatial`
+    sends a placed line to the spatial voice when the setting is on and the voice is up, and to the
+    screen reader exactly as `Output` otherwise; the dev tap hears it either way. Tests:
+    `HeadModelTests`, `SpeechPipelineTests`, `ModSettingsSpeechTests`. In game (`test` save,
+    muted): OneCore came up with Microsoft David, Zira and Mark (en-US), rate 0.5 and volume 1 by
+    default; a 146-character line rendered to 190800 samples, mono, 16 kHz in 33 ms on the worker
+    (62 ms for the first, 29 characters), placed in 15 ms on the worker, and played as an 11.8 s
+    stereo clip; `DevProbe.SpatialVoice()` lists the voices and the source. The voice's per-frame
+    update costs 23 ns; the map screen's build stays 0.22 ms.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.
