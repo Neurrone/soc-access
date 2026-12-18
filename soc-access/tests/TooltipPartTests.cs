@@ -456,6 +456,22 @@ namespace SongsOfConquestAccess.Tests
             );
         }
 
+        /// <summary>A title the game cut into pieces is said when every piece is: a map label that
+        /// read "Cairn, visited" has said "Cairn (visited)". One piece the readout never said keeps
+        /// the whole title.</summary>
+        [TestMethod]
+        public void ATitleIsSaidWhenEveryPieceOfItIs()
+        {
+            Assert.AreEqual(
+                "New Game, button, +1 Offence, 2 of 3",
+                Readout(Section(TooltipMode.Announce, "Game (new)", "+1 Offence"))
+            );
+            Assert.AreEqual(
+                "New Game, button, Game (visited) +1 Offence, 2 of 3",
+                Readout(Section(TooltipMode.Announce, "Game (visited)", "+1 Offence"))
+            );
+        }
+
         /// <summary>Only the title: a later line whose words happen to be in the label is a fact of
         /// its own and still reads.</summary>
         [TestMethod]

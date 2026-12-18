@@ -28,5 +28,12 @@ namespace SongsOfConquestAccess.Tests
             Assert.IsFalse(SpokenText.ContainsPhrase("spawn point, 2, 6", "2"));
             Assert.IsFalse(SpokenText.ContainsPhrase("7 / 7 health", "7/7"));
         }
+
+        [TestMethod]
+        public void ATitleIsCutWhereTheGameSetItsWordsApart()
+        {
+            CollectionAssert.AreEqual(new[] { "Cairn", "visited" }, new System.Collections.Generic.List<string>(SpokenText.TitlePieces("Cairn (visited)")));
+            CollectionAssert.AreEqual(new[] { "Hunters" }, new System.Collections.Generic.List<string>(SpokenText.TitlePieces("Hunters")));
+        }
     }
 }

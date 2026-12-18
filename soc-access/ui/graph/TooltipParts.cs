@@ -294,12 +294,56 @@ namespace SongsOfConquestAccess.UI.Graph
         }
 
         // Whether the readout is going to say this line anyway, in the words it would say it in. A
-        // block's TITLE - its first line - counts as said when the readout holds it as a whole phrase
-        // anywhere: a tooltip opens with the thing's name, and a label that composed "18 Hunters"
-        // has said "Hunters". Only the title, because a later line is a stat whose words can turn
-        // up in a label by coincidence.
+        // block's TITLE - its first line - also counts as said when the readout holds every piece of
+        // it as a whole phrase somewhere: a tooltip opens with the thing's name, a label that
+        // composed "18 Hunters" has said "Hunters", and one that read "Cairn, visited" has said
+        // "Cairn (visited)" (SpokenText.TitlePieces). Only the title, because a later line is a
+        // stat whose words can turn up in a label by coincidence.
         private static bool AlreadySaid(NodeAnnouncement[] said, string line, bool title)
         {
+            List<string> texts = Texts(said);
+            for (int i = 0; i < texts.Count; i++)
+            {
+                if (SpokenText.SameLine(texts[i], line))
+                {
+                    return true;
+                }
+            }
+
+            if (!title || texts.Count == 0)
+            {
+                return false;
+            }
+
+            IList<string> pieces = SpokenText.TitlePieces(line);
+            for (int p = 0; p < pieces.Count; p++)
+            {
+                if (!AnySays(texts, pieces[p]))
+                {
+                    return false;
+                }
+            }
+
+            return pieces.Count > 0;
+        }
+
+        private static bool AnySays(List<string> texts, string phrase)
+        {
+            for (int i = 0; i < texts.Count; i++)
+            {
+                if (SpokenText.ContainsPhrase(texts[i], phrase))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        // The words each part of the readout says, read once per line compared.
+        private static List<string> Texts(NodeAnnouncement[] said)
+        {
+            List<string> texts = new List<string>();
             for (int i = 0; said != null && i < said.Length; i++)
             {
                 NodeAnnouncement part = said[i];
@@ -308,23 +352,20 @@ namespace SongsOfConquestAccess.UI.Graph
                     continue;
                 }
 
-                string text;
                 try
                 {
-                    text = part.Text();
+                    string text = part.Text();
+                    if (!TextUtil.IsBlank(text))
+                    {
+                        texts.Add(text);
+                    }
                 }
                 catch (Exception)
                 {
-                    continue;
-                }
-
-                if (SpokenText.SameLine(text, line) || (title && SpokenText.ContainsPhrase(text, line)))
-                {
-                    return true;
                 }
             }
 
-            return false;
+            return texts;
         }
 
         // What the player hears: the short tooltip's own words, and nothing about the long one - a

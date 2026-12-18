@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI.Graph
 {
@@ -63,6 +64,34 @@ namespace SongsOfConquestAccess.UI.Graph
             }
 
             return false;
+        }
+
+        [ModOwned("a constant list nobody writes")]
+        private static readonly char[] TitleBreaks = { '(', ')', '[', ']', ',', '\uFF08', '\uFF09', '\uFF0C', '\u3001' };
+
+        /// <summary>
+        /// A tooltip title cut where the game itself set its words apart - brackets and commas, in
+        /// their full-width forms too - so "Cairn (visited)" is "Cairn" and "visited". A title
+        /// counts as said when every piece is (<see cref="ContainsPhrase"/>), which is how a label
+        /// that read "Cairn, visited" has said it. A title the game did not cut is one piece.
+        /// </summary>
+        public static IList<string> TitlePieces(string title)
+        {
+            List<string> pieces = new List<string>();
+            if (TextUtil.IsBlank(title))
+            {
+                return pieces;
+            }
+
+            foreach (string piece in title.Split(TitleBreaks))
+            {
+                if (!TextUtil.IsBlank(piece))
+                {
+                    pieces.Add(piece.Trim());
+                }
+            }
+
+            return pieces;
         }
 
         private static bool HasLetter(string text)
