@@ -42,6 +42,15 @@ player hears groups, each placed by direction in a voice panned east or west.
   clustered. A "Clusters" subcategory sits next to "All": its items are the clusters, and the
   instance level steps through each cluster's members, so the existing jump, directions and
   pathfinding keys work on them.
+- **Custom slot keys walk clusters.** `,` `.` `/` (Shift for backwards) step through the
+  clusters of custom slots 1-3 instead of single results, replacing the flat walk with no
+  setting to bring it back: a thing with no neighbours is a cluster of one. Clusters are
+  ordered by the distance to their nearest member under the result-order setting. Each press
+  speaks the cluster in the panned voice and selects its member nearest the cursor, always,
+  with no position remembered per cluster. `Alt` with the same keys (`Alt+,`, `Alt+Shift+,`,
+  and so on) steps through the members of the current cluster, each spoken and panned at its
+  own position. `Home`/`J`, `End` and `Backspace` act on the selected member as now. The
+  slot's contents decide the clusters; an army is a member only if the slot includes it.
 - **Sweep.** Replaces look-around: clusters inside the look-around radius read clockwise from
   north by the bearing of each cluster's nearest member to the cursor, as "Pile of wood 5 E.
   Nearby: gold mine, 2 ancient amber". Next/previous cluster walks the order frozen when the
@@ -60,6 +69,6 @@ player hears groups, each placed by direction in a voice panned east or west.
   control from several adventure maps and run the cluster rule offline; the owner judges the
   clusters before anything is built.
 - [ ] 1. Cluster model and memory (offline-tested), adapter facts it needs.
-- [ ] 2. Scanner "Clusters" subcategory.
+- [ ] 2. Scanner "Clusters" subcategory, and the custom slot keys walking clusters.
 - [ ] 3. Spatial system voice and its settings.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.
