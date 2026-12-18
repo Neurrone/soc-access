@@ -24,6 +24,10 @@ Things on the overworld map that are near each other are now grouped into cluste
 - The elevation sounds now exist up to height eight
 - Fixed the Audio Glossary's table being drawn with its columns squeezed to almost nothing since the game's December update
 
+### Speech
+
+- Updated the Windows version of Prism to 0.18.4 to fix some text never being spoken on newer CPUs, mostly in translations, because Prism wrongly reported it as invalid UTF-8. Text with typographic quotes or dashes, such as `„“` or `–`, was affected
+
 ## V1.1.0
 
 ### Multiplayer
