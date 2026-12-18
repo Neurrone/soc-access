@@ -2671,13 +2671,13 @@ msgstr "Latarnie"
 
 #. Scanner.Blocked
 msgctxt "Scanner.Blocked"
-msgid "blocked, {0}"
-msgstr "zablokowane, {0}"
+msgid "blocked"
+msgstr "zablokowane"
 
 #. Scanner.BlockedBy
 msgctxt "Scanner.BlockedBy"
-msgid "blocked by {0}, {1}"
-msgstr "zablokowane przez {0}, {1}"
+msgid "blocked by {0}"
+msgstr "zablokowane przez {0}"
 
 #. Scanner.Buildings
 msgctxt "Scanner.Buildings"

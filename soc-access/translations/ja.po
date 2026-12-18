@@ -2631,13 +2631,13 @@ msgstr "ビーコン"
 
 #. Scanner.Blocked
 msgctxt "Scanner.Blocked"
-msgid "blocked, {0}"
-msgstr "阻まれています、{0}"
+msgid "blocked"
+msgstr "阻まれています"
 
 #. Scanner.BlockedBy
 msgctxt "Scanner.BlockedBy"
-msgid "blocked by {0}, {1}"
-msgstr "{0}に阻まれています、{1}"
+msgid "blocked by {0}"
+msgstr "{0}に阻まれています"
 
 #. Scanner.Buildings
 msgctxt "Scanner.Buildings"

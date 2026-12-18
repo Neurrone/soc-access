@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SongsOfConquestAccess.Adapters;
+using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Speech.Spatial;
 
 namespace SongsOfConquestAccess.Scanner
@@ -16,7 +17,7 @@ namespace SongsOfConquestAccess.Scanner
             : base(
                 result,
                 AdventureMapAnnouncementDefinitions.ScannerContent,
-                BuildTileParts(tile),
+                BuildTileParts(tile, directions),
                 () => new AdventureMapTileSpeechFormatter().DescribeCoordinates(tile),
                 directions,
                 resultIndex,
@@ -33,7 +34,27 @@ namespace SongsOfConquestAccess.Scanner
         /// </summary>
         public static IEnumerable<AnnouncementPart> BuildTileParts(AdventureMapTile tile)
         {
-            string route = AdventureMapTileSpeechFormatter.DescribeReachabilityOrRoutePreview(tile);
+            return BuildTileParts(tile, null);
+        }
+
+        /// <summary>The tile parts, with "blocked" or "blocked by X" from
+        /// <paramref name="directions"/> leading the reachability part.</summary>
+        public static IEnumerable<AnnouncementPart> BuildTileParts(AdventureMapTile tile, IReadOnlyList<ScannerDirectionStep> directions)
+        {
+            List<string> reach = new List<string>();
+            string blocked = ScannerSpeechUtility.FormatBlocked(directions);
+            if (!string.IsNullOrWhiteSpace(blocked))
+            {
+                reach.Add(blocked);
+            }
+
+            string preview = AdventureMapTileSpeechFormatter.DescribeReachabilityOrRoutePreview(tile);
+            if (!string.IsNullOrWhiteSpace(preview))
+            {
+                reach.Add(preview);
+            }
+
+            string route = reach.Count > 0 ? ModText.JoinListWithCommas(reach) : string.Empty;
             if (!string.IsNullOrWhiteSpace(route))
             {
                 yield return new AnnouncementPart(

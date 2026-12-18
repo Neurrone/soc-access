@@ -2651,13 +2651,13 @@ msgstr "Fari"
 
 #. Scanner.Blocked
 msgctxt "Scanner.Blocked"
-msgid "blocked, {0}"
-msgstr "bloccato, {0}"
+msgid "blocked"
+msgstr "bloccato"
 
 #. Scanner.BlockedBy
 msgctxt "Scanner.BlockedBy"
-msgid "blocked by {0}, {1}"
-msgstr "bloccato da {0}, {1}"
+msgid "blocked by {0}"
+msgstr "bloccato da {0}"
 
 #. Scanner.Buildings
 msgctxt "Scanner.Buildings"

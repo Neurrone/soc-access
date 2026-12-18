@@ -2631,13 +2631,13 @@ msgstr "信标"
 
 #. Scanner.Blocked
 msgctxt "Scanner.Blocked"
-msgid "blocked, {0}"
-msgstr "被阻挡，{0}"
+msgid "blocked"
+msgstr "被阻挡"
 
 #. Scanner.BlockedBy
 msgctxt "Scanner.BlockedBy"
-msgid "blocked by {0}, {1}"
-msgstr "被{0}阻挡，{1}"
+msgid "blocked by {0}"
+msgstr "被{0}阻挡"
 
 #. Scanner.Buildings
 msgctxt "Scanner.Buildings"

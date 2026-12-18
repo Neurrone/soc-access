@@ -32,19 +32,24 @@ namespace SongsOfConquestAccess.Scanner
                 return ModText.Get(ModStrings.Spatial.Here);
             }
 
-            string text = ModText.JoinListWithCommas(parts);
-            // That a result no route reaches is blocked is said before the directions, with the
-            // army in the way where the player can see one, and the list itself is all either
-            // caller passes down.
+            return ModText.JoinListWithCommas(parts);
+        }
+
+        /// <summary>That no route reaches the result, with the army in the way where the player can
+        /// see one; empty when a route does, or when the directions say nothing about routes. Read
+        /// as part of the result's reachability, not of its directions, so turning reachability
+        /// off silences it.</summary>
+        public static string FormatBlocked(IReadOnlyList<ScannerDirectionStep> directions)
+        {
             ScannerDirections runs = directions as ScannerDirections;
             if (runs == null || !runs.Blocked)
             {
-                return text;
+                return string.Empty;
             }
 
             return string.IsNullOrWhiteSpace(runs.BlockerName)
-                ? ModText.Get(ModStrings.Scanner.Blocked, text)
-                : ModText.Get(ModStrings.Scanner.BlockedBy, runs.BlockerName, text);
+                ? ModText.Get(ModStrings.Scanner.Blocked)
+                : ModText.Get(ModStrings.Scanner.BlockedBy, runs.BlockerName);
         }
 
         /// <summary>

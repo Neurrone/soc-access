@@ -2651,13 +2651,13 @@ msgstr "Sinalizadores"
 
 #. Scanner.Blocked
 msgctxt "Scanner.Blocked"
-msgid "blocked, {0}"
-msgstr "bloqueado, {0}"
+msgid "blocked"
+msgstr "bloqueado"
 
 #. Scanner.BlockedBy
 msgctxt "Scanner.BlockedBy"
-msgid "blocked by {0}, {1}"
-msgstr "bloqueado por {0}, {1}"
+msgid "blocked by {0}"
+msgstr "bloqueado por {0}"
 
 #. Scanner.Buildings
 msgctxt "Scanner.Buildings"

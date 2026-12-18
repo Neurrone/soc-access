@@ -2651,13 +2651,13 @@ msgstr "Balises"
 
 #. Scanner.Blocked
 msgctxt "Scanner.Blocked"
-msgid "blocked, {0}"
-msgstr "bloqué, {0}"
+msgid "blocked"
+msgstr "bloqué"
 
 #. Scanner.BlockedBy
 msgctxt "Scanner.BlockedBy"
-msgid "blocked by {0}, {1}"
-msgstr "bloqué par {0}, {1}"
+msgid "blocked by {0}"
+msgstr "bloqué par {0}"
 
 #. Scanner.Buildings
 msgctxt "Scanner.Buildings"

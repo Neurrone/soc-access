@@ -2651,13 +2651,13 @@ msgstr "Leuchtfeuer"
 
 #. Scanner.Blocked
 msgctxt "Scanner.Blocked"
-msgid "blocked, {0}"
-msgstr "blockiert, {0}"
+msgid "blocked"
+msgstr "blockiert"
 
 #. Scanner.BlockedBy
 msgctxt "Scanner.BlockedBy"
-msgid "blocked by {0}, {1}"
-msgstr "blockiert durch {0}, {1}"
+msgid "blocked by {0}"
+msgstr "blockiert durch {0}"
 
 #. Scanner.Buildings
 msgctxt "Scanner.Buildings"

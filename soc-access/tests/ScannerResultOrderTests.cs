@@ -53,8 +53,8 @@ namespace SongsOfConquestAccess.Tests
             StubPathSource paths = new StubPathSource();
             paths.SetBlockedBy("pickup:gold", "A stand of Roots troops");
 
-            Assert.AreEqual("blocked by A stand of Roots troops, 3e", Read(paths, ScannerResultOrders.StraightLine));
-            Assert.AreEqual("blocked by A stand of Roots troops, 3e", Read(paths, ScannerResultOrders.WalkablePath));
+            Assert.AreEqual("blocked by A stand of Roots troops|3e", ReadBlocked(paths, ScannerResultOrders.StraightLine));
+            Assert.AreEqual("blocked by A stand of Roots troops|3e", ReadBlocked(paths, ScannerResultOrders.WalkablePath));
         }
 
         /// <summary>A result blocked by something the player cannot see is said to be blocked and
@@ -65,8 +65,8 @@ namespace SongsOfConquestAccess.Tests
             StubPathSource paths = new StubPathSource();
             paths.SetBlocked("pickup:gold");
 
-            Assert.AreEqual("blocked, 3e", Read(paths, ScannerResultOrders.StraightLine));
-            Assert.AreEqual("blocked, 3e", Read(paths, ScannerResultOrders.WalkablePath));
+            Assert.AreEqual("blocked|3e", ReadBlocked(paths, ScannerResultOrders.StraightLine));
+            Assert.AreEqual("blocked|3e", ReadBlocked(paths, ScannerResultOrders.WalkablePath));
         }
 
         /// <summary>Terrain alone has nothing to name, so the readout is the plain directions.
@@ -124,6 +124,19 @@ namespace SongsOfConquestAccess.Tests
                 paths);
 
             return controller.ExecuteInitialLanding().FormatDistanceAndDirection(useLongDirections: false);
+        }
+
+        /// <summary>The blocked part, as the reachability element says it, and the directions,
+        /// which no longer say it.</summary>
+        private string ReadBlocked(StubPathSource paths, string order)
+        {
+            ModSettings.SetScannerResultOrder(order);
+            ScannerController controller = Controller(
+                Snapshot(Entry("Pickups", "All", "Gold", 3, 0, "pickup:gold")),
+                paths);
+
+            ScannerCommandResult result = controller.ExecuteInitialLanding();
+            return ScannerSpeechUtility.FormatBlocked(result.Directions) + "|" + result.FormatDistanceAndDirection(useLongDirections: false);
         }
 
         /// <summary>A pathfinder that answers only what a test told it: a result it was given no

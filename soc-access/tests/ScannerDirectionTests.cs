@@ -44,18 +44,17 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
-        public void TheBlockerIsSaidBeforeTheDirectionsWhenTheGameNamesOne()
+        public void TheBlockerIsSaidApartFromTheDirectionsWhenTheGameNamesOne()
         {
             List<ScannerDirectionStep> steps = new List<ScannerDirectionStep>
             {
                 new ScannerDirectionStep(2, ScannerDirection.North)
             };
 
-            Assert.AreEqual("blocked by A stand of Roots troops, 2n", ScannerSpeechUtility.FormatDirections(
-                new ScannerDirections(steps, blocked: true, blockerName: "A stand of Roots troops"),
-                useLongForm: false));
-            Assert.AreEqual("2n", ScannerSpeechUtility.FormatDirections(
-                new ScannerDirections(steps), useLongForm: false));
+            ScannerDirections blocked = new ScannerDirections(steps, blocked: true, blockerName: "A stand of Roots troops");
+            Assert.AreEqual("blocked by A stand of Roots troops", ScannerSpeechUtility.FormatBlocked(blocked));
+            Assert.AreEqual("2n", ScannerSpeechUtility.FormatDirections(blocked, useLongForm: false));
+            Assert.AreEqual(string.Empty, ScannerSpeechUtility.FormatBlocked(new ScannerDirections(steps)));
         }
 
         /// <summary>A blocked result with no visible army in the way is said to be blocked without
@@ -68,8 +67,8 @@ namespace SongsOfConquestAccess.Tests
                 new ScannerDirectionStep(2, ScannerDirection.North)
             };
 
-            Assert.AreEqual("blocked, 2n", ScannerSpeechUtility.FormatDirections(
-                new ScannerDirections(steps, blocked: true, blockerName: null), useLongForm: false));
+            Assert.AreEqual("blocked", ScannerSpeechUtility.FormatBlocked(
+                new ScannerDirections(steps, blocked: true, blockerName: null)));
         }
 
         [TestMethod]

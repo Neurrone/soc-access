@@ -2631,13 +2631,13 @@ msgstr "봉화"
 
 #. Scanner.Blocked
 msgctxt "Scanner.Blocked"
-msgid "blocked, {0}"
-msgstr "막힘, {0}"
+msgid "blocked"
+msgstr "막힘"
 
 #. Scanner.BlockedBy
 msgctxt "Scanner.BlockedBy"
-msgid "blocked by {0}, {1}"
-msgstr "{0}에 막힘, {1}"
+msgid "blocked by {0}"
+msgstr "{0}에 막힘"
 
 #. Scanner.Buildings
 msgctxt "Scanner.Buildings"

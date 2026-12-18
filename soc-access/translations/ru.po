@@ -2671,13 +2671,13 @@ msgstr "Маяки"
 
 #. Scanner.Blocked
 msgctxt "Scanner.Blocked"
-msgid "blocked, {0}"
-msgstr "путь прегражден, {0}"
+msgid "blocked"
+msgstr "путь прегражден"
 
 #. Scanner.BlockedBy
 msgctxt "Scanner.BlockedBy"
-msgid "blocked by {0}, {1}"
-msgstr "путь преграждает {0}, {1}"
+msgid "blocked by {0}"
+msgstr "путь преграждает {0}"
 
 #. Scanner.Buildings
 msgctxt "Scanner.Buildings"

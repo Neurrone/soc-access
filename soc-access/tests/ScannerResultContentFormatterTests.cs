@@ -310,6 +310,30 @@ namespace SongsOfConquestAccess.Tests
             Assert.AreEqual("Dirt road", text);
         }
 
+        /// <summary>"Blocked by" is part of reachability, not of the directions, so turning
+        /// reachability off silences it.</summary>
+        [TestMethod]
+        public void ReadsBlockedByAsReachabilityAndDropsItWhenReachabilityIsOff()
+        {
+            AdventureMapTile tile = TileFixtures.Tile(4, 2, AdventureTerrainKind.DirtRoad);
+            ScannerResult result = new ScannerResult("pickup:gold", "Gold", tile.Position) { InstanceLabel = "Gold" };
+            ScannerDirections directions = new ScannerDirections(
+                new List<ScannerDirectionStep> { new ScannerDirectionStep(2, ScannerDirection.North) },
+                blocked: true,
+                blockerName: "Skeleton Guards");
+            IEnumerable<AnnouncementPart> parts = AdventureScannerSpeechContext.BuildTileParts(tile, directions);
+
+            Assert.AreEqual("Gold, blocked by Skeleton Guards", Describe(result, parts));
+            Assert.AreEqual("Gold", ScannerResultContentFormatter.Describe(
+                AdventureMapAnnouncementDefinitions.ScannerContent,
+                result,
+                parts,
+                DefaultOrder,
+                (group, element) => element.Key != AdventureMapAnnouncementDefinitions.TileKeys.ReachabilityOrRoutePreview
+                    && element.DefaultEnabled,
+                (group, element) => element.DefaultSuffix));
+        }
+
         private static AdventureMapTile CreateReachableRoadTile()
         {
             AdventureMapTile tile = TileFixtures.Tile(4, 2, AdventureTerrainKind.DirtRoad);

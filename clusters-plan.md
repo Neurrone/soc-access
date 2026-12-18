@@ -80,6 +80,9 @@ player hears groups, each placed by direction in a voice panned east or west.
   speak-to-memory on Windows; the existing renderer in `speech/mac/` on the Mac), played
   through a Unity `AudioSource` panned east/west like the sonar. North/south is carried by
   the words. Loadstar is not used: it has no Mac binary.
+  (Owner, 2026-12-18:) not only clusters: ordinary scanner readouts (Page Up/Down and the
+  other scanner keys) are spoken the same way. A setting turns the spatial system voice on;
+  it is off by default, and everything is then spoken by the screen reader as now.
 - **Voice settings.** Windows gets a OneCore voice picker plus rate, volume and boost through
   new Prism bindings; the Mac's system voice gets the same settings; the Speech tab is shown
   on Windows too, holding only these.
@@ -221,5 +224,9 @@ player hears groups, each placed by direction in a voice panned east or west.
     Monument. Nearby: Aurelian Statue. Movement cost: 18.44, ...". No version bump: unreleased.
   - 2026-12-18, owner: the Wielders category has no Clusters subcategory; wielders move and
     are not collected. A custom category holding wielders still clusters them.
+  - 2026-12-18, owner: "blocked" and "blocked by X" are said by the reachability element,
+    not the direction text, for every scanner result (`ScannerSpeechUtility.FormatBlocked`,
+    `AdventureScannerSpeechContext.BuildTileParts`), so turning reachability off silences them.
+    The directions-only readout no longer says them either.
 - [ ] 3. Spatial system voice and its settings.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.
