@@ -219,5 +219,7 @@ player hears groups, each placed by direction in a voice panned east or west.
   - 2026-12-18, owner: Nearby follows the name in the default Cluster Announcements order,
     so whether there is anything else here is heard before the directions: "Guardian
     Monument. Nearby: Aurelian Statue. Movement cost: 18.44, ...". No version bump: unreleased.
+  - 2026-12-18, owner: the Wielders category has no Clusters subcategory; wielders move and
+    are not collected. A custom category holding wielders still clusters them.
 - [ ] 3. Spatial system voice and its settings.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.

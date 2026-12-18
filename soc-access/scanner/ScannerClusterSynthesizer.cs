@@ -6,8 +6,8 @@ using UnityEngine;
 namespace SongsOfConquestAccess.Scanner
 {
     /// <summary>
-    /// Puts a Clusters subcategory beside All in every category that holds points, and in every
-    /// custom category (clusters-plan.md, Scanner integration). Its items are the clusters of what
+    /// Puts a Clusters subcategory beside All in every category that holds points except wielders,
+    /// and in every custom category (clusters-plan.md, Scanner integration). Its items are the clusters of what
     /// All holds and its instances their members, so the item cycle steps from cluster to cluster
     /// and the instance cycle through one cluster's members, and the jump, the bearing and the
     /// return keys act on the member as on any result.
@@ -51,6 +51,13 @@ namespace SongsOfConquestAccess.Scanner
             ScannerClusterMemory memory,
             Dictionary<string, HashSet<Vector2Int>> fills)
         {
+            // Wielders move and are not collected on one trip, so the wielders category has no
+            // Clusters; a custom category holding wielders still clusters them with the rest.
+            if (category.Key == ScannerCategoryKeys.Wielders)
+            {
+                return;
+            }
+
             int allIndex = category.Subcategories.FindIndex(s => s.Key == ScannerSubcategoryKeys.All);
             if (allIndex < 0)
             {

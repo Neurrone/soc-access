@@ -34,6 +34,21 @@ namespace SongsOfConquestAccess.Tests
                 clusters.SelectMany(c => c.Instances).Select(r => r.Key).ToArray());
         }
 
+        /// <summary>The wielders category has no Clusters subcategory.</summary>
+        [TestMethod]
+        public void WieldersHaveNoClusters()
+        {
+            ScannerSnapshot snapshot = new ScannerSnapshot();
+            ScannerCategory wielders = snapshot.GetOrAddCategory(ScannerCategoryKeys.Wielders, () => "Wielders");
+            ScannerSubcategory all = wielders.GetOrAddSubcategory(ScannerSubcategoryKeys.All, () => "All");
+            all.Add(Thing(1, "Cecilia", 2, 0));
+            all.Add(Thing(2, "Ivar", 3, 0));
+
+            ScannerClusterSynthesizer.Apply(snapshot, new FakeFacts(), new ScannerClusterMemory());
+
+            CollectionAssert.AreEqual(new[] { ScannerSubcategoryKeys.All }, wielders.Subcategories.Select(c => c.Key).ToArray());
+        }
+
         /// <summary>A visited pile still shapes its cluster but is not offered; a cluster with
         /// nothing left worth a visit is not offered at all.</summary>
         [TestMethod]

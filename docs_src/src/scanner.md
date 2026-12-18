@@ -38,7 +38,7 @@ Results are grouped in four levels: category, subcategory, item and instance. An
 
 ## Clusters
 
-On the adventure map, every category that lists things on the map has a `Clusters` subcategory right after `All`. It groups what is in the category the way a sighted player sees things lying together: every thing in a cluster is at most 3 steps from the cluster's centre, counted along ground a wielder can walk. Something with nothing near it is a cluster of its own.
+On the adventure map, every category that lists things on the map, except Wielders, has a `Clusters` subcategory right after `All`. It groups what is in the category the way a sighted player sees things lying together: every thing in a cluster is at most 3 steps from the cluster's centre, counted along ground a wielder can walk. Something with nothing near it is a cluster of its own.
 
 In `Clusters`, the item keys move from cluster to cluster, nearest first by each cluster's nearest member, and the instance keys move through the members of the cluster. Landing on a cluster reads its nearest member, then the others, then the way there, for example `Pile of Wood. Nearby: Gold Mine, 2 Ancient Amber. Movement cost: 1.5, 5e, 34, 22, 1 of 12`. Moving through the members reads each one as any other scanner result.
 
