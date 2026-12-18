@@ -68,6 +68,20 @@ player hears groups, each placed by direction in a voice panned east or west.
 - [ ] **0. Real-map check.** Dump objects, interaction points, travel costs and zones of
   control from several adventure maps and run the cluster rule offline; the owner judges the
   clusters before anything is built.
+  - 2026-12-18, run, awaiting the owner's judgement. Maps: Vassals and Villains (`test`, round
+    20), The Enemy Revealed (`AutoSave_7`, round 92), its Mission 3 from a new start, and new
+    Conquest games on Blade's Edge and The Plateau. Dump: `SongsOfConquestAccess.Dev.ClusterDump.Write(path)`
+    (`soc-access/dev/ClusterDump.cs`); the report, the dumps and the script are in the agent's
+    scratchpad, `...\scratchpad\clusters\report.md` (not committed). Findings: interaction tiles
+    are the object's own blocked tiles, so the fill steps off them; `GetTravelCost` blocks every
+    non-allied army's 3 by 3 square, seen or not, so the rule must read terrain plus entity cost
+    (`GetStaticTravelCost` + the map-entity cache) masked by exploration, or nothing guarded is
+    reachable and hidden armies leak; a zone of control is only the army's 3 by 3 square, so an
+    army one tile from a chest does not guard it (whole of The Plateau: 54 of 78 armies guard nothing,
+    135 things have an army beside the tile you stand on); the pathfinder is 8-directional and
+    refuses a diagonal between two blocked tiles; start areas chain (Blade's Edge's first view is
+    one cluster of 27 of 42 points, 15 tiles across), and 2 steps instead of 3 removes most long
+    chains while leaving more things alone.
 - [ ] 1. Cluster model and memory (offline-tested), adapter facts it needs.
 - [ ] 2. Scanner "Clusters" subcategory, and the custom slot keys walking clusters.
 - [ ] 3. Spatial system voice and its settings.
