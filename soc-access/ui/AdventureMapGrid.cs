@@ -78,11 +78,9 @@ namespace SongsOfConquestAccess.UI
             HydrateBookmarks();
             RearmBeacons();
             _scanner = new ScannerController(
-                origin => ScannerClusterSynthesizer.Apply(
+                origin => ApplyClusters(
                     ScannerCustomCategorySynthesizer.ApplyFromSettings(
-                        _adapter != null ? _adapter.BuildScannerSnapshot(origin) : null),
-                    _adapter != null ? _adapter.CreateClusterFacts() : null,
-                    SocAccessMod.Instance?.ForPlayer<ScannerClusterMemory>()),
+                        _adapter != null ? _adapter.BuildScannerSnapshot(origin) : null)),
                 () => _cursorTile,
                 (result, cursorHint) => _adapter != null
                     ? _adapter.TryRefreshScannerResult(result, cursorHint)
@@ -96,7 +94,18 @@ namespace SongsOfConquestAccess.UI
                     count,
                     includeItemName),
                 ScannerDirectionMode.Square,
-                _adapter);
+                _adapter,
+                ApplyClusters);
+        }
+
+        /// <summary>The Clusters subcategories (clusters-plan.md), on a key press only: the scanner's
+        /// snapshot and the look-around sweep's.</summary>
+        private ScannerSnapshot ApplyClusters(ScannerSnapshot snapshot)
+        {
+            return ScannerClusterSynthesizer.Apply(
+                snapshot,
+                _adapter != null ? _adapter.CreateClusterFacts() : null,
+                SocAccessMod.Instance?.ForPlayer<ScannerClusterMemory>());
         }
 
         public string GetLabel()
@@ -560,7 +569,7 @@ namespace SongsOfConquestAccess.UI
 
             if (action.Key == AccessibilityActions.ScannerLookAround.Key)
             {
-                return HandleScannerNavigationResult(_scanner.ExecuteLookAround(_lookAroundRadius));
+                return Sweep();
             }
 
             if (action.Key == AccessibilityActions.ScannerIncreaseLookAroundRadius.Key)
@@ -707,6 +716,23 @@ namespace SongsOfConquestAccess.UI
             _cursorTile = anchor;
             _adapter.MoveCameraToTile(_cursorTile);
             Land(announce: true);
+            return true;
+        }
+
+        /// <summary>The look-around sweep: every cluster within the radius, clockwise from north, one
+        /// line each, from where it lies; the first also sounds its tile, as a landing does. A key
+        /// cuts off the rest.</summary>
+        private bool Sweep()
+        {
+            List<ScannerCommandResult> lines = _scanner.ExecuteSweep(_lookAroundRadius);
+            ScannerCommandResult first = lines.Count > 0 ? lines[0] : null;
+            if (first == null || first.Status != ScannerCommandStatus.Result || first.Result == null)
+            {
+                return HandleScannerNavigationResult(first);
+            }
+
+            PlayDirectionalTileCues(first.Origin, first.Result);
+            _scanner.OutputInTurn(lines, line => Placement(line.Origin, line.Result.Position));
             return true;
         }
 

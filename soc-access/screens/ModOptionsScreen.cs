@@ -729,7 +729,7 @@ namespace SongsOfConquestAccess.Screens
         /// four tiles away or three levels up and down: the most the elevation cue gives.</summary>
         private static void PreviewSpatialVoice(SpatialVoice voice)
         {
-            voice.Preview(new List<KeyValuePair<string, SpatialPlacement>>
+            voice.SpeakInTurn(new List<KeyValuePair<string, SpatialPlacement>>
             {
                 new KeyValuePair<string, SpatialPlacement>(ModText.Get(ModStrings.Screens.PreviewAhead), new SpatialPlacement(0, 4, 0)),
                 new KeyValuePair<string, SpatialPlacement>(ModText.Get(ModStrings.Screens.PreviewRight), new SpatialPlacement(4, 0, 0)),

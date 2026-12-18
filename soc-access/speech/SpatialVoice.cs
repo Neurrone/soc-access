@@ -19,7 +19,11 @@ namespace SongsOfConquestAccess.Speech
         /// line before it.</summary>
         void Speak(string text, SpatialPlacement placement);
 
-        /// <summary>Stop the line playing or rendering.</summary>
+        /// <summary>Speak each line from its own placement in turn, each once the one before has
+        /// played, cutting off the line before them. Anything else spoken, or a stop, drops the rest.</summary>
+        void SpeakInTurn(IList<KeyValuePair<string, SpatialPlacement>> lines);
+
+        /// <summary>Stop the line playing or rendering, and any lines waiting their turn.</summary>
         void Stop();
 
         /// <summary>Once per frame, on the main thread.</summary>
@@ -37,12 +41,12 @@ namespace SongsOfConquestAccess.Speech
     [ModOwned("the spatial system voice, disposed in Stop")]
     public sealed class SpatialVoice : ISpatialVoice, IDisposable
     {
-        /// <summary>A preview line that has not come back by then is given up, and the preview moves on.</summary>
+        /// <summary>A line in turn that has not come back by then is given up, and the next one is spoken.</summary>
         private const double LineTimeoutSeconds = 5;
 
         private readonly ManualLogSource _logger;
         private readonly object _gate = new object();
-        private readonly Queue<KeyValuePair<string, SpatialPlacement>> _preview = new Queue<KeyValuePair<string, SpatialPlacement>>();
+        private readonly Queue<KeyValuePair<string, SpatialPlacement>> _inTurn = new Queue<KeyValuePair<string, SpatialPlacement>>();
         private readonly Stopwatch _waitingSince = new Stopwatch();
         private ISpatialRenderer _renderer;
         private int _generation;
@@ -110,18 +114,18 @@ namespace SongsOfConquestAccess.Speech
 
         public void Speak(string text, SpatialPlacement placement)
         {
-            _preview.Clear();
+            _inTurn.Clear();
             SpeakLine(text, placement);
         }
 
-        /// <summary>Speak each line from its placement in turn, each once the one before has played.
-        /// Anything else spoken, or a key, stops the rest.</summary>
-        public void Preview(IList<KeyValuePair<string, SpatialPlacement>> lines)
+        /// <summary>The Speech tab's Preview and the look-around sweep. Anything else spoken, or a
+        /// key, stops the rest.</summary>
+        public void SpeakInTurn(IList<KeyValuePair<string, SpatialPlacement>> lines)
         {
             Stop();
             for (int i = 0; i < lines.Count; i++)
             {
-                _preview.Enqueue(lines[i]);
+                _inTurn.Enqueue(lines[i]);
             }
         }
 
@@ -134,7 +138,7 @@ namespace SongsOfConquestAccess.Speech
                 _readySamples = null;
             }
 
-            _preview.Clear();
+            _inTurn.Clear();
             _waitingSince.Reset();
             SpatialVoicePlayer.Stop();
         }
@@ -162,11 +166,11 @@ namespace SongsOfConquestAccess.Speech
                 SpatialVoicePlayer.Play(samples, rate);
             }
 
-            if (_preview.Count > 0
+            if (_inTurn.Count > 0
                 && !SpatialVoicePlayer.IsPlaying
                 && (!_waitingSince.IsRunning || _waitingSince.Elapsed.TotalSeconds > LineTimeoutSeconds))
             {
-                KeyValuePair<string, SpatialPlacement> line = _preview.Dequeue();
+                KeyValuePair<string, SpatialPlacement> line = _inTurn.Dequeue();
                 SpeakLine(line.Key, line.Value);
             }
         }

@@ -649,7 +649,7 @@ namespace SongsOfConquestAccess.Tests
                 Entry("Pickups", "All", "Wood", 5, 0, "pickup:wood"),
                 Entry("Pickups", "All", "Chest", 0, -5, "pickup:chest-south")));
 
-            ScannerCommandResult north = controller.ExecuteLookAround(15);
+            ScannerCommandResult north = controller.ExecuteSweep(15)[0];
             ScannerCommandResult east = controller.ExecuteMoveItem(1);
             ScannerCommandResult south = controller.ExecuteMoveItem(1);
 
@@ -671,7 +671,7 @@ namespace SongsOfConquestAccess.Tests
                 Entry("Pickups", "All", "Wood", 5, 0, "pickup:wood"),
                 Entry("Pickups", "All", "Chest", 0, -5, "pickup:chest-south")));
 
-            ScannerCommandResult first = controller.ExecuteLookAround(15);
+            ScannerCommandResult first = controller.ExecuteSweep(15)[0];
             ScannerCommandResult second = controller.ExecuteMoveItem(1);
             ScannerCommandResult third = controller.ExecuteMoveItem(1);
 

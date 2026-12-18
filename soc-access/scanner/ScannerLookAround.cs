@@ -21,6 +21,11 @@ namespace SongsOfConquestAccess.Scanner
                 ScannerCategoryKeys.LookAround,
                 () => ModText.Get(ModStrings.Scanner.LookAround));
             lookAroundCategory.FlatItems = true;
+            // The clusters of a sweep are made from what lies within this circle: the cluster memory
+            // keeps what was taken from it while the cursor stays and the radius is the same, and
+            // starts afresh from another spot or another radius, so nothing outside the circle, and
+            // no earlier sweep, shapes them.
+            lookAroundCategory.MembershipStamp = origin.x + "," + origin.y + "," + radius;
             ScannerSubcategory all = lookAroundCategory.GetOrAddSubcategory(
                 ScannerSubcategoryKeys.All,
                 () => ModText.Get(ModStrings.Scanner.All));
@@ -34,6 +39,39 @@ namespace SongsOfConquestAccess.Scanner
 
             lookAround.SortBy(origin, (left, right) => CompareDirectionally(origin, left, right));
             return lookAround;
+        }
+
+        /// <summary>
+        /// The order the sweep speaks the clusters in (clusters-plan.md, Sweep), frozen until the next
+        /// sweep: each cluster lands on its nearest member by <paramref name="nearestFirst"/> (past its
+        /// guard, as every cluster landing does), and the clusters run clockwise from north by the
+        /// bearing from <paramref name="origin"/> to that member, the nearer first on one bearing.
+        /// Answers the Clusters subcategory, or null where the look-around has none.
+        /// </summary>
+        public static ScannerSubcategory OrderClusters(ScannerSnapshot lookAround, Vector2Int origin, Comparison<ScannerResult> nearestFirst)
+        {
+            ScannerCategory category = lookAround != null && lookAround.Categories.Count > 0 ? lookAround.Categories[0] : null;
+            ScannerSubcategory clusters = category != null
+                ? category.Subcategories.Find(s => s.Key == ScannerSubcategoryKeys.Clusters)
+                : null;
+            if (clusters == null)
+            {
+                return null;
+            }
+
+            clusters.PreserveResultOrder = true;
+            for (int i = 0; i < clusters.Items.Count; i++)
+            {
+                if (nearestFirst != null)
+                {
+                    clusters.Items[i].Instances.Sort(nearestFirst);
+                }
+
+                ScannerSnapshot.LeadPastGuard(clusters.Items[i]);
+            }
+
+            clusters.Items.Sort((left, right) => CompareDirectionally(origin, left.Instances[0], right.Instances[0]));
+            return clusters;
         }
 
         private static bool IsWithinLookRadius(ScannerResult result, Vector2Int origin, int radius)

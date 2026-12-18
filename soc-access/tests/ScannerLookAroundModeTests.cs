@@ -18,7 +18,7 @@ namespace SongsOfConquestAccess.Tests
                 Entry("Pickups", "All", "Inside", 3, 4, "pickup:inside"),
                 Entry("Pickups", "All", "Outside", 4, 4, "pickup:outside")));
 
-            ScannerCommandResult result = controller.ExecuteLookAround(5);
+            ScannerCommandResult result = controller.ExecuteSweep(5)[0];
 
             Assert.AreEqual(ScannerCommandStatus.Result, result.Status);
             Assert.AreEqual("Look around", result.CategoryLabel);
@@ -38,7 +38,7 @@ namespace SongsOfConquestAccess.Tests
             snapshot.Categories[1].Subcategories[0].Items[0].Instances[0].Kind = ScannerResultKind.AreaGroup;
             ScannerController controller = Controller(snapshot);
 
-            ScannerCommandResult result = controller.ExecuteLookAround(15);
+            ScannerCommandResult result = controller.ExecuteSweep(15)[0];
 
             Assert.AreEqual(ScannerCommandStatus.Result, result.Status);
             Assert.AreEqual("Wood", result.Result.Label);
@@ -55,7 +55,7 @@ namespace SongsOfConquestAccess.Tests
                 Entry("Wielders", "All", "Dead commander", 2, 8, "commander:dead"),
                 Entry("Pickups", "All", "East", 5, 0, "pickup:east")));
 
-            ScannerCommandResult first = controller.ExecuteLookAround(15);
+            ScannerCommandResult first = controller.ExecuteSweep(15)[0];
             ScannerCommandResult second = controller.ExecuteMoveItem(1);
             ScannerCommandResult third = controller.ExecuteMoveItem(1);
             ScannerCommandResult fourth = controller.ExecuteMoveItem(1);
@@ -77,7 +77,7 @@ namespace SongsOfConquestAccess.Tests
                 Entry("Pickups", "All", "Gold", 0, 5, "pickup:gold"),
                 Entry("Buildings", "All", "Mill", 5, 0, "building:mill")));
 
-            ScannerCommandResult result = controller.ExecuteLookAround(15);
+            ScannerCommandResult result = controller.ExecuteSweep(15)[0];
             ScannerCommandResult pickups = controller.ExecuteMoveSubcategory(1);
 
             Assert.AreEqual("Look around", result.CategoryLabel);
@@ -98,7 +98,7 @@ namespace SongsOfConquestAccess.Tests
             int builds = 0;
             ScannerController controller = Controller(_ => builds++ == 0 ? first : second);
 
-            controller.ExecuteLookAround(15);
+            controller.ExecuteSweep(15);
             ScannerCommandResult result = controller.ExecuteMoveItem(1);
 
             Assert.AreEqual(ScannerCommandStatus.Result, result.Status);
@@ -115,7 +115,7 @@ namespace SongsOfConquestAccess.Tests
                 () => Vector2Int.zero,
                 candidate => candidate.Key != "pickup:gone");
 
-            ScannerCommandResult result = controller.ExecuteLookAround(15);
+            ScannerCommandResult result = controller.ExecuteSweep(15)[0];
 
             Assert.AreEqual(ScannerCommandStatus.Result, result.Status);
             Assert.AreEqual("Wood", result.Result.Label);
@@ -133,7 +133,7 @@ namespace SongsOfConquestAccess.Tests
             int builds = 0;
             ScannerController controller = Controller(_ => builds++ == 0 ? first : second);
 
-            controller.ExecuteLookAround(15);
+            controller.ExecuteSweep(15);
             ScannerCommandResult result = controller.ExecuteMoveCategory(1);
 
             Assert.AreEqual("Terrain", result.CategoryLabel);

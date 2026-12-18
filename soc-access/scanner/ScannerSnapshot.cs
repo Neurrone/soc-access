@@ -289,7 +289,7 @@ namespace SongsOfConquestAccess.Scanner
             items.Sort((left, right) => comparison(left.Instances[0], right.Instances[0]));
         }
 
-        private static void LeadPastGuard(ScannerItem item)
+        public static void LeadPastGuard(ScannerItem item)
         {
             List<ScannerResult> instances = item.Instances;
             if (item.Cluster == null || item.Cluster.GuardId == ScannerClusterPoint.NoGuard || instances.Count < 2)

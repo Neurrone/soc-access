@@ -12,6 +12,7 @@ using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Loader.Dev;
 using SongsOfConquestAccess.Scanner;
 using SongsOfConquestAccess.Screens;
+using SongsOfConquestAccess.UI;
 using Unity.Mathematics;
 using UnityEngine;
 
@@ -58,6 +59,18 @@ namespace SongsOfConquestAccess.Dev
         /// </summary>
         public static string Clusters(string categoryKey)
         {
+            return Clusters(categoryKey, -1);
+        }
+
+        /// <summary>The same for the look-around sweep of <paramref name="radius"/> from the map
+        /// cursor, in the look-around's own memory scope: <c>ClusterDump.Sweep(10)</c>.</summary>
+        public static string Sweep(int radius)
+        {
+            return Clusters(ScannerCategoryKeys.LookAround, radius);
+        }
+
+        private static string Clusters(string categoryKey, int radius)
+        {
             try
             {
                 AdventureMapScreen screen = SocAccessMod.Instance.ScreenManager.Current as AdventureMapScreen;
@@ -68,8 +81,20 @@ namespace SongsOfConquestAccess.Dev
                 }
 
                 ICommanderState selected = map.SelectionHandler != null ? map.SelectionHandler.SelectedCommander : null;
-                ScannerSnapshot snapshot = ScannerCustomCategorySynthesizer.ApplyFromSettings(
-                    map.BuildScannerSnapshot(selected != null ? selected.Position : Vector2Int.zero));
+                PlayerMapCursor cursor = SocAccessMod.Instance.ForPlayer<PlayerMapCursor>();
+                Vector2Int origin = radius > 0 && cursor != null && cursor.Grid != null
+                    ? cursor.Grid.CursorTile
+                    : selected != null ? selected.Position : Vector2Int.zero;
+                ScannerSnapshot snapshot = ScannerCustomCategorySynthesizer.ApplyFromSettings(map.BuildScannerSnapshot(origin));
+                if (radius > 0)
+                {
+                    snapshot = ScannerLookAround.Build(snapshot, origin, radius);
+                    if (snapshot == null)
+                    {
+                        return DevJson.Error("nothing within " + radius + " of " + origin);
+                    }
+                }
+
                 ScannerCategory category = snapshot.Categories.Find(c => c.Key == categoryKey);
                 ScannerSubcategory all = category != null ? category.Subcategories.Find(s => s.Key == ScannerSubcategoryKeys.All) : null;
                 if (all == null)

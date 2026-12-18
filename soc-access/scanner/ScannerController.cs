@@ -16,6 +16,7 @@ namespace SongsOfConquestAccess.Scanner
         private readonly Func<ScannerResult, IReadOnlyList<ScannerDirectionStep>, int, int, bool, IScannerSpeechContext> _speechContextProvider;
         private readonly ScannerDirectionMode _directionMode;
         private readonly IScannerPathSource _pathSource;
+        private readonly Func<ScannerSnapshot, ScannerSnapshot> _clusterer;
         private ScannerSnapshot _snapshot;
         private int _categoryIndex;
         private int _subcategoryIndex;
@@ -40,7 +41,8 @@ namespace SongsOfConquestAccess.Scanner
             Func<Vector2Int, bool> jumpTo,
             Func<ScannerResult, IReadOnlyList<ScannerDirectionStep>, int, int, bool, IScannerSpeechContext> speechContextProvider,
             ScannerDirectionMode directionMode,
-            IScannerPathSource pathSource = null)
+            IScannerPathSource pathSource = null,
+            Func<ScannerSnapshot, ScannerSnapshot> clusterer = null)
         {
             _snapshotBuilder = snapshotBuilder;
             _cursorProvider = cursorProvider;
@@ -49,6 +51,7 @@ namespace SongsOfConquestAccess.Scanner
             _speechContextProvider = speechContextProvider;
             _directionMode = directionMode;
             _pathSource = pathSource;
+            _clusterer = clusterer;
         }
 
         /// <summary>
@@ -103,15 +106,30 @@ namespace SongsOfConquestAccess.Scanner
             return BuildCommandResult(includePath: true);
         }
 
-        public ScannerCommandResult ExecuteLookAround(int radius)
+        /// <summary>
+        /// The look-around sweep (clusters-plan.md, Sweep): the look-around of <paramref name="radius"/>
+        /// clustered, one landing per cluster, clockwise from north by the bearing to the member each
+        /// lands on (<see cref="ScannerLookAround.OrderClusters"/>), the first led by the scope's
+        /// path. Each landing is the one the Clusters subcategory's item keys make, so it reads the
+        /// player's Cluster Announcements. Afterwards the scanner stands on the look-around's
+        /// Clusters, on the first, and the item keys walk them in this order, frozen until the next
+        /// sweep however the cursor moves. Without clusters (no clusterer, or no team to cluster
+        /// for) it is the look-around's first result alone; with nothing in reach, "no results".
+        /// </summary>
+        public List<ScannerCommandResult> ExecuteSweep(int radius)
         {
             Vector2Int origin = GetCursor();
-            ScannerSnapshot source = BuildSnapshot(origin);
-            ScannerSnapshot lookAround = ScannerLookAround.Build(source, origin, radius);
-            if (lookAround == null || lookAround.IsEmpty)
+            ScannerSnapshot lookAround = ScannerLookAround.Build(BuildSnapshot(origin), origin, radius);
+            if (lookAround != null && _clusterer != null)
+            {
+                lookAround = _clusterer(lookAround);
+            }
+
+            ScannerSubcategory clusters = ScannerLookAround.OrderClusters(lookAround, origin, CreateDistanceOrder(origin).Compare);
+            if (lookAround == null || lookAround.IsEmpty || (clusters != null && !clusters.HasResults))
             {
                 ClearTemporarySnapshot();
-                return NoResults();
+                return new List<ScannerCommandResult> { NoResults() };
             }
 
             if (_snapshot == null || !_snapshot.IsTemporarySnapshot)
@@ -121,10 +139,45 @@ namespace SongsOfConquestAccess.Scanner
 
             _snapshot = lookAround;
             _categoryIndex = 0;
-            _subcategoryIndex = 0;
+            _subcategoryIndex = clusters != null ? IndexOfSubcategory(CurrentCategory(), ScannerSubcategoryKeys.Clusters) : 0;
             _itemIndex = 0;
             _instanceIndex = 0;
-            return BuildCommandResult(includePath: true);
+            if (clusters == null)
+            {
+                return new List<ScannerCommandResult> { BuildCommandResult(includePath: true) };
+            }
+
+            // Every cluster is a landing, so none may count as the item last announced.
+            _announcedItemKey = null;
+            List<ScannerCommandResult> lines = new List<ScannerCommandResult>();
+            for (int i = 0; i < clusters.Items.Count; i++)
+            {
+                _itemIndex = i;
+                _instanceIndex = 0;
+                ScannerCommandResult line = BuildCommandResult(includePath: lines.Count == 0);
+                // A cluster whose members are all gone is pruned and the next one lands in its
+                // place; past the end there is nothing left to say.
+                if (line.Status != ScannerCommandStatus.Result || _snapshot != lookAround || _itemIndex < i)
+                {
+                    break;
+                }
+
+                i = _itemIndex;
+                lines.Add(line);
+            }
+
+            if (lines.Count == 0 || _snapshot != lookAround || !clusters.HasResults)
+            {
+                ClearTemporarySnapshot();
+                return new List<ScannerCommandResult> { NoResults() };
+            }
+
+            // The sweep leaves the scanner on its first cluster, announced, so the next item key
+            // lands on the second.
+            _itemIndex = 0;
+            _instanceIndex = 0;
+            _announcedItemKey = clusters.Items[0].Key;
+            return lines;
         }
 
         private void ClearTemporarySnapshot()
@@ -981,6 +1034,37 @@ namespace SongsOfConquestAccess.Scanner
             }
 
             SpeechPipeline.OutputSpatial(result.ToSpeechRequest(_speechContextProvider), placement);
+        }
+
+        /// <summary>Speaks the sweep's landings one after another, each from where its result lies
+        /// (<see cref="SpeechPipeline.OutputSpatialInTurn"/>); anything but landings on results goes
+        /// out alone as <see cref="Output(ScannerCommandResult)"/>.</summary>
+        public void OutputInTurn(IReadOnlyList<ScannerCommandResult> results, Func<ScannerCommandResult, SpatialPlacement> placement)
+        {
+            if (results == null || results.Count == 0)
+            {
+                return;
+            }
+
+            if (results[0] == null || results[0].Status != ScannerCommandStatus.Result || results[0].Result == null)
+            {
+                Output(results[0]);
+                return;
+            }
+
+            List<KeyValuePair<SpeechRequest, SpatialPlacement>> lines = new List<KeyValuePair<SpeechRequest, SpatialPlacement>>(results.Count);
+            for (int i = 0; i < results.Count; i++)
+            {
+                ScannerCommandResult result = results[i];
+                if (result != null && result.Status == ScannerCommandStatus.Result && result.Result != null)
+                {
+                    lines.Add(new KeyValuePair<SpeechRequest, SpatialPlacement>(
+                        result.ToSpeechRequest(_speechContextProvider),
+                        placement != null ? placement(result) : default(SpatialPlacement)));
+                }
+            }
+
+            SpeechPipeline.OutputSpatialInTurn(lines);
         }
 
         private bool RebuildForResultNavigation()

@@ -288,4 +288,45 @@ player hears groups, each placed by direction in a voice panned east or west.
     and a screenshot), Preview played six lines one after another on the mod's source, and a hot
     reload while an 11.8 s line played left no object of the spatial voice and nothing playing; the
     old worker joined and the new one came up with OneCore again.
-- [ ] 4. Sweep replacing look-around, next/previous cluster.
+- [x] **4. Sweep replacing look-around, next/previous cluster.**
+  - 2026-12-18, done. `L` (`AdventureMapGrid.Sweep`, `ScannerController.ExecuteSweep`) builds the
+    look-around as before (`ScannerLookAround.Build`: points only, within the radius, the origin
+    left out) and clusters it with the same synthesizer the scanner uses (passed to the controller
+    as its clusterer), so the look-around category gets its Clusters subcategory like any other,
+    with the same per-wielder relevance filter. The look-around's memory scope is stamped with the
+    origin and radius (`MembershipStamp`), so a sweep's clusters are made from what lies within
+    that circle, and what was taken from it while the cursor stays: another spot or radius starts
+    afresh, and nothing outside the circle or from an earlier sweep shapes them. A wider radius
+    can therefore group differently (on the `test` save the spent Farmhouse at 51,36 enters at
+    radius 10 and takes the chest at 53,39 into the Cozy Tavern's cluster). `OrderClusters` sorts
+    each cluster's members by the result order and past the guard, as every cluster landing, then
+    the clusters clockwise from north by the bearing to that landing member, ties nearest first.
+    Every cluster is a landing built as the item keys build it, so each line is the Cluster
+    Announcements line, the first led by "Look around, Clusters."; the scanner is left on the first
+    cluster, and the item keys walk them in the frozen order (the temporary snapshot is never
+    rebuilt or re-sorted; directions stay from the sweep's origin) until the next `L`. The lines go
+    out through `SpeechPipeline.OutputSpatialInTurn`: with the spatial voice on, to
+    `ISpatialVoice.SpeakInTurn` (the Preview's queue, generalised), each line from its own place
+    once the one before has played; otherwise to the screen reader, the rest non-interrupting
+    behind the first. A key press cuts it off through what was already there: the router stops the
+    spatial voice on every key, which empties the queue, and silences the screen reader before a
+    key the mod handles. Terrain and other non-point results never reach the sweep, since
+    look-around has always kept points only. Empty: today's "no results". `ExecuteLookAround` is
+    gone (the sweep without a clusterer is the same single landing; its tests now call
+    `ExecuteSweep`). Combat has no look-around. No new strings. `ClusterDump.Sweep(radius)` dumps
+    a sweep's clusters from the map cursor. Tests: `ScannerClusterWalkTests` (clockwise with a tie,
+    item and instance keys walk the frozen order after the cursor moves, sweep lines equal the
+    landing lines), `SpeechPipelineTests` (screen reader queue, spatial queue dropped by a key);
+    1200 pass. In game (`test` save, cursor 53,42, muted): radius 5 said "Look around, Clusters.
+    Within Skeleton Guards' zone of control: Pile of Stone. Nearby: Pile of Stone, Stone Deposit.
+    Movement cost: 2.21, 1 north, 3 east, 56, 43, 1 of 4", "Treasure Chest Level 1. Nearby:
+    Celestial Ore. 3 south, 53, 39, 1 of 2", "Gold Mine. Nearby: Pile of Gold. 4 north, 1 west, 52,
+    46, 1 of 2" (bearings 72, 180, 346 degrees), logged as spatial output in turn, and the voice
+    played them one after another (two queued while the first played, then none); Page Down
+    repeated those lines in that order and wrapped, the instance keys stepped Pile of Gold and Gold
+    Mine, and with the cursor moved to 55,43 Page Down went on in the same order with the same
+    directions; a stop mid-sweep (what a key press calls) emptied the queue and left nothing
+    playing; with the spatial voice off the three lines went to the screen reader, interrupt off;
+    a hot reload mid-sweep left no spatial voice object. Radius 10 gave 8 clusters, 15 gave 13.
+    A sweep costs 35 ms warm on the key press at radius 15 (31 of it the scanner snapshot); the
+    map screen's build is 0.25 ms.

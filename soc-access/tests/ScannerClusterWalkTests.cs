@@ -11,7 +11,8 @@ namespace SongsOfConquestAccess.Tests
     /// <summary>
     /// The Clusters subcategory and the custom slot keys walking it (clusters-plan.md, Phase 2):
     /// what the synthesizer puts beside All, which members a cluster shows, the order the slot key
-    /// lands on clusters in, the Alt chord through one cluster's members, and the spoken form.
+    /// lands on clusters in, the Alt chord through one cluster's members, and the spoken form; and
+    /// the look-around sweep over the same clusters (Phase 4).
     /// </summary>
     [TestClass]
     public sealed class ScannerClusterWalkTests
@@ -220,6 +221,100 @@ namespace SongsOfConquestAccess.Tests
             Assert.IsFalse(memory.WasBlocked(CategoryKey, tile));
             Assert.AreEqual(0, memory.Count(CategoryKey));
             Assert.IsTrue(memory.WasBlocked("pickups", tile));
+        }
+
+        /// <summary>The sweep reads the clusters clockwise from north by the bearing to the member
+        /// each lands on, the nearer first on one bearing.</summary>
+        [TestMethod]
+        public void SweepReadsClustersClockwiseFromNorthNearestFirst()
+        {
+            ScannerController controller = SweepController(() => Vector2Int.zero, SweepThings());
+
+            List<ScannerCommandResult> lines = controller.ExecuteSweep(15);
+
+            CollectionAssert.AreEqual(
+                new[] { "Wood", "Chest", "Gold", "Stone", "Camp" },
+                lines.Select(l => l.Result.Label).ToArray());
+            CollectionAssert.AreEqual(new[] { "1", "2" }, lines[0].ClusterMembers.Select(r => r.Key).ToArray());
+            Assert.IsTrue(lines.All(l => l.Cluster != null));
+        }
+
+        /// <summary>After a sweep the item keys walk its clusters in the order it spoke them, from the
+        /// first, however the cursor has moved since, and the instance keys a cluster's members.</summary>
+        [TestMethod]
+        public void ItemKeysWalkTheSweepsFrozenOrder()
+        {
+            Vector2Int cursor = Vector2Int.zero;
+            ScannerController controller = SweepController(() => cursor, SweepThings());
+            controller.ExecuteSweep(15);
+            cursor = new Vector2Int(20, 20);
+
+            ScannerCommandResult member = controller.ExecuteMoveInstance(1);
+            ScannerCommandResult second = controller.ExecuteMoveItem(1);
+            ScannerCommandResult third = controller.ExecuteMoveItem(1);
+            ScannerCommandResult back = controller.ExecuteMoveItem(-1);
+
+            Assert.AreEqual("Ore", member.Result.Label);
+            Assert.IsNull(member.Cluster);
+            Assert.AreEqual("Chest", second.Result.Label);
+            Assert.IsNotNull(second.Cluster);
+            Assert.AreEqual("Gold", third.Result.Label);
+            Assert.AreEqual("Chest", back.Result.Label);
+            Assert.AreEqual(Vector2Int.zero, back.Origin);
+        }
+
+        /// <summary>Each sweep line is the line the item keys land on that cluster with, the first
+        /// led by the scope's path.</summary>
+        [TestMethod]
+        public void SweepLinesAreTheClusterLandingLines()
+        {
+            ScannerController controller = SweepController(() => Vector2Int.zero, SweepThings());
+
+            List<string> lines = controller.ExecuteSweep(15).Select(l => l.ToSpeechRequest(SpeechContext).Text).ToList();
+            string second = controller.ExecuteMoveItem(1).ToSpeechRequest(SpeechContext).Text;
+            string first = controller.ExecuteMoveItem(-1).ToSpeechRequest(SpeechContext).Text;
+
+            Assert.AreEqual(5, lines.Count);
+            Assert.AreEqual("Look around, Clusters. " + first, lines[0]);
+            StringAssert.Contains(first, "Nearby: Ore");
+            Assert.AreEqual(second, lines[1]);
+        }
+
+        /// <summary>Two piles of wood north, one of them with ore beside it two steps on; a chest
+        /// further north on the same bearing; gold east; stone south-west; a camp west-north-west.</summary>
+        private static ScannerResult[] SweepThings()
+        {
+            return new[]
+            {
+                Thing(1, "Wood", 0, 4), Thing(2, "Ore", 1, 6), Thing(3, "Chest", 0, 12),
+                Thing(4, "Gold", 6, 0), Thing(5, "Stone", -7, -7), Thing(6, "Camp", -6, 1)
+            };
+        }
+
+        private static ScannerController SweepController(Func<Vector2Int> cursor, params ScannerResult[] things)
+        {
+            FakeFacts facts = new FakeFacts();
+            ScannerClusterMemory memory = new ScannerClusterMemory();
+            return new ScannerController(
+                _ =>
+                {
+                    ScannerSnapshot snapshot = new ScannerSnapshot();
+                    ScannerSubcategory all = snapshot.GetOrAddCategory("pickups", () => "Pickups")
+                        .GetOrAddSubcategory(ScannerSubcategoryKeys.All, () => "All");
+                    foreach (ScannerResult thing in things)
+                    {
+                        all.Add(Copy(thing));
+                    }
+
+                    return snapshot;
+                },
+                cursor,
+                (result, hint) => ScannerResultRefresh.Valid(result.Position),
+                _ => true,
+                SpeechContext,
+                ScannerDirectionMode.Square,
+                null,
+                snapshot => ScannerClusterSynthesizer.Apply(snapshot, facts, memory));
         }
 
         private static string Describe(

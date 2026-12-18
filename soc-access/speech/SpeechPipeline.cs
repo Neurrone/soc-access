@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using SongsOfConquestAccess.Audio;
 using SongsOfConquestAccess.Dev;
 using SongsOfConquestAccess.Scopes;
@@ -95,6 +96,50 @@ namespace SongsOfConquestAccess.Speech
             SocAccessMod.Instance?.LogInfo("SpeechPipeline spatial output: \"" + text + "\"");
             Observer?.Invoke(text);
             spatial.Speak(text, placement);
+        }
+
+        /// <summary>
+        /// Lines about places on the map, spoken one after another, as the look-around sweep speaks
+        /// its clusters. With the spatial voice on and up, each plays from its own placement once the
+        /// one before has played; otherwise they go to the screen reader, the first as it was asked
+        /// and the rest queued behind it without interrupting. Either way a key press cuts off the
+        /// rest: it stops the spatial voice, and a key the mod handles silences the screen reader
+        /// (<see cref="Silence"/>) before it speaks.
+        /// </summary>
+        public static void OutputSpatialInTurn(IList<KeyValuePair<SpeechRequest, SpatialPlacement>> lines)
+        {
+            if (lines == null || lines.Count == 0)
+            {
+                return;
+            }
+
+            ISpatialVoice spatial = _spatial;
+            if (!ModSettings.SpatialVoice || spatial == null || !spatial.Ready)
+            {
+                for (int i = 0; i < lines.Count; i++)
+                {
+                    SpeechRequest request = lines[i].Key;
+                    Output(i == 0 || request == null ? request : new SpeechRequest(request.Text, interrupt: false));
+                }
+
+                return;
+            }
+
+            List<KeyValuePair<string, SpatialPlacement>> placed = new List<KeyValuePair<string, SpatialPlacement>>(lines.Count);
+            for (int i = 0; i < lines.Count; i++)
+            {
+                string text = lines[i].Key != null ? lines[i].Key.Text : null;
+                if (string.IsNullOrWhiteSpace(text))
+                {
+                    continue;
+                }
+
+                SocAccessMod.Instance?.LogInfo("SpeechPipeline spatial output in turn: \"" + text + "\"");
+                Observer?.Invoke(text);
+                placed.Add(new KeyValuePair<string, SpatialPlacement>(text, lines[i].Value));
+            }
+
+            spatial.SpeakInTurn(placed);
         }
 
         /// <summary>Every key press stops the spatial voice, as a screen reader stops its own speech
