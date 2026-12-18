@@ -216,5 +216,8 @@ player hears groups, each placed by direction in a voice panned east or west.
     The guard is matched by game id, not name (`ScannerDirections.BlockerId`, found by
     `FindZoneSourceId` among the visible hostile armies around the blocking tile), so a
     different army of the same name in the way is still said.
+  - 2026-12-18, owner: Nearby follows the name in the default Cluster Announcements order,
+    so whether there is anything else here is heard before the directions: "Guardian
+    Monument. Nearby: Aurelian Statue. Movement cost: 18.44, ...". No version bump: unreleased.
 - [ ] 3. Spatial system voice and its settings.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.

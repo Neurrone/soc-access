@@ -9,8 +9,8 @@ namespace SongsOfConquestAccess.Scanner
     /// What a cluster sounds like (clusters-plan.md), in the player's Cluster Announcements: the
     /// guard's zone of control in the words the map's tile reading uses, the member landed on from
     /// the facts its scanner result line is made of, and the other members by name, a name that is
-    /// there more than once with its count: "Within Skeleton Guards' zone of control: Pile of Stone,
-    /// 3e. Nearby: Gold Mine, 2 Ancient Amber". The zone is not said when the cluster is unguarded
+    /// there more than once with its count: "Within Skeleton Guards' zone of control: Pile of Stone.
+    /// Nearby: Gold Mine, 2 Ancient Amber. 3e". The zone is not said when the cluster is unguarded
     /// or the member landed on is the guard itself, whose name the line has just said; Nearby not
     /// for a cluster of one. The zone joins what follows it with a colon and Nearby starts a
     /// sentence of its own, so a part turned off leaves no punctuation behind. Nearby leaves the

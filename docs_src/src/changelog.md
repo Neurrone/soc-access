@@ -8,7 +8,7 @@
   - A cluster holds things within 3 steps of walking of the one at its centre, counted around obstacles and over explored ground only
   - Things next to a neutral army or an enemy wielder you can see form their own cluster, read as "Within Skeleton Guards' zone of control: ..."
   - Taking something from a cluster never splits it in two
-  - The custom scanner category keys (`,`, `.`, `/` and their Shift versions) now move between clusters, each read with the things near it, such as "Pile of Stone, 1 north, 3 east, 56, 43, 1 of 31. Nearby: Pile of Stone, Stone Deposit"; with `Alt`, they move between the things in the current cluster
+  - The custom scanner category keys (`,`, `.`, `/` and their Shift versions) now move between clusters, each read with the things near it, such as "Pile of Stone. Nearby: Pile of Stone, Stone Deposit. 1 north, 3 east, 56, 43, 1 of 31"; with `Alt`, they move between the things in the current cluster
   - Every scanner category, including your custom categories, has a Clusters subcategory after All
   - A new Cluster Announcements group in the Scanner tab of the mod settings chooses what a cluster's line says and in what order
 - Elevation is now read, sounded and stopped at on the map, as in combat: the tile reading says "elevated ground, height 2" above height 0, raised ground you can walk on plays an elevation sound with its terrain sound, and `Shift+Arrow keys` stop where the height changes. A wielder can only step between tiles whose heights differ by at most 1

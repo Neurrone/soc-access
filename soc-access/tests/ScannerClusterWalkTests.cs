@@ -123,7 +123,7 @@ namespace SongsOfConquestAccess.Tests
             string text = landing.ToSpeechRequest(SpeechContext).Text;
 
             Assert.AreEqual(
-                "Within Skeleton Guards' zone of control: Pile of Stone, Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31. Nearby: Pile of Stone, Stone Deposit",
+                "Within Skeleton Guards' zone of control: Pile of Stone. Nearby: Pile of Stone, Stone Deposit. Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31",
                 text);
         }
 
@@ -163,7 +163,7 @@ namespace SongsOfConquestAccess.Tests
             string nearbyOff = Describe(parts, guarded, stone, members, ScannerAnnouncementDefinitions.ClusterKeys.Nearby);
             string alone = Describe(parts, new ScannerCluster(ScannerClusterPoint.NoGuard, null), stone, new[] { stone }, null);
 
-            Assert.AreEqual("Pile of Stone, Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31. Nearby: Skeleton Guards, 2 Pile of Stone", zoneOff);
+            Assert.AreEqual("Pile of Stone. Nearby: Skeleton Guards, 2 Pile of Stone. Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31", zoneOff);
             Assert.AreEqual("Within Skeleton Guards' zone of control: Pile of Stone, Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31", nearbyOff);
             Assert.AreEqual("Pile of Stone, Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31", alone);
         }
