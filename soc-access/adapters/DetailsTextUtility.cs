@@ -340,7 +340,7 @@ namespace SongsOfConquestAccess.Adapters
         {
             if (!string.IsNullOrWhiteSpace(value))
             {
-                _parts.Add(value);
+                _parts.Add(SpokenText.JoinDigitGroups(value));
             }
         }
 
