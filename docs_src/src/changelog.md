@@ -14,6 +14,12 @@
 - Elevation is now read, sounded and stopped at on the map, as in combat: the tile reading says "elevated ground, height 2" above height 0, raised ground you can walk on plays an elevation sound with its terrain sound, and `Shift+Arrow keys` stop where the height changes. A wielder can only step between tiles whose heights differ by at most 1
 - Fixed the scanner treating something on top of a cliff as reached from the foot of it, so it was read without "blocked" and ordered as if it were close
 
+### Sounds
+
+- The elevation sounds are now eight, "Elevation 1" to "Elevation 8", one per height and each a step higher, shared by combat and the adventure map, under Terrain in the sound settings. Combat's three heights now sound lower than before. Your settings for the old three carry over to Elevation 1 to 3
+
+## V1.1.0
+
 ### Multiplayer
 
 Multiplayer games are now fully supported, see the [multiplayer page](multiplayer.md) for details.
