@@ -41,12 +41,7 @@ namespace SongsOfConquestAccess.Scanner
             Func<AnnouncementGroupDefinition, AnnouncementElementDefinition, bool> includeSuffix)
         {
             List<AnnouncementPart> all = parts != null ? new List<AnnouncementPart>(parts) : new List<AnnouncementPart>();
-            string guard = cluster != null
-                && cluster.GuardId != ScannerClusterPoint.NoGuard
-                && !string.IsNullOrWhiteSpace(cluster.GuardName)
-                && !(landed != null && landed.StableReference is int && (int)landed.StableReference == cluster.GuardId)
-                ? cluster.GuardName
-                : null;
+            string guard = NamesGuard(cluster, landed) ? cluster.GuardName : null;
             if (guard != null)
             {
                 all.Add(new AnnouncementPart(ScannerAnnouncementDefinitions.ClusterKeys.ZoneOfControl, ScannerResultLabels.WithinZoneOfControl(guard)));
@@ -88,6 +83,26 @@ namespace SongsOfConquestAccess.Scanner
             }
 
             return composed;
+        }
+
+        /// <summary>Whether a landing on <paramref name="landed"/> names the cluster's guard: the
+        /// cluster is guarded and the member is not the guard itself.</summary>
+        public static bool NamesGuard(ScannerCluster cluster, ScannerResult landed)
+        {
+            return cluster != null
+                && cluster.GuardId != ScannerClusterPoint.NoGuard
+                && !string.IsNullOrWhiteSpace(cluster.GuardName)
+                && !(landed != null && landed.StableReference is int && (int)landed.StableReference == cluster.GuardId);
+        }
+
+        /// <summary>Whether the line read for a landing on <paramref name="landed"/> opens with the
+        /// guard's zone of control, in the player's Cluster Announcements.</summary>
+        public static bool SaysZone(ScannerCluster cluster, ScannerResult landed)
+        {
+            return NamesGuard(cluster, landed)
+                && ModSettings.GetAnnouncementElementEnabled(
+                    ScannerAnnouncementDefinitions.Cluster,
+                    ScannerAnnouncementDefinitions.Cluster.GetElement(ScannerAnnouncementDefinitions.ClusterKeys.ZoneOfControl));
         }
 
         /// <summary>The other members by name, in the order the cluster holds them, nearest first;

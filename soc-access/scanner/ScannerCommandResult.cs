@@ -87,7 +87,7 @@ namespace SongsOfConquestAccess.Scanner
                 return BuildNoResults();
             }
 
-            IScannerSpeechContext context = speechContextProvider(Result, Directions, ResultIndex, ResultCount, IncludeItemName);
+            IScannerSpeechContext context = speechContextProvider(Result, ClusterDirections(), ResultIndex, ResultCount, IncludeItemName);
             // A landing on a cluster reads the cluster announcement, from the same facts.
             SpeechRequest request = context == null
                 ? BuildNoResults()
@@ -116,6 +116,25 @@ namespace SongsOfConquestAccess.Scanner
         /// The direction runs carry their own counts, so their sum is the
         /// distance and speaking a total first would only repeat it.
         /// </summary>
+        /// <summary>The way to the result as a cluster landing reads it: the zone of control the
+        /// line opens with already says its guard is in the way, so a route blocked by that same
+        /// guard drops its "blocked by" and keeps the steps. A route another army blocks, or a
+        /// line that does not name the zone, keeps it.</summary>
+        private IReadOnlyList<ScannerDirectionStep> ClusterDirections()
+        {
+            ScannerDirections blocked = Directions as ScannerDirections;
+            if (Cluster == null
+                || blocked == null
+                || !blocked.Blocked
+                || !string.Equals(blocked.BlockerName, Cluster.GuardName, StringComparison.Ordinal)
+                || !ScannerClusterSpeech.SaysZone(Cluster, Result))
+            {
+                return Directions;
+            }
+
+            return new ScannerDirections(blocked);
+        }
+
         public string FormatDistanceAndDirection(bool useLongDirections)
         {
             return ScannerSpeechUtility.FormatDirections(Directions, useLongDirections);

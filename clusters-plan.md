@@ -207,5 +207,11 @@ player hears groups, each placed by direction in a voice panned east or west.
     ...") instead of landing on the army and leaving the Burnt Building under Nearby; the guard
     is the next member of the Alt walk, and clusters order by that landing member
     (`ScannerSnapshot.LeadPastGuard`). A cluster that is only its guard reads the guard.
+  - 2026-12-18, owner: the direction text carries "blocked by X" itself (ScannerSpeechUtility),
+    outside the reachability element, so a guarded landing said the guard twice. A cluster
+    landing whose zone of control is said now drops "blocked by" when the blocker is that same
+    guard (`ScannerCommandResult.ClusterDirections`); another army in the way, or the zone part
+    off, keeps it. In game: "Within Undead Soldiers' zone of control: Burnt Building, 7 south,
+    7 west, 46, 35, 7 of 31".
 - [ ] 3. Spatial system voice and its settings.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.

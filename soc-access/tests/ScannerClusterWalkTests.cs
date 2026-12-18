@@ -127,6 +127,27 @@ namespace SongsOfConquestAccess.Tests
                 text);
         }
 
+        /// <summary>A route the cluster's own guard blocks is not called blocked again after the
+        /// zone of control has named the guard; another army in the way still is.</summary>
+        [TestMethod]
+        public void ClusterLandingDropsBlockedByItsOwnGuard()
+        {
+            ScannerResult stone = Stone(1, 56, 43);
+            ScannerResult[] members = { stone, Stone(3, 56, 44) };
+            ScannerCommandResult byGuard = Landing(stone, new ScannerCluster(2, "Skeleton Guards"), members);
+            byGuard.Directions = new ScannerDirections(Steps(), true, "Skeleton Guards");
+            ScannerCommandResult byOther = Landing(stone, new ScannerCluster(2, "Skeleton Guards"), members);
+            byOther.Directions = new ScannerDirections(Steps(), true, "Undead Soldiers");
+            List<IReadOnlyList<ScannerDirectionStep>> seen = new List<IReadOnlyList<ScannerDirectionStep>>();
+
+            byGuard.ToSpeechRequest((r, d, i, c, n) => { seen.Add(d); return SpeechContext(r, d, i, c, n); });
+            byOther.ToSpeechRequest((r, d, i, c, n) => { seen.Add(d); return SpeechContext(r, d, i, c, n); });
+
+            Assert.IsFalse(((ScannerDirections)seen[0]).Blocked);
+            Assert.AreEqual(Steps().Length, seen[0].Count);
+            Assert.IsTrue(((ScannerDirections)seen[1]).Blocked);
+        }
+
         /// <summary>A part turned off takes its joining punctuation with it; a repeated name is
         /// counted; with the zone off, Nearby names the guard the category does not hold.</summary>
         [TestMethod]
