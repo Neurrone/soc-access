@@ -38,7 +38,7 @@ Results are grouped in four levels: category, subcategory, item and instance. An
 
 ## Clusters
 
-On the adventure map, every category that lists things on the map, except Wielders, has a `Clusters` subcategory right after `All`. It groups what is in the category the way a sighted player sees things lying together: every thing in a cluster is at most 3 steps from the cluster's centre, counted along ground a wielder can walk. Something with nothing near it is a cluster of its own.
+On the adventure map, most categories have a `Clusters` subcategory right after `All`. It groups what is in the category the way a sighted player sees things lying together: every thing in a cluster is at most 3 steps from the cluster's centre, counted along ground a wielder can walk. Something with nothing near it is a cluster of size 1.
 
 In `Clusters`, the item keys move from cluster to cluster, nearest first by each cluster's nearest member, and the instance keys move through the members of the cluster. Landing on a cluster reads its nearest member, then the others, then the way there, for example `Pile of Wood. Nearby: Gold Mine, 2 Ancient Amber. Movement cost: 1.5, 5e, 34, 22, 1 of 12`. Moving through the members reads each one as any other scanner result.
 
@@ -46,7 +46,7 @@ When an army or an enemy wielder stands next to things, the game's tooltip says 
 
 What a cluster reads is set under Cluster announcements in the mod settings' Scanner tab, separately from Scanner result announcements: the zone of control, name, owner, status, reachability or route preview, movement cost, direction, coordinates, result position and the nearby members can each be turned off or moved. Owner, status and reachability or route preview are off by default, since the zone of control already says what blocks the way. Moving through a cluster's members always reads them as scanner results.
 
-Clusters stay the same while you play: taking a pile or visiting a site does not split the cluster it was in. Editing a custom category groups it again from what it now matches. A cluster only shows what is still worth a visit for the selected wielder, leaving out pickups this wielder has visited, pillaged structures that are not yours and resource generators you own; a cluster with nothing left is skipped.
+Clusters stay the same while you play: taking a pile or visiting a site does not split the cluster it was in. A cluster only shows what is still worth a visit for the selected wielder, leaving out pickups this wielder has visited, pillaged structures that are not yours and resource generators you own; a cluster with nothing left is skipped.
 
 ## Directions and Sorting
 
@@ -63,9 +63,9 @@ You can define up to 3 custom categories in the adventure map or in combat. Thes
 - `/` or `Shift+/`: cycles through the clusters of custom category 3
 - `Alt+,` or `Alt+Shift+,`: cycles through the members of the current cluster of custom category 1, and `Alt` with `.` or `/` does the same for categories 2 and 3
 
-On the adventure map, custom category 1 starts as "Explorer": unvisited pickups, every special site, and the resource generators, wielders, settlements and build sites, troop sources and buildings that are neutral or an enemy's. You can change or clear it like any other. "Reset to defaults" at the end of the custom categories list in the mod settings puts Explorer back and empties the other two. Results in custom categories are still available in the `Page up` / `Page down` sequence. If this was the first custom category, use `,` and `Shift+,` to cycle through its clusters and either `Home` or `J` to move the cursor to the selected member; cycling through custom categories this way is more convenient than using the normal 4-level hierarchy.
+By default, tie first custom category is configured as "Explorer": unvisited pickups, every special site, and the resource generators, wielders, settlements and build sites, troop sources and buildings that are neutral or an enemy's. You can change or clear it like any other. "Reset to defaults" at the end of the custom categories list in the mod settings puts Explorer back and empties the other two slots. Results in custom categories are still available in the `Page up` / `Page down` sequence. If this was the first custom category, use `,` and `Shift+,` to cycle through its clusters and either `Home` or `J` to move the cursor to the selected member; cycling through custom categories this way is more convenient than using the normal 4-level hierarchy.
 
-Each press reads one cluster, as described under Clusters above, and selects its member nearest the cursor; `Home`, `J`, `End` and `Backspace` act on that member. Use `Alt` with the same key to hear the other members one at a time. Each press goes on from the last cluster, and starts again from the nearest one when you have moved the cursor or the category has new results. Things that are not on a single tile, such as terrain, are a cluster of their own.
+Each press reads one cluster, as described under Clusters above, and selects its member nearest the cursor; `Home`, `J`, `End` and `Backspace` act on that member. Use `Alt` with the same key to hear the other members one at a time. Each press goes on from the last cluster, and starts again from the nearest one when you have moved the cursor or the category has new results.
 
 These 3 hotkeys are only available in the adventure map because they conflict with commands on the combat screen.
 
@@ -81,7 +81,7 @@ Use `Ctrl+f` to perform a search across all categories of the scanner. This is u
 
 Use `L` to sweep around the currently focused tile: every cluster within the look radius is read, one after another, starting north of the cursor and continuing clockwise by the direction of the member each cluster lands on, the nearer first when two lie the same way. Each cluster is read as landing on it in `Clusters` reads it (see Clusters above, and Cluster announcements in the mod settings), for example `Look around, Clusters. Within Skeleton Guards' zone of control: Pile of Stone. Nearby: Pile of Stone, Stone Deposit. Movement cost: 2.21, 1 north, 3 east, 56, 43, 1 of 4`, then `Treasure Chest Level 1. Nearby: Celestial Ore. 3 south, 53, 39, 1 of 2`, and so on. With `Speak scanner results in a spatial voice` on, each cluster is spoken from where it lies, one after the other; otherwise your screen reader reads them in turn. Any key stops the rest.
 
-Only things on a single tile are swept; terrain and other areas are not. As in every `Clusters` subcategory, a cluster only shows what is still worth a visit for the selected wielder, and the clusters are made from what lies within the radius, so a wider radius can group things differently.
+The clusters are made from what lies within the radius, so a wider radius can group things differently.
 
 After a sweep the scanner is on the temporary `Look around` category's `Clusters`, on the first cluster. `Page Up` and `Page Down` move through the clusters in the order the sweep read them, and the instance keys move through the members of a cluster, each read as any other scanner result. The order stays the same, with directions from where you swept, until you press `L` again, even if you move the cursor. `All` and the subcategories after it still hold every result within the radius, clockwise from north.
 

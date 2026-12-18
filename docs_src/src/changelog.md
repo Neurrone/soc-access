@@ -2,25 +2,25 @@
 
 ## V1.1.1
 
+### Clustering
+
+Things on the overworld map that are near each other are now grouped into clusters, so you can decide which direction would provide the best loot; see the [scanner page](scanner.md) for details
+
+- The custom scanner category keys (`,`, `.`, `/` and their Shift versions) now move between clusters, each read with the things near it, such as "Pile of Stone. Nearby: Pile of Stone, Stone Deposit. 1 north, 3 east, 56, 43, 1 of 31"; with `Alt`, they move between the things in the current cluster
+- Use the new Cluster Announcements group in the Scanner tab in mod settings to configure how clusters are read
+- `L` now sweeps around the cursor: it reads every cluster within the look radius
+
 ### Adventure Map
 
-- Things on the map that lie close together are now grouped into clusters, so you can tell where several things can be collected in one trip; see the [scanner page](scanner.md) for details
-  - A cluster holds things within 3 steps of walking of the one at its centre, counted around obstacles and over explored ground only
-  - Things next to a neutral army or an enemy wielder you can see form their own cluster, read as "Within Skeleton Guards' zone of control: ..."
-  - Taking something from a cluster never splits it in two
-  - The custom scanner category keys (`,`, `.`, `/` and their Shift versions) now move between clusters, each read with the things near it, such as "Pile of Stone. Nearby: Pile of Stone, Stone Deposit. 1 north, 3 east, 56, 43, 1 of 31"; with `Alt`, they move between the things in the current cluster
-  - Every scanner category except Wielders, including your custom categories, has a Clusters subcategory after All
-  - A new Cluster Announcements group in the Scanner tab of the mod settings chooses what a cluster's line says and in what order
-  - `L` now sweeps around the cursor: it reads every cluster within the look radius, one after another, clockwise from north, each as its cluster announcement and, with the spatial voice on, from where it lies; any key stops it. Afterwards `Page Up` and `Page Down` move through the clusters in the order they were read, until the next `L`
-- Elevation is now read, sounded and stopped at on the map, as in combat: the tile reading says "elevated ground, height 2" above height 0, raised ground you can walk on plays an elevation sound with its terrain sound, and `Shift+Arrow keys` stop where the height changes. A wielder can only step between tiles whose heights differ by at most 1. Scanner results on raised ground say their height too, as in combat; in cluster announcements this is off by default
-- On the adventure map, custom category 1 now starts as "Explorer", holding unvisited pickups, special sites, and the resource generators, wielders, settlements, troop sources and buildings that are neutral or an enemy's. It is added once, only where the slot is empty. A new "Reset to defaults" button in the custom categories list puts it back
+- Elevation is now indicated in the same way that it already works in combat
+- On the adventure map, custom category 1 now starts as "Explorer", holding unvisited pickups, special sites, and the resource generators, wielders, settlements, troop sources and buildings that are neutral or an enemy's. It is added once for existing installations, only where the slot is empty. Otherwise, fresh installations start with the first custom category set
 - "Blocked" and "blocked by" in scanner results are now part of the Reachability or route preview announcement instead of the directions, so turning that announcement off silences them. The distance and direction keys still say them
 - Fixed the scanner treating something on top of a cliff as reached from the foot of it, so it was read without "blocked" and ordered as if it were close
-- A new setting in the Speech tab of the mod settings, `Speak scanner results in a spatial voice`, off by default, has scanner results on the map spoken by a system voice placed around you: on your left or right by where the result lies, muffled when it is behind the cursor, brighter when it is higher and darker when it is lower. The same tab, now shown on Windows too, chooses the voice, its rate, volume and boost and the strength of the behind and height cues, and has a Preview; see [Mod Settings](mod-settings.md#speech)
+- A new setting in the Speech tab of the mod settings, `Speak scanner results in a spatial voice`, off by default, has scanner results on the map spoken by a system voice placed around you: on your left or right by where the result lies, muffled when it is behind the cursor, brighter when it is higher and darker when it is lower.
 
 ### Sounds
 
-- The elevation sounds are now eight, "Elevation 1" to "Elevation 8", one per height and each a step higher, shared by combat and the adventure map, under Terrain in the sound settings. Combat's three heights now sound lower than before. Your settings for the old three carry over to Elevation 1 to 3
+- The elevation sounds now exist up to height eight
 - Fixed the Audio Glossary's table being drawn with its columns squeezed to almost nothing since the game's December update
 
 ## V1.1.0

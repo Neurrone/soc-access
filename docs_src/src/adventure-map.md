@@ -16,9 +16,7 @@ Tiles that cannot be entered because of terrain are announced as impassable. A t
 
 ### Elevation
 
-The map has raised ground, from height 0 up to height 8. A raised tile reads its height, such as `Grass, elevated ground, height 2`; ground at height 0 says nothing. A wielder can only step between neighbouring tiles whose heights differ by at most 1, so a jump of 2 or more is a cliff that has to be walked around. Elevation can be turned off or moved in the adventure map's tile announcement settings.
-
-A raised tile also plays an elevation sound under its terrain sound, one for each height from 1 to 8, each a step higher than the one below. The battlefield uses the same sounds for its heights 1 to 3, and the audio glossary lists them as Elevation 1 to Elevation 8. The shift+arrow keys stop where the height changes.
+The map has raised ground, from height 0 up to height 8. A raised tile reads its height, such as `Grass, elevated ground, height 2`; ground at height 0 says nothing. A wielder can only step between neighbouring tiles whose heights differ by at most 1.
 
 ### Following Roads
 
