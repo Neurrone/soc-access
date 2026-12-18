@@ -964,6 +964,25 @@ namespace SongsOfConquestAccess.Scanner
             SpeechPipeline.Output(result.ToSpeechRequest(_speechContextProvider));
         }
 
+        /// <summary>A readout about a result goes out from where the result lies
+        /// (<see cref="SpeechPipeline.OutputSpatial"/>), which is the spatial voice when that setting
+        /// is on; anything else, "no results" among it, goes out as <see cref="Output(ScannerCommandResult)"/>.</summary>
+        public void Output(ScannerCommandResult result, SpatialPlacement placement)
+        {
+            if (result == null)
+            {
+                return;
+            }
+
+            if (result.Status != ScannerCommandStatus.Result || result.Result == null)
+            {
+                Output(result);
+                return;
+            }
+
+            SpeechPipeline.OutputSpatial(result.ToSpeechRequest(_speechContextProvider), placement);
+        }
+
         private bool RebuildForResultNavigation()
         {
             ReseatResultState state = RebuildAndReseatCurrentResult();

@@ -376,6 +376,9 @@ namespace SongsOfConquestAccess.Input
                     SpeechPipeline.Silence();
                 }
 
+                // The spatial voice is the mod's own on both platforms, so the mod stops it too.
+                SpeechPipeline.StopSpatialVoice();
+
                 if (TryHandleKeyDown(keyControl))
                 {
                     Hide(keyControl, value);

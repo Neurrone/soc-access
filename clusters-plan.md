@@ -260,4 +260,19 @@ player hears groups, each placed by direction in a voice panned east or west.
     (62 ms for the first, 29 characters), placed in 15 ms on the worker, and played as an 11.8 s
     stereo clip; `DevProbe.SpatialVoice()` lists the voices and the source. The voice's per-frame
     update costs 23 ns; the map screen's build stays 0.22 ms.
+  - 2026-12-18, the routing. Every adventure-map scanner key that lands on a result goes through
+    `AdventureMapGrid.HandleScannerNavigationResult`, which now hands the readout to
+    `ScannerController.Output(result, placement)`: Page Up/Down and the other item, instance,
+    category and subcategory keys, the custom slot keys with Shift and Alt, cluster landings, look
+    around, search and the distance-and-direction keys. The placement is the result's tile from
+    the scanner's origin (the map cursor): columns east, rows north, and the result tile's
+    elevation minus the origin tile's (an unexplored tile reads 0). "No results", the empty-slot
+    line and the category names spoken alone stay with the screen reader; so does the combat
+    scanner (`HexGridScanner`) in this phase. Every key press stops the spatial voice
+    (`AccessibilityInputRouter`, beside the Mac's key-press stop), so a stale line never talks over
+    what the next key says, and a new line cuts the one before. In game (muted): with the setting
+    off, Page Down said "Explorer, All. Pile of Stone, ... 56, 43, 1 of 2" through the screen
+    reader as before (`SpeechPipeline output` in the log); with it on, the next Page Down,
+    "Skeleton Guards, Neutral, reachable ... 57, 44, 1 of 1", was logged as `SpeechPipeline
+    spatial output` only, was in `/speech`, and played as a 7.1 s stereo clip on the mod's source.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.

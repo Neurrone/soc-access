@@ -910,10 +910,29 @@ namespace SongsOfConquestAccess.UI
             {
                 Vector2Int origin = result.HasOrigin ? result.Origin : _cursorTile;
                 PlayDirectionalTileCues(origin, result.Result);
+                _scanner.Output(result, Placement(origin, result.Result.Position));
+                return true;
             }
 
             _scanner.Output(result);
             return true;
+        }
+
+        /// <summary>Where a result lies from the scanner's origin, for the spatial voice: tiles east and
+        /// north (rows rise northward), and the result's tile's elevation above the origin's. An
+        /// unexplored tile reads elevation 0 (<see cref="AdventureMapAdapter.GetTile"/>), so nothing a
+        /// sighted player cannot see is heard either.</summary>
+        private SpatialPlacement Placement(Vector2Int origin, Vector2Int target)
+        {
+            int height = 0;
+            if (_adapter != null && ModSettings.SpatialVoice)
+            {
+                AdventureMapTile from = _adapter.GetTile(origin);
+                AdventureMapTile to = _adapter.GetTile(target);
+                height = (to != null ? to.Elevation : 0) - (from != null ? from.Elevation : 0);
+            }
+
+            return new SpatialPlacement(target.x - origin.x, target.y - origin.y, height);
         }
 
         private bool SpeakPosition()
