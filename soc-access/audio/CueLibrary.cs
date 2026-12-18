@@ -10,7 +10,11 @@ namespace SongsOfConquestAccess.Audio
     {
         Terrain,
         Overworld,
-        Combat
+        Combat,
+
+        /// <summary>Not a tile sound: the options draw it on the Audio tab rather than in the
+        /// glossary, and the tile cues' master switch leaves it alone.</summary>
+        Scanner
     }
 
     public sealed class CueDefinition
@@ -194,7 +198,7 @@ namespace SongsOfConquestAccess.Audio
         /// </summary>
         public static void PlayCue(string key, float extraSemitones, float delaySeconds, float panOffset, float gainScale, int glideSteps)
         {
-            if (!ModSettings.TileCuesEnabled || !ModSettings.GetCueEnabled(key))
+            if (IsSilenced(key))
             {
                 return;
             }
@@ -351,6 +355,15 @@ namespace SongsOfConquestAccess.Audio
             return end;
         }
 
+        /// <summary>Whether the player has turned this cue off, or turned the tile sounds off and
+        /// this is one of them.</summary>
+        private static bool IsSilenced(string key)
+        {
+            CueDefinition cue = GetCue(key);
+            bool isTileSound = cue == null || cue.Category != CueCategory.Scanner;
+            return (isTileSound && !ModSettings.TileCuesEnabled) || !ModSettings.GetCueEnabled(key);
+        }
+
         public static float GetStackDurationSeconds(IReadOnlyList<TileCue> cues)
         {
             return ComputeStackDurationSeconds(cues, GetAudibleDurationSeconds);
@@ -359,7 +372,7 @@ namespace SongsOfConquestAccess.Audio
         /// <summary>Zero for cues the user has silenced, so they take no room in a schedule.</summary>
         public static float GetAudibleDurationSeconds(string key)
         {
-            if (!ModSettings.TileCuesEnabled || !ModSettings.GetCueEnabled(key))
+            if (IsSilenced(key))
             {
                 return 0f;
             }
@@ -507,14 +520,6 @@ namespace SongsOfConquestAccess.Audio
             AddSample(cues, SweepResource, ModStrings.Audio.SweepResource, CueCategory.Overworld, 1f);
             AddSample(cues, SweepPickup, ModStrings.Audio.SweepPickup, CueCategory.Overworld, 1f);
 
-            // The scanner's one sound, on the map and the battlefield alike: a short tone, from the
-            // Civilization V accessibility mod, panned and pitched toward the result.
-            cues.Add(new CueDefinition(
-                ScannerBeep,
-                CueCategory.Overworld,
-                ModStrings.Audio.ScannerBeep,
-                () => SampleSpec(ScannerBeep, ScannerBeepLevel)));
-
             cues.Add(new CueDefinition(
                 MoveDenied,
                 CueCategory.Overworld,
@@ -545,6 +550,14 @@ namespace SongsOfConquestAccess.Audio
                     HexActive,
                     Tone(CueWaveform.Sine, 494f, 0f, 30f, 4f, 12f),
                     Tone(CueWaveform.Sine, 494f, 40f, 30f, 4f, 12f))));
+
+            // The scanner's one sound, on the map and the battlefield alike: a short tone, from the
+            // Civilization V accessibility mod, panned and pitched toward the result.
+            cues.Add(new CueDefinition(
+                ScannerBeep,
+                CueCategory.Scanner,
+                ModStrings.Audio.ScannerBeep,
+                () => SampleSpec(ScannerBeep, ScannerBeepLevel)));
 
             return cues;
         }

@@ -3320,6 +3320,11 @@ msgctxt "UI.StatusBattleLost"
 msgid "battle lost"
 msgstr "savaş kaybedildi"
 
+#. Screens.PlayScannerBeep
+msgctxt "Screens.PlayScannerBeep"
+msgid "Play scanner beep"
+msgstr "Tarayıcı bip sesini çal"
+
 #. Screens.PlayerActions
 msgctxt "Screens.PlayerActions"
 msgid "Player actions"

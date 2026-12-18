@@ -48,10 +48,10 @@ namespace SongsOfConquestAccess.Tests
             CueLibrary.SweepSettlement,
             CueLibrary.SweepResource,
             CueLibrary.SweepPickup,
-            CueLibrary.ScannerBeep,
             CueLibrary.MoveDenied,
             CueLibrary.HexDanger,
-            CueLibrary.HexActive
+            CueLibrary.HexActive,
+            CueLibrary.ScannerBeep
         };
 
         [TestMethod]
@@ -142,7 +142,7 @@ namespace SongsOfConquestAccess.Tests
             }
 
             CollectionAssert.AreEqual(
-                new[] { CueCategory.Terrain, CueCategory.Overworld, CueCategory.Combat },
+                new[] { CueCategory.Terrain, CueCategory.Overworld, CueCategory.Combat, CueCategory.Scanner },
                 categories);
         }
 

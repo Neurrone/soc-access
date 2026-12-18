@@ -208,6 +208,11 @@ namespace SongsOfConquestAccess.Screens
             for (int i = 0; i < cues.Count; i++)
             {
                 CueDefinition cue = cues[i];
+                if (cue.Category == CueCategory.Scanner)
+                {
+                    continue;
+                }
+
                 dialog.StartTableRow(cue.Key);
                 dialog.AddText(ModText.Get(cue.Name));
                 dialog.AddButton(ModText.Get(ModStrings.Screens.Play), () => CueLibrary.PreviewCue(cue.Key));

@@ -3370,6 +3370,11 @@ msgctxt "UI.StatusBattleLost"
 msgid "battle lost"
 msgstr "битва проиграна"
 
+#. Screens.PlayScannerBeep
+msgctxt "Screens.PlayScannerBeep"
+msgid "Play scanner beep"
+msgstr "Воспроизводить сигнал сканера"
+
 #. Screens.PlayerActions
 msgctxt "Screens.PlayerActions"
 msgid "Player actions"

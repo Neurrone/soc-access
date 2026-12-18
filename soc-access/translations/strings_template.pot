@@ -3694,6 +3694,11 @@ msgctxt "Screens.PlayTileSoundCues"
 msgid "Play tile sound cues"
 msgstr ""
 
+#. Screens.PlayScannerBeep
+msgctxt "Screens.PlayScannerBeep"
+msgid "Play scanner beep"
+msgstr ""
+
 #. Screens.PlayerActions
 msgctxt "Screens.PlayerActions"
 msgid "Player actions"

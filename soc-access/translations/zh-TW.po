@@ -3320,6 +3320,11 @@ msgctxt "UI.StatusBattleLost"
 msgid "battle lost"
 msgstr "戰鬥失敗"
 
+#. Screens.PlayScannerBeep
+msgctxt "Screens.PlayScannerBeep"
+msgid "Play scanner beep"
+msgstr "播放掃描提示音"
+
 #. Screens.PlayerActions
 msgctxt "Screens.PlayerActions"
 msgid "Player actions"
