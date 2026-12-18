@@ -83,7 +83,8 @@ Mod routes answer 404 while the mod is down:
   `run-game.ps1 -NoSpeech`, which starts in this state, and turn it off when the owner asks.
 - `POST /input`: body = one action key from `AccessibilityActions` (`ui_down`,
   `ui_left_click`, `ui_back`, `map_move_north`, `hex_grid_east`, ...). The action runs inside the
-  input router's own frame tick through the same claim check and dispatch a key press takes.
+  input router's own frame tick through the same claim check and dispatch a key press takes,
+  after the same speech stop every key press meets (the spatial voice, and the Mac system voice).
   Answers `{ok, action, outcome, speech:[...]}` with `outcome` one of `consumed`,
   `consumed (global)`, `claimed, not handled`, `unclaimed`, `no screen`; an unknown key is a
   400 listing every registered action. No physical key is down during an injection, so

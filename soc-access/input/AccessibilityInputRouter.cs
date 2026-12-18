@@ -254,11 +254,33 @@ namespace SongsOfConquestAccess.Input
             }
         }
 
+        /// <summary>
+        /// What any key press does to speech before the key is handled, so the stop lands before
+        /// whatever the key makes the mod say. Every key press, modifiers included, stops the system
+        /// voice, as a screen reader stops its own speech: on Windows the screen reader does this;
+        /// on a Mac speaking the system voice nothing else would, so the mod does. The pipeline
+        /// answers false for a Prism backend, which stops its own speech, and while muted. The
+        /// spatial voice is the mod's own on both platforms, so the mod stops it too. An injected
+        /// action (the dev server's <c>/input</c>) meets the same stop as a physical key.
+        /// </summary>
+        private static void StopSpeechForKeyPress()
+        {
+            if (SpeechPipeline.SilenceOnAnyKey)
+            {
+                SpeechPipeline.Silence();
+            }
+
+            SpeechPipeline.StopSpatialVoice();
+        }
+
         private void RunInjection(Injection injection)
         {
             try
             {
                 InputAction action = injection.Action;
+                // A physical key stops speech before anything else looks at it, so an injected one
+                // does too.
+                StopSpeechForKeyPress();
                 if (_screenManager == null || _screenManager.Current == null)
                 {
                     injection.Outcome = "no screen";
@@ -366,18 +388,7 @@ namespace SongsOfConquestAccess.Input
                     continue;
                 }
 
-                // Every key press, modifiers included, stops the system voice, as a screen reader
-                // stops its own speech. On Windows the screen reader does this; on a Mac speaking the
-                // system voice nothing else would, so the mod does - here, before the key is handled,
-                // so the stop lands before whatever the key makes the mod say. The pipeline answers
-                // false for a Prism backend, which stops its own speech, and while muted.
-                if (SpeechPipeline.SilenceOnAnyKey)
-                {
-                    SpeechPipeline.Silence();
-                }
-
-                // The spatial voice is the mod's own on both platforms, so the mod stops it too.
-                SpeechPipeline.StopSpatialVoice();
+                StopSpeechForKeyPress();
 
                 if (TryHandleKeyDown(keyControl))
                 {
