@@ -17,6 +17,7 @@
 ### Sounds
 
 - The elevation sounds are now eight, "Elevation 1" to "Elevation 8", one per height and each a step higher, shared by combat and the adventure map, under Terrain in the sound settings. Combat's three heights now sound lower than before. Your settings for the old three carry over to Elevation 1 to 3
+- Fixed the Audio Glossary's table being drawn with its columns squeezed to almost nothing since the game's December update
 
 ## V1.1.0
 
