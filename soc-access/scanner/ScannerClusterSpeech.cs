@@ -13,7 +13,9 @@ namespace SongsOfConquestAccess.Scanner
     /// 3e. Nearby: Gold Mine, 2 Ancient Amber". The zone is not said when the cluster is unguarded
     /// or the member landed on is the guard itself, whose name the line has just said; Nearby not
     /// for a cluster of one. The zone joins what follows it with a colon and Nearby starts a
-    /// sentence of its own, so a part turned off leaves no punctuation behind.
+    /// sentence of its own, so a part turned off leaves no punctuation behind. Nearby leaves the
+    /// guard out when the zone has just named it, and names it when the zone part is turned off,
+    /// whether or not the category holds the guard, so turning the zone off never hides it.
     /// </summary>
     public static class ScannerClusterSpeech
     {
@@ -50,7 +52,9 @@ namespace SongsOfConquestAccess.Scanner
                 all.Add(new AnnouncementPart(ScannerAnnouncementDefinitions.ClusterKeys.ZoneOfControl, ScannerResultLabels.WithinZoneOfControl(guard)));
             }
 
-            string nearby = Nearby(landed, members);
+            bool zoneSaid = guard != null
+                && isEnabled(ScannerAnnouncementDefinitions.Cluster, ScannerAnnouncementDefinitions.Cluster.GetElement(ScannerAnnouncementDefinitions.ClusterKeys.ZoneOfControl));
+            string nearby = Nearby(landed, members, cluster, guard, zoneSaid);
             if (nearby != null)
             {
                 all.Add(new AnnouncementPart(ScannerAnnouncementDefinitions.ClusterKeys.Nearby, ModText.Get(ModStrings.Scanner.ClusterNearby, nearby)));
@@ -87,22 +91,29 @@ namespace SongsOfConquestAccess.Scanner
         }
 
         /// <summary>The other members by name, in the order the cluster holds them, nearest first;
-        /// null when there are none.</summary>
-        private static string Nearby(ScannerResult landed, IReadOnlyList<ScannerResult> members)
+        /// null when there are none. The guard (<paramref name="guard"/>, null when none is said) is
+        /// left out when the zone has named it, and named first when the zone part is off and the
+        /// category does not hold it.</summary>
+        private static string Nearby(ScannerResult landed, IReadOnlyList<ScannerResult> members, ScannerCluster cluster, string guard, bool zoneSaid)
         {
-            if (members == null)
-            {
-                return null;
-            }
-
             List<string> names = new List<string>();
             Dictionary<string, int> counts = new Dictionary<string, int>(StringComparer.Ordinal);
-            for (int i = 0; i < members.Count; i++)
+            bool guardIsMember = false;
+            for (int i = 0; members != null && i < members.Count; i++)
             {
                 ScannerResult member = members[i];
                 if (member == null || member == landed || (landed != null && member.Key == landed.Key) || string.IsNullOrWhiteSpace(member.Label))
                 {
                     continue;
+                }
+
+                if (guard != null && member.StableReference is int && (int)member.StableReference == cluster.GuardId)
+                {
+                    guardIsMember = true;
+                    if (zoneSaid)
+                    {
+                        continue;
+                    }
                 }
 
                 int count;
@@ -115,6 +126,12 @@ namespace SongsOfConquestAccess.Scanner
                     counts.Add(member.Label, 1);
                     names.Add(member.Label);
                 }
+            }
+
+            if (guard != null && !zoneSaid && !guardIsMember)
+            {
+                counts.Add(guard, 1);
+                names.Insert(0, guard);
             }
 
             if (names.Count == 0)

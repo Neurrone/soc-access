@@ -195,5 +195,12 @@ player hears groups, each placed by direction in a voice panned east or west.
     Alt+`,` said "Skeleton Guards, Neutral, reachable Movement cost: 1.71, 2 north, 4 east, 57,
     44, 2 of 4" (the owner's scanner settings); with the zone element off the first line lost
     its "Within ...: " prefix and nothing else, and came back when it was turned on again.
+  - 2026-12-18, owner: Nearby leaves out the guard the zone part has just named, whether or
+    not the category holds it; with the zone part off, Nearby names the guard (first, when the
+    category does not hold it) so the guard is never hidden. The member walk still steps to
+    the guard when the category holds it. In game: `,` said "Within Skeleton Guards' zone of
+    control: Pile of Stone, Movement cost: 2.21, 1 north, 3 east, 56, 43, 1 of 31. Nearby: Pile
+    of Stone, Stone Deposit"; Alt+`,` then stepped Skeleton Guards (2 of 4), Pile of Stone,
+    Stone Deposit.
 - [ ] 3. Spatial system voice and its settings.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.

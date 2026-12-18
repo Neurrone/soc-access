@@ -93,7 +93,8 @@ namespace SongsOfConquestAccess.Tests
         }
 
         /// <summary>With the default Cluster Announcements, a landing on a guarded cluster reads the
-        /// zone, the member's name, movement cost, way, place and position, then the others.</summary>
+        /// zone, the member's name, movement cost, way, place and position, then the others, less
+        /// the guard the zone has just named.</summary>
         [TestMethod]
         public void ClusterLandingReadsTheDefaultClusterAnnouncement()
         {
@@ -104,12 +105,12 @@ namespace SongsOfConquestAccess.Tests
             string text = landing.ToSpeechRequest(SpeechContext).Text;
 
             Assert.AreEqual(
-                "Within Skeleton Guards' zone of control: Pile of Stone, Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31. Nearby: Skeleton Guards, Pile of Stone, Stone Deposit",
+                "Within Skeleton Guards' zone of control: Pile of Stone, Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31. Nearby: Pile of Stone, Stone Deposit",
                 text);
         }
 
         /// <summary>A part turned off takes its joining punctuation with it; a repeated name is
-        /// counted.</summary>
+        /// counted; with the zone off, Nearby names the guard the category does not hold.</summary>
         [TestMethod]
         public void ClusterPartTurnedOffLeavesNoStrayPunctuation()
         {
@@ -122,7 +123,7 @@ namespace SongsOfConquestAccess.Tests
             string nearbyOff = Describe(parts, guarded, stone, members, ScannerAnnouncementDefinitions.ClusterKeys.Nearby);
             string alone = Describe(parts, new ScannerCluster(ScannerClusterPoint.NoGuard, null), stone, new[] { stone }, null);
 
-            Assert.AreEqual("Pile of Stone, Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31. Nearby: 2 Pile of Stone", zoneOff);
+            Assert.AreEqual("Pile of Stone, Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31. Nearby: Skeleton Guards, 2 Pile of Stone", zoneOff);
             Assert.AreEqual("Within Skeleton Guards' zone of control: Pile of Stone, Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31", nearbyOff);
             Assert.AreEqual("Pile of Stone, Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31", alone);
         }
