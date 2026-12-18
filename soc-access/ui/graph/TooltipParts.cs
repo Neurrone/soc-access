@@ -380,7 +380,7 @@ namespace SongsOfConquestAccess.UI.Graph
         // exception is two lines of prose in a row: those join with a space, because "Permanently
         // deletes the selected custom faction, This faction cannot be edited" was a comma splice the
         // game never wrote (localization.md). A line that already ends a sentence is never followed
-        // by a comma either (MessageBuilder).
+        // by a comma either (MessageBuilder), nor is one that ends on a colon (IntroducesNext).
         //
         // Two BLOCKS - a sentence the row composed and the tooltip it also carries - are separated
         // the same way. And a line an earlier block already put in the
@@ -410,7 +410,9 @@ namespace SongsOfConquestAccess.UI.Graph
                         continue;
                     }
 
-                    if (earlier.Count == start || !IsProse(earlier[earlier.Count - 1]) || !IsProse(line))
+                    if (earlier.Count == start
+                        || (!IntroducesNext(earlier[earlier.Count - 1])
+                            && (!IsProse(earlier[earlier.Count - 1]) || !IsProse(line))))
                     {
                         message.ListItem(line);
                     }
@@ -455,6 +457,15 @@ namespace SongsOfConquestAccess.UI.Graph
             }
 
             return words >= 4;
+        }
+
+        // Whether a line ends on a colon, introducing the line after it ("Receives for each step:"
+        // over "+10 Melee Offence"): the two read as one, and a comma after the colon would be a
+        // stray one.
+        private static bool IntroducesNext(string line)
+        {
+            char last = line[line.Length - 1];
+            return last == ':' || last == '\uFF1A';
         }
 
         private static bool HasLetter(string word)

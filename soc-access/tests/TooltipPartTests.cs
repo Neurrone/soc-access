@@ -101,6 +101,17 @@ namespace SongsOfConquestAccess.Tests
             );
         }
 
+        /// <summary>A line ending on a colon introduces the next, so no comma comes between them.
+        /// </summary>
+        [TestMethod]
+        public void ALineEndingOnAColonTakesNoCommaAfterIt()
+        {
+            Assert.AreEqual(
+                "New Game, button, Charger, Receives for each step: +10 Melee Offence, 2 of 3",
+                Readout(Section(TooltipMode.Announce, "Charger", "Receives for each step:", "+10 Melee Offence"))
+            );
+        }
+
         [TestMethod]
         public void AnnounceModeJoinsTheTooltipsLinesIntoOneReadout()
         {
