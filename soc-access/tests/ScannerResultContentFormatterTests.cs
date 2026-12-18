@@ -353,6 +353,22 @@ namespace SongsOfConquestAccess.Tests
             Assert.AreEqual("Dirt road, impassable", Describe(road, AdventureScannerSpeechContext.BuildTileParts(tile, null, road)));
         }
 
+        /// <summary>A result's height is said against the cursor's tile the scanner looks from.</summary>
+        [TestMethod]
+        public void ReadsAResultsHeightOnlyWhereItDiffersFromTheCursorTile()
+        {
+            AdventureMapTile tile = TileFixtures.Tile(4, 2, AdventureTerrainKind.DirtRoad);
+            tile.Elevation = 2;
+            tile.IsImpassable = true;
+            AdventureMapTile flat = TileFixtures.Tile(5, 2, AdventureTerrainKind.DirtRoad);
+            flat.IsImpassable = true;
+            ScannerResult chest = new ScannerResult("pickup:chest", "Chest", tile.Position) { InstanceLabel = "Chest" };
+
+            Assert.AreEqual("Chest, impassable", Describe(chest, AdventureScannerSpeechContext.BuildTileParts(tile, null, chest, 2)));
+            Assert.AreEqual("Chest, impassable, elevated ground, height 2", Describe(chest, AdventureScannerSpeechContext.BuildTileParts(tile, null, chest, 1)));
+            Assert.AreEqual("Chest, impassable, ground level", Describe(chest, AdventureScannerSpeechContext.BuildTileParts(flat, null, chest, 2)));
+        }
+
         private static AdventureMapTile CreateReachableRoadTile()
         {
             AdventureMapTile tile = TileFixtures.Tile(4, 2, AdventureTerrainKind.DirtRoad);

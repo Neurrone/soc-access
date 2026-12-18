@@ -13,7 +13,9 @@ namespace SongsOfConquestAccess.Audio
     {
         private static readonly TileCue[] NoCues = new TileCue[0];
 
-        public static IReadOnlyList<TileCue> ForAdventureTile(AdventureMapTile tile)
+        /// <summary>The cues for a map tile. <paramref name="includeElevation"/> false leaves the
+        /// raised-ground cue out: the caller sounds height only where it changed.</summary>
+        public static IReadOnlyList<TileCue> ForAdventureTile(AdventureMapTile tile, bool includeElevation = true)
         {
             if (tile == null)
             {
@@ -47,7 +49,7 @@ namespace SongsOfConquestAccess.Audio
                 && terrain != CueLibrary.TerrainWater
                 && terrain != CueLibrary.TerrainTrees;
             cues.Add(new TileCue(thuds ? CueLibrary.TerrainImpassable : terrain, 0f));
-            if (!thuds && terrain != CueLibrary.TerrainWater && terrain != CueLibrary.TerrainTrees)
+            if (includeElevation && !thuds && terrain != CueLibrary.TerrainWater && terrain != CueLibrary.TerrainTrees)
             {
                 // Raised ground sounds beneath the terrain as it does beneath a hex; ground nothing
                 // walks on keeps its own sound alone, as an impassable hex does.

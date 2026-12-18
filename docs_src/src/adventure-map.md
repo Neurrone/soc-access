@@ -16,7 +16,7 @@ Tiles that cannot be entered because of terrain are announced as impassable. A t
 
 ### Elevation
 
-The map has raised ground, from height 0 up to height 8. A raised tile reads its height, such as `Grass, elevated ground, height 2`; ground at height 0 says nothing. A wielder can only step between neighbouring tiles whose heights differ by at most 1.
+The map has raised ground, from height 0 up to height 8. The height is read, and its elevation sound played, only when it differs from the tile the cursor was on before it moved or jumped, such as `Grass, elevated ground, height 2`; coming back down to height 0 reads `ground level`. Landing on the map from elsewhere, such as with `Tab` or by closing a dialog, reads the tile's height in full. Scanner results say their height only when it differs from the cursor's tile. A wielder can only step between neighbouring tiles whose heights differ by at most 1.
 
 ### Following Roads
 

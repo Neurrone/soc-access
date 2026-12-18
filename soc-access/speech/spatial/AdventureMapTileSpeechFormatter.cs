@@ -37,6 +37,14 @@ namespace SongsOfConquestAccess.Speech.Spatial
 
         public string DescribeTile(AdventureMapTile tile)
         {
+            return DescribeTile(tile, null);
+        }
+
+        /// <summary>The tile, its height said only where it differs from
+        /// <paramref name="elevationReference"/> (<see cref="DescribeElevation"/>); null says it
+        /// whatever it is.</summary>
+        public string DescribeTile(AdventureMapTile tile, byte? elevationReference)
+        {
             if (tile == null)
             {
                 return ModText.Get(ModStrings.Screens.AdventureMap);
@@ -44,7 +52,7 @@ namespace SongsOfConquestAccess.Speech.Spatial
 
             string text = Compose(
                 AdventureMapAnnouncementDefinitions.Tile,
-                BuildTileParts(tile));
+                BuildTileParts(tile, elevationReference));
             return string.IsNullOrWhiteSpace(text) ? string.Empty : ModText.Get(ModStrings.Common.Sentence, text);
         }
 
@@ -95,7 +103,33 @@ namespace SongsOfConquestAccess.Speech.Spatial
             return tile == null ? string.Empty : SquareCoordinateFormatter.Format(tile.Position);
         }
 
-        private IEnumerable<AnnouncementPart> BuildTileParts(AdventureMapTile tile)
+        /// <summary>Whether a height differs from the one it is said against; with no reference it
+        /// always does.</summary>
+        public static bool ElevationDiffers(byte elevation, byte? reference)
+        {
+            return !reference.HasValue || reference.Value != elevation;
+        }
+
+        /// <summary>A tile's height as the Elevation element says it, against
+        /// <paramref name="reference"/>: nothing where the height is the same, "ground level" for
+        /// height 0 under higher ground, and raised ground's height otherwise. With no reference,
+        /// raised ground says its height and height 0 says nothing.</summary>
+        public static string DescribeElevation(byte elevation, byte? reference)
+        {
+            if (!ElevationDiffers(elevation, reference))
+            {
+                return string.Empty;
+            }
+
+            if (elevation > 0)
+            {
+                return ModText.Get(ModStrings.Spatial.ElevatedGroundHeight, elevation);
+            }
+
+            return reference.HasValue ? ModText.Get(ModStrings.Spatial.GroundLevel) : string.Empty;
+        }
+
+        private IEnumerable<AnnouncementPart> BuildTileParts(AdventureMapTile tile, byte? elevationReference)
         {
             if (tile == null)
             {
@@ -166,11 +200,11 @@ namespace SongsOfConquestAccess.Speech.Spatial
                 yield return new AnnouncementPart(AdventureMapAnnouncementDefinitions.TileKeys.Terrain, terrain);
             }
 
-            if (tile.Elevation > 0)
+            // An unexplored tile's height is unknown (it reads 0), so it is never "ground level".
+            string elevation = tile.IsExplored ? DescribeElevation(tile.Elevation, elevationReference) : string.Empty;
+            if (!string.IsNullOrWhiteSpace(elevation))
             {
-                yield return new AnnouncementPart(
-                    AdventureMapAnnouncementDefinitions.TileKeys.Elevation,
-                    ModText.Get(ModStrings.Spatial.ElevatedGroundHeight, tile.Elevation));
+                yield return new AnnouncementPart(AdventureMapAnnouncementDefinitions.TileKeys.Elevation, elevation);
             }
 
             string effects = DescribeEffect(tile.Effect);

@@ -34,6 +34,44 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void DescribeTileSaysAChangedHeight()
+        {
+            AdventureMapTile tile = TileFixtures.Tile(54, 40, AdventureTerrainKind.Grass);
+            tile.Elevation = 3;
+
+            Assert.AreEqual("Grass, elevated ground, height 3, 54, 40.", CreateFormatter().DescribeTile(tile, 2));
+        }
+
+        [TestMethod]
+        public void DescribeTileLeavesAnUnchangedHeightUnsaid()
+        {
+            AdventureMapTile raised = TileFixtures.Tile(54, 40, AdventureTerrainKind.Grass);
+            raised.Elevation = 2;
+            AdventureMapTile flat = TileFixtures.Tile(53, 42, AdventureTerrainKind.Grass);
+
+            Assert.AreEqual("Grass, 54, 40.", CreateFormatter().DescribeTile(raised, 2));
+            Assert.AreEqual("Grass, 53, 42.", CreateFormatter().DescribeTile(flat, 0));
+        }
+
+        [TestMethod]
+        public void DescribeTileSaysGroundLevelComingDownToHeightZero()
+        {
+            AdventureMapTile tile = TileFixtures.Tile(53, 42, AdventureTerrainKind.Grass);
+
+            Assert.AreEqual("Grass, ground level, 53, 42.", CreateFormatter().DescribeTile(tile, 2));
+        }
+
+        /// <summary>A re-read has no reference to say the height against, so it says it in full.</summary>
+        [TestMethod]
+        public void DescribeTileWithoutAReferenceAlwaysSaysRaisedGround()
+        {
+            AdventureMapTile tile = TileFixtures.Tile(54, 40, AdventureTerrainKind.Grass);
+            tile.Elevation = 2;
+
+            Assert.AreEqual("Grass, elevated ground, height 2, 54, 40.", CreateFormatter().DescribeTile(tile, null));
+        }
+
+        [TestMethod]
         public void DescribeTileReadsDirtRoadAsTheOnlyTerrain()
         {
             AdventureMapTile tile = TileFixtures.Tile(4, 2, AdventureTerrainKind.DirtRoad);

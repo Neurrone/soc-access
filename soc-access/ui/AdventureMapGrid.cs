@@ -56,6 +56,15 @@ namespace SongsOfConquestAccess.UI
         // focused, when the game has placed its own camera.
         private bool _cameraBrought;
 
+        // The height the cursor's tile is said against: the elevation of the tile the cursor stood
+        // on before it was last relocated, so a move or a jump says the height only where it changed.
+        // Null until the first relocation and again whenever the map node takes the focus from
+        // elsewhere, so a landing on the map re-reads the tile with its height in full.
+        private byte? _elevationReference;
+
+        // The last frame the screen's build found the map node focused (NoteMapFocus).
+        private int _mapFocusedFrame = -2;
+
         // How a landing is read out: the screen hands the readout to the navigator, which composes
         // the map node exactly as it composes a landing on it from the HUD. Never speech of this
         // class's own - see ReadTile.
@@ -89,6 +98,7 @@ namespace SongsOfConquestAccess.UI
                 (result, directions, index, count, includeItemName) => new AdventureScannerSpeechContext(
                     result,
                     _adapter.GetTile(result.Position),
+                    CursorElevation(),
                     directions,
                     index,
                     count,
@@ -96,6 +106,14 @@ namespace SongsOfConquestAccess.UI
                 ScannerDirectionMode.Square,
                 _adapter,
                 ApplyClusters);
+        }
+
+        /// <summary>The height of the tile under the cursor, the scanner's origin, which a result's
+        /// height is said against.</summary>
+        private byte CursorElevation()
+        {
+            AdventureMapTile tile = _adapter != null ? _adapter.GetTile(_cursorTile) : null;
+            return tile != null ? tile.Elevation : (byte)0;
         }
 
         /// <summary>The Clusters subcategories (clusters-plan.md), on a key press only: the scanner's
@@ -110,14 +128,44 @@ namespace SongsOfConquestAccess.UI
 
         public string GetLabel()
         {
-            return Describe(_adapter != null ? _adapter.GetTile(_cursorTile) : null);
+            return Describe(_adapter != null ? _adapter.GetTile(_cursorTile) : null, _elevationReference);
         }
 
-        /// <summary>The tile as it is said. Apart here so a caller holding a tile it has already read
-        /// - the screen's cached cursor tile - words it exactly as a landing does.</summary>
-        public static string Describe(AdventureMapTile tile)
+        /// <summary>The tile as it is said, its height against <paramref name="elevationReference"/>
+        /// (<see cref="ElevationReference"/>). Apart here so a caller holding a tile it has already
+        /// read - the screen's cached cursor tile - words it exactly as a landing does.</summary>
+        public static string Describe(AdventureMapTile tile, byte? elevationReference)
         {
-            return new AdventureMapTileSpeechFormatter().DescribeTile(tile);
+            return new AdventureMapTileSpeechFormatter().DescribeTile(tile, elevationReference);
+        }
+
+        /// <summary>The height the cursor's tile is said against, null for "say it whatever it is".</summary>
+        public byte? ElevationReference
+        {
+            get { return _elevationReference; }
+        }
+
+        /// <summary>Told by the screen's build, every frame, whether the map node holds the focus.
+        /// Focus anywhere else (a HUD stop), or a build that finds it focused when the frame before
+        /// built nothing (a dialog over the map has closed), means the next readout is a landing on
+        /// the map from elsewhere, which re-reads the tile where it stands: its height is said in
+        /// full. A step inside the map keeps the focus throughout, so it keeps the height it is said
+        /// against.</summary>
+        public void NoteMapFocus(bool focused)
+        {
+            if (!focused)
+            {
+                _elevationReference = null;
+                return;
+            }
+
+            int frame = Time.frameCount;
+            if (_mapFocusedFrame != frame && _mapFocusedFrame != frame - 1)
+            {
+                _elevationReference = null;
+            }
+
+            _mapFocusedFrame = frame;
         }
 
         public Tooltip GetTooltip()
@@ -303,9 +351,18 @@ namespace SongsOfConquestAccess.UI
                 return false;
             }
 
-            _cursorTile = tile;
+            Relocate(tile);
             Land(announce);
             return true;
+        }
+
+        /// <summary>Put the cursor on another tile, remembering the height of the one it left: the
+        /// landing says and sounds the new tile's height only where it differs.</summary>
+        private void Relocate(Vector2Int tile)
+        {
+            AdventureMapTile left = _adapter.GetTile(_cursorTile);
+            _elevationReference = left != null ? left.Elevation : (byte)0;
+            _cursorTile = tile;
         }
 
         /// <summary>What every landing does: the highlight, the beacon listener, and - where the
@@ -345,18 +402,23 @@ namespace SongsOfConquestAccess.UI
 
         private void PlayTileCues()
         {
-            PlayTileCuesFor(_cursorTile, 0f, 1f, 0f);
+            PlayTileCuesFor(_cursorTile, 0f, 1f, 0f, _elevationReference);
         }
 
-        private void PlayTileCuesFor(Vector2Int point, float panOffset, float gainScale, float semitoneOffset)
+        /// <summary>The tile's cues, its elevation cue only where its height differs from
+        /// <paramref name="elevationReference"/> (always, when that is null).</summary>
+        private void PlayTileCuesFor(Vector2Int point, float panOffset, float gainScale, float semitoneOffset, byte? elevationReference)
         {
             if (_adapter == null)
             {
                 return;
             }
 
+            AdventureMapTile tile = _adapter.GetTile(point);
             CueLibrary.PlayCues(
-                TileCueSelector.ForAdventureTile(_adapter.GetTile(point)),
+                TileCueSelector.ForAdventureTile(
+                    tile,
+                    includeElevation: tile == null || AdventureMapTileSpeechFormatter.ElevationDiffers(tile.Elevation, elevationReference)),
                 panOffset,
                 gainScale,
                 semitoneOffset);
@@ -365,7 +427,8 @@ namespace SongsOfConquestAccess.UI
         /// <summary>
         /// The result's own cues carry the direction to it; out of range plays nothing. A
         /// categorised entry sounds exactly as the sonar sweep pings it; terrain groups,
-        /// unexplored regions and zones of control fall back to the tile they land on.
+        /// unexplored regions and zones of control fall back to the tile they land on, whose elevation
+        /// cue sounds only where its height differs from the origin's, as the result's speech does.
         /// </summary>
         private void PlayDirectionalTileCues(Vector2Int origin, ScannerResult result)
         {
@@ -380,7 +443,8 @@ namespace SongsOfConquestAccess.UI
             IReadOnlyList<TileCue> cues = SweepSelector.ForScannerResult(result, point => _adapter.GetTile(point));
             if (cues.Count == 0)
             {
-                PlayTileCuesFor(result.Position, pan, gainScale, semitones);
+                AdventureMapTile from = _adapter.GetTile(origin);
+                PlayTileCuesFor(result.Position, pan, gainScale, semitones, from != null ? from.Elevation : (byte)0);
                 return;
             }
 
@@ -411,7 +475,7 @@ namespace SongsOfConquestAccess.UI
                 return true;
             }
 
-            _cursorTile = nextTile;
+            Relocate(nextTile);
             _adapter.EnsureTileInView(_cursorTile);
             Land(announce: true);
             return true;
@@ -437,7 +501,7 @@ namespace SongsOfConquestAccess.UI
             }
 
             TileSkipNavigator.SpeakSkipped(result.SkippedCount);
-            _cursorTile = result.Target;
+            Relocate(result.Target);
             _adapter.EnsureTileInView(_cursorTile);
             Land(announce: true);
             return true;
@@ -457,7 +521,7 @@ namespace SongsOfConquestAccess.UI
             }
 
             _jumpAnchor.Remember(_cursorTile);
-            _cursorTile = point;
+            Relocate(point);
             _adapter.MoveCameraToTile(_cursorTile);
             Land(announce: true);
             return true;
@@ -477,7 +541,7 @@ namespace SongsOfConquestAccess.UI
             }
 
             _jumpAnchor.Remember(_cursorTile);
-            _cursorTile = point;
+            Relocate(point);
             _adapter.MoveCameraToTile(_cursorTile);
             Land(announce: true);
             return true;
@@ -713,7 +777,7 @@ namespace SongsOfConquestAccess.UI
                 return true;
             }
 
-            _cursorTile = anchor;
+            Relocate(anchor);
             _adapter.MoveCameraToTile(_cursorTile);
             Land(announce: true);
             return true;

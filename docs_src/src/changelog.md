@@ -12,7 +12,7 @@ Things on the overworld map that are near each other are now grouped into cluste
 
 ### Adventure Map
 
-- Elevation is now indicated in the same way that it already works in combat
+- Elevation on the adventure map is now read and sounded only when it differs from the tile the cursor was on before it moved or jumped, and scanner results say their height only when it differs from the cursor's tile. Coming back down to height 0 says "ground level". Landing on the map from elsewhere, such as with `Tab` or by closing a dialog, reads the tile's height in full
 - On the adventure map, custom category 1 now starts as "Explorer", holding unvisited pickups, special sites, and the resource generators, wielders, settlements, troop sources and buildings that are neutral or an enemy's. It is added once for existing installations, only where the slot is empty. Otherwise, fresh installations start with the first custom category set
 - "Blocked" and "blocked by" in scanner results are now part of the Reachability or route preview announcement instead of the directions, so turning that announcement off silences them. The distance and direction keys still say them
 - Fresh installations now sort scanner results by walkable path cost instead of straight line distance. Existing installations keep their setting

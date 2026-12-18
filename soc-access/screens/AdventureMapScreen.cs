@@ -472,8 +472,9 @@ namespace SongsOfConquestAccess.Screens
         {
             builder.BeginStop(MapStop);
             builder.PushContext(MapContext());
+            Grid()?.NoteMapFocus(IsMapFocused());
 
-            NodeVtable vtable = GraphNodes.Text(() => AdventureMapGrid.Describe(CursorTile()), null, TileTooltip());
+            NodeVtable vtable = GraphNodes.Text(() => AdventureMapGrid.Describe(CursorTile(), Grid()?.ElevationReference), null, TileTooltip());
             vtable.OnActivate = ActivateTile;
             vtable.OnContextual = ContextualTile;
             vtable.OnFocusVisual = () => Grid()?.ShowOverlay();

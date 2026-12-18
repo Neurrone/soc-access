@@ -56,6 +56,17 @@ namespace SongsOfConquestAccess.Tests
             Assert.IsFalse(cues[1].FollowsPrevious);
         }
 
+        [TestMethod]
+        public void AdventureTileLeavesTheElevationCueOutWhenAskedTo()
+        {
+            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
+            tile.Elevation = 4;
+
+            CollectionAssert.AreEqual(
+                new[] { CueLibrary.TerrainGround },
+                ToArray(TileCueSelector.ForAdventureTile(tile, includeElevation: false)));
+        }
+
         /// <summary>The map's eight heights each play their own cue: height N is the Nth.</summary>
         [TestMethod]
         public void EveryMapHeightPlaysItsOwnElevationCue()

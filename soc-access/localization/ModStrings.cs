@@ -351,6 +351,7 @@
             public static readonly ModString EffectSnow = new ModString("Spatial.EffectSnow", "snow");
             public static readonly ModString EffectWildfire = new ModString("Spatial.EffectWildfire", "wildfire");
             public static readonly ModString ElevatedGroundHeight = new ModString("Spatial.ElevatedGroundHeight", "elevated ground, height {0}");
+            public static readonly ModString GroundLevel = new ModString("Spatial.GroundLevel", "ground level");
             public static readonly ModString EnemySpawnPoint = new ModString("Spatial.EnemySpawnPoint", "enemy spawn point");
             public static readonly ModString Enemy = new ModString("Spatial.Enemy", "enemy");
             public static readonly ModString FaeyForest = new ModString("Spatial.FaeyForest", "Faey forest");

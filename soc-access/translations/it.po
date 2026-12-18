@@ -2359,6 +2359,11 @@ msgctxt "Spatial.ElevatedGroundHeight"
 msgid "elevated ground, height {0}"
 msgstr "terreno elevato, altezza {0}"
 
+#. Spatial.GroundLevel
+msgctxt "Spatial.GroundLevel"
+msgid "ground level"
+msgstr "livello del suolo"
+
 #. Spatial.EnemySpawnPoint
 msgctxt "Spatial.EnemySpawnPoint"
 msgid "enemy spawn point"
