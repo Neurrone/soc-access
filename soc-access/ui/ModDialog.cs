@@ -499,7 +499,7 @@ namespace SongsOfConquestAccess.UI
         /// aligned with the room it does not need left over at its right.</summary>
         public void EndTable()
         {
-            LayOutColumns();
+            LayOutWhenFontsLoaded(new List<Transform>(_tableRows));
             _table = null;
             _tableRows.Clear();
         }
@@ -549,18 +549,63 @@ namespace SongsOfConquestAccess.UI
         }
 
         /// <summary>
+        /// Lay the table out once every text in it has its font. The game loads a text's font
+        /// asynchronously (since its 2026-12-04 update), and a text without one measures 0 wide, so
+        /// a table measured as it is drawn had every text column collapsed to nothing. Each text
+        /// answers when its font is in, at once when it already is; the last answer lays out.
+        /// </summary>
+        private static void LayOutWhenFontsLoaded(List<Transform> rows)
+        {
+            List<UITextMesh> meshes = FindTexts(rows);
+            int pending = meshes.Count + 1;
+            Action answered = () =>
+            {
+                pending--;
+                if (pending == 0)
+                {
+                    LayOutColumns(rows);
+                }
+            };
+            for (int i = 0; i < meshes.Count; i++)
+            {
+                meshes[i].WhenFontLoaded(answered);
+            }
+
+            answered();
+        }
+
+        /// <summary>Every text the table's rows draw. DRAWING: one walk per row, as the table is
+        /// finished.</summary>
+        private static List<UITextMesh> FindTexts(List<Transform> rows)
+        {
+            List<UITextMesh> meshes = new List<UITextMesh>();
+            for (int i = 0; i < rows.Count; i++)
+            {
+                meshes.AddRange(rows[i].GetComponentsInChildren<UITextMesh>(true));
+            }
+
+            return meshes;
+        }
+
+        /// <summary>
         /// Width by content, column by column: every cell of a column is given the widest of the
         /// column's own preferred widths, and the layout is told to stop stretching its children, so
         /// nothing is padded out to fill the panel.
         ///
-        /// DRAWING: the table is measured once, as it is finished, and never again.
+        /// DRAWING: the table is measured once, when its fonts are in, and never again. A table
+        /// redrawn or closed before then is gone, and its destroyed rows are skipped.
         /// </summary>
-        private void LayOutColumns()
+        private static void LayOutColumns(List<Transform> rows)
         {
             List<float> widths = new List<float>();
-            for (int i = 0; i < _tableRows.Count; i++)
+            for (int i = 0; i < rows.Count; i++)
             {
-                Transform row = _tableRows[i];
+                Transform row = rows[i];
+                if (row == null)
+                {
+                    return;
+                }
+
                 for (int c = 0; c < row.childCount; c++)
                 {
                     float width = FindCellWidth(row.GetChild(c));
@@ -575,9 +620,9 @@ namespace SongsOfConquestAccess.UI
                 }
             }
 
-            for (int i = 0; i < _tableRows.Count; i++)
+            for (int i = 0; i < rows.Count; i++)
             {
-                Transform row = _tableRows[i];
+                Transform row = rows[i];
                 HorizontalLayoutGroup group = row.GetComponent<HorizontalLayoutGroup>();
                 if (group != null)
                 {
