@@ -1,6 +1,18 @@
 # Changelog
 
-## V1.1.0
+## V1.1.1
+
+### Adventure Map
+
+- Things on the map that lie close together are now grouped into clusters, so you can tell where several things can be collected in one trip; see the [scanner page](scanner.md) for details
+  - A cluster holds things within 3 steps of walking of the one at its centre, counted around obstacles and over explored ground only
+  - Things next to a neutral army or an enemy wielder you can see form their own cluster, read as "Within Skeleton Guards' zone of control: ..."
+  - Taking something from a cluster never splits it in two
+  - The custom scanner category keys (`,`, `.`, `/` and their Shift versions) now move between clusters, each read with the things near it, such as "Pile of Stone, 1 north, 3 east, 56, 43, 1 of 31. Nearby: Pile of Stone, Stone Deposit"; with `Alt`, they move between the things in the current cluster
+  - Every scanner category, including your custom categories, has a Clusters subcategory after All
+  - A new Cluster Announcements group in the Scanner tab of the mod settings chooses what a cluster's line says and in what order
+- Elevation is now read, sounded and stopped at on the map, as in combat: the tile reading says "elevated ground, height 2" above height 0, raised ground you can walk on plays an elevation sound with its terrain sound, and `Shift+Arrow keys` stop where the height changes. A wielder can only step between tiles whose heights differ by at most 1
+- Fixed the scanner treating something on top of a cliff as reached from the foot of it, so it was read without "blocked" and ordered as if it were close
 
 ### Multiplayer
 
