@@ -864,10 +864,29 @@
             public static readonly ModString MoveAllRight = new ModString("Screens.MoveAllRight", "Move all right");
             public static readonly ModString MoveAllToDefence = new ModString("Screens.MoveAllToDefence", "Move all to defence");
             public static readonly ModString MoveAllToWielder = new ModString("Screens.MoveAllToWielder", "Move all to wielder");
-            // The Speech tab of the mod options, drawn on macOS only.
+            // The Speech tab of the mod options; its VoiceOver row is drawn on macOS only.
             public static readonly ModString Speech = new ModString("Screens.Speech", "Speech");
             public static readonly ModString SpeakThroughVoiceOver = new ModString("Screens.SpeakThroughVoiceOver", "Speak through VoiceOver");
             public static readonly ModString SpeakThroughVoiceOverTooltip = new ModString("Screens.SpeakThroughVoiceOverTooltip", "Speaks through VoiceOver while it is running. VoiceOver cannot queue speech, so one line can cut off the next.");
+            // The spatial voice's rows in the Speech tab, on both platforms.
+            public static readonly ModString SpatialVoice = new ModString("Screens.SpatialVoice", "Speak scanner results in a spatial voice");
+            public static readonly ModString SpatialVoiceTooltip = new ModString("Screens.SpatialVoiceTooltip", "On the adventure map, a system voice speaks each scanner result from where it lies: to your left or right, muffled when it is behind the cursor, brighter when it is higher and darker when it is lower. When this is off, the screen reader speaks scanner results.");
+            public static readonly ModString SpatialVoiceUnavailable = new ModString("Screens.SpatialVoiceUnavailable", "No system voice could be started for the spatial voice.");
+            public static readonly ModString Voice = new ModString("Screens.Voice", "Voice");
+            /// <summary>A voice in the spatial voice's list: the system's name for it, then its language code.</summary>
+            public static readonly ModString VoiceWithLanguage = new ModString("Screens.VoiceWithLanguage", "{0} ({1})");
+            public static readonly ModString Rate = new ModString("Screens.Rate", "Rate");
+            public static readonly ModString Boost = new ModString("Screens.Boost", "Boost");
+            public static readonly ModString RearCue = new ModString("Screens.RearCue", "Rear cue");
+            public static readonly ModString ElevationCue = new ModString("Screens.ElevationCue", "Elevation cue");
+            public static readonly ModString Preview = new ModString("Screens.Preview", "Preview");
+            // The lines the Preview button speaks, each from the place it names.
+            public static readonly ModString PreviewAhead = new ModString("Screens.PreviewAhead", "Ahead");
+            public static readonly ModString PreviewRight = new ModString("Screens.PreviewRight", "Right");
+            public static readonly ModString PreviewBehind = new ModString("Screens.PreviewBehind", "Behind");
+            public static readonly ModString PreviewLeft = new ModString("Screens.PreviewLeft", "Left");
+            public static readonly ModString PreviewHigher = new ModString("Screens.PreviewHigher", "Higher");
+            public static readonly ModString PreviewLower = new ModString("Screens.PreviewLower", "Lower");
             public static readonly ModString StoreWielder = new ModString("Screens.StoreWielder", "Store wielder");
             public static readonly ModString LeftRightDistribution = new ModString("Screens.LeftRightDistribution", "Left: {0}, right: {1}");
             public static readonly ModString MultiEssenceSpells = new ModString("Screens.MultiEssenceSpells", "Multi-essence spells");

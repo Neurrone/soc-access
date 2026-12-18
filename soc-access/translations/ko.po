@@ -5075,3 +5075,83 @@ msgstr "근처: {0}"
 msgctxt "Scanner.Clusters"
 msgid "Clusters"
 msgstr "묶음"
+
+#. Screens.SpatialVoice
+msgctxt "Screens.SpatialVoice"
+msgid "Speak scanner results in a spatial voice"
+msgstr "스캐너 결과를 입체 음성으로 읽기"
+
+#. Screens.SpatialVoiceTooltip
+msgctxt "Screens.SpatialVoiceTooltip"
+msgid "On the adventure map, a system voice speaks each scanner result from where it lies: to your left or right, muffled when it is behind the cursor, brighter when it is higher and darker when it is lower. When this is off, the screen reader speaks scanner results."
+msgstr "모험 지도에서 시스템 음성이 각 스캐너 결과를 그 위치에서 읽습니다. 왼쪽이나 오른쪽에서 들리고, 커서 뒤에 있으면 먹먹하게, 더 높은 곳에 있으면 밝게, 더 낮은 곳에 있으면 어둡게 들립니다. 끄면 화면 낭독기가 스캐너 결과를 읽습니다."
+
+#. Screens.SpatialVoiceUnavailable
+msgctxt "Screens.SpatialVoiceUnavailable"
+msgid "No system voice could be started for the spatial voice."
+msgstr "입체 음성에 사용할 시스템 음성을 시작할 수 없습니다."
+
+#. Screens.Voice
+msgctxt "Screens.Voice"
+msgid "Voice"
+msgstr "음성"
+
+#. Screens.VoiceWithLanguage
+msgctxt "Screens.VoiceWithLanguage"
+msgid "{0} ({1})"
+msgstr "{0} ({1})"
+
+#. Screens.Rate
+msgctxt "Screens.Rate"
+msgid "Rate"
+msgstr "속도"
+
+#. Screens.Boost
+msgctxt "Screens.Boost"
+msgid "Boost"
+msgstr "증폭"
+
+#. Screens.RearCue
+msgctxt "Screens.RearCue"
+msgid "Rear cue"
+msgstr "뒤쪽 신호"
+
+#. Screens.ElevationCue
+msgctxt "Screens.ElevationCue"
+msgid "Elevation cue"
+msgstr "높이 신호"
+
+#. Screens.Preview
+msgctxt "Screens.Preview"
+msgid "Preview"
+msgstr "미리 듣기"
+
+#. Screens.PreviewAhead
+msgctxt "Screens.PreviewAhead"
+msgid "Ahead"
+msgstr "앞"
+
+#. Screens.PreviewRight
+msgctxt "Screens.PreviewRight"
+msgid "Right"
+msgstr "오른쪽"
+
+#. Screens.PreviewBehind
+msgctxt "Screens.PreviewBehind"
+msgid "Behind"
+msgstr "뒤"
+
+#. Screens.PreviewLeft
+msgctxt "Screens.PreviewLeft"
+msgid "Left"
+msgstr "왼쪽"
+
+#. Screens.PreviewHigher
+msgctxt "Screens.PreviewHigher"
+msgid "Higher"
+msgstr "더 높음"
+
+#. Screens.PreviewLower
+msgctxt "Screens.PreviewLower"
+msgid "Lower"
+msgstr "더 낮음"

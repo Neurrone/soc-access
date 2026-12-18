@@ -262,6 +262,16 @@ namespace SongsOfConquestAccess.Screens
                 VolumeStep);
         }
 
+        /// <summary>A slider over a whole-number setting read as a percentage, stepping by one
+        /// percent: <paramref name="value"/>, <paramref name="minimum"/> and <paramref name="maximum"/>
+        /// are percentages, and so is what <paramref name="changed"/> gets.</summary>
+        public static void AddPercentSlider(ModDialog dialog, string label, int value, int minimum, int maximum, Action<int> changed)
+        {
+            Percent(
+                dialog.AddSlider(label, value / 100f, minimum / 100f, maximum / 100f, fraction => changed(Whole(fraction))),
+                VolumeStep);
+        }
+
         // ---- the beacon ----
 
         /// <summary>The beacon has one setting, and it is not a cue: its pitch carries north and

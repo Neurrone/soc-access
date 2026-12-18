@@ -54,9 +54,9 @@ namespace SongsOfConquestAccess.Screens
         public const string DiscordUrl = "https://discord.gg/4wgAFFyPCH";
         public const string PatreonUrl = "https://patreon.com/NeurronesMods";
 
-        /// <summary>The index of the Speech tab, drawn on macOS only, where the mod chooses its own
-        /// speech (<see cref="SpeechService"/>): after Help, so the nine tabs before it keep their
-        /// numbers on both platforms.</summary>
+        /// <summary>The index of the Speech tab: the spatial voice's settings on both platforms, and on
+        /// macOS whether the mod speaks through VoiceOver (<see cref="SpeechService"/>). After Help,
+        /// where it was when it was drawn on macOS only.</summary>
         private const int SpeechTab = 9;
 
         /// <summary>The window this screen reads, or null when it is not open. Written by
@@ -243,15 +243,9 @@ namespace SongsOfConquestAccess.Screens
                 ModStrings.Screens.Audio,
                 ModStrings.Screens.Keybinds,
                 ModStrings.Screens.Bookmarks,
-                ModStrings.Screens.Help
+                ModStrings.Screens.Help,
+                ModStrings.Screens.Speech
             };
-            // macOS only: on Windows the screen reader owns speech, and there is nothing for the tab
-            // to hold.
-            if (Speech.Mac.Platform.IsMacOS)
-            {
-                labels.Add(ModStrings.Screens.Speech);
-            }
-
             return labels.ToArray();
         }
 
@@ -609,19 +603,141 @@ namespace SongsOfConquestAccess.Screens
             }
         }
 
-        /// <summary>The Speech tab, macOS only: whether the mod speaks through VoiceOver. Writing
-        /// it chooses the backend again (<see cref="SpeechService.VoiceOverSettingChanged"/>).</summary>
+        /// <summary>The Speech tab. On macOS first whether the mod speaks through VoiceOver; writing it
+        /// chooses the backend again (<see cref="SpeechService.VoiceOverSettingChanged"/>). Then the
+        /// spatial voice: the toggle that sends scanner readouts to it, and its voice, rate, volume,
+        /// boost (Windows, where Prism's volume stops at full), the two cue strengths and a preview,
+        /// all shown whether or not the toggle is on so they can be tried before it is.</summary>
         private void DrawSpeech()
         {
+            if (Speech.Mac.Platform.IsMacOS)
+            {
+                _dialog.AddToggle(
+                    ModText.Get(ModStrings.Screens.SpeakThroughVoiceOver),
+                    ModSettings.SpeakThroughVoiceOver,
+                    on =>
+                    {
+                        ModSettings.SetSpeakThroughVoiceOver(on);
+                        SpeechPipeline.Service?.VoiceOverSettingChanged();
+                    },
+                    tooltip: ModText.Get(ModStrings.Screens.SpeakThroughVoiceOverTooltip));
+            }
+
             _dialog.AddToggle(
-                ModText.Get(ModStrings.Screens.SpeakThroughVoiceOver),
-                ModSettings.SpeakThroughVoiceOver,
+                ModText.Get(ModStrings.Screens.SpatialVoice),
+                ModSettings.SpatialVoice,
                 on =>
                 {
-                    ModSettings.SetSpeakThroughVoiceOver(on);
-                    SpeechPipeline.Service?.VoiceOverSettingChanged();
+                    ModSettings.SetSpatialVoice(on);
+                    if (!on)
+                    {
+                        SpeechPipeline.StopSpatialVoice();
+                    }
                 },
-                tooltip: ModText.Get(ModStrings.Screens.SpeakThroughVoiceOverTooltip));
+                tooltip: ModText.Get(ModStrings.Screens.SpatialVoiceTooltip));
+
+            SpatialVoice voice = SpeechPipeline.Spatial as SpatialVoice;
+            IReadOnlyList<SpatialVoiceEntry> voices = voice != null ? voice.Voices : new SpatialVoiceEntry[0];
+            if (voices.Count == 0)
+            {
+                _dialog.AddText(ModText.Get(ModStrings.Screens.SpatialVoiceUnavailable), standalone: true);
+                return;
+            }
+
+            List<UITextMeshDropdown.Option> options = new List<UITextMeshDropdown.Option>();
+            int selected = -1;
+            for (int i = 0; i < voices.Count; i++)
+            {
+                SpatialVoiceEntry entry = voices[i];
+                options.Add(new UITextMeshDropdown.Option(string.IsNullOrEmpty(entry.Language)
+                    ? entry.Name
+                    : ModText.Get(ModStrings.Screens.VoiceWithLanguage, entry.Name, entry.Language)));
+                if (selected < 0 && entry.Key == ModSettings.SpatialVoiceName)
+                {
+                    selected = i;
+                }
+            }
+
+            if (selected < 0)
+            {
+                selected = voice.DefaultVoice >= 0 && voice.DefaultVoice < voices.Count ? voice.DefaultVoice : 0;
+            }
+
+            _dialog.AddDropdown(
+                ModText.Get(ModStrings.Screens.Voice),
+                options,
+                selected,
+                index =>
+                {
+                    if (index >= 0 && index < voices.Count)
+                    {
+                        ModSettings.SetSpatialVoiceName(voices[index].Key);
+                        voice.ApplySettings();
+                    }
+                });
+            ModOptionsDialogs.AddPercentSlider(
+                _dialog,
+                ModText.Get(ModStrings.Screens.Rate),
+                ModSettings.SpatialVoiceRate,
+                0,
+                100,
+                value =>
+                {
+                    ModSettings.SetSpatialVoiceRate(value);
+                    voice.ApplySettings();
+                });
+            ModOptionsDialogs.AddPercentSlider(
+                _dialog,
+                ModText.Get(ModStrings.Screens.Volume),
+                ModSettings.SpatialVoiceVolume,
+                0,
+                100,
+                value =>
+                {
+                    ModSettings.SetSpatialVoiceVolume(value);
+                    voice.ApplySettings();
+                });
+            if (!Speech.Mac.Platform.IsMacOS)
+            {
+                ModOptionsDialogs.AddPercentSlider(
+                    _dialog,
+                    ModText.Get(ModStrings.Screens.Boost),
+                    ModSettings.SpatialVoiceBoost,
+                    ModSettings.SpatialVoiceBoostMinimum,
+                    ModSettings.SpatialVoiceBoostMaximum,
+                    ModSettings.SetSpatialVoiceBoost);
+            }
+
+            ModOptionsDialogs.AddPercentSlider(
+                _dialog,
+                ModText.Get(ModStrings.Screens.RearCue),
+                ModSettings.SpatialRearCue,
+                0,
+                100,
+                ModSettings.SetSpatialRearCue);
+            ModOptionsDialogs.AddPercentSlider(
+                _dialog,
+                ModText.Get(ModStrings.Screens.ElevationCue),
+                ModSettings.SpatialElevationCue,
+                0,
+                100,
+                ModSettings.SetSpatialElevationCue);
+            _dialog.AddButton(ModText.Get(ModStrings.Screens.Preview), () => PreviewSpatialVoice(voice));
+        }
+
+        /// <summary>A line from ahead, the right, behind, the left, above and below the cursor in turn,
+        /// four tiles away or three levels up and down: the most the elevation cue gives.</summary>
+        private static void PreviewSpatialVoice(SpatialVoice voice)
+        {
+            voice.Preview(new List<KeyValuePair<string, SpatialPlacement>>
+            {
+                new KeyValuePair<string, SpatialPlacement>(ModText.Get(ModStrings.Screens.PreviewAhead), new SpatialPlacement(0, 4, 0)),
+                new KeyValuePair<string, SpatialPlacement>(ModText.Get(ModStrings.Screens.PreviewRight), new SpatialPlacement(4, 0, 0)),
+                new KeyValuePair<string, SpatialPlacement>(ModText.Get(ModStrings.Screens.PreviewBehind), new SpatialPlacement(0, -4, 0)),
+                new KeyValuePair<string, SpatialPlacement>(ModText.Get(ModStrings.Screens.PreviewLeft), new SpatialPlacement(-4, 0, 0)),
+                new KeyValuePair<string, SpatialPlacement>(ModText.Get(ModStrings.Screens.PreviewHigher), new SpatialPlacement(0, 0, 3)),
+                new KeyValuePair<string, SpatialPlacement>(ModText.Get(ModStrings.Screens.PreviewLower), new SpatialPlacement(0, 0, -3)),
+            });
         }
 
         private void AddAnnouncementOrder(ModString label, AnnouncementGroupDefinition group)

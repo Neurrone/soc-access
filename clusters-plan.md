@@ -275,4 +275,17 @@ player hears groups, each placed by direction in a voice panned east or west.
     reader as before (`SpeechPipeline output` in the log); with it on, the next Page Down,
     "Skeleton Guards, Neutral, reachable ... 57, 44, 1 of 1", was logged as `SpeechPipeline
     spatial output` only, was in `/speech`, and played as a 7.1 s stereo clip on the mod's source.
+  - 2026-12-18, the settings. The Speech tab of the mod options is drawn on Windows too: Speak
+    through VoiceOver (Mac only, unchanged), "Speak scanner results in a spatial voice" (its
+    tooltip says what it does and that off leaves scanner results to the screen reader), Voice (the
+    backend's voices, "Microsoft David (en-US)"), Rate, Volume, Boost (Windows, 100 to 300 percent:
+    Prism's volume stops at full, so the gain is applied to the samples with a soft limiter),
+    Rear cue and Elevation cue (0 to 100 percent) and Preview, which speaks "Ahead", "Right",
+    "Behind", "Left", "Higher" and "Lower" from four tiles ahead, right, behind and left and three
+    levels up and down, each after the one before has played; any key stops it. The voice rows show
+    whether or not the toggle is on; without a voice the tab says none could be started. Sixteen
+    strings, translated into all 13 languages. In game (muted): the tab drew every row (graph dump
+    and a screenshot), Preview played six lines one after another on the mod's source, and a hot
+    reload while an 11.8 s line played left no object of the spatial voice and nothing playing; the
+    old worker joined and the new one came up with OneCore again.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.

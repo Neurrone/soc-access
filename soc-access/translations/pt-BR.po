@@ -5440,3 +5440,83 @@ msgstr "Por perto: {0}"
 msgctxt "Scanner.Clusters"
 msgid "Clusters"
 msgstr "Grupos"
+
+#. Screens.SpatialVoice
+msgctxt "Screens.SpatialVoice"
+msgid "Speak scanner results in a spatial voice"
+msgstr "Falar os resultados do scanner com voz espacial"
+
+#. Screens.SpatialVoiceTooltip
+msgctxt "Screens.SpatialVoiceTooltip"
+msgid "On the adventure map, a system voice speaks each scanner result from where it lies: to your left or right, muffled when it is behind the cursor, brighter when it is higher and darker when it is lower. When this is off, the screen reader speaks scanner results."
+msgstr "No mapa de aventura, uma voz do sistema fala cada resultado do scanner de onde ele está: à sua esquerda ou direita, abafada quando está atrás do cursor, mais clara quando está mais alto e mais escura quando está mais baixo. Desativado, o leitor de tela fala os resultados do scanner."
+
+#. Screens.SpatialVoiceUnavailable
+msgctxt "Screens.SpatialVoiceUnavailable"
+msgid "No system voice could be started for the spatial voice."
+msgstr "Nenhuma voz do sistema pôde ser iniciada para a voz espacial."
+
+#. Screens.Voice
+msgctxt "Screens.Voice"
+msgid "Voice"
+msgstr "Voz"
+
+#. Screens.VoiceWithLanguage
+msgctxt "Screens.VoiceWithLanguage"
+msgid "{0} ({1})"
+msgstr "{0} ({1})"
+
+#. Screens.Rate
+msgctxt "Screens.Rate"
+msgid "Rate"
+msgstr "Velocidade"
+
+#. Screens.Boost
+msgctxt "Screens.Boost"
+msgid "Boost"
+msgstr "Amplificação"
+
+#. Screens.RearCue
+msgctxt "Screens.RearCue"
+msgid "Rear cue"
+msgstr "Pista traseira"
+
+#. Screens.ElevationCue
+msgctxt "Screens.ElevationCue"
+msgid "Elevation cue"
+msgstr "Pista de altura"
+
+#. Screens.Preview
+msgctxt "Screens.Preview"
+msgid "Preview"
+msgstr "Prévia"
+
+#. Screens.PreviewAhead
+msgctxt "Screens.PreviewAhead"
+msgid "Ahead"
+msgstr "À frente"
+
+#. Screens.PreviewRight
+msgctxt "Screens.PreviewRight"
+msgid "Right"
+msgstr "Direita"
+
+#. Screens.PreviewBehind
+msgctxt "Screens.PreviewBehind"
+msgid "Behind"
+msgstr "Atrás"
+
+#. Screens.PreviewLeft
+msgctxt "Screens.PreviewLeft"
+msgid "Left"
+msgstr "Esquerda"
+
+#. Screens.PreviewHigher
+msgctxt "Screens.PreviewHigher"
+msgid "Higher"
+msgstr "Mais alto"
+
+#. Screens.PreviewLower
+msgctxt "Screens.PreviewLower"
+msgid "Lower"
+msgstr "Mais baixo"

@@ -3294,6 +3294,86 @@ msgctxt "Screens.SpeakThroughVoiceOverTooltip"
 msgid "Speaks through VoiceOver while it is running. VoiceOver cannot queue speech, so one line can cut off the next."
 msgstr ""
 
+#. Screens.SpatialVoice
+msgctxt "Screens.SpatialVoice"
+msgid "Speak scanner results in a spatial voice"
+msgstr ""
+
+#. Screens.SpatialVoiceTooltip
+msgctxt "Screens.SpatialVoiceTooltip"
+msgid "On the adventure map, a system voice speaks each scanner result from where it lies: to your left or right, muffled when it is behind the cursor, brighter when it is higher and darker when it is lower. When this is off, the screen reader speaks scanner results."
+msgstr ""
+
+#. Screens.SpatialVoiceUnavailable
+msgctxt "Screens.SpatialVoiceUnavailable"
+msgid "No system voice could be started for the spatial voice."
+msgstr ""
+
+#. Screens.Voice
+msgctxt "Screens.Voice"
+msgid "Voice"
+msgstr ""
+
+#. Screens.VoiceWithLanguage
+msgctxt "Screens.VoiceWithLanguage"
+msgid "{0} ({1})"
+msgstr ""
+
+#. Screens.Rate
+msgctxt "Screens.Rate"
+msgid "Rate"
+msgstr ""
+
+#. Screens.Boost
+msgctxt "Screens.Boost"
+msgid "Boost"
+msgstr ""
+
+#. Screens.RearCue
+msgctxt "Screens.RearCue"
+msgid "Rear cue"
+msgstr ""
+
+#. Screens.ElevationCue
+msgctxt "Screens.ElevationCue"
+msgid "Elevation cue"
+msgstr ""
+
+#. Screens.Preview
+msgctxt "Screens.Preview"
+msgid "Preview"
+msgstr ""
+
+#. Screens.PreviewAhead
+msgctxt "Screens.PreviewAhead"
+msgid "Ahead"
+msgstr ""
+
+#. Screens.PreviewRight
+msgctxt "Screens.PreviewRight"
+msgid "Right"
+msgstr ""
+
+#. Screens.PreviewBehind
+msgctxt "Screens.PreviewBehind"
+msgid "Behind"
+msgstr ""
+
+#. Screens.PreviewLeft
+msgctxt "Screens.PreviewLeft"
+msgid "Left"
+msgstr ""
+
+#. Screens.PreviewHigher
+msgctxt "Screens.PreviewHigher"
+msgid "Higher"
+msgstr ""
+
+#. Screens.PreviewLower
+msgctxt "Screens.PreviewLower"
+msgid "Lower"
+msgstr ""
+
 #. Screens.StoreWielder
 msgctxt "Screens.StoreWielder"
 msgid "Store wielder"
