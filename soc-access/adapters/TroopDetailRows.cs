@@ -14,11 +14,19 @@ namespace SongsOfConquestAccess.Adapters
         // Drawn by BattleTroopDetails as the top creature's current health over its maximum - the
         // same fact a battle stack's label gives - and by the other troop details blocks as the
         // maximum alone, which no label says.
+        // Drawn by the same three as the most a stack of the troop can hold.
+        private const string MaxTroopSizeKey = "Units/Tooltip/MaxTroopSize";
+
         private const string HealthKey = "Units/Tooltip/Health";
 
         public static string TroopSize()
         {
             return GameText.Get(TroopSizeKey, null);
+        }
+
+        public static string MaxTroopSize()
+        {
+            return GameText.Get(MaxTroopSizeKey, null);
         }
 
         public static string Health()

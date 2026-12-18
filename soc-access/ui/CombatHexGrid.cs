@@ -107,19 +107,19 @@ namespace SongsOfConquestAccess.UI
         public Tooltip GetTooltip()
         {
             Tooltip tooltip = _adapter != null ? _adapter.GetInspectTooltip(InspectContext(), _cursor) : null;
-            return tooltip != null ? tooltip.WithRowsSaidElsewhere(RowsTheReadoutSays) : null;
+            return tooltip != null ? tooltip.WithSaidElsewhere(WhatTheReadoutSays) : null;
         }
 
         // A stack's health is said when the tile reads its occupant and the occupant reads its
         // health. Only a battle stack's details draw a Health row of current over maximum; a thing
         // on the board says its health in a sentence, which is no row and is left as it is.
-        private static IList<string> RowsTheReadoutSays()
+        private static SaidElsewhere WhatTheReadoutSays()
         {
             AnnouncementGroupDefinition tile = CombatAnnouncementDefinitions.Tile;
             AnnouncementGroupDefinition troop = CombatAnnouncementDefinitions.Troop;
             return ModSettings.GetAnnouncementElementEnabled(tile, tile.GetElement(CombatAnnouncementDefinitions.TileKeys.Occupant))
                 && ModSettings.GetAnnouncementElementEnabled(troop, troop.GetElement(CombatAnnouncementDefinitions.TroopKeys.Health))
-                ? new[] { TroopDetailRows.Health() }
+                ? new SaidElsewhere { Rows = new[] { TroopDetailRows.Health() } }
                 : null;
         }
 

@@ -114,15 +114,15 @@ namespace SongsOfConquestAccess.UI
         public Tooltip GetTooltip()
         {
             Tooltip tooltip = _adapter != null ? _adapter.GetTileTooltip(GetFocusedTile()) : null;
-            return tooltip != null ? tooltip.WithRowsSaidElsewhere(RowsTheReadoutSays) : null;
+            return tooltip != null ? tooltip.WithSaidElsewhere(WhatTheReadoutSays) : null;
         }
 
         // The troop part of the readout is "18 Hunters": the stack's size is said when that part is.
-        private static IList<string> RowsTheReadoutSays()
+        private static SaidElsewhere WhatTheReadoutSays()
         {
             AnnouncementGroupDefinition tile = TroopDeploymentAnnouncementDefinitions.Tile;
             return ModSettings.GetAnnouncementElementEnabled(tile, tile.GetElement(TroopDeploymentAnnouncementDefinitions.TileKeys.Troop))
-                ? new[] { TroopDetailRows.TroopSize() }
+                ? new SaidElsewhere { Rows = new[] { TroopDetailRows.TroopSize() } }
                 : null;
         }
 

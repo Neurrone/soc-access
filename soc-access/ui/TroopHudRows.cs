@@ -541,7 +541,10 @@ namespace SongsOfConquestAccess.UI
             TroopHudAdapter.SlotItem it = slot;
             Func<bool> workable = available;
             Func<bool> enabled = () => it.IsUnlocked && (workable == null || workable());
-            NodeVtable vtable = GraphNodes.Text(() => Label(it), null, it.IsOccupied ? it.Details : null);
+            NodeVtable vtable = GraphNodes.Text(
+                () => Label(it),
+                null,
+                it.IsOccupied && it.Details != null ? it.Details.WithSaidElsewhere(() => SaidByLabel(it.CurrentSize, it.MaxSize)) : null);
             vtable.Announcements.Add(GraphNodes.DisabledPart(enabled));
             vtable.Announcements[0].Live = true;
             // Selecting the entry is what makes the game draw the troop's details for it.
@@ -591,6 +594,17 @@ namespace SongsOfConquestAccess.UI
             return slot.CurrentSize > 0 && slot.MaxSize > 0
                 ? ModText.Get(ModStrings.UI.TroopWithSize, slot.TroopName, slot.CurrentSize, slot.MaxSize)
                 : slot.TroopName;
+        }
+
+        /// <summary>What a troop row's label (<see cref="Label"/>) gives of the troop's tooltip: the
+        /// troop's name, which is the tooltip's title whatever form of it the count calls for, and
+        /// with the sizes, the troop size and the most the slot holds. Shared with the settlement's
+        /// defence slots, which read the same way.</summary>
+        public static SaidElsewhere SaidByLabel(int currentSize, int maxSize)
+        {
+            return currentSize > 0 && maxSize > 0
+                ? new SaidElsewhere { Title = true, Rows = new[] { TroopDetailRows.TroopSize(), TroopDetailRows.MaxTroopSize() } }
+                : new SaidElsewhere { Title = true };
         }
 
         /// <summary>The drop, through the game's own drag. A merge onto an empty slot or onto the same

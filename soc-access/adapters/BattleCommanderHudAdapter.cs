@@ -103,11 +103,14 @@ namespace SongsOfConquestAccess.Adapters
                     : ModText.Get(ModStrings.Screens.DefenderPortrait);
             }
 
+            // The short name, which is the one the game's own battle log names a wielder by. GetName
+            // looks the wielder's unique id up as if it were a text key, and answers the id itself
+            // ("RascVanilla") where no such text exists.
             string name = string.Empty;
             try
             {
                 name = _facade != null && _facade.Commanders != null
-                    ? _facade.Commanders.GetName(commander.Id)
+                    ? _facade.Commanders.GetShortName(commander.Id)
                     : string.Empty;
             }
             catch (Exception exception)
@@ -129,6 +132,20 @@ namespace SongsOfConquestAccess.Adapters
                     : ModText.Get(ModStrings.Screens.Defender),
                 name,
                 commander.GetLevel());
+        }
+
+        /// <summary>The level line under the name in the wielder's tooltip, in the game's words
+        /// ("Level 3"), which the portrait's label says too. Empty when the side has no wielder.
+        /// </summary>
+        public string GetPortraitLevelLine(CombatHudSide side)
+        {
+            ICommanderState commander = GetCommander(GetCommanderHud(side));
+            if (commander == null || commander.GetIsEmpty())
+            {
+                return string.Empty;
+            }
+
+            return SpokenText.Get(_localization, "Adventure/CommanderLevelUp/LevelDescription", string.Empty, commander.GetLevel());
         }
 
         public UIButton GetPortraitButton(CombatHudSide side)

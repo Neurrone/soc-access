@@ -35,5 +35,21 @@ namespace SongsOfConquestAccess.Tests
             CollectionAssert.AreEqual(new[] { "Cairn", "visited" }, new System.Collections.Generic.List<string>(SpokenText.TitlePieces("Cairn (visited)")));
             CollectionAssert.AreEqual(new[] { "Hunters" }, new System.Collections.Generic.List<string>(SpokenText.TitlePieces("Hunters")));
         }
+
+        [TestMethod]
+        public void FiguresAreSaidWhenTheReadingHasThemAsTheyStand()
+        {
+            Assert.IsTrue(SpokenText.ContainsFigures("Experience, Level 3, 1830 / 2500", "1830 / 2500"));
+            Assert.IsTrue(SpokenText.ContainsFigures("Experience, 1830/2500", "1830 / 2500"));
+            Assert.IsFalse(SpokenText.ContainsFigures("Experience, 11830 / 25001", "1830 / 2500"));
+        }
+
+        /// <summary>One number turns up in a position or a count by coincidence.</summary>
+        [TestMethod]
+        public void ALoneNumberIsNeverSaidThisWay()
+        {
+            Assert.IsFalse(SpokenText.ContainsFigures("spawn point, 2, 6", "2"));
+            Assert.IsFalse(SpokenText.ContainsFigures("Hunters, 2, 6", "Health: 2"));
+        }
     }
 }

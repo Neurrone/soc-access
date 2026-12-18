@@ -298,13 +298,15 @@ namespace SongsOfConquestAccess.UI.Graph
         // it as a whole phrase somewhere: a tooltip opens with the thing's name, a label that
         // composed "18 Hunters" has said "Hunters", and one that read "Cairn, visited" has said
         // "Cairn (visited)" (SpokenText.TitlePieces). Only the title, because a later line is a
-        // stat whose words can turn up in a label by coincidence.
+        // stat whose words can turn up in a label by coincidence. Any line of two or more numbers and
+        // no words counts as said when the readout holds it as it stands: "Experience, Level 3,
+        // 1830 / 2500" has said "1830 / 2500" (SpokenText.ContainsFigures).
         private static bool AlreadySaid(NodeAnnouncement[] said, string line, bool title)
         {
             List<string> texts = Texts(said);
             for (int i = 0; i < texts.Count; i++)
             {
-                if (SpokenText.SameLine(texts[i], line))
+                if (SpokenText.SameLine(texts[i], line) || SpokenText.ContainsFigures(texts[i], line))
                 {
                     return true;
                 }

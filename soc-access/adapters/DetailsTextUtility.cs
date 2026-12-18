@@ -388,9 +388,9 @@ namespace SongsOfConquestAccess.Adapters
             return kept;
         }
 
-        private static bool IsRowUnder(string line, IList<string> headers)
+        public static bool IsRowUnder(string line, IList<string> headers)
         {
-            for (int i = 0; line != null && i < headers.Count; i++)
+            for (int i = 0; line != null && headers != null && i < headers.Count; i++)
             {
                 if (!string.IsNullOrWhiteSpace(headers[i])
                     && line.StartsWith(RowPrefix(headers[i]), StringComparison.Ordinal))

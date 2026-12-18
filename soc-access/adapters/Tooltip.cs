@@ -16,10 +16,10 @@ namespace SongsOfConquestAccess.Adapters
         private readonly Func<bool> _getIsLong;
         private bool _isLongAsked;
         private bool _isLong;
-        // The headings of the rows the control's own readout gives in words of its own, asked when
-        // the readout is read (a player can turn the label's part off between reads). Null for every
-        // tooltip whose control says none of its rows.
-        private Func<IList<string>> _rowsSaidElsewhere;
+        // What the control's own readout already gives of this tooltip, asked when the readout is
+        // read (a player can turn the label's part off between reads). Null for every tooltip whose
+        // control says none of it.
+        private Func<SaidElsewhere> _saidElsewhere;
 
         public Tooltip(
             Func<IReadOnlyList<string>> getTextLines,
@@ -62,14 +62,14 @@ namespace SongsOfConquestAccess.Adapters
             get { return _getTextLines != null ? _getTextLines() ?? EmptyLines : EmptyLines; }
         }
 
-        /// <summary>Whether the control's readout gives some of these rows itself
-        /// (<see cref="WithRowsSaidElsewhere"/>).</summary>
+        /// <summary>Whether the control's readout gives some of this tooltip itself
+        /// (<see cref="WithSaidElsewhere"/>).</summary>
         public bool SaysRowsElsewhere
         {
-            get { return _rowsSaidElsewhere != null; }
+            get { return _saidElsewhere != null; }
         }
 
-        /// <summary>The lines the focus readout speaks: <see cref="TextLines"/> without the rows the
+        /// <summary>The lines the focus readout speaks: <see cref="TextLines"/> without what the
         /// control's own readout already gives. The review buffer keeps <see cref="TextLines"/>.
         /// </summary>
         public IReadOnlyList<string> ReadoutLines
@@ -77,17 +77,14 @@ namespace SongsOfConquestAccess.Adapters
             get
             {
                 IReadOnlyList<string> lines = TextLines;
-                return _rowsSaidElsewhere == null
-                    ? lines
-                    : DetailsTextUtility.WithoutRows(lines, _rowsSaidElsewhere());
+                return _saidElsewhere == null ? lines : SaidElsewhere.Without(lines, _saidElsewhere());
             }
         }
 
-        /// <summary>This tooltip, for a control whose readout gives the rows drawn under
-        /// <paramref name="headers"/> in words of its own: a troop label's "7 / 7 health" is the
-        /// "Health" row. The headers are the game's own heading text, asked at read time; null or
-        /// empty leaves every row in.</summary>
-        public Tooltip WithRowsSaidElsewhere(Func<IList<string>> headers)
+        /// <summary>This tooltip, for a control whose readout gives some of it in words of its own:
+        /// a troop label's "7 / 7 health" is the "Health" row, a troop row's "Hunters, 1 / 50" is the
+        /// "Hunter" title. Asked at read time; null says nothing is given.</summary>
+        public Tooltip WithSaidElsewhere(Func<SaidElsewhere> said)
         {
             Tooltip copy = new Tooltip(
                 _getTextLines,
@@ -95,7 +92,7 @@ namespace SongsOfConquestAccess.Adapters
                 PrimaryInstruction,
                 SecondaryInstruction,
                 _getIsLong);
-            copy._rowsSaidElsewhere = headers;
+            copy._saidElsewhere = said;
             return copy;
         }
 
@@ -119,7 +116,7 @@ namespace SongsOfConquestAccess.Adapters
                 PrimaryInstruction,
                 SecondaryInstruction,
                 _getIsLong);
-            copy._rowsSaidElsewhere = _rowsSaidElsewhere;
+            copy._saidElsewhere = _saidElsewhere;
             return copy;
         }
 
