@@ -6,106 +6,100 @@ using SongsOfConquestAccess.Scanner;
 namespace SongsOfConquestAccess.Audio
 {
     /// <summary>
-    /// Pure mapping from a tile snapshot to the cue keys describing it, in play order.
+    /// Pure mapping from a tile snapshot to the cues describing it, in play order.
     /// Relationship and acting-troop facts come from the caller's adapter so this stays testable.
+    ///
+    /// Every tile is sounded in two layers (<see cref="TileCue"/>). The ground layer is what the
+    /// tile is made of and what lies over it: one recorded sound for the ground or what stands on
+    /// it, the weather over it, and the fog where the tile is out of sight. The stingers follow it:
+    /// the slope from the tile the cursor left, a wielder, whose the occupant is, and on a
+    /// battlefield the threat and the acting troop.
     /// </summary>
     public static class TileCueSelector
     {
         private static readonly TileCue[] NoCues = new TileCue[0];
 
-        /// <summary>The cues for a map tile. <paramref name="includeElevation"/> false leaves the
-        /// raised-ground cue out: the caller sounds height only where it changed.</summary>
-        public static IReadOnlyList<TileCue> ForAdventureTile(AdventureMapTile tile, bool includeElevation = true)
+        /// <summary>
+        /// The cues for a map tile. <paramref name="elevationReference"/> is the height of the tile
+        /// the cursor came from: a step up or down glides, and a null reference (a landing on the
+        /// map from elsewhere) has no slope to sound. An unexplored tile is silent.
+        /// </summary>
+        public static IReadOnlyList<TileCue> ForAdventureTile(AdventureMapTile tile, byte? elevationReference = null)
         {
-            if (tile == null)
+            if (tile == null || !tile.IsExplored)
             {
                 return NoCues;
             }
 
-            List<TileCue> cues = new List<TileCue>(2);
-            if (!tile.IsExplored)
+            List<TileCue> cues = new List<TileCue>(5);
+
+            // A settlement, a resource deposit or a pickup is what its tile sounds like; anything
+            // else stands on ground that keeps its own sound.
+            string entitySound = EntitySoundKey(tile.EntityCategory);
+            string ground = entitySound ?? GroundCueKey(tile);
+            cues.Add(new TileCue(ground, 0f));
+
+            string effect = ForEffect(tile.Effect);
+            if (effect != null && effect != ground)
             {
-                cues.Add(new TileCue(CueLibrary.TerrainUnexplored, 0f));
-                return cues;
+                cues.Add(new TileCue(effect, 0f));
             }
 
-            // A categorised entity speaks for the whole tile: the gesture is the acknowledgment,
-            // so the terrain underneath stays silent rather than doubling every step.
-            IReadOnlyList<TileCue> entity = ForAdventureEntity(tile);
-            if (entity.Count > 0)
+            if (!tile.IsVisible && ground != CueLibrary.TerrainFog && effect != CueLibrary.TerrainFog)
             {
-                return entity;
+                cues.Add(new TileCue(CueLibrary.TerrainFog, 0f));
             }
 
-            // Occupied tiles are flagged impassable by the game; the thud is reserved for
-            // impassable terrain itself, so occupants fall through to their terrain family.
-            // Occupancy drives that, not the overlay, because neutral occupants play no cue.
-            // Water and trees keep their own voice: both are impassable on every tile the game
-            // has, so the thud would leave their cues unheard and the two sounds already mean
-            // "nothing walks here".
-            string terrain = TerrainCueKey(tile);
-            bool thuds = !HasOccupant(tile)
-                && IsAdventureTileImpassable(tile)
-                && terrain != CueLibrary.TerrainWater
-                && terrain != CueLibrary.TerrainTrees;
-            cues.Add(new TileCue(thuds ? CueLibrary.TerrainImpassable : terrain, 0f));
-            if (includeElevation && !thuds && terrain != CueLibrary.TerrainWater && terrain != CueLibrary.TerrainTrees)
+            // The slope is sounded where something can stand: open ground, or an occupant's tile
+            // (the game flags those impassable too). Water, trees and the rest of what nothing
+            // walks on keep their own sound alone.
+            if (HasOccupant(tile) || !IsAdventureTileImpassable(tile))
             {
-                // Raised ground sounds beneath the terrain as it does beneath a hex; ground nothing
-                // walks on keeps its own sound alone, as an impassable hex does.
-                AddElevatedGround(cues, ElevationCueKey(tile.Elevation));
+                AddGlide(cues, tile.Elevation, elevationReference);
             }
 
-            string affiliation = AffiliationCueKey(tile);
-            if (affiliation != null)
+            if (tile.EntityCategory == AdventureEntityCategory.Wielder)
             {
-                cues.Add(new TileCue(affiliation, 0f));
+                cues.Add(TileCue.Stinger(CueLibrary.SweepWielder));
             }
 
+            AddAffiliation(cues, tile);
             return cues;
         }
 
         /// <summary>
-        /// The gesture naming what stands on a tile: the category voice, then the affiliation
-        /// marker serialized behind it. Empty when the tile holds nothing the sweep names.
-        /// The sonar sweep plays exactly this, so a remote ping and a cursor step sound alike.
-        /// </summary>
-        public static IReadOnlyList<TileCue> ForAdventureEntity(AdventureMapTile tile)
-        {
-            return ForEntityCategory(tile != null ? tile.EntityCategory : AdventureEntityCategory.None, tile);
-        }
-
-        /// <summary>
-        /// The same gesture for a category the caller already knows, such as the one the adapter
-        /// stamped on a scanner result; the tile only supplies the affiliation marker.
+        /// How the sonar sweep and a scanner result ping a categorised entity: a settlement, a
+        /// resource deposit or a pickup by its own recording, a wielder by its stinger, then the
+        /// affiliation marker. Empty for anything the sweep does not name. The tile only supplies
+        /// the affiliation marker.
         /// </summary>
         public static IReadOnlyList<TileCue> ForEntityCategory(AdventureEntityCategory category, AdventureMapTile tile)
         {
-            string categoryCue = CategoryCueKey(category);
-            if (categoryCue == null)
+            List<TileCue> cues = new List<TileCue>(2);
+            string sound = EntitySoundKey(category);
+            if (sound != null)
+            {
+                cues.Add(new TileCue(sound, 0f));
+            }
+            else if (category == AdventureEntityCategory.Wielder)
+            {
+                cues.Add(TileCue.Stinger(CueLibrary.SweepWielder));
+            }
+            else
             {
                 return NoCues;
             }
 
-            List<TileCue> cues = new List<TileCue>(2);
-            cues.Add(new TileCue(categoryCue, 0f));
-
-            string affiliation = AffiliationCueKey(tile);
-            if (affiliation != null)
-            {
-                cues.Add(new TileCue(affiliation, 0f, followsPrevious: true));
-            }
-
+            AddAffiliation(cues, tile);
             return cues;
         }
 
-        /// <summary>The one mapping from the adapter's entity fact to a category voice.</summary>
-        public static string CategoryCueKey(AdventureEntityCategory category)
+        /// <summary>The recording a categorised entity's tile plays in place of its ground; null for
+        /// a wielder, who stands on the ground, and for anything uncategorised.</summary>
+        public static string EntitySoundKey(AdventureEntityCategory category)
         {
             switch (category)
             {
-                case AdventureEntityCategory.Wielder:
-                    return CueLibrary.SweepWielder;
                 case AdventureEntityCategory.Settlement:
                     return CueLibrary.SweepSettlement;
                 case AdventureEntityCategory.ResourceDeposit:
@@ -117,93 +111,147 @@ namespace SongsOfConquestAccess.Audio
             }
         }
 
-        public static IReadOnlyList<TileCue> ForCombatTile(CombatTile tile, bool isEnemyTroop, bool isActingTroop, bool isThreatened)
+        /// <summary>
+        /// The cues for a battlefield hex. Open ground is grass, and the stone of a wall, a tower or
+        /// a flight of stairs is paving. What blocks a hex is named by what it is (boulders, bushes,
+        /// statues, torches, fire, water); a cliff, unreachable ground and an obstacle with no name
+        /// thud. Nothing stands on a hex that blocks, so it has no stingers.
+        /// </summary>
+        public static IReadOnlyList<TileCue> ForCombatTile(
+            CombatTile tile,
+            bool isEnemyTroop,
+            bool isActingTroop,
+            bool isThreatened,
+            byte? elevationReference = null)
         {
             if (tile == null)
             {
                 return NoCues;
             }
 
-            List<TileCue> cues = new List<TileCue>(4);
-            bool enterable = !tile.IsImpassable && !IsOutOfReach(tile.Kind);
-            string elevation = GroundElevationCueKey(enterable, tile.Elevation);
-            if (tile.Troop != null || tile.TroopId >= 0)
+            bool occupied = tile.Troop != null || tile.TroopId >= 0;
+            if (!occupied && (tile.IsImpassable || IsOutOfReach(tile.Kind)))
             {
-                // Occupied tiles never warn, matching the speech formatter.
-                AddElevatedGround(cues, elevation);
-                cues.Add(new TileCue(isEnemyTroop ? CueLibrary.EntityEnemy : CueLibrary.EntityFriendly, 0f, followsPrevious: elevation != null));
+                return new[] { new TileCue(ForObstacle(tile.Kind, tile.Obstacle), 0f) };
+            }
+
+            List<TileCue> cues = new List<TileCue>(5);
+            cues.Add(new TileCue(tile.HasDebris ? CueLibrary.TerrainRuins : ForBattlefieldGround(tile.Kind), 0f));
+
+            // The warning is the first stinger, so the danger is heard before anything else on the
+            // hex. Occupied hexes never warn, matching the speech formatter.
+            if (!occupied && isThreatened)
+            {
+                cues.Add(TileCue.Stinger(CueLibrary.HexDanger));
+            }
+
+            AddGlide(cues, tile.Elevation, elevationReference);
+            if (occupied)
+            {
+                cues.Add(TileCue.Stinger(isEnemyTroop ? CueLibrary.EntityEnemy : CueLibrary.EntityFriendly));
                 if (isActingTroop)
                 {
-                    cues.Add(new TileCue(CueLibrary.HexActive, 0f));
+                    cues.Add(TileCue.Stinger(CueLibrary.HexActive));
                 }
-
-                return cues;
             }
 
-            // Only STATICALLY unwalkable ground thuds. A blocked tile is any tile the acting troop
-            // cannot walk onto, which is every tile a troop or an attackable thing stands on, and a
-            // board of obstacles is a board the cue cannot tell apart; the readout names whoever is
-            // standing there, and the ground under them sounds like ground. A cliff thuds too:
-            // nothing can step onto it, which is the whole of what the thud means, and unreachable
-            // ground thuds for the same reason - it is walkable and no troop will ever be on it. A
-            // wall, a tower and a flight of stairs are walked on and keep their elevation cue.
-            if (!enterable)
-            {
-                // Nothing will ever stand here, so the threat over it and the height of it are
-                // both moot: the thud alone.
-                cues.Add(new TileCue(CueLibrary.TerrainImpassable, 0f));
-                return cues;
-            }
-
-            AddElevatedGround(cues, elevation);
-            return isThreatened ? WithDangerWarning(cues) : cues;
-        }
-
-        public static IReadOnlyList<TileCue> ForTroopPlacementTile(TroopPlacementTile tile, bool isOwnTroop)
-        {
-            if (tile == null)
-            {
-                return NoCues;
-            }
-
-            List<TileCue> cues = new List<TileCue>(2);
-            string elevation = GroundElevationCueKey(!tile.IsImpassable && !IsOutOfReach(tile.Kind), tile.Elevation);
-            if (tile.Troop != null || tile.TroopId >= 0)
-            {
-                AddElevatedGround(cues, elevation);
-                cues.Add(new TileCue(isOwnTroop ? CueLibrary.EntityFriendly : CueLibrary.EntityEnemy, 0f, followsPrevious: elevation != null));
-                return cues;
-            }
-
-            if (tile.IsImpassable || tile.EntityId >= 0 || IsOutOfReach(tile.Kind))
-            {
-                AddElevatedGround(cues, elevation);
-                cues.Add(new TileCue(CueLibrary.TerrainImpassable, 0f, followsPrevious: elevation != null));
-                return cues;
-            }
-
-            AddElevatedGround(cues, elevation);
             return cues;
         }
 
-        /// <summary>Cue for raised ground, or null at ground level: height N plays the Nth elevation
-        /// cue, on a battlefield (1-3) and on the map (1-8) alike. Anything higher sounds as 8.</summary>
-        public static string ElevationCueKey(byte elevation)
+        /// <summary>The cues for a hex of the placement page. Its preview draws nothing that would
+        /// name an obstacle, so a blocked hex thuds.</summary>
+        public static IReadOnlyList<TileCue> ForTroopPlacementTile(TroopPlacementTile tile, bool isOwnTroop, byte? elevationReference = null)
         {
-            if (elevation == 0)
+            if (tile == null)
             {
-                return null;
+                return NoCues;
             }
 
-            return CueLibrary.ElevationKeys[System.Math.Min(elevation, CueLibrary.ElevationKeys.Length) - 1];
+            bool occupied = tile.Troop != null || tile.TroopId >= 0;
+            if (!occupied && (tile.IsImpassable || tile.EntityId >= 0 || IsOutOfReach(tile.Kind)))
+            {
+                return new[] { new TileCue(CueLibrary.TerrainImpassable, 0f) };
+            }
+
+            List<TileCue> cues = new List<TileCue>(3);
+            cues.Add(new TileCue(ForBattlefieldGround(tile.Kind), 0f));
+            AddGlide(cues, tile.Elevation, elevationReference);
+            if (occupied)
+            {
+                cues.Add(TileCue.Stinger(isOwnTroop ? CueLibrary.EntityFriendly : CueLibrary.EntityEnemy));
+            }
+
+            return cues;
         }
 
-        /// <summary>The elevation cue for a cell's ground. Ground no troop can ever stand on - an
-        /// impassable cell, a cliff, unreachable ground - has none: its height is never said, so it
-        /// is never sounded either, and the thud alone marks it.</summary>
-        private static string GroundElevationCueKey(bool enterable, byte elevation)
+        /// <summary>The slope from <paramref name="reference"/> to <paramref name="elevation"/> as a
+        /// stinger: a glide up or down, one step per level. Nothing on level ground or with no
+        /// reference.</summary>
+        public static void AddGlide(List<TileCue> cues, byte elevation, byte? reference)
         {
-            return enterable ? ElevationCueKey(elevation) : null;
+            if (!reference.HasValue || elevation == reference.Value)
+            {
+                return;
+            }
+
+            int levels = elevation - reference.Value;
+            cues.Add(new TileCue(
+                levels > 0 ? CueLibrary.ElevationUp : CueLibrary.ElevationDown,
+                0f,
+                isStinger: true,
+                glideSteps: System.Math.Min(System.Math.Abs(levels), CueLibrary.MaxGlideSteps)));
+        }
+
+        /// <summary>Open battlefield ground is grass; the stonework a troop walks on is paving.
+        /// </summary>
+        private static string ForBattlefieldGround(BattlefieldCellKind kind)
+        {
+            switch (kind)
+            {
+                case BattlefieldCellKind.Wall:
+                case BattlefieldCellKind.Tower:
+                case BattlefieldCellKind.Stairs:
+                    return CueLibrary.TerrainPaving;
+                default:
+                    return CueLibrary.TerrainGrass;
+            }
+        }
+
+        /// <summary>
+        /// What blocks a battlefield hex. The theme byte picks the prop a family is drawn as (0
+        /// Arleon, 1 Loth, 2 Barya, 3 Rana, 4 Vanir, 5 Roots, 6 Yulan, 7 and anything unknown
+        /// Arleon), as the words for them in <c>BattlefieldText</c> do: Rana's and the Roots'
+        /// growth is mushrooms, the Roots' statues are giant mushrooms, and only the torches of
+        /// Arleon, Barya and Vanir burn - the other lights glow.
+        /// </summary>
+        public static string ForObstacle(BattlefieldCellKind kind, BattlefieldObstacle obstacle)
+        {
+            if (IsOutOfReach(kind) || obstacle == null)
+            {
+                return CueLibrary.TerrainImpassable;
+            }
+
+            switch (obstacle.Kind)
+            {
+                case BattlefieldObstacleKind.Rock:
+                    return CueLibrary.TerrainRocks;
+                case BattlefieldObstacleKind.Growth:
+                    return obstacle.Theme == 3 || obstacle.Theme == 5 ? CueLibrary.TerrainMushrooms : CueLibrary.TerrainBushes;
+                case BattlefieldObstacleKind.Manufactured:
+                    return obstacle.Theme == 5 ? CueLibrary.TerrainMushrooms : CueLibrary.TerrainRuins;
+                case BattlefieldObstacleKind.Light:
+                    return obstacle.Theme == 1 || obstacle.Theme == 3 || obstacle.Theme == 5 || obstacle.Theme == 6
+                        ? CueLibrary.TerrainMagic
+                        : CueLibrary.TerrainFire;
+                case BattlefieldObstacleKind.Fire:
+                    return CueLibrary.TerrainFire;
+                case BattlefieldObstacleKind.Water:
+                    return CueLibrary.TerrainWater;
+                case BattlefieldObstacleKind.Gatepost:
+                    return CueLibrary.TerrainWall;
+                default:
+                    return CueLibrary.TerrainImpassable;
+            }
         }
 
         /// <summary>Ground a troop can walk on and can never be standing on: a cliff, which every
@@ -214,36 +262,28 @@ namespace SongsOfConquestAccess.Audio
             return kind == BattlefieldCellKind.Cliff || kind == BattlefieldCellKind.Unreachable;
         }
 
-        /// <summary>The warning leads and the rest of the tile serializes behind it, so the danger
-        /// is heard first without losing what is on the hex.</summary>
-        private static List<TileCue> WithDangerWarning(List<TileCue> cues)
+        /// <summary>
+        /// The tile's ground sound. Plain ground or a road that the game still marks impassable
+        /// with nothing standing there thuds, because nothing in its sound says it cannot be
+        /// walked; everything else that blocks (water, trees, a mountain, a wall) is heard as what
+        /// it is, and that already says it.
+        /// </summary>
+        private static string GroundCueKey(AdventureMapTile tile)
         {
-            cues.Insert(0, new TileCue(CueLibrary.HexDanger, 0f));
-            if (cues.Count > 1)
-            {
-                cues[1] = new TileCue(cues[1].Key, cues[1].Semitones, followsPrevious: true);
-            }
-
-            return cues;
+            string terrain = ForTerrain(tile.Terrain);
+            return IsOpenGround(terrain) && !HasOccupant(tile) && IsAdventureTileImpassable(tile)
+                ? CueLibrary.TerrainImpassable
+                : terrain;
         }
 
-        /// <summary>Elevation must stay audible under occupant and obstacle cues, so the raised
-        /// ground speaks as its own cue stacked beneath them.</summary>
-        private static void AddElevatedGround(List<TileCue> cues, string elevationCueKey)
+        private static bool IsOpenGround(string key)
         {
-            if (elevationCueKey != null)
-            {
-                cues.Add(new TileCue(elevationCueKey, 0f));
-            }
-        }
-
-        /// <summary>A kind with no sound of its own sounds as what it is painted over: dead bodies
-        /// on sand are still sand underfoot, and a campfire on a road is still the road. Only the
-        /// walkable decorations differ from what lies beneath them; ground is ground either way.</summary>
-        private static string TerrainCueKey(AdventureMapTile tile)
-        {
-            string own = ForTerrain(tile.Terrain);
-            return own == CueLibrary.TerrainGround ? ForTerrain(tile.TerrainBeneath) : own;
+            return key == CueLibrary.TerrainGrass
+                || key == CueLibrary.TerrainDirt
+                || key == CueLibrary.TerrainSand
+                || key == CueLibrary.TerrainRoad
+                || key == CueLibrary.TerrainPaving
+                || key == CueLibrary.TerrainBridge;
         }
 
         public static string ForTerrain(AdventureTerrainKind terrain)
@@ -252,9 +292,13 @@ namespace SongsOfConquestAccess.Audio
             {
                 case AdventureTerrainKind.Road:
                 case AdventureTerrainKind.DirtRoad:
-                case AdventureTerrainKind.CobblestoneRoad:
-                case AdventureTerrainKind.Bridge:
                     return CueLibrary.TerrainRoad;
+                case AdventureTerrainKind.CobblestoneRoad:
+                    return CueLibrary.TerrainPaving;
+                case AdventureTerrainKind.Bridge:
+                    return CueLibrary.TerrainBridge;
+                case AdventureTerrainKind.Dirt:
+                    return CueLibrary.TerrainDirt;
                 case AdventureTerrainKind.Sand:
                     return CueLibrary.TerrainSand;
                 case AdventureTerrainKind.Water:
@@ -264,25 +308,74 @@ namespace SongsOfConquestAccess.Audio
                     return CueLibrary.TerrainWater;
                 case AdventureTerrainKind.AridTrees:
                 case AdventureTerrainKind.TemperateTrees:
-                case AdventureTerrainKind.FaeyForest:
                 case AdventureTerrainKind.BirchForest:
                 case AdventureTerrainKind.Magnolia:
-                case AdventureTerrainKind.Bamboo:
                     return CueLibrary.TerrainTrees;
+                case AdventureTerrainKind.Bamboo:
+                    return CueLibrary.TerrainBamboo;
+                case AdventureTerrainKind.FaeyForest:
+                    return CueLibrary.TerrainMagic;
                 case AdventureTerrainKind.Mountain:
-                case AdventureTerrainKind.Wall:
+                    return CueLibrary.TerrainMountain;
                 case AdventureTerrainKind.Obstruction:
+                    return CueLibrary.TerrainRocks;
+                case AdventureTerrainKind.Wall:
+                    return CueLibrary.TerrainWall;
                 case AdventureTerrainKind.Palisade:
                 case AdventureTerrainKind.FortifiedGate:
                 case AdventureTerrainKind.Barricade:
-                case AdventureTerrainKind.Tombstones:
+                    return CueLibrary.TerrainPalisade;
                 case AdventureTerrainKind.Ruins:
-                case AdventureTerrainKind.WinterDecorations:
-                case AdventureTerrainKind.MidsummerDecorations:
+                case AdventureTerrainKind.Tombstones:
+                    return CueLibrary.TerrainRuins;
                 case AdventureTerrainKind.Torch:
-                    return CueLibrary.TerrainImpassable;
+                case AdventureTerrainKind.Campfire:
+                    return CueLibrary.TerrainFire;
+                case AdventureTerrainKind.Structures:
+                case AdventureTerrainKind.HuntingCamp:
+                case AdventureTerrainKind.MidsummerDecorations:
+                    return CueLibrary.TerrainStructures;
+                case AdventureTerrainKind.WinterDecorations:
+                    return CueLibrary.TerrainSnow;
+                case AdventureTerrainKind.Farmland:
+                    return CueLibrary.TerrainFarmland;
+                case AdventureTerrainKind.Deforestation:
+                    return CueLibrary.TerrainStumps;
+                case AdventureTerrainKind.Excavation:
+                    return CueLibrary.TerrainExcavation;
+                case AdventureTerrainKind.DeadBodies:
+                case AdventureTerrainKind.DeadSoldiers:
+                    return CueLibrary.TerrainBodies;
+                case AdventureTerrainKind.Bones:
+                case AdventureTerrainKind.DragonBones:
+                    return CueLibrary.TerrainBones;
+                case AdventureTerrainKind.FishingSpot:
+                    return CueLibrary.TerrainFishing;
                 default:
-                    return CueLibrary.TerrainGround;
+                    return CueLibrary.TerrainGrass;
+            }
+        }
+
+        /// <summary>The sound an effect brush lays over its tile; null for none. Smoke and burn
+        /// marks are the fire that made them.</summary>
+        public static string ForEffect(AdventureEffectKind effect)
+        {
+            switch (effect)
+            {
+                case AdventureEffectKind.Fireflies:
+                    return CueLibrary.TerrainFireflies;
+                case AdventureEffectKind.BurnMarks:
+                case AdventureEffectKind.Smoke:
+                case AdventureEffectKind.Wildfire:
+                    return CueLibrary.TerrainFire;
+                case AdventureEffectKind.Fog:
+                    return CueLibrary.TerrainFog;
+                case AdventureEffectKind.RaysOfLight:
+                    return CueLibrary.TerrainLight;
+                case AdventureEffectKind.Snow:
+                    return CueLibrary.TerrainSnow;
+                default:
+                    return null;
             }
         }
 
@@ -296,6 +389,15 @@ namespace SongsOfConquestAccess.Audio
         private static bool HasOccupant(AdventureMapTile tile)
         {
             return tile.Commander != null || tile.MapEntity != null || tile.MapEntityId.HasValue;
+        }
+
+        private static void AddAffiliation(List<TileCue> cues, AdventureMapTile tile)
+        {
+            string affiliation = AffiliationCueKey(tile);
+            if (affiliation != null)
+            {
+                cues.Add(TileCue.Stinger(affiliation));
+            }
         }
 
         /// <summary>The entity_* cue for whatever occupies the tile; null when nothing does or

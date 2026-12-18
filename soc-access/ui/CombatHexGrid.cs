@@ -35,6 +35,10 @@ namespace SongsOfConquestAccess.UI
         // turn-order jump are the screen's, and the board's keys reach them through here.
         private readonly CombatScreen _screen;
         private Vector2Int _cursor;
+
+        // The height of the hex the cursor last stepped off, for the next landing to glide from;
+        // the landing uses it up, so reading the same hex again has no slope to sound.
+        private byte? _elevationReference;
         private CombatInspectContext _inspectContext;
         private bool _componentWarningSpoken;
         private readonly HexGridScanner _scanner;
@@ -66,7 +70,7 @@ namespace SongsOfConquestAccess.UI
                     includeItemName),
                 () => _cursor,
                 SetCursor,
-                PlayTileCuesFor);
+                (point, pan, gain, semitones) => PlayTileCuesFor(point, pan, gain, semitones, ElevationAt(_cursor)));
         }
 
         /// <summary>The inspection, if the board it was taken from has not moved under it. What it
@@ -354,6 +358,7 @@ namespace SongsOfConquestAccess.UI
                 ExitInspect();
             }
 
+            RememberElevationLeft();
             _cursor = point;
             FocusCurrentTile(updateNativeFocus: true);
             ReadTile();
@@ -381,10 +386,23 @@ namespace SongsOfConquestAccess.UI
 
         private void PlayTileCues()
         {
-            PlayTileCuesFor(_cursor, 0f, 1f, 0f);
+            PlayTileCuesFor(_cursor, 0f, 1f, 0f, _elevationReference);
+            _elevationReference = null;
         }
 
-        private void PlayTileCuesFor(Vector2Int point, float panOffset, float gainScale, float semitoneOffset)
+        /// <summary>Before the cursor moves: remember the height of the hex it is leaving.</summary>
+        private void RememberElevationLeft()
+        {
+            _elevationReference = ElevationAt(_cursor);
+        }
+
+        private byte? ElevationAt(Vector2Int point)
+        {
+            CombatTile tile = _adapter != null ? _adapter.GetTile(point) : null;
+            return tile != null ? tile.Elevation : (byte?)null;
+        }
+
+        private void PlayTileCuesFor(Vector2Int point, float panOffset, float gainScale, float semitoneOffset, byte? elevationReference)
         {
             CombatTile tile = _adapter != null ? _adapter.GetTile(point) : null;
             if (tile == null)
@@ -403,7 +421,8 @@ namespace SongsOfConquestAccess.UI
                     tile,
                     _adapter != null && _adapter.IsEnemyTroop(tile.Troop),
                     _adapter != null && _adapter.IsActingTroop(tile.Troop),
-                    isThreatened),
+                    isThreatened,
+                    elevationReference),
                 panOffset,
                 gainScale,
                 semitoneOffset);
@@ -428,6 +447,7 @@ namespace SongsOfConquestAccess.UI
                 return true;
             }
 
+            RememberElevationLeft();
             _cursor = HexGridMoves.CenterTile;
             FocusCurrentTile(updateNativeFocus: true);
             ReadTile();
@@ -551,6 +571,7 @@ namespace SongsOfConquestAccess.UI
                 return true;
             }
 
+            RememberElevationLeft();
             _cursor = point;
             FocusCurrentTile(updateNativeFocus: context == null);
             ReadTile();

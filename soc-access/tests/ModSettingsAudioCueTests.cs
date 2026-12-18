@@ -133,33 +133,35 @@ namespace SongsOfConquestAccess.Tests
             Assert.AreEqual(ModSettings.ModVolumeDefault, ModSettings.GetModVolume());
         }
 
-        /// <summary>The battlefield's hex elevation cues became the first three elevation cues: a
-        /// setting saved under the old key carries over, and the old key leaves the file.</summary>
+        /// <summary>The cues the recorded sounds replaced leave the file, whatever they were set to,
+        /// and the cues that stayed keep their settings.</summary>
         [TestMethod]
-        public void SavedHexElevationSettingsMoveToTheElevationCues()
+        public void RetiredCueSettingsLeaveTheFile()
         {
             ModSettings.Reset();
             File.WriteAllText(
                 ConfigPath,
-                "[Audio]\nHexElevation1.Enabled = false\nHexElevation2.Volume = 70\nHexElevation3.PitchSemitones = -4\n");
+                "[Audio]\nElevation2.Volume = 70\nTerrainGround.Enabled = false\nTerrainUnexplored.PitchSemitones = -4\n"
+                + "HexElevation1.Enabled = false\nTerrainRoad.Volume = 55\n");
 
             ConfigFile config = new ConfigFile(ConfigPath, saveOnInit: false);
             ModSettings.Bind(config);
+            config.Save();
 
-            Assert.IsFalse(ModSettings.GetCueEnabled(CueLibrary.Elevation1));
-            Assert.AreEqual(70, ModSettings.GetCueVolume(CueLibrary.Elevation2));
-            Assert.AreEqual(-4, ModSettings.GetCuePitchSemitones(CueLibrary.Elevation3));
-            Assert.AreEqual(ModSettings.CueVolumeDefault, ModSettings.GetCueVolume(CueLibrary.Elevation1));
-            StringAssert.Contains(File.ReadAllText(ConfigPath), "Elevation2.Volume = 70");
-            Assert.IsFalse(File.ReadAllText(ConfigPath).Contains("HexElevation"));
+            string saved = File.ReadAllText(ConfigPath);
+            Assert.IsFalse(saved.Contains("Elevation2."), saved);
+            Assert.IsFalse(saved.Contains("TerrainGround."), saved);
+            Assert.IsFalse(saved.Contains("TerrainUnexplored."), saved);
+            Assert.IsFalse(saved.Contains("HexElevation"), saved);
+            Assert.AreEqual(55, ModSettings.GetCueVolume(CueLibrary.TerrainRoad));
         }
 
         [TestMethod]
         public void EffectiveSpecFollowsTheDurationSetting()
         {
-            ModSettings.SetCueDurationScale(CueLibrary.TerrainWater, 200);
+            ModSettings.SetCueDurationScale(CueLibrary.HexDanger, 200);
 
-            CueSpec spec = CueLibrary.GetEffectiveSpec(CueLibrary.TerrainWater);
+            CueSpec spec = CueLibrary.GetEffectiveSpec(CueLibrary.HexDanger);
 
             Assert.AreEqual(80f, spec.Segments[1].StartMs, 0.001f);
             Assert.AreEqual(70f, spec.Segments[1].DurationMs, 0.001f);

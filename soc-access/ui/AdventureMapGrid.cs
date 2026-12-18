@@ -405,8 +405,8 @@ namespace SongsOfConquestAccess.UI
             PlayTileCuesFor(_cursorTile, 0f, 1f, 0f, _elevationReference);
         }
 
-        /// <summary>The tile's cues, its elevation cue only where its height differs from
-        /// <paramref name="elevationReference"/> (always, when that is null).</summary>
+        /// <summary>The tile's cues, gliding up or down where its height differs from
+        /// <paramref name="elevationReference"/> (never, when that is null).</summary>
         private void PlayTileCuesFor(Vector2Int point, float panOffset, float gainScale, float semitoneOffset, byte? elevationReference)
         {
             if (_adapter == null)
@@ -414,11 +414,8 @@ namespace SongsOfConquestAccess.UI
                 return;
             }
 
-            AdventureMapTile tile = _adapter.GetTile(point);
             CueLibrary.PlayCues(
-                TileCueSelector.ForAdventureTile(
-                    tile,
-                    includeElevation: tile == null || AdventureMapTileSpeechFormatter.ElevationDiffers(tile.Elevation, elevationReference)),
+                TileCueSelector.ForAdventureTile(_adapter.GetTile(point), elevationReference),
                 panOffset,
                 gainScale,
                 semitoneOffset);
@@ -427,8 +424,8 @@ namespace SongsOfConquestAccess.UI
         /// <summary>
         /// The result's own cues carry the direction to it; out of range plays nothing. A
         /// categorised entry sounds exactly as the sonar sweep pings it; terrain groups,
-        /// unexplored regions and zones of control fall back to the tile they land on, whose elevation
-        /// cue sounds only where its height differs from the origin's, as the result's speech does.
+        /// unexplored regions and zones of control fall back to the tile they land on, gliding up or
+        /// down where its height differs from the origin's, as the result's speech says it.
         /// </summary>
         private void PlayDirectionalTileCues(Vector2Int origin, ScannerResult result)
         {

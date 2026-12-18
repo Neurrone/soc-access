@@ -6,7 +6,15 @@ namespace SongsOfConquestAccess.Audio.Synth
     {
         Sine,
         Triangle,
-        Noise
+        Noise,
+
+        /// <summary>A recorded sound file from <see cref="SampleBank"/>, named by
+        /// <see cref="CueSegment.SampleFile"/>.</summary>
+        Sample,
+
+        /// <summary>A soft tone gliding from <see cref="CueSegment.FrequencyHz"/> by
+        /// <see cref="CueSegment.GlideSemitones"/> (<see cref="GlideGrain"/>).</summary>
+        Glide
     }
 
     /// <summary>
@@ -41,6 +49,13 @@ namespace SongsOfConquestAccess.Audio.Synth
         /// <summary>Pitch offset applied at render time as varispeed.</summary>
         public float RateSemitones;
 
+        /// <summary>The file a Sample segment plays, a name inside the sample folder.</summary>
+        public string SampleFile;
+
+        /// <summary>How far a Glide segment's pitch moves over its length, in semitones; negative
+        /// falls.</summary>
+        public float GlideSemitones;
+
         public CueSegment Clone()
         {
             CueSegment clone = new CueSegment();
@@ -54,6 +69,8 @@ namespace SongsOfConquestAccess.Audio.Synth
             clone.ReleaseMs = ReleaseMs;
             clone.NoiseQ = NoiseQ;
             clone.RateSemitones = RateSemitones;
+            clone.SampleFile = SampleFile;
+            clone.GlideSemitones = GlideSemitones;
             return clone;
         }
     }

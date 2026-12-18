@@ -71,6 +71,10 @@ namespace SongsOfConquestAccess.Adapters
         public List<string> OccupantRootEffects { get; private set; } = new List<string>();
 
         public string DecorativeFeature { get; set; }
+
+        /// <summary>Whether walkable debris lies on the tile, the fact <see cref="DecorativeFeature"/>
+        /// names.</summary>
+        public bool HasDebris { get; set; }
     }
 
     public enum CombatRangeIndicator

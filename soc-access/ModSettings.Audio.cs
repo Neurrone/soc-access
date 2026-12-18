@@ -215,35 +215,39 @@ namespace SongsOfConquestAccess
                 };
             }
 
-            MigrateRenamedCues(config);
+            RetireRemovedCues(config);
         }
 
-        /// <summary>The battlefield's three hex elevation cues became the first three of the eight
-        /// elevation cues the map shares (2026-12-18). A setting the player moved from its default
-        /// under the old name moves to the new one, unless that was already moved too, and the old
-        /// entries leave the file.</summary>
-        private static void MigrateRenamedCues(ConfigFile config)
+        /// <summary>The cues the recorded tile sounds replaced (2026-12-18): the eight elevation
+        /// heights, which became one glide up and one down, open ground, which became grass and
+        /// dirt, and the unexplored tick, now silence; and the three battlefield heights the eight
+        /// were themselves renamed from, for a file that skipped that version. Their entries leave
+        /// the file.</summary>
+        private static readonly string[] RemovedCueConfigPrefixes =
         {
-            for (int height = 1; height <= 3; height++)
+            "Elevation1.", "Elevation2.", "Elevation3.", "Elevation4.",
+            "Elevation5.", "Elevation6.", "Elevation7.", "Elevation8.",
+            "TerrainGround.", "TerrainUnexplored.",
+            "HexElevation1.", "HexElevation2.", "HexElevation3."
+        };
+
+        private static void RetireRemovedCues(ConfigFile config)
+        {
+            for (int i = 0; i < RemovedCueConfigPrefixes.Length; i++)
             {
-                AudioCueConfig target = GetAudioCueConfig(CueLibrary.ElevationKeys[height - 1]);
-                string prefix = "HexElevation" + height + ".";
-                MigrateEntry(config, prefix + "Enabled", true, target.Enabled);
-                MigrateEntry(config, prefix + "Volume", CueVolumeDefault, target.Volume);
-                MigrateEntry(config, prefix + "PitchSemitones", CuePitchSemitonesDefault, target.PitchSemitones);
-                MigrateEntry(config, prefix + "DurationScale", CueDurationScaleDefault, target.DurationScale);
+                string prefix = RemovedCueConfigPrefixes[i];
+                RemoveEntry(config, prefix + "Enabled", true);
+                RemoveEntry(config, prefix + "Volume", CueVolumeDefault);
+                RemoveEntry(config, prefix + "PitchSemitones", CuePitchSemitonesDefault);
+                RemoveEntry(config, prefix + "DurationScale", CueDurationScaleDefault);
             }
         }
 
-        private static void MigrateEntry<T>(ConfigFile config, string oldKey, T defaultValue, ConfigEntry<T> target)
+        /// <summary>Bound first so an entry only the file still holds is taken over, then removed,
+        /// so the next save leaves it out.</summary>
+        private static void RemoveEntry<T>(ConfigFile config, string key, T defaultValue)
         {
-            ConfigEntry<T> old = config.Bind(AudioSection, oldKey, defaultValue);
-            EqualityComparer<T> equality = EqualityComparer<T>.Default;
-            if (!equality.Equals(old.Value, defaultValue) && equality.Equals(target.Value, defaultValue))
-            {
-                target.Value = old.Value;
-            }
-
+            ConfigEntry<T> old = config.Bind(AudioSection, key, defaultValue);
             config.Remove(old.Definition);
         }
 

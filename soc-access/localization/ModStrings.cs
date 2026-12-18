@@ -58,19 +58,8 @@
             public static readonly ModString CategoryCombat = new ModString("Audio.CategoryCombat", "Battlefield");
             public static readonly ModString CategoryOverworld = new ModString("Audio.CategoryOverworld", "Map contents");
             public static readonly ModString CategoryTerrain = new ModString("Audio.CategoryTerrain", "Terrain");
-            public static readonly ModString Elevation1 = new ModString("Audio.Elevation1", "Elevation 1");
-            public static readonly ModString Elevation2 = new ModString("Audio.Elevation2", "Elevation 2");
-            public static readonly ModString Elevation3 = new ModString("Audio.Elevation3", "Elevation 3");
-            public static readonly ModString Elevation4 = new ModString("Audio.Elevation4", "Elevation 4");
-            public static readonly ModString Elevation5 = new ModString("Audio.Elevation5", "Elevation 5");
-            public static readonly ModString Elevation6 = new ModString("Audio.Elevation6", "Elevation 6");
-            public static readonly ModString Elevation7 = new ModString("Audio.Elevation7", "Elevation 7");
-            public static readonly ModString Elevation8 = new ModString("Audio.Elevation8", "Elevation 8");
-            /// <summary>The raised-ground cues' names by height: index 0 is height 1.</summary>
-            public static readonly ModString[] Elevation =
-            {
-                Elevation1, Elevation2, Elevation3, Elevation4, Elevation5, Elevation6, Elevation7, Elevation8
-            };
+            public static readonly ModString ElevationDown = new ModString("Audio.ElevationDown", "Lower ground");
+            public static readonly ModString ElevationUp = new ModString("Audio.ElevationUp", "Higher ground");
             public static readonly ModString EntityEnemy = new ModString("Audio.EntityEnemy", "Enemy");
             public static readonly ModString EntityFriendly = new ModString("Audio.EntityFriendly", "Ally");
             public static readonly ModString HexActive = new ModString("Audio.HexActive", "Battlefield: acting troop");
@@ -80,12 +69,35 @@
             public static readonly ModString SweepResource = new ModString("Audio.SweepResource", "Resource deposit");
             public static readonly ModString SweepSettlement = new ModString("Audio.SweepSettlement", "Settlement");
             public static readonly ModString SweepWielder = new ModString("Audio.SweepWielder", "Wielder");
-            public static readonly ModString TerrainGround = new ModString("Audio.TerrainGround", "Open ground");
+            public static readonly ModString TerrainBamboo = new ModString("Audio.TerrainBamboo", "Bamboo");
+            public static readonly ModString TerrainBodies = new ModString("Audio.TerrainBodies", "Bodies");
+            public static readonly ModString TerrainBones = new ModString("Audio.TerrainBones", "Bones");
+            public static readonly ModString TerrainBridge = new ModString("Audio.TerrainBridge", "Bridge");
+            public static readonly ModString TerrainBushes = new ModString("Audio.TerrainBushes", "Bushes");
+            public static readonly ModString TerrainDirt = new ModString("Audio.TerrainDirt", "Dirt");
+            public static readonly ModString TerrainExcavation = new ModString("Audio.TerrainExcavation", "Excavation");
+            public static readonly ModString TerrainFarmland = new ModString("Audio.TerrainFarmland", "Farmland");
+            public static readonly ModString TerrainFire = new ModString("Audio.TerrainFire", "Fire");
+            public static readonly ModString TerrainFireflies = new ModString("Audio.TerrainFireflies", "Fireflies");
+            public static readonly ModString TerrainFishing = new ModString("Audio.TerrainFishing", "Fishing spot");
+            public static readonly ModString TerrainFog = new ModString("Audio.TerrainFog", "Fog and tiles out of sight");
+            public static readonly ModString TerrainGrass = new ModString("Audio.TerrainGrass", "Grass");
             public static readonly ModString TerrainImpassable = new ModString("Audio.TerrainImpassable", "Impassable tile");
+            public static readonly ModString TerrainLight = new ModString("Audio.TerrainLight", "Rays of light");
+            public static readonly ModString TerrainMagic = new ModString("Audio.TerrainMagic", "Magical glow");
+            public static readonly ModString TerrainMountain = new ModString("Audio.TerrainMountain", "Mountain");
+            public static readonly ModString TerrainMushrooms = new ModString("Audio.TerrainMushrooms", "Mushrooms");
+            public static readonly ModString TerrainPalisade = new ModString("Audio.TerrainPalisade", "Palisade");
+            public static readonly ModString TerrainPaving = new ModString("Audio.TerrainPaving", "Paving");
             public static readonly ModString TerrainRoad = new ModString("Audio.TerrainRoad", "Road");
+            public static readonly ModString TerrainRocks = new ModString("Audio.TerrainRocks", "Rocks");
+            public static readonly ModString TerrainRuins = new ModString("Audio.TerrainRuins", "Ruins");
             public static readonly ModString TerrainSand = new ModString("Audio.TerrainSand", "Sand");
+            public static readonly ModString TerrainSnow = new ModString("Audio.TerrainSnow", "Snow");
+            public static readonly ModString TerrainStructures = new ModString("Audio.TerrainStructures", "Structures");
+            public static readonly ModString TerrainStumps = new ModString("Audio.TerrainStumps", "Tree stumps");
             public static readonly ModString TerrainTrees = new ModString("Audio.TerrainTrees", "Trees");
-            public static readonly ModString TerrainUnexplored = new ModString("Audio.TerrainUnexplored", "Unexplored tile");
+            public static readonly ModString TerrainWall = new ModString("Audio.TerrainWall", "Wall");
             public static readonly ModString TerrainWater = new ModString("Audio.TerrainWater", "Water");
         }
 

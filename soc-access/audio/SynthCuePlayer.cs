@@ -22,6 +22,10 @@ namespace SongsOfConquestAccess.Audio
         private const float GainQuantizeSteps = 20f;
         private const float SemitoneQuantizeSteps = 2f;
 
+        /// <summary>Joins a cue key to the variant of it a clip was rendered for (a glide's width),
+        /// so <see cref="InvalidateCache"/> on the key drops every variant too.</summary>
+        public const string VariantSeparator = "#";
+
         private static readonly Dictionary<string, AudioClip> Clips = new Dictionary<string, AudioClip>();
         private static readonly List<string> ClipOrder = new List<string>();
 
@@ -90,10 +94,12 @@ namespace SongsOfConquestAccess.Audio
             }
 
             string prefix = cacheKey + "|";
+            string variantPrefix = cacheKey + VariantSeparator;
             for (int i = ClipOrder.Count - 1; i >= 0; i--)
             {
                 string key = ClipOrder[i];
-                if (!key.StartsWith(prefix, StringComparison.Ordinal))
+                if (!key.StartsWith(prefix, StringComparison.Ordinal)
+                    && !key.StartsWith(variantPrefix, StringComparison.Ordinal))
                 {
                     continue;
                 }

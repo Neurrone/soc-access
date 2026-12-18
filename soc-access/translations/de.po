@@ -3965,46 +3965,6 @@ msgctxt "Audio.CategoryTerrain"
 msgid "Terrain"
 msgstr "Gelände"
 
-#. Audio.Elevation1
-msgctxt "Audio.Elevation1"
-msgid "Elevation 1"
-msgstr "Höhe 1"
-
-#. Audio.Elevation2
-msgctxt "Audio.Elevation2"
-msgid "Elevation 2"
-msgstr "Höhe 2"
-
-#. Audio.Elevation3
-msgctxt "Audio.Elevation3"
-msgid "Elevation 3"
-msgstr "Höhe 3"
-
-#. Audio.Elevation4
-msgctxt "Audio.Elevation4"
-msgid "Elevation 4"
-msgstr "Höhe 4"
-
-#. Audio.Elevation5
-msgctxt "Audio.Elevation5"
-msgid "Elevation 5"
-msgstr "Höhe 5"
-
-#. Audio.Elevation6
-msgctxt "Audio.Elevation6"
-msgid "Elevation 6"
-msgstr "Höhe 6"
-
-#. Audio.Elevation7
-msgctxt "Audio.Elevation7"
-msgid "Elevation 7"
-msgstr "Höhe 7"
-
-#. Audio.Elevation8
-msgctxt "Audio.Elevation8"
-msgid "Elevation 8"
-msgstr "Höhe 8"
-
 #. Audio.EntityEnemy
 msgctxt "Audio.EntityEnemy"
 msgid "Enemy"
@@ -4050,10 +4010,140 @@ msgctxt "Audio.SweepWielder"
 msgid "Wielder"
 msgstr "Machtträger"
 
-#. Audio.TerrainGround
-msgctxt "Audio.TerrainGround"
-msgid "Open ground"
-msgstr "Offener Boden"
+#. Audio.ElevationDown
+msgctxt "Audio.ElevationDown"
+msgid "Lower ground"
+msgstr "Tiefer gelegenes Gelände"
+
+#. Audio.ElevationUp
+msgctxt "Audio.ElevationUp"
+msgid "Higher ground"
+msgstr "Höher gelegenes Gelände"
+
+#. Audio.TerrainBamboo
+msgctxt "Audio.TerrainBamboo"
+msgid "Bamboo"
+msgstr "Bambus"
+
+#. Audio.TerrainBodies
+msgctxt "Audio.TerrainBodies"
+msgid "Bodies"
+msgstr "Leichen"
+
+#. Audio.TerrainBones
+msgctxt "Audio.TerrainBones"
+msgid "Bones"
+msgstr "Knochen"
+
+#. Audio.TerrainBridge
+msgctxt "Audio.TerrainBridge"
+msgid "Bridge"
+msgstr "Brücke"
+
+#. Audio.TerrainBushes
+msgctxt "Audio.TerrainBushes"
+msgid "Bushes"
+msgstr "Büsche"
+
+#. Audio.TerrainDirt
+msgctxt "Audio.TerrainDirt"
+msgid "Dirt"
+msgstr "Erde"
+
+#. Audio.TerrainExcavation
+msgctxt "Audio.TerrainExcavation"
+msgid "Excavation"
+msgstr "Ausgrabung"
+
+#. Audio.TerrainFarmland
+msgctxt "Audio.TerrainFarmland"
+msgid "Farmland"
+msgstr "Ackerland"
+
+#. Audio.TerrainFire
+msgctxt "Audio.TerrainFire"
+msgid "Fire"
+msgstr "Feuer"
+
+#. Audio.TerrainFireflies
+msgctxt "Audio.TerrainFireflies"
+msgid "Fireflies"
+msgstr "Glühwürmchen"
+
+#. Audio.TerrainFishing
+msgctxt "Audio.TerrainFishing"
+msgid "Fishing spot"
+msgstr "Fischplatz"
+
+#. Audio.TerrainFog
+msgctxt "Audio.TerrainFog"
+msgid "Fog and tiles out of sight"
+msgstr "Nebel und nicht sichtbare Felder"
+
+#. Audio.TerrainGrass
+msgctxt "Audio.TerrainGrass"
+msgid "Grass"
+msgstr "Gras"
+
+#. Audio.TerrainLight
+msgctxt "Audio.TerrainLight"
+msgid "Rays of light"
+msgstr "Lichtstrahlen"
+
+#. Audio.TerrainMagic
+msgctxt "Audio.TerrainMagic"
+msgid "Magical glow"
+msgstr "Magisches Leuchten"
+
+#. Audio.TerrainMountain
+msgctxt "Audio.TerrainMountain"
+msgid "Mountain"
+msgstr "Berg"
+
+#. Audio.TerrainMushrooms
+msgctxt "Audio.TerrainMushrooms"
+msgid "Mushrooms"
+msgstr "Pilze"
+
+#. Audio.TerrainPalisade
+msgctxt "Audio.TerrainPalisade"
+msgid "Palisade"
+msgstr "Palisade"
+
+#. Audio.TerrainPaving
+msgctxt "Audio.TerrainPaving"
+msgid "Paving"
+msgstr "Pflaster"
+
+#. Audio.TerrainRocks
+msgctxt "Audio.TerrainRocks"
+msgid "Rocks"
+msgstr "Felsen"
+
+#. Audio.TerrainRuins
+msgctxt "Audio.TerrainRuins"
+msgid "Ruins"
+msgstr "Ruinen"
+
+#. Audio.TerrainSnow
+msgctxt "Audio.TerrainSnow"
+msgid "Snow"
+msgstr "Schnee"
+
+#. Audio.TerrainStructures
+msgctxt "Audio.TerrainStructures"
+msgid "Structures"
+msgstr "Bauwerke"
+
+#. Audio.TerrainStumps
+msgctxt "Audio.TerrainStumps"
+msgid "Tree stumps"
+msgstr "Baumstümpfe"
+
+#. Audio.TerrainWall
+msgctxt "Audio.TerrainWall"
+msgid "Wall"
+msgstr "Mauer"
 
 #. Audio.TerrainImpassable
 msgctxt "Audio.TerrainImpassable"
@@ -4074,11 +4164,6 @@ msgstr "Sand"
 msgctxt "Audio.TerrainTrees"
 msgid "Trees"
 msgstr "Bäume"
-
-#. Audio.TerrainUnexplored
-msgctxt "Audio.TerrainUnexplored"
-msgid "Unexplored tile"
-msgstr "Unerkundetes Feld"
 
 #. Audio.TerrainWater
 msgctxt "Audio.TerrainWater"

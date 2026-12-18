@@ -37,6 +37,10 @@ namespace SongsOfConquestAccess.Tests
             }
 
             set.Invoke(null, new object[] { executable, null, null, null });
+
+            // The recorded cues read their files from the repository, not the throwaway game folder.
+            SongsOfConquestAccess.Audio.Synth.SampleBank.Directory =
+                Path.Combine(Lint.LintSources.RepoRoot(), "sounds", "tiles");
         }
     }
 }

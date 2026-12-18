@@ -61,6 +61,11 @@ namespace SongsOfConquestAccess.Audio.Synth
                 }
 
                 Grain inner = CreateGrain(segment, durationSeconds);
+                if (inner == null)
+                {
+                    continue;
+                }
+
                 AdsrGrain enveloped = new AdsrGrain(inner, attackSeconds, 0f, 1f, sustainSeconds, releaseSeconds);
 
                 float pan = Mathf.Clamp(segment.Pan + panOffset, -1f, 1f);
@@ -78,6 +83,12 @@ namespace SongsOfConquestAccess.Audio.Synth
             {
                 case CueWaveform.Triangle:
                     return new TriangleGrain(segment.FrequencyHz, durationSeconds);
+                case CueWaveform.Sample:
+                    // A file that could not be read plays as nothing; SampleBank has logged it.
+                    SampleBank.Sample sample = SampleBank.Get(segment.SampleFile);
+                    return sample != null ? new BufferGrain(sample.Data, sample.SampleRate) : null;
+                case CueWaveform.Glide:
+                    return new GlideGrain(segment.FrequencyHz, segment.GlideSemitones, durationSeconds);
                 case CueWaveform.Noise:
                     return new NoiseGrain(
                         segment.FrequencyHz,
