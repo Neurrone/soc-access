@@ -2,9 +2,11 @@
 
 ## V1.1.1
 
+The main focus this release is to reduce the tedium of navigating the overworld map by clustering nearby points of interest together, which replicates how a sighted player perceives the map. Default options for new installations were updated to make using the mod easier.
+
 ### Clustering
 
-Things on the overworld map that are near each other are now grouped into clusters, so you can decide which direction would provide the best loot; see the [scanner page](scanner.md) for details
+Things on the overworld map that are near each other are now grouped into clusters, so you can decide which direction would provide the best loot; see the [scanner page](https://neurrone.github.io/soc-access/scanner.html) for details
 
 - The custom scanner category keys (`,`, `.`, `/` and their Shift versions) now move between clusters, each read with the things near it, such as "Pile of Stone. Nearby: Pile of Stone, Stone Deposit. 1 north, 3 east, 56, 43, 1 of 31"; with `Alt`, they move between the things in the current cluster
 - Use the new Cluster Announcements group in the Scanner tab in mod settings to configure how clusters are read
@@ -12,7 +14,7 @@ Things on the overworld map that are near each other are now grouped into cluste
 
 ### Adventure Map
 
-- Elevation on the adventure map is now read and sounded only when it differs from the tile the cursor was on before it moved or jumped, and scanner results say their height only when it differs from the cursor's tile. Coming back down to height 0 says "ground level". Landing on the map from elsewhere, such as with `Tab` or by closing a dialog, reads the tile's height in full
+- Elevation on the adventure map is now read and sounded only when it differs from the tile the cursor was on before it moved or jumped, and scanner results say their height only when it differs from the cursor's tile. Landing on the map from elsewhere, such as with `Tab` or by closing a dialog, reads the tile's height in full
 - On the adventure map, custom category 1 now starts as "Explorer", holding unvisited pickups, special sites, and the resource generators, wielders, settlements, troop sources and buildings that are neutral or an enemy's. It is added once for existing installations, only where the slot is empty. Otherwise, fresh installations start with the first custom category set
 - "Blocked" and "blocked by" in scanner results are now part of the Reachability or route preview announcement instead of the directions, so turning that announcement off silences them. The distance and direction keys still say them
 - Fresh installations now sort scanner results by walkable path cost instead of straight line distance. Existing installations keep their setting
@@ -32,7 +34,7 @@ Things on the overworld map that are near each other are now grouped into cluste
 
 ### Multiplayer
 
-Multiplayer games are now fully supported, see the [multiplayer page](multiplayer.md) for details.
+Multiplayer games are now fully supported, see the [multiplayer page](https://neurrone.github.io/soc-access/multiplayer.html) for details.
 
 - In hot-seat games, each player's map cursor, scanner position and UI review buffer are now their own and are where the player left them on their next turn
 - Fixed the Players menu sometimes listing an ally under Enemies, or players out of order, when it is first opened after loading a game
@@ -64,7 +66,7 @@ Multiplayer games are now fully supported, see the [multiplayer page](multiplaye
 
 ### macOS
 
-The mod now works with the Apple Silicon and Intel Mac versions of the game thanks to Rashad Naqeeb. Install it with the macOS release zip and its `install.sh`; see [Playing on a Mac](macos.md)
+The mod now works with the Apple Silicon and Intel Mac versions of the game thanks to Rashad Naqeeb. Install it with the macOS release zip and its `install.sh`; see [Playing on a Mac](https://neurrone.github.io/soc-access/macos.html)
 
 - On a Mac the mod speaks with the Spoken Content voice and rate from System Settings, with no gap between queued lines, unless another screen reader installed a speech plugin for it. A new Speech tab in the mod settings can send speech through VoiceOver instead while VoiceOver is running
 - The review buffer keys are `Cmd+Arrow keys` and the table keys `Cmd+Option+Arrow keys` on a Mac, because macOS keeps `Ctrl+Arrow keys` for Mission Control; every other key is unchanged, and key names say `Option` and `Cmd`
