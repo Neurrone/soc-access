@@ -4020,6 +4020,11 @@ msgctxt "Audio.SweepPickup"
 msgid "Pickup"
 msgstr "Подбираемое"
 
+#. Audio.ScannerBeep
+msgctxt "Audio.ScannerBeep"
+msgid "Scanner beep"
+msgstr "Сигнал сканера"
+
 #. Audio.SweepResource
 msgctxt "Audio.SweepResource"
 msgid "Resource deposit"

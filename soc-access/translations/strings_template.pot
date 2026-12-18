@@ -224,6 +224,11 @@ msgctxt "Audio.SweepPickup"
 msgid "Pickup"
 msgstr ""
 
+#. Audio.ScannerBeep
+msgctxt "Audio.ScannerBeep"
+msgid "Scanner beep"
+msgstr ""
+
 #. Audio.SweepResource
 msgctxt "Audio.SweepResource"
 msgid "Resource deposit"

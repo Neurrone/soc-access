@@ -107,6 +107,7 @@ namespace SongsOfConquestAccess.Audio
         public const string SweepPickup = "sweep_pickup";
         public const string HexDanger = "hex_danger";
         public const string HexActive = "hex_active";
+        public const string ScannerBeep = "scanner_beep";
 
         [ModOwned("the cue table, built once")]
         private static readonly List<CueDefinition> _allCues = BuildCues();
@@ -163,6 +164,9 @@ namespace SongsOfConquestAccess.Audio
         /// <summary>The recordings play at half their recorded level, so the ground sits under the
         /// stingers and the elevation glide, which keep their own level.</summary>
         private const float RecordingLevel = 0.5f;
+
+        /// <summary>The scanner beep is a quiet recording; this lifts its peak to the stingers'.</summary>
+        private const float ScannerBeepLevel = 1.5f;
 
         /// <summary>
         /// Plays the cue flat and centred with the user's live settings applied. The clip
@@ -503,6 +507,14 @@ namespace SongsOfConquestAccess.Audio
             AddSample(cues, SweepResource, ModStrings.Audio.SweepResource, CueCategory.Overworld, 1f);
             AddSample(cues, SweepPickup, ModStrings.Audio.SweepPickup, CueCategory.Overworld, 1f);
 
+            // The scanner's one sound, on the map and the battlefield alike: a short tone, from the
+            // Civilization V accessibility mod, panned and pitched toward the result.
+            cues.Add(new CueDefinition(
+                ScannerBeep,
+                CueCategory.Overworld,
+                ModStrings.Audio.ScannerBeep,
+                () => SampleSpec(ScannerBeep, ScannerBeepLevel)));
+
             cues.Add(new CueDefinition(
                 MoveDenied,
                 CueCategory.Overworld,
@@ -550,7 +562,7 @@ namespace SongsOfConquestAccess.Audio
 
         private static void AddSample(List<CueDefinition> cues, string key, ModString name, CueCategory category, float gain)
         {
-            cues.Add(new CueDefinition(key, category, name, () => SampleSpec(key, gain)));
+            cues.Add(new CueDefinition(key, category, name, () => SampleSpec(key, RecordingLevel * gain)));
         }
 
         /// <summary>The whole recording, faded in over a millisecond and out over the last eight so
@@ -568,7 +580,7 @@ namespace SongsOfConquestAccess.Audio
 
             CueSegment segment = Tone(CueWaveform.Sample, 0f, 0f, sample.DurationMs, 1f, 8f);
             segment.SampleFile = file;
-            segment.Gain = SampleGain * RecordingLevel * gain;
+            segment.Gain = SampleGain * gain;
             spec.Segments.Add(segment);
             return spec;
         }

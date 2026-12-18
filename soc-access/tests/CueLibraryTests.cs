@@ -48,6 +48,7 @@ namespace SongsOfConquestAccess.Tests
             CueLibrary.SweepSettlement,
             CueLibrary.SweepResource,
             CueLibrary.SweepPickup,
+            CueLibrary.ScannerBeep,
             CueLibrary.MoveDenied,
             CueLibrary.HexDanger,
             CueLibrary.HexActive

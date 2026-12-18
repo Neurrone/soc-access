@@ -1,6 +1,6 @@
 # Sound credits
 
-The tile sounds in `tiles/` are named after the cue they play. Three recordings are under Creative Commons Attribution and are credited here: `terrain_excavation.wav` and `sweep_resource.wav` (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), and `terrain_light.wav` and `sweep_pickup.wav` (CC BY 3.0, https://creativecommons.org/licenses/by/3.0/). The others are under CC0, or were made by the mod's author.
+The sounds in `tiles/` are named after the cue they play. Three recordings are under Creative Commons Attribution and are credited here: `terrain_excavation.wav` and `sweep_resource.wav` (CC BY 4.0, https://creativecommons.org/licenses/by/4.0/), and `terrain_light.wav` and `sweep_pickup.wav` (CC BY 3.0, https://creativecommons.org/licenses/by/3.0/). The others are under CC0, or were made by the mod's author.
 
 Most of these sounds come from the Stormwatcher accessibility mod's footsteps. Others come from the Civilization V accessibility mod and the RimWorld Access mod.
 
@@ -35,7 +35,7 @@ Most of these sounds come from the Stormwatcher accessibility mod's footsteps. O
 ## Made by the mod's author
 
 - `terrain_grass.wav`, `terrain_dirt.wav`, `terrain_water.wav`, `terrain_trees.wav` and `terrain_fog.wav`, first made for the Civilization V accessibility mod and carried by Stormwatcher
-- `terrain_sand.wav`, `terrain_road.wav`, `terrain_bridge.wav`, `terrain_mountain.wav` and `terrain_snow.wav`, from the Civilization V accessibility mod
+- `terrain_sand.wav`, `terrain_road.wav`, `terrain_bridge.wav`, `terrain_mountain.wav`, `terrain_snow.wav` and `scanner_beep.wav`, from the Civilization V accessibility mod
 
 ## From RimWorld Access (MIT)
 

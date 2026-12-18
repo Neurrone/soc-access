@@ -62,6 +62,11 @@ namespace SongsOfConquestAccess.UI
         // elsewhere, so a landing on the map re-reads the tile with its height in full.
         private byte? _elevationReference;
 
+        // The tile whose sounds last played. A landing on the tile the cursor already stood on (the
+        // map refocused under it, a wielder arriving) is not a step, so it plays nothing; a landing
+        // on the map from elsewhere forgets it, as it forgets the height.
+        private Vector2Int? _soundedTile;
+
         // The last frame the screen's build found the map node focused (NoteMapFocus).
         private int _mapFocusedFrame = -2;
 
@@ -156,6 +161,7 @@ namespace SongsOfConquestAccess.UI
             if (!focused)
             {
                 _elevationReference = null;
+                _soundedTile = null;
                 return;
             }
 
@@ -163,6 +169,7 @@ namespace SongsOfConquestAccess.UI
             if (_mapFocusedFrame != frame && _mapFocusedFrame != frame - 1)
             {
                 _elevationReference = null;
+                _soundedTile = null;
             }
 
             _mapFocusedFrame = frame;
@@ -402,6 +409,12 @@ namespace SongsOfConquestAccess.UI
 
         private void PlayTileCues()
         {
+            if (_soundedTile == _cursorTile)
+            {
+                return;
+            }
+
+            _soundedTile = _cursorTile;
             PlayTileCuesFor(_cursorTile, 0f, 1f, 0f, _elevationReference);
         }
 
@@ -421,13 +434,9 @@ namespace SongsOfConquestAccess.UI
                 semitoneOffset);
         }
 
-        /// <summary>
-        /// The result's own cues carry the direction to it; out of range plays nothing. A
-        /// categorised entry sounds exactly as the sonar sweep pings it; terrain groups,
-        /// unexplored regions and zones of control fall back to the tile they land on, gliding up or
-        /// down where its height differs from the origin's, as the result's speech says it.
-        /// </summary>
-        private void PlayDirectionalTileCues(Vector2Int origin, ScannerResult result)
+        /// <summary>The scanner beep, panned and pitched toward the result; out of range plays
+        /// nothing. The result's speech says what it is, so the beep only says where.</summary>
+        private void PlayScannerBeep(Vector2Int origin, ScannerResult result)
         {
             float pan;
             float semitones;
@@ -437,15 +446,7 @@ namespace SongsOfConquestAccess.UI
                 return;
             }
 
-            IReadOnlyList<TileCue> cues = SweepSelector.ForScannerResult(result, point => _adapter.GetTile(point));
-            if (cues.Count == 0)
-            {
-                AdventureMapTile from = _adapter.GetTile(origin);
-                PlayTileCuesFor(result.Position, pan, gainScale, semitones, from != null ? from.Elevation : (byte)0);
-                return;
-            }
-
-            CueLibrary.PlayCues(cues, pan, gainScale, semitones);
+            CueLibrary.PlayCue(CueLibrary.ScannerBeep, semitones, 0f, pan, gainScale, 0);
         }
 
         /// <summary>Pings every scanner-visible entity within the look-around radius, west to east.
@@ -792,7 +793,7 @@ namespace SongsOfConquestAccess.UI
                 return HandleScannerNavigationResult(first);
             }
 
-            PlayDirectionalTileCues(first.Origin, first.Result);
+            PlayScannerBeep(first.Origin, first.Result);
             _scanner.OutputInTurn(lines, line => Placement(line.Origin, line.Result.Position));
             return true;
         }
@@ -996,7 +997,7 @@ namespace SongsOfConquestAccess.UI
             if (result != null && result.Status == ScannerCommandStatus.Result && result.Result != null)
             {
                 Vector2Int origin = result.HasOrigin ? result.Origin : _cursorTile;
-                PlayDirectionalTileCues(origin, result.Result);
+                PlayScannerBeep(origin, result.Result);
                 _scanner.Output(result, Placement(origin, result.Result.Position));
                 return true;
             }

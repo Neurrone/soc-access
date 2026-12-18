@@ -3970,6 +3970,11 @@ msgctxt "Audio.SweepPickup"
 msgid "Pickup"
 msgstr "획득물"
 
+#. Audio.ScannerBeep
+msgctxt "Audio.ScannerBeep"
+msgid "Scanner beep"
+msgstr "스캐너 신호음"
+
 #. Audio.SweepResource
 msgctxt "Audio.SweepResource"
 msgid "Resource deposit"

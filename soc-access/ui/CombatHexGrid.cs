@@ -39,6 +39,10 @@ namespace SongsOfConquestAccess.UI
         // The height of the hex the cursor last stepped off, for the next landing to glide from;
         // the landing uses it up, so reading the same hex again has no slope to sound.
         private byte? _elevationReference;
+
+        // The tile whose sounds last played. A landing on the tile the cursor already stood on (a
+        // drop, an action, the board rebuilt under it) is not a step, so it plays nothing.
+        private Vector2Int? _soundedTile;
         private CombatInspectContext _inspectContext;
         private bool _componentWarningSpoken;
         private readonly HexGridScanner _scanner;
@@ -69,8 +73,7 @@ namespace SongsOfConquestAccess.UI
                     count,
                     includeItemName),
                 () => _cursor,
-                SetCursor,
-                (point, pan, gain, semitones) => PlayTileCuesFor(point, pan, gain, semitones, ElevationAt(_cursor)));
+                SetCursor);
         }
 
         /// <summary>The inspection, if the board it was taken from has not moved under it. What it
@@ -386,6 +389,12 @@ namespace SongsOfConquestAccess.UI
 
         private void PlayTileCues()
         {
+            if (_soundedTile == _cursor)
+            {
+                return;
+            }
+
+            _soundedTile = _cursor;
             PlayTileCuesFor(_cursor, 0f, 1f, 0f, _elevationReference);
             _elevationReference = null;
         }

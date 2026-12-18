@@ -66,6 +66,7 @@
             public static readonly ModString HexDanger = new ModString("Audio.HexDanger", "Battlefield: threatened hex");
             public static readonly ModString MoveDenied = new ModString("Audio.MoveDenied", "Map edge");
             public static readonly ModString SweepPickup = new ModString("Audio.SweepPickup", "Pickup");
+            public static readonly ModString ScannerBeep = new ModString("Audio.ScannerBeep", "Scanner beep");
             public static readonly ModString SweepResource = new ModString("Audio.SweepResource", "Resource deposit");
             public static readonly ModString SweepSettlement = new ModString("Audio.SweepSettlement", "Settlement");
             public static readonly ModString SweepWielder = new ModString("Audio.SweepWielder", "Wielder");
