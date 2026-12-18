@@ -133,27 +133,84 @@ namespace SongsOfConquestAccess.Tests
             Assert.AreEqual(ModSettings.ModVolumeDefault, ModSettings.GetModVolume());
         }
 
-        /// <summary>The cues the recorded sounds replaced leave the file, whatever they were set to,
-        /// and the cues that stayed keep their settings.</summary>
+        /// <summary>The cues the recorded sounds replaced leave the file, and what the player had
+        /// set on them carries over to the cues that replace them: open ground switched off stays
+        /// off as grass and dirt, and a road volume stays where it was.</summary>
         [TestMethod]
-        public void RetiredCueSettingsLeaveTheFile()
+        public void RetiredCueSettingsCarryOverAndLeaveTheFile()
         {
-            ModSettings.Reset();
-            File.WriteAllText(
-                ConfigPath,
-                "[Audio]\nElevation2.Volume = 70\nTerrainGround.Enabled = false\nTerrainUnexplored.PitchSemitones = -4\n"
-                + "HexElevation1.Enabled = false\nTerrainRoad.Volume = 55\n");
+            string saved = LoadConfig(
+                "[Audio]\nElevation2.Volume = 70\nTerrainGround.Enabled = false\nTerrainGround.Volume = 15\n"
+                + "TerrainUnexplored.PitchSemitones = -4\nHexElevation1.Enabled = false\n"
+                + "TerrainRoad.Volume = 55\nTerrainRoad.PitchSemitones = 3\nTerrainImpassable.Enabled = false\n");
 
-            ConfigFile config = new ConfigFile(ConfigPath, saveOnInit: false);
-            ModSettings.Bind(config);
-            config.Save();
-
-            string saved = File.ReadAllText(ConfigPath);
             Assert.IsFalse(saved.Contains("Elevation2."), saved);
             Assert.IsFalse(saved.Contains("TerrainGround."), saved);
             Assert.IsFalse(saved.Contains("TerrainUnexplored."), saved);
             Assert.IsFalse(saved.Contains("HexElevation"), saved);
+            Assert.IsFalse(ModSettings.GetCueEnabled(CueLibrary.TerrainGrass));
+            Assert.IsFalse(ModSettings.GetCueEnabled(CueLibrary.TerrainDirt));
+            Assert.AreEqual(15, ModSettings.GetCueVolume(CueLibrary.TerrainGrass));
+            Assert.IsTrue(ModSettings.GetCueEnabled(CueLibrary.TerrainSand));
             Assert.AreEqual(55, ModSettings.GetCueVolume(CueLibrary.TerrainRoad));
+            Assert.AreEqual(55, ModSettings.GetCueVolume(CueLibrary.TerrainPaving));
+            Assert.AreEqual(ModSettings.CuePitchSemitonesDefault, ModSettings.GetCuePitchSemitones(CueLibrary.TerrainRoad));
+            Assert.IsFalse(ModSettings.GetCueEnabled(CueLibrary.TerrainMountain));
+            // One height switched off is not the elevation sound switched off.
+            Assert.IsTrue(ModSettings.GetCueEnabled(CueLibrary.ElevationUp));
+        }
+
+        [TestMethod]
+        public void TheGlideIsOffWhereEveryHeightWasOff()
+        {
+            string heights = "[Audio]\nElevation1.Volume = 50\n";
+            for (int height = 1; height <= 8; height++)
+            {
+                heights += "Elevation" + height + ".Enabled = false\n";
+            }
+
+            LoadConfig(heights);
+
+            Assert.IsFalse(ModSettings.GetCueEnabled(CueLibrary.ElevationUp));
+            Assert.IsFalse(ModSettings.GetCueEnabled(CueLibrary.ElevationDown));
+            Assert.AreEqual(50, ModSettings.GetCueVolume(CueLibrary.ElevationUp));
+        }
+
+        /// <summary>The carry-over runs once: a cue the player switches back on afterwards stays
+        /// on, and a pitch set on a re-recorded cue afterwards is kept.</summary>
+        [TestMethod]
+        public void TheCarryOverRunsOnce()
+        {
+            LoadConfig("[Audio]\nTerrainGround.Enabled = false\n");
+            ModSettings.SetCueEnabled(CueLibrary.TerrainGrass, true);
+            ModSettings.SetCuePitchSemitones(CueLibrary.TerrainRoad, 2);
+            string saved = File.ReadAllText(ConfigPath);
+
+            LoadConfig(saved);
+
+            Assert.IsTrue(ModSettings.GetCueEnabled(CueLibrary.TerrainGrass));
+            Assert.AreEqual(2, ModSettings.GetCuePitchSemitones(CueLibrary.TerrainRoad));
+        }
+
+        private string LoadConfig(string contents)
+        {
+            ModSettings.Reset();
+            File.WriteAllText(ConfigPath, contents);
+            ConfigFile config = new ConfigFile(ConfigPath, saveOnInit: false);
+            ModSettings.Bind(config);
+            config.Save();
+            return File.ReadAllText(ConfigPath);
+        }
+
+        /// <summary>A recording can be cut short by the duration setting but not drawn out past its
+        /// end.</summary>
+        [TestMethod]
+        public void ARecordingIsNeverLongerThanItsFile()
+        {
+            float file = CueLibrary.GetCue(CueLibrary.TerrainGrass).DefaultSpec.Segments[0].DurationMs;
+
+            Assert.AreEqual(file, CueLibrary.GetEffectiveSpec(CueLibrary.TerrainGrass, 200).Segments[0].DurationMs, 0.001f);
+            Assert.AreEqual(file / 2f, CueLibrary.GetEffectiveSpec(CueLibrary.TerrainGrass, 50).Segments[0].DurationMs, 0.001f);
         }
 
         [TestMethod]

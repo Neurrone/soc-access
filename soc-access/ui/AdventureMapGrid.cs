@@ -369,6 +369,13 @@ namespace SongsOfConquestAccess.UI
         {
             AdventureMapTile left = _adapter.GetTile(_cursorTile);
             _elevationReference = left != null ? left.Elevation : (byte)0;
+            // A move, sounded or silent, means the tile last sounded is no longer under the cursor:
+            // a step back onto it sounds again.
+            if (tile != _cursorTile)
+            {
+                _soundedTile = null;
+            }
+
             _cursorTile = tile;
         }
 

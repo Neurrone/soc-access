@@ -246,6 +246,12 @@
     </ItemGroup>
     <MakeDir Directories="$(DeployTileSoundsDir)"
              Condition="'@(ModTileSoundFiles)' != ''" />
+    <!-- A sound removed or renamed in the repository leaves the folder too. -->
+    <ItemGroup>
+      <DeployedTileSoundPresent Include="$(DeployTileSoundsDir)\*.wav" />
+      <DeployedTileSoundStale Include="@(DeployedTileSoundPresent)" Condition="!Exists('$(MSBuildProjectDirectory)\..\sounds\tiles\%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <Delete Files="@(DeployedTileSoundStale)" />
     <Copy SourceFiles="@(ModTileSoundFiles)"
           DestinationFolder="$(DeployTileSoundsDir)"
           SkipUnchangedFiles="true"
@@ -283,6 +289,12 @@
     <Copy SourceFiles="@(SecondCopyFiles)" DestinationFolder="$(SecondPluginDir)" ContinueOnError="WarnAndContinue" />
     <Copy SourceFiles="@(SecondTranslationFiles)" DestinationFolder="$(SecondConfigDir)\translations" ContinueOnError="WarnAndContinue" />
     <Copy SourceFiles="@(SecondBattlefieldFiles)" DestinationFolder="$(SecondConfigDir)\battlefields" ContinueOnError="WarnAndContinue" />
+    <!-- A sound removed or renamed in the repository leaves the folder too. -->
+    <ItemGroup>
+      <SecondTileSoundPresent Include="$(SecondConfigDir)\sounds\tiles\*.wav" />
+      <SecondTileSoundStale Include="@(SecondTileSoundPresent)" Condition="!Exists('$(MSBuildProjectDirectory)\..\sounds\tiles\%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <Delete Files="@(SecondTileSoundStale)" ContinueOnError="WarnAndContinue" />
     <Copy SourceFiles="@(SecondTileSoundFiles)" DestinationFolder="$(SecondConfigDir)\sounds\tiles" SkipUnchangedFiles="true" ContinueOnError="WarnAndContinue" />
   </Target>
 
@@ -332,6 +344,12 @@
     </ItemGroup>
     <MakeDir Directories="$(ReleaseTemplateTileSoundsDir)"
              Condition="'@(ModTileSoundFiles)' != ''" />
+    <!-- A sound removed or renamed in the repository leaves the folder too. -->
+    <ItemGroup>
+      <ReleaseTileSoundPresent Include="$(ReleaseTemplateTileSoundsDir)\*.wav" />
+      <ReleaseTileSoundStale Include="@(ReleaseTileSoundPresent)" Condition="!Exists('$(MSBuildProjectDirectory)\..\sounds\tiles\%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <Delete Files="@(ReleaseTileSoundStale)" />
     <Copy SourceFiles="@(ModTileSoundFiles)"
           DestinationFolder="$(ReleaseTemplateTileSoundsDir)"
           SkipUnchangedFiles="false"

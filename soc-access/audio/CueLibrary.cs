@@ -432,7 +432,11 @@ namespace SongsOfConquestAccess.Audio
                 }
 
                 segment.StartMs = segment.StartMs * scale;
-                segment.DurationMs = segment.DurationMs * scale;
+                // A recording can be cut short but not drawn out: past its end there is nothing to
+                // play, and the fade would land on silence after a click.
+                segment.DurationMs = segment.Waveform == CueWaveform.Sample
+                    ? Math.Min(segment.DurationMs, segment.DurationMs * scale)
+                    : segment.DurationMs * scale;
             }
 
             return spec;

@@ -1,5 +1,17 @@
 # Changelog
 
+## Unreleased
+
+### Sounds
+
+- The tile sounds are now natural recordings instead of synthesised tones: grass, dirt, sand, water, trees, mountains, roads, ruins, fire and many more each have their own sound, on the adventure map and on the battlefield. Water of every kind shares one sound
+- A tile out of sight plays the fog sound over its own, and an unexplored tile is silent
+- Elevation is now one short tone gliding up or down, a bigger step the bigger the climb, from the tile the cursor came from; on the battlefield too
+- The ally, enemy, wielder, threatened hex and active troop sounds now play just after the tile's own sound instead of replacing it
+- Scanner results, on the adventure map and the battlefield, now play one short beep pointing toward the result instead of its tile's sounds. It has its own `Play scanner beep` checkbox and `Configure Scanner beep` button in the Audio tab of the mod settings, and the tile sounds switch leaves it alone
+- Picking up or placing a troop, or anything else that leaves the cursor where it is, no longer plays the tile's sound again
+- Sound settings carry over: a sound you had switched off or turned down, such as the old open ground sound, stays that way on the sounds that replace it
+
 ## V1.1.1
 
 The main focus this release is to reduce the tedium of navigating the overworld map by clustering nearby points of interest together, which replicates how a sighted player perceives the map. Default options for new installations were updated to make using the mod easier.

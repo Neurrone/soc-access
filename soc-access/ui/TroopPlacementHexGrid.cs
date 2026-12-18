@@ -233,10 +233,12 @@ namespace SongsOfConquestAccess.UI
             _elevationReference = null;
         }
 
-        /// <summary>Before the cursor moves: remember the height of the hex it is leaving.</summary>
+        /// <summary>Before the cursor moves: remember the height of the hex it is leaving, and forget
+        /// which hex last sounded, so a step back onto it sounds again.</summary>
         private void RememberElevationLeft()
         {
             _elevationReference = ElevationAt(_cursor);
+            _soundedTile = null;
         }
 
         private byte? ElevationAt(Vector2Int point)
