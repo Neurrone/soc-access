@@ -26,6 +26,9 @@
          strong name does not validate under the test host; the published assembly has the same
          identity and loads, so the battlefield table parses here as it does in the game. -->
     <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <!-- The game's own assemblies (MemoryPack, Lavapotion.Utilities) are built against 6.0; MSTest's
+         telemetry brings 5.0, which MSBuild cannot unify with them (MSB3277). -->
+    <PackageReference Include="System.Runtime.CompilerServices.Unsafe" Version="6.0.0" />
   </ItemGroup>
 
   <ItemGroup>

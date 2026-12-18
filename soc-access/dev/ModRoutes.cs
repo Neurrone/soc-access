@@ -162,7 +162,7 @@ namespace SongsOfConquestAccess.Dev
                     {
                         Screen top = _screens == null ? null : _screens.Current;
                         int gameObjectCount = UnityEngine
-                            .Object.FindObjectsOfType(typeof(GameObject))
+                            .Object.FindObjectsByType(typeof(GameObject), FindObjectsSortMode.None)
                             .Length;
                         long cursor = _speech.Cursor;
                         long next;
@@ -671,7 +671,7 @@ namespace SongsOfConquestAccess.Dev
         /// <c>OpenLoadGameMenu</c> response makes the menu system do. Null when it was opened.</summary>
         private static DevResponse OpenLoadMenu(IReadOnlyList<Screen> stack)
         {
-            MainMenu mainMenu = UnityEngine.Object.FindObjectOfType<MainMenu>();
+            MainMenu mainMenu = UnityEngine.Object.FindFirstObjectByType<MainMenu>();
             if (mainMenu != null)
             {
                 // The mod pushes MainMenuScreen only once the menu's button container is active, so
