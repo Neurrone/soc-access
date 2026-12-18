@@ -1,42 +1,89 @@
 using System;
 using System.Collections.Generic;
 using SongsOfConquestAccess.Localization;
+using SongsOfConquestAccess.Speech.Spatial;
 
 namespace SongsOfConquestAccess.Scanner
 {
     /// <summary>
-    /// What a cluster sounds like (clusters-plan.md): the member landed on, read as any scanner
-    /// result, then the other members by name, a name that is there more than once with its count:
-    /// "Pile of Wood 5e. Nearby: Gold Mine, 2 Ancient Amber". A guarded cluster puts the guard's
-    /// zone of control first, in the words the map's tile reading uses: "Within Skeleton Guards'
-    /// zone of control: Pile of Stone, 3e. Nearby: Pile of Stone". A cluster of one is its member
-    /// alone, unless it is guarded. The guard is not said when the member landed on is the guard
-    /// itself, whose name the line has just said.
+    /// What a cluster sounds like (clusters-plan.md), in the player's Cluster Announcements: the
+    /// guard's zone of control in the words the map's tile reading uses, the member landed on from
+    /// the facts its scanner result line is made of, and the other members by name, a name that is
+    /// there more than once with its count: "Within Skeleton Guards' zone of control: Pile of Stone,
+    /// 3e. Nearby: Gold Mine, 2 Ancient Amber". The zone is not said when the cluster is unguarded
+    /// or the member landed on is the guard itself, whose name the line has just said; Nearby not
+    /// for a cluster of one. The zone joins what follows it with a colon and Nearby starts a
+    /// sentence of its own, so a part turned off leaves no punctuation behind.
     /// </summary>
     public static class ScannerClusterSpeech
     {
-        public static string Describe(string line, ScannerCluster cluster, ScannerResult landed, IReadOnlyList<ScannerResult> members)
+        public static string Describe(IEnumerable<AnnouncementPart> parts, ScannerCluster cluster, ScannerResult landed, IReadOnlyList<ScannerResult> members)
         {
-            if (cluster == null)
-            {
-                return line;
-            }
+            return Describe(
+                parts,
+                cluster,
+                landed,
+                members,
+                ModSettings.GetAnnouncementOrder,
+                ModSettings.GetAnnouncementElementEnabled,
+                ModSettings.GetAnnouncementElementSuffix);
+        }
 
-            string guard = cluster.GuardId != ScannerClusterPoint.NoGuard
+        public static string Describe(
+            IEnumerable<AnnouncementPart> parts,
+            ScannerCluster cluster,
+            ScannerResult landed,
+            IReadOnlyList<ScannerResult> members,
+            Func<AnnouncementGroupDefinition, IReadOnlyList<string>> getOrder,
+            Func<AnnouncementGroupDefinition, AnnouncementElementDefinition, bool> isEnabled,
+            Func<AnnouncementGroupDefinition, AnnouncementElementDefinition, bool> includeSuffix)
+        {
+            List<AnnouncementPart> all = parts != null ? new List<AnnouncementPart>(parts) : new List<AnnouncementPart>();
+            string guard = cluster != null
+                && cluster.GuardId != ScannerClusterPoint.NoGuard
                 && !string.IsNullOrWhiteSpace(cluster.GuardName)
                 && !(landed != null && landed.StableReference is int && (int)landed.StableReference == cluster.GuardId)
                 ? cluster.GuardName
                 : null;
-            string nearby = Nearby(landed, members);
             if (guard != null)
             {
-                string zone = ScannerResultLabels.WithinZoneOfControl(guard);
-                return nearby != null
-                    ? ModText.Get(ModStrings.Scanner.ClusterInZoneOfControlNearby, zone, line, nearby)
-                    : ModText.Get(ModStrings.Scanner.ClusterInZoneOfControl, zone, line);
+                all.Add(new AnnouncementPart(ScannerAnnouncementDefinitions.ClusterKeys.ZoneOfControl, ScannerResultLabels.WithinZoneOfControl(guard)));
             }
 
-            return nearby != null ? ModText.Get(ModStrings.Scanner.ClusterNearby, line, nearby) : line;
+            string nearby = Nearby(landed, members);
+            if (nearby != null)
+            {
+                all.Add(new AnnouncementPart(ScannerAnnouncementDefinitions.ClusterKeys.Nearby, ModText.Get(ModStrings.Scanner.ClusterNearby, nearby)));
+            }
+
+            List<ConfigurableAnnouncementComposer.RenderedPart> rendered = ConfigurableAnnouncementComposer.Select(
+                ScannerAnnouncementDefinitions.Cluster, all, getOrder, isEnabled, includeSuffix);
+            if (rendered.Count == 0)
+            {
+                return string.Empty;
+            }
+
+            string composed = rendered[0].Text;
+            for (int i = 1; i < rendered.Count; i++)
+            {
+                ConfigurableAnnouncementComposer.RenderedPart previous = rendered[i - 1];
+                ConfigurableAnnouncementComposer.RenderedPart part = rendered[i];
+                if (part.Key == ScannerAnnouncementDefinitions.ClusterKeys.Nearby
+                    || previous.Key == ScannerAnnouncementDefinitions.ClusterKeys.Nearby)
+                {
+                    composed = ModText.Get(ModStrings.Common.SentenceSeparator, composed, part.Text);
+                }
+                else if (previous.Key == ScannerAnnouncementDefinitions.ClusterKeys.ZoneOfControl)
+                {
+                    composed = ModText.Get(ModStrings.Scanner.ClusterInZoneOfControl, composed, part.Text);
+                }
+                else
+                {
+                    composed = ConfigurableAnnouncementComposer.Join(previous, composed, part.Text);
+                }
+            }
+
+            return composed;
         }
 
         /// <summary>The other members by name, in the order the cluster holds them, nearest first;

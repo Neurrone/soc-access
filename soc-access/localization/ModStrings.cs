@@ -987,6 +987,7 @@
             public static readonly ModString ScannerResultOrderWalkablePath = new ModString("Screens.ScannerResultOrderWalkablePath", "Walkable path cost");
             public static readonly ModString ScannerUsesLongDirections = new ModString("Screens.ScannerUsesLongDirections", "Long directions");
             public static readonly ModString AdventureMapUsesLongRoadDirections = new ModString("Screens.AdventureMapUsesLongRoadDirections", "Long road directions");
+            public static readonly ModString ClusterAnnouncements = new ModString("Screens.ClusterAnnouncements", "Cluster announcements");
             public static readonly ModString ScannerResultAnnouncements = new ModString("Screens.ScannerResultAnnouncements", "Scanner result announcements");
             public static readonly ModPluralString SelectedSubcategoryCount = new ModPluralString("Screens.SelectedSubcategoryCount", "{0} selected", "{0} selected");
             public static readonly ModString Skill = new ModString("Screens.Skill", "Skill {0}");
@@ -1087,6 +1088,7 @@
             public static readonly ModString AnnouncementMovement = new ModString("Screens.AnnouncementMovement", "Movement");
             public static readonly ModString AnnouncementMovementCost = new ModString("Screens.AnnouncementMovementCost", "Movement cost");
             public static readonly ModString AnnouncementName = new ModString("Screens.AnnouncementName", "Name");
+            public static readonly ModString AnnouncementNearby = new ModString("Screens.AnnouncementNearby", "Nearby");
             public static readonly ModString AnnouncementOccupant = new ModString("Screens.AnnouncementOccupant", "Occupant");
             public static readonly ModString AnnouncementOwner = new ModString("Screens.AnnouncementOwner", "Owner");
             public static readonly ModString AnnouncementOrderRow = new ModString("Screens.AnnouncementOrderRow", "{0} horizontal row");
@@ -1146,14 +1148,13 @@
             public static readonly ModString Blocked = new ModString("Scanner.Blocked", "blocked, {0}");
             public static readonly ModString BlockedBy = new ModString("Scanner.BlockedBy", "blocked by {0}, {1}");
             public static readonly ModString Buildings = new ModString("Scanner.Buildings", "Buildings");
-            // A guarded cluster as the slot keys and the Clusters subcategory land on it: {0} is
-            // Spatial.WithinZoneOfControl naming the guarding commander, {1} the member read as any
-            // scanner result, {2} the other members, a list of names each with its count where
-            // there is more than one.
+            // A cluster as the slot keys and the Clusters subcategory land on it. ClusterInZoneOfControl:
+            // {0} is Spatial.WithinZoneOfControl naming the guarding commander, {1} the rest of the
+            // cluster announcement. ClusterNearby: {0} is the other members, a list of names each
+            // with its count where there is more than one.
             public static readonly ModString ClusterInZoneOfControl = new ModString("Scanner.ClusterInZoneOfControl", "{0}: {1}");
-            public static readonly ModString ClusterInZoneOfControlNearby = new ModString("Scanner.ClusterInZoneOfControlNearby", "{0}: {1}. Nearby: {2}");
             public static readonly ModString ClusterMemberCount = new ModString("Scanner.ClusterMemberCount", "{0} {1}");
-            public static readonly ModString ClusterNearby = new ModString("Scanner.ClusterNearby", "{0}. Nearby: {1}");
+            public static readonly ModString ClusterNearby = new ModString("Scanner.ClusterNearbyMembers", "Nearby: {0}");
             public static readonly ModString Clusters = new ModString("Scanner.Clusters", "Clusters");
             public static readonly ModString CustomCategoryEmpty = new ModString("Scanner.CustomCategoryEmpty", "Custom category {0} is empty");
             public static readonly ModString Dangerous = new ModString("Scanner.Dangerous", "Dangerous");

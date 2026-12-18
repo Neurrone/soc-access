@@ -55,5 +55,25 @@ namespace SongsOfConquestAccess.Scanner
                 ScannerSpeechUtility.FormatResultCount(_resultIndex, _resultCount));
             return new SpeechRequest(text, interrupt: false);
         }
+
+        public List<AnnouncementPart> BuildParts()
+        {
+            List<AnnouncementPart> parts = new List<AnnouncementPart>();
+            if (_result == null)
+            {
+                return parts;
+            }
+
+            parts.AddRange(ScannerResultContentFormatter.BuildParts(_result));
+            if (_tileParts != null)
+            {
+                parts.AddRange(_tileParts);
+            }
+
+            AnnouncementPart.AddIfPresent(parts, ScannerAnnouncementDefinitions.ResultKeys.Direction, ScannerSpeechUtility.FormatDirections(_directions));
+            AnnouncementPart.AddIfPresent(parts, ScannerAnnouncementDefinitions.ResultKeys.Coordinates, _coordinates == null ? string.Empty : _coordinates());
+            AnnouncementPart.AddIfPresent(parts, ScannerAnnouncementDefinitions.ResultKeys.ResultPosition, ScannerSpeechUtility.FormatResultCount(_resultIndex, _resultCount));
+            return parts;
+        }
     }
 }

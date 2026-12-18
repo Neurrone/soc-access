@@ -88,13 +88,12 @@ namespace SongsOfConquestAccess.Scanner
             }
 
             IScannerSpeechContext context = speechContextProvider(Result, Directions, ResultIndex, ResultCount, IncludeItemName);
-            SpeechRequest request = context != null
-                ? context.ToSpeechRequest()
-                : BuildNoResults();
-            if (context != null && Cluster != null)
-            {
-                request = new SpeechRequest(ScannerClusterSpeech.Describe(request.Text, Cluster, Result, ClusterMembers), request.Interrupt);
-            }
+            // A landing on a cluster reads the cluster announcement, from the same facts.
+            SpeechRequest request = context == null
+                ? BuildNoResults()
+                : Cluster != null
+                    ? new SpeechRequest(ScannerClusterSpeech.Describe(context.BuildParts(), Cluster, Result, ClusterMembers), interrupt: false)
+                    : context.ToSpeechRequest();
 
             if (IncludePath && !string.IsNullOrWhiteSpace(CategoryLabel) && !string.IsNullOrWhiteSpace(SubcategoryLabel))
             {

@@ -65,6 +65,13 @@ player hears groups, each placed by direction in a voice panned east or west.
   and so on) steps through the members of the current cluster, each spoken and panned at its
   own position. `Home`/`J`, `End` and `Backspace` act on the selected member as now. The
   slot's contents decide the clusters; an army is a member only if the slot includes it.
+- **Cluster announcement (owner, 2026-12-18, after trying Phase 2).** A landing on a cluster
+  (a slot key, or the Clusters subcategory's item level) reads its own configurable group,
+  "Cluster Announcements" in the Scanner tab beside "Scanner Result Announcements", not the
+  scanner result line: zone of control, name, owner (off), status (off), reachability or route
+  preview (off), movement cost, direction, coordinates, result position, nearby, each a toggle
+  in that default order, the values from the same facts the result line uses. Stepping through
+  members (Alt with the slot keys, the Clusters instance level) reads the scanner result line.
 - **Sweep.** Replaces look-around: clusters inside the look-around radius read clockwise from
   north by the bearing of each cluster's nearest member to the cursor, as "Pile of wood 5 E.
   Nearby: gold mine, 2 ancient amber". Next/previous cluster walks the order frozen when the
@@ -172,5 +179,21 @@ player hears groups, each placed by direction in a voice panned east or west.
     slot remembered 56 points instead of 65 and said "Within Skeleton Guards' zone of control:
     Pile of Stone, ... 1 of 28. Nearby: Pile of Stone"; both selectors put back, 65 again and
     the first line again.
+    2026-12-18, the owner's second round: the cluster headline reads the new Cluster
+    Announcements group (`ScannerAnnouncementDefinitions.Cluster`, Decisions above) from the
+    result's own parts (`IScannerSpeechContext.BuildParts`, the content, tile, direction,
+    coordinate and position facts of the result line); `ScannerClusterSpeech` joins the zone to
+    what follows with "{0}: {1}" and starts Nearby as its own sentence ("Nearby: {0}" after
+    `Common.SentenceSeparator`), so a part turned off leaves no punctuation, and any other pair
+    as the composer would. The blocked tiles the memory keeps for gone things are now per scope
+    and dropped with the scope's points when its membership stamp changes, so an edited slot no
+    longer treats a looted thing it no longer holds as blocking. Tests: `ScannerClusterWalkTests`
+    (default cluster line, zone or nearby off, Alt member step reads the result line, blocked
+    tiles dropped on edit). In game (`test` save, Cecilia beside the Skeleton Guards, muted):
+    `,` said "Within Skeleton Guards' zone of control: Pile of Stone, Movement cost: 2.21, 1
+    north, 3 east, 56, 43, 1 of 31. Nearby: Skeleton Guards, Pile of Stone, Stone Deposit";
+    Alt+`,` said "Skeleton Guards, Neutral, reachable Movement cost: 1.71, 2 north, 4 east, 57,
+    44, 2 of 4" (the owner's scanner settings); with the zone element off the first line lost
+    its "Within ...: " prefix and nothing else, and came back when it was turned on again.
 - [ ] 3. Spatial system voice and its settings.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.

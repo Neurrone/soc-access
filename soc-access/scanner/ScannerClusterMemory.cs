@@ -15,7 +15,8 @@ namespace SongsOfConquestAccess.Scanner
     ///
     /// A scope remembers under the stamp of what it matched (<see cref="ScannerCategory.MembershipStamp"/>):
     /// when a custom category's definition is edited, the stamp read with the next snapshot differs,
-    /// and that scope's remembered points are dropped and gathered again from what it matches now.
+    /// and that scope's remembered points and blocked tiles are dropped and gathered again from what
+    /// it matches now.
     /// </summary>
     [Scoped(ContextPart.Player)]
     public sealed class ScannerClusterMemory
@@ -26,10 +27,12 @@ namespace SongsOfConquestAccess.Scanner
         // The membership stamp each scope's remembered points were gathered under.
         private readonly Dictionary<string, string> _stamps = new Dictionary<string, string>(StringComparer.Ordinal);
 
-        // Every tile a remembered point stood on as an obstacle when it was seen. The fill keeps
-        // treating them as blocked after the thing is gone, so the ground between two members does
-        // not open up under a cluster when the pile between them is taken.
-        private readonly HashSet<Vector2Int> _blockedWhenSeen = new HashSet<Vector2Int>();
+        // Per scope, every tile a point the scope remembers stood on as an obstacle when it was
+        // seen. The fill keeps treating them as blocked after the thing is gone, so the ground
+        // between two members does not open up under a cluster when the pile between them is taken.
+        // A thing still on the map blocks its tiles through the live walkability anyway.
+        private readonly Dictionary<string, HashSet<Vector2Int>> _blockedWhenSeen =
+            new Dictionary<string, HashSet<Vector2Int>>(StringComparer.Ordinal);
 
         /// <summary>How many points the scope remembers, for tests and probes.</summary>
         public int Count(string scope)
@@ -38,10 +41,11 @@ namespace SongsOfConquestAccess.Scanner
             return scope != null && _scopes.TryGetValue(scope, out remembered) ? remembered.Count : 0;
         }
 
-        /// <summary>Whether a remembered point stood on this tile as an obstacle when it was seen.</summary>
-        public bool WasBlocked(Vector2Int tile)
+        /// <summary>Whether a point the scope remembers stood on this tile as an obstacle when it was seen.</summary>
+        public bool WasBlocked(string scope, Vector2Int tile)
         {
-            return _blockedWhenSeen.Contains(tile);
+            HashSet<Vector2Int> blocked;
+            return _blockedWhenSeen.TryGetValue(scope ?? string.Empty, out blocked) && blocked.Contains(tile);
         }
 
         /// <summary>
@@ -54,13 +58,17 @@ namespace SongsOfConquestAccess.Scanner
         {
             scope = scope ?? string.Empty;
             Dictionary<string, ScannerClusterPoint> remembered;
+            HashSet<Vector2Int> blocked;
             string rememberedStamp;
             if (!_scopes.TryGetValue(scope, out remembered)
+                || !_blockedWhenSeen.TryGetValue(scope, out blocked)
                 || !_stamps.TryGetValue(scope, out rememberedStamp)
                 || !string.Equals(rememberedStamp, stamp, StringComparison.Ordinal))
             {
                 remembered = new Dictionary<string, ScannerClusterPoint>(StringComparer.Ordinal);
+                blocked = new HashSet<Vector2Int>();
                 _scopes[scope] = remembered;
+                _blockedWhenSeen[scope] = blocked;
                 _stamps[scope] = stamp;
             }
 
@@ -82,7 +90,7 @@ namespace SongsOfConquestAccess.Scanner
                     {
                         if (!walkable(point.Tiles[t]))
                         {
-                            _blockedWhenSeen.Add(point.Tiles[t]);
+                            blocked.Add(point.Tiles[t]);
                         }
                     }
                 }
@@ -112,7 +120,8 @@ namespace SongsOfConquestAccess.Scanner
             Dictionary<string, HashSet<Vector2Int>> fills)
         {
             List<ScannerClusterPoint> points = Recall(scope, stamp, present, walkable);
-            Func<Vector2Int, bool> ground = tile => !_blockedWhenSeen.Contains(tile) && walkable(tile);
+            HashSet<Vector2Int> blocked = _blockedWhenSeen[scope ?? string.Empty];
+            Func<Vector2Int, bool> ground = tile => !blocked.Contains(tile) && walkable(tile);
             return ScannerClusterRule.Build(points, ground, ScannerClusterRule.Radius, fills);
         }
     }

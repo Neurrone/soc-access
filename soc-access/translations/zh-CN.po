@@ -3765,6 +3765,16 @@ msgctxt "Screens.ScannerResultAnnouncements"
 msgid "Scanner result announcements"
 msgstr "扫描器结果播报"
 
+#. Screens.ClusterAnnouncements
+msgctxt "Screens.ClusterAnnouncements"
+msgid "Cluster announcements"
+msgstr "集群播报"
+
+#. Screens.AnnouncementNearby
+msgctxt "Screens.AnnouncementNearby"
+msgid "Nearby"
+msgstr "附近"
+
 #. Screens.TroopDeployment
 msgctxt "Screens.TroopDeployment"
 msgid "Troop deployment"
@@ -5021,20 +5031,15 @@ msgctxt "Scanner.ClusterInZoneOfControl"
 msgid "{0}: {1}"
 msgstr "{0}：{1}"
 
-#. Scanner.ClusterInZoneOfControlNearby
-msgctxt "Scanner.ClusterInZoneOfControlNearby"
-msgid "{0}: {1}. Nearby: {2}"
-msgstr "{0}：{1}。附近：{2}"
-
 #. Scanner.ClusterMemberCount
 msgctxt "Scanner.ClusterMemberCount"
 msgid "{0} {1}"
 msgstr "{0}个{1}"
 
-#. Scanner.ClusterNearby
-msgctxt "Scanner.ClusterNearby"
-msgid "{0}. Nearby: {1}"
-msgstr "{0}。附近：{1}"
+#. Scanner.ClusterNearbyMembers
+msgctxt "Scanner.ClusterNearbyMembers"
+msgid "Nearby: {0}"
+msgstr "附近：{0}"
 
 #. Scanner.Clusters
 msgctxt "Scanner.Clusters"

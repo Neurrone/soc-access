@@ -3815,6 +3815,16 @@ msgctxt "Screens.ScannerResultAnnouncements"
 msgid "Scanner result announcements"
 msgstr "Объявления результатов сканера"
 
+#. Screens.ClusterAnnouncements
+msgctxt "Screens.ClusterAnnouncements"
+msgid "Cluster announcements"
+msgstr "Объявления групп"
+
+#. Screens.AnnouncementNearby
+msgctxt "Screens.AnnouncementNearby"
+msgid "Nearby"
+msgstr "Рядом"
+
 #. Screens.TroopDeployment
 msgctxt "Screens.TroopDeployment"
 msgid "Troop deployment"
@@ -5751,20 +5761,15 @@ msgctxt "Scanner.ClusterInZoneOfControl"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
-#. Scanner.ClusterInZoneOfControlNearby
-msgctxt "Scanner.ClusterInZoneOfControlNearby"
-msgid "{0}: {1}. Nearby: {2}"
-msgstr "{0}: {1}. Рядом: {2}"
-
 #. Scanner.ClusterMemberCount
 msgctxt "Scanner.ClusterMemberCount"
 msgid "{0} {1}"
 msgstr "{0} {1}"
 
-#. Scanner.ClusterNearby
-msgctxt "Scanner.ClusterNearby"
-msgid "{0}. Nearby: {1}"
-msgstr "{0}. Рядом: {1}"
+#. Scanner.ClusterNearbyMembers
+msgctxt "Scanner.ClusterNearbyMembers"
+msgid "Nearby: {0}"
+msgstr "Рядом: {0}"
 
 #. Scanner.Clusters
 msgctxt "Scanner.Clusters"

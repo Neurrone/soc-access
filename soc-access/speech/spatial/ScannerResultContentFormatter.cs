@@ -60,7 +60,9 @@ namespace SongsOfConquestAccess.Speech.Spatial
                 includeSuffix);
         }
 
-        private static IEnumerable<AnnouncementPart> BuildParts(ScannerResult result)
+        /// <summary>The content facts of a result, keyed as the content groups and the cluster
+        /// group name them.</summary>
+        public static IEnumerable<AnnouncementPart> BuildParts(ScannerResult result)
         {
             // Emitted for every screen; only the groups that declare the
             // element show it, which is what keeps a fact that belongs to one

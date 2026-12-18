@@ -1,7 +1,9 @@
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SongsOfConquestAccess.Scanner;
+using SongsOfConquestAccess.Speech.Spatial;
 using UnityEngine;
 
 namespace SongsOfConquestAccess.Tests
@@ -90,29 +92,148 @@ namespace SongsOfConquestAccess.Tests
             Assert.IsTrue(back.Wrapped);
         }
 
+        /// <summary>With the default Cluster Announcements, a landing on a guarded cluster reads the
+        /// zone, the member's name, movement cost, way, place and position, then the others.</summary>
         [TestMethod]
-        public void ClusterIsSpokenWithItsOtherMembersCounted()
+        public void ClusterLandingReadsTheDefaultClusterAnnouncement()
         {
-            ScannerResult wood = Thing(1, "Pile of Wood", 5, 0);
-            ScannerResult[] members = { wood, Thing(2, "Gold Mine", 6, 0), Thing(3, "Ancient Amber", 6, 1), Thing(4, "Ancient Amber", 7, 1) };
+            ScannerResult stone = Stone(1, 56, 43);
+            ScannerResult[] members = { stone, Thing(2, "Skeleton Guards", 57, 44), Stone(3, 56, 44), Thing(4, "Stone Deposit", 55, 45) };
+            ScannerCommandResult landing = Landing(stone, new ScannerCluster(2, "Skeleton Guards"), members);
 
-            string plain = ScannerClusterSpeech.Describe("Pile of Wood 5e", new ScannerCluster(ScannerClusterPoint.NoGuard, null), wood, members);
-            string guarded = ScannerClusterSpeech.Describe("Pile of Wood 5e", new ScannerCluster(9, "Skeleton Guards"), wood, members);
-            string alone = ScannerClusterSpeech.Describe("Pile of Wood 5e", new ScannerCluster(ScannerClusterPoint.NoGuard, null), wood, new[] { wood });
+            string text = landing.ToSpeechRequest(SpeechContext).Text;
 
-            Assert.AreEqual("Pile of Wood 5e. Nearby: Gold Mine, 2 Ancient Amber", plain);
-            Assert.AreEqual("Within Skeleton Guards' zone of control: Pile of Wood 5e. Nearby: Gold Mine, 2 Ancient Amber", guarded);
-            Assert.AreEqual("Pile of Wood 5e", alone);
+            Assert.AreEqual(
+                "Within Skeleton Guards' zone of control: Pile of Stone, Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31. Nearby: Skeleton Guards, Pile of Stone, Stone Deposit",
+                text);
         }
 
+        /// <summary>A part turned off takes its joining punctuation with it; a repeated name is
+        /// counted.</summary>
         [TestMethod]
-        public void GuardedClusterOfOneLeadsWithTheZoneOfControl()
+        public void ClusterPartTurnedOffLeavesNoStrayPunctuation()
         {
-            ScannerResult stone = Thing(1, "Pile of Stone", 3, 0);
+            ScannerResult stone = Stone(1, 56, 43);
+            ScannerResult[] members = { stone, Stone(3, 56, 44), Stone(5, 55, 44) };
+            List<AnnouncementPart> parts = SpeechContext(stone, Steps(), 1, 31, false).BuildParts();
+            ScannerCluster guarded = new ScannerCluster(9, "Skeleton Guards");
 
-            string guarded = ScannerClusterSpeech.Describe("Pile of Stone, 3e", new ScannerCluster(9, "Skeleton Guards"), stone, new[] { stone });
+            string zoneOff = Describe(parts, guarded, stone, members, ScannerAnnouncementDefinitions.ClusterKeys.ZoneOfControl);
+            string nearbyOff = Describe(parts, guarded, stone, members, ScannerAnnouncementDefinitions.ClusterKeys.Nearby);
+            string alone = Describe(parts, new ScannerCluster(ScannerClusterPoint.NoGuard, null), stone, new[] { stone }, null);
 
-            Assert.AreEqual("Within Skeleton Guards' zone of control: Pile of Stone, 3e", guarded);
+            Assert.AreEqual("Pile of Stone, Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31. Nearby: 2 Pile of Stone", zoneOff);
+            Assert.AreEqual("Within Skeleton Guards' zone of control: Pile of Stone, Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31", nearbyOff);
+            Assert.AreEqual("Pile of Stone, Movement cost: 2.21, 1n, 3e, 56, 43, 1 of 31", alone);
+        }
+
+        /// <summary>The Alt chord reads a member as the scanner reads any result: owner, status
+        /// and route included, no zone and no Nearby.</summary>
+        [TestMethod]
+        public void MemberStepReadsTheScannerResult()
+        {
+            FakeFacts facts = new FakeFacts();
+            ScannerController controller = Controller(facts, new ScannerClusterMemory(),
+                Stone(1, 2, 0), Stone(2, 4, 0), Thing(3, "Chest", 12, 0));
+
+            ScannerCommandResult landing = controller.ExecuteMoveCustomCategoryEntry(CategoryKey, 1);
+            ScannerCommandResult member = controller.ExecuteMoveCustomCategoryMember(CategoryKey, 1);
+            string landed = landing.ToSpeechRequest(SpeechContext).Text;
+            string stepped = member.ToSpeechRequest(SpeechContext).Text;
+
+            StringAssert.Contains(landed, "Nearby: Pile of Stone");
+            Assert.AreEqual(
+                "Pile of Stone, Neutral, Unvisited, reachable, 1n, 3e, 56, 43, 2 of 2",
+                stepped);
+        }
+
+        /// <summary>A looted thing that was blocking a tile stops blocking it in a slot once the
+        /// slot is edited; another scope's tiles are its own.</summary>
+        [TestMethod]
+        public void EditingTheSlotDropsItsRememberedBlockedTiles()
+        {
+            ScannerClusterMemory memory = new ScannerClusterMemory();
+            Vector2Int tile = new Vector2Int(4, 0);
+            ScannerClusterPoint pile = new ScannerClusterPoint("1", 1, tile, new[] { tile }, ScannerClusterPoint.NoGuard);
+            Func<Vector2Int, bool> walkable = t => t != tile;
+            memory.Recall(CategoryKey, "wood,gold", new[] { pile }, walkable);
+            memory.Recall("pickups", null, new[] { pile }, walkable);
+
+            memory.Recall(CategoryKey, "wood", new ScannerClusterPoint[0], t => true);
+
+            Assert.IsFalse(memory.WasBlocked(CategoryKey, tile));
+            Assert.AreEqual(0, memory.Count(CategoryKey));
+            Assert.IsTrue(memory.WasBlocked("pickups", tile));
+        }
+
+        private static string Describe(
+            List<AnnouncementPart> parts,
+            ScannerCluster cluster,
+            ScannerResult landed,
+            IReadOnlyList<ScannerResult> members,
+            string offKey)
+        {
+            return ScannerClusterSpeech.Describe(
+                parts,
+                cluster,
+                landed,
+                members,
+                null,
+                (group, element) => element.Key != offKey && element.DefaultEnabled,
+                null);
+        }
+
+        private static ScannerCommandResult Landing(ScannerResult result, ScannerCluster cluster, IReadOnlyList<ScannerResult> members)
+        {
+            return new ScannerCommandResult(ScannerCommandStatus.Result)
+            {
+                Result = result,
+                ResultIndex = 1,
+                ResultCount = 31,
+                Directions = Steps(),
+                Cluster = cluster,
+                ClusterMembers = members
+            };
+        }
+
+        private static ScannerDirectionStep[] Steps()
+        {
+            return new[] { new ScannerDirectionStep(1, ScannerDirection.North), new ScannerDirectionStep(3, ScannerDirection.East) };
+        }
+
+        private static ScannerResult Stone(int id, int x, int y)
+        {
+            ScannerResult stone = Thing(id, "Pile of Stone", x, y);
+            stone.Relationship = ScannerResultRelationship.Neutral;
+            stone.Unvisited = true;
+            return stone;
+        }
+
+        /// <summary>An adventure-map reading of every result with fixed route and place, so the
+        /// expected lines do not depend on where the test puts things.</summary>
+        private static ScannerSpeechContext SpeechContext(ScannerResult result, IReadOnlyList<ScannerDirectionStep> directions, int index, int count, bool includeItemName)
+        {
+            return new FixedSpeechContext(result, index, count, includeItemName);
+        }
+
+        private sealed class FixedSpeechContext : ScannerSpeechContext
+        {
+            public FixedSpeechContext(ScannerResult result, int index, int count, bool includeItemName)
+                : base(
+                    result,
+                    AdventureMapAnnouncementDefinitions.ScannerContent,
+                    new[]
+                    {
+                        new AnnouncementPart(AdventureMapAnnouncementDefinitions.TileKeys.ReachabilityOrRoutePreview, "reachable"),
+                        new AnnouncementPart(AdventureMapAnnouncementDefinitions.TileKeys.MovementCost, "Movement cost: 2.21")
+                    },
+                    () => "56, 43",
+                    Steps(),
+                    index,
+                    count,
+                    includeItemName)
+            {
+            }
         }
 
         /// <summary>The gold between the two piles of wood held them together while the slot

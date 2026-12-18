@@ -321,6 +321,7 @@ namespace SongsOfConquestAccess.Screens
                 ModSettings.ScannerUsesLongDirections,
                 ModSettings.SetScannerUsesLongDirections);
             AddAnnouncementOrder(ModStrings.Screens.ScannerResultAnnouncements, ScannerAnnouncementDefinitions.Result);
+            AddAnnouncementOrder(ModStrings.Screens.ClusterAnnouncements, ScannerAnnouncementDefinitions.Cluster);
             AddCustomCategories(AdventureScannerTaxonomy.Instance, ModStrings.Screens.AdventureMap);
             AddCustomCategories(BattleScannerTaxonomy.Instance, ModStrings.Screens.Battle);
         }

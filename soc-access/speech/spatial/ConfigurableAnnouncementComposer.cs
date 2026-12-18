@@ -23,9 +23,49 @@ namespace SongsOfConquestAccess.Speech.Spatial
             Func<AnnouncementGroupDefinition, AnnouncementElementDefinition, bool> isEnabled,
             Func<AnnouncementGroupDefinition, AnnouncementElementDefinition, bool> includeSuffix)
         {
-            if (group == null || parts == null)
+            List<RenderedPart> rendered = Select(group, parts, getOrder, isEnabled, includeSuffix);
+            if (rendered.Count == 0)
             {
                 return string.Empty;
+            }
+
+            // The part before decides how the two are joined: with its suffix, or with nothing
+            // between them. Both joins are one ModString with both parts in it, so a language can
+            // punctuate and order the pair its own way.
+            string composed = rendered[0].Text;
+            for (int i = 1; i < rendered.Count; i++)
+            {
+                composed = Join(rendered[i - 1], composed, rendered[i].Text);
+            }
+
+            return composed;
+        }
+
+        /// <summary>The join <see cref="Compose"/> puts after <paramref name="previous"/>: its
+        /// suffix, or nothing between the two.</summary>
+        public static string Join(RenderedPart previous, string composed, string next)
+        {
+            return ModText.Get(
+                previous != null && previous.Suffix ? ModStrings.Common.ListSeparator : ModStrings.Common.PhraseSeparator,
+                composed,
+                next);
+        }
+
+        /// <summary>
+        /// The parts the player has on, in the player's order, each with whether it is separated
+        /// from the next: what <see cref="Compose"/> joins, for a group whose joins differ by part.
+        /// </summary>
+        public static List<RenderedPart> Select(
+            AnnouncementGroupDefinition group,
+            IEnumerable<AnnouncementPart> parts,
+            Func<AnnouncementGroupDefinition, IReadOnlyList<string>> getOrder,
+            Func<AnnouncementGroupDefinition, AnnouncementElementDefinition, bool> isEnabled,
+            Func<AnnouncementGroupDefinition, AnnouncementElementDefinition, bool> includeSuffix)
+        {
+            List<RenderedPart> rendered = new List<RenderedPart>();
+            if (group == null || parts == null)
+            {
+                return rendered;
             }
 
             Dictionary<string, string> texts = new Dictionary<string, string>();
@@ -42,7 +82,6 @@ namespace SongsOfConquestAccess.Speech.Spatial
                 }
             }
 
-            List<RenderedPart> rendered = new List<RenderedPart>();
             IReadOnlyList<string> order = getOrder != null ? getOrder(group) : GetDefaultOrder(group);
             if (order == null)
             {
@@ -65,36 +104,22 @@ namespace SongsOfConquestAccess.Speech.Spatial
                 }
 
                 bool suffix = includeSuffix != null ? includeSuffix(group, element) : element.DefaultSuffix;
-                rendered.Add(new RenderedPart(text, suffix));
+                rendered.Add(new RenderedPart(key, text, suffix));
             }
 
-            if (rendered.Count == 0)
-            {
-                return string.Empty;
-            }
-
-            // The part before decides how the two are joined: with its suffix, or with nothing
-            // between them. Both joins are one ModString with both parts in it, so a language can
-            // punctuate and order the pair its own way.
-            string composed = rendered[0].Text;
-            for (int i = 1; i < rendered.Count; i++)
-            {
-                composed = ModText.Get(
-                    rendered[i - 1].Suffix ? ModStrings.Common.ListSeparator : ModStrings.Common.PhraseSeparator,
-                    composed,
-                    rendered[i].Text);
-            }
-
-            return composed;
+            return rendered;
         }
 
-        private sealed class RenderedPart
+        public sealed class RenderedPart
         {
-            public RenderedPart(string text, bool suffix)
+            public RenderedPart(string key, string text, bool suffix)
             {
+                Key = key;
                 Text = text;
                 Suffix = suffix;
             }
+
+            public string Key { get; private set; }
 
             public string Text { get; private set; }
 

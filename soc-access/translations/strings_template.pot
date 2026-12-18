@@ -3719,6 +3719,11 @@ msgctxt "Screens.AdventureMapUsesLongRoadDirections"
 msgid "Long road directions"
 msgstr ""
 
+#. Screens.ClusterAnnouncements
+msgctxt "Screens.ClusterAnnouncements"
+msgid "Cluster announcements"
+msgstr ""
+
 #. Screens.ScannerResultAnnouncements
 msgctxt "Screens.ScannerResultAnnouncements"
 msgid "Scanner result announcements"
@@ -4114,6 +4119,11 @@ msgctxt "Screens.AnnouncementName"
 msgid "Name"
 msgstr ""
 
+#. Screens.AnnouncementNearby
+msgctxt "Screens.AnnouncementNearby"
+msgid "Nearby"
+msgstr ""
+
 #. Screens.AnnouncementOccupant
 msgctxt "Screens.AnnouncementOccupant"
 msgid "Occupant"
@@ -4339,19 +4349,14 @@ msgctxt "Scanner.ClusterInZoneOfControl"
 msgid "{0}: {1}"
 msgstr ""
 
-#. Scanner.ClusterInZoneOfControlNearby
-msgctxt "Scanner.ClusterInZoneOfControlNearby"
-msgid "{0}: {1}. Nearby: {2}"
-msgstr ""
-
 #. Scanner.ClusterMemberCount
 msgctxt "Scanner.ClusterMemberCount"
 msgid "{0} {1}"
 msgstr ""
 
-#. Scanner.ClusterNearby
-msgctxt "Scanner.ClusterNearby"
-msgid "{0}. Nearby: {1}"
+#. Scanner.ClusterNearbyMembers
+msgctxt "Scanner.ClusterNearbyMembers"
+msgid "Nearby: {0}"
 msgstr ""
 
 #. Scanner.Clusters

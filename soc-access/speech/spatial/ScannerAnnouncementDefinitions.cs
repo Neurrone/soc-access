@@ -14,10 +14,38 @@ namespace SongsOfConquestAccess.Speech.Spatial
             new AnnouncementElementDefinition(ResultKeys.Coordinates, ModStrings.Screens.AnnouncementCoordinates),
             new AnnouncementElementDefinition(ResultKeys.ResultPosition, ModStrings.Screens.AnnouncementResultPosition));
 
+        /// <summary>
+        /// What a cluster sounds like when a slot key or the Clusters subcategory lands on it
+        /// (clusters-plan.md): the guard's zone of control, the member landed on, read from the same
+        /// facts as a scanner result, and the other members. Stepping between members reads each
+        /// as a scanner result instead.
+        /// </summary>
+        public static readonly AnnouncementGroupDefinition Cluster = new AnnouncementGroupDefinition(
+            "scanner_cluster",
+            "Cluster Announcements",
+            ModStrings.Screens.ClusterAnnouncements,
+            new AnnouncementElementDefinition(ClusterKeys.ZoneOfControl, ModStrings.Screens.AnnouncementZoneOfControl),
+            new AnnouncementElementDefinition(ContentKeys.Name, ModStrings.Screens.AnnouncementName),
+            new AnnouncementElementDefinition(ContentKeys.Owner, ModStrings.Screens.AnnouncementOwner, defaultEnabled: false),
+            new AnnouncementElementDefinition(ContentKeys.Status, ModStrings.Screens.AnnouncementStatus, defaultEnabled: false),
+            new AnnouncementElementDefinition(AdventureMapAnnouncementDefinitions.TileKeys.ReachabilityOrRoutePreview, ModStrings.Screens.AnnouncementReachabilityOrRoutePreview, defaultEnabled: false),
+            new AnnouncementElementDefinition(AdventureMapAnnouncementDefinitions.TileKeys.MovementCost, ModStrings.Screens.AnnouncementMovementCost),
+            new AnnouncementElementDefinition(ResultKeys.Direction, ModStrings.Screens.AnnouncementDirection),
+            new AnnouncementElementDefinition(ResultKeys.Coordinates, ModStrings.Screens.AnnouncementCoordinates),
+            new AnnouncementElementDefinition(ResultKeys.ResultPosition, ModStrings.Screens.AnnouncementResultPosition),
+            new AnnouncementElementDefinition(ClusterKeys.Nearby, ModStrings.Screens.AnnouncementNearby));
+
         public static readonly AnnouncementGroupDefinition[] All =
         {
-            Result
+            Result,
+            Cluster
         };
+
+        public static class ClusterKeys
+        {
+            public const string ZoneOfControl = "zone_of_control";
+            public const string Nearby = "nearby";
+        }
 
         public static class ResultKeys
         {
