@@ -206,6 +206,8 @@ namespace SongsOfConquestAccess.Adapters
         private readonly MouseKeyboardHumanBattleSpellModule _mouseKeyboardSpellInputModule;
         private readonly IBattleHudSignals _battleHudSignals;
         private readonly ISpellsLookup _spellsLookup;
+        /// <summary>Which spell each bacteria comes from; built on first need.</summary>
+        private Dictionary<BacteriaTypes, SpellTypes> _bacteriaSpells;
         private readonly ITroopAbilityUtility _abilityUtility;
         private readonly MethodInfo _pointToWorldMethod;
         private readonly MethodInfo _primaryClickMethod;

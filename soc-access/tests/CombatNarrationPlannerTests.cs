@@ -991,6 +991,15 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void DamageFromBacteriaWithoutNameSaysDamageType()
+        {
+            TroopRef target = Troop(10, 1, "Faey Spirits", 10);
+
+            StringAssert.Contains(Damage(target, Bacteria("Fireball", 250)).GetSpeechText(), "takes 39 Fireball damage");
+            StringAssert.Contains(Damage(target, Bacteria(string.Empty, 361)).GetSpeechText(), "takes 39 spell damage");
+        }
+
+        [TestMethod]
         public void SpellCastEventDeduplicatesSelectedTargetPoints()
         {
             SpellCastEvent spell = new SpellCastEvent(

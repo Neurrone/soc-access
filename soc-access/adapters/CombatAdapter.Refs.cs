@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using SongsOfConquest;
 using SongsOfConquest.Common;
 using SongsOfConquest.Common.Bacterias;
 using SongsOfConquest.Common.Battle;
+using SongsOfConquest.Common.Details;
 using SongsOfConquest.Common.Entities;
 using SongsOfConquest.Common.Gamestate;
 using SongsOfConquest.Common.Spells;
@@ -135,14 +137,125 @@ namespace SongsOfConquestAccess.Adapters
                 return null;
             }
 
-            string name = LocalizeText(BacteriaReferenceUtility.GetLocalizationNameKey(bacteriaReference.BacteriaType));
-            return new BacteriaRef(bacteriaReference.Id, bacteriaReference.BacteriaType, name);
+            return new BacteriaRef(bacteriaReference.Id, bacteriaReference.BacteriaType, LocalizeBacteriaName(bacteriaReference.BacteriaType));
         }
 
         public BacteriaRef CreateBacteriaRef(BacteriaTypes bacteriaType)
         {
+            return new BacteriaRef(-1, bacteriaType, LocalizeBacteriaName(bacteriaType));
+        }
+
+        /// <summary>The bacteria's name, or the spell that put it there when the game gives the
+        /// bacteria no name for players, or empty when neither is known. Some bacteria hold only a
+        /// developer placeholder such as "&lt;hl&gt;Dev Only&lt;/hl&gt; ExplosiveSeeds" or
+        /// "(&lt;hl&gt;Spell Only&lt;/hl&gt;) DestroyMapEntityStepOnto" in the English table and
+        /// no entry in any other language.</summary>
+        private string LocalizeBacteriaName(BacteriaTypes bacteriaType)
+        {
             string name = LocalizeText(BacteriaReferenceUtility.GetLocalizationNameKey(bacteriaType));
-            return new BacteriaRef(-1, bacteriaType, name);
+            if (!IsPlaceholderName(name))
+            {
+                return name;
+            }
+
+            SpellTypes spell;
+            return GetBacteriaSpells().TryGetValue(bacteriaType, out spell) ? LocalizeSpellName(spell) : string.Empty;
+        }
+
+        private static bool IsPlaceholderName(string name)
+        {
+            return string.IsNullOrWhiteSpace(name)
+                || name.IndexOf("<hl>Dev Only</hl>", StringComparison.Ordinal) >= 0
+                || name.IndexOf("<hl>Spell Only</hl>", StringComparison.Ordinal) >= 0;
+        }
+
+        /// <summary>Which spell each bacteria comes from, read once per adapter from the spell
+        /// definitions: the bacteria a tier adds, the bacteria on the map entity a tier summons, and
+        /// what those bacteria add in turn through their aura or on use. Explosive Fungi summons a
+        /// Mine whose SpellMines bacteria adds ExplosiveSeeds to whoever steps on it, and
+        /// ExplosiveSeeds deals the damage.</summary>
+        private Dictionary<BacteriaTypes, SpellTypes> GetBacteriaSpells()
+        {
+            if (_bacteriaSpells != null)
+            {
+                return _bacteriaSpells;
+            }
+
+            _bacteriaSpells = new Dictionary<BacteriaTypes, SpellTypes>();
+            try
+            {
+                IBacteriaLookup bacteriaLookup = Reflect.Resolve<IBacteriaLookup>(_container);
+                List<ISpellDefinition> spells = _spellsLookup != null ? _spellsLookup.GetAllSpellDefinitions() : null;
+                if (spells == null)
+                {
+                    return _bacteriaSpells;
+                }
+
+                foreach (ISpellDefinition spell in spells)
+                {
+                    if (spell == null || spell.Tiers == null)
+                    {
+                        continue;
+                    }
+
+                    Stack<BacteriaTypes> pending = new Stack<BacteriaTypes>();
+                    foreach (SpellTier tier in spell.Tiers)
+                    {
+                        if (tier.Bacterias != null)
+                        {
+                            foreach (SpellBacteria bacteria in tier.Bacterias)
+                            {
+                                pending.Push(bacteria.BacteriaType);
+                            }
+                        }
+
+                        if (tier.EffectType == SpellEffectType.Summon && _facade != null && _facade.MapEntities != null)
+                        {
+                            BattleMapEntityDetails details = _facade.MapEntities.GetDetailsFromBlueprint(tier.MapEntityToSummon, default(BacteriaCasterInformation));
+                            if (details != null && details.BacteriaDefinitions != null)
+                            {
+                                foreach (SerializableBacteriaDef definition in details.BacteriaDefinitions)
+                                {
+                                    pending.Push(definition.BacteriaType);
+                                }
+                            }
+                        }
+                    }
+
+                    while (pending.Count > 0)
+                    {
+                        BacteriaTypes bacteriaType = pending.Pop();
+                        if (_bacteriaSpells.ContainsKey(bacteriaType))
+                        {
+                            continue;
+                        }
+
+                        _bacteriaSpells[bacteriaType] = (SpellTypes)spell.Id;
+                        BacteriaInformation information = bacteriaLookup != null ? bacteriaLookup.GetInformation(bacteriaType) : null;
+                        if (information == null)
+                        {
+                            continue;
+                        }
+
+                        // An unset bacteria definition reads as 0, which names no bacteria.
+                        if (information.AuraSettings != null && (int)information.AuraSettings.BacteriaToAdd.BacteriaType != 0)
+                        {
+                            pending.Push(information.AuraSettings.BacteriaToAdd.BacteriaType);
+                        }
+
+                        if (information.AddsBacteriaOnUse && (int)information.AddedBacteriaOnUse.BacteriaType != 0)
+                        {
+                            pending.Push(information.AddedBacteriaOnUse.BacteriaType);
+                        }
+                    }
+                }
+            }
+            catch (Exception exception)
+            {
+                _faults.Report("GetBacteriaSpells", exception);
+            }
+
+            return _bacteriaSpells;
         }
 
         private string LocalizeSpellName(SpellTypes spellType)
