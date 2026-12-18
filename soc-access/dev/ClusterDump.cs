@@ -92,7 +92,7 @@ namespace SongsOfConquestAccess.Dev
                     }
                 }
 
-                List<ScannerClusterShape> shapes = memory.Cluster(categoryKey, points, facts.IsWalkable, null);
+                List<ScannerClusterShape> shapes = memory.Cluster(categoryKey, category.MembershipStamp, points, facts.IsWalkable, null);
                 double ms = watch.Elapsed.TotalMilliseconds;
                 List<string> lines = new List<string>();
                 foreach (ScannerClusterShape shape in shapes)

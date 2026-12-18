@@ -42,9 +42,9 @@ On the adventure map, every category that lists things on the map has a `Cluster
 
 In `Clusters`, the item keys move from cluster to cluster, nearest first by each cluster's nearest member, and the instance keys move through the members of the cluster. Landing on a cluster reads its nearest member, then the others, for example `Pile of Wood, 5e. Nearby: Gold Mine, 2 Ancient Amber`.
 
-When an army or an enemy wielder stands next to things, the game's tooltip says they are guarded. Everything one army guards is one cluster, read with `Guarded by` and the army's name. Only an army you can see right now guards anything; an army out of sight is never mentioned.
+When an army or an enemy wielder stands next to things, the game's tooltip says they are guarded. Everything one army guards is one cluster, read starting with the army's zone of control, for example `Within Skeleton Guards' zone of control: Pile of Stone, 3e. Nearby: Pile of Stone`. Only an army you can see right now guards anything; an army out of sight is never mentioned.
 
-Clusters stay the same while you play: taking a pile or visiting a site does not split the cluster it was in. A cluster only shows what is still worth a visit for the selected wielder, leaving out pickups this wielder has visited, pillaged structures that are not yours and resource generators you own; a cluster with nothing left is skipped.
+Clusters stay the same while you play: taking a pile or visiting a site does not split the cluster it was in. Editing a custom category groups it again from what it now matches. A cluster only shows what is still worth a visit for the selected wielder, leaving out pickups this wielder has visited, pillaged structures that are not yours and resource generators you own; a cluster with nothing left is skipped.
 
 ## Directions and Sorting
 

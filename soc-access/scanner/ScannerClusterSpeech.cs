@@ -6,10 +6,12 @@ namespace SongsOfConquestAccess.Scanner
 {
     /// <summary>
     /// What a cluster sounds like (clusters-plan.md): the member landed on, read as any scanner
-    /// result, then the commander guarding the cluster and the other members by name, a name that
-    /// is there more than once with its count: "Pile of Wood 5e. Nearby: Gold Mine, 2 Ancient
-    /// Amber". A cluster of one is its member alone, unless it is guarded. The guard is not said
-    /// when the member landed on is the guard itself, whose name the line has just said.
+    /// result, then the other members by name, a name that is there more than once with its count:
+    /// "Pile of Wood 5e. Nearby: Gold Mine, 2 Ancient Amber". A guarded cluster puts the guard's
+    /// zone of control first, in the words the map's tile reading uses: "Within Skeleton Guards'
+    /// zone of control: Pile of Stone, 3e. Nearby: Pile of Stone". A cluster of one is its member
+    /// alone, unless it is guarded. The guard is not said when the member landed on is the guard
+    /// itself, whose name the line has just said.
     /// </summary>
     public static class ScannerClusterSpeech
     {
@@ -28,9 +30,10 @@ namespace SongsOfConquestAccess.Scanner
             string nearby = Nearby(landed, members);
             if (guard != null)
             {
+                string zone = ScannerResultLabels.WithinZoneOfControl(guard);
                 return nearby != null
-                    ? ModText.Get(ModStrings.Scanner.ClusterGuardedNearby, line, guard, nearby)
-                    : ModText.Get(ModStrings.Scanner.ClusterGuarded, line, guard);
+                    ? ModText.Get(ModStrings.Scanner.ClusterInZoneOfControlNearby, zone, line, nearby)
+                    : ModText.Get(ModStrings.Scanner.ClusterInZoneOfControl, zone, line);
             }
 
             return nearby != null ? ModText.Get(ModStrings.Scanner.ClusterNearby, line, nearby) : line;

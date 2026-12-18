@@ -12,12 +12,19 @@ namespace SongsOfConquestAccess.Scanner
     /// is still a point here, standing where it stood, so its cluster keeps the shape it had: looting
     /// and visiting never split a cluster. Guards are not remembered: a remembered point that is gone
     /// is unguarded. Memory only, so a hot reload clusters what is visible again.
+    ///
+    /// A scope remembers under the stamp of what it matched (<see cref="ScannerCategory.MembershipStamp"/>):
+    /// when a custom category's definition is edited, the stamp read with the next snapshot differs,
+    /// and that scope's remembered points are dropped and gathered again from what it matches now.
     /// </summary>
     [Scoped(ContextPart.Player)]
     public sealed class ScannerClusterMemory
     {
         private readonly Dictionary<string, Dictionary<string, ScannerClusterPoint>> _scopes =
             new Dictionary<string, Dictionary<string, ScannerClusterPoint>>(StringComparer.Ordinal);
+
+        // The membership stamp each scope's remembered points were gathered under.
+        private readonly Dictionary<string, string> _stamps = new Dictionary<string, string>(StringComparer.Ordinal);
 
         // Every tile a remembered point stood on as an obstacle when it was seen. The fill keeps
         // treating them as blocked after the thing is gone, so the ground between two members does
@@ -40,15 +47,21 @@ namespace SongsOfConquestAccess.Scanner
         /// <summary>
         /// Remembers the points the scope holds now and answers them with every point the scope held
         /// before and does not now, unguarded. <paramref name="walkable"/> is asked about the present
-        /// points' tiles, to remember which of them are obstacles.
+        /// points' tiles, to remember which of them are obstacles. A <paramref name="stamp"/> other
+        /// than the one the scope remembered under forgets what the scope held before.
         /// </summary>
-        public List<ScannerClusterPoint> Recall(string scope, IReadOnlyList<ScannerClusterPoint> present, Func<Vector2Int, bool> walkable)
+        public List<ScannerClusterPoint> Recall(string scope, string stamp, IReadOnlyList<ScannerClusterPoint> present, Func<Vector2Int, bool> walkable)
         {
+            scope = scope ?? string.Empty;
             Dictionary<string, ScannerClusterPoint> remembered;
-            if (!_scopes.TryGetValue(scope ?? string.Empty, out remembered))
+            string rememberedStamp;
+            if (!_scopes.TryGetValue(scope, out remembered)
+                || !_stamps.TryGetValue(scope, out rememberedStamp)
+                || !string.Equals(rememberedStamp, stamp, StringComparison.Ordinal))
             {
                 remembered = new Dictionary<string, ScannerClusterPoint>(StringComparer.Ordinal);
-                _scopes.Add(scope ?? string.Empty, remembered);
+                _scopes[scope] = remembered;
+                _stamps[scope] = stamp;
             }
 
             List<ScannerClusterPoint> points = new List<ScannerClusterPoint>();
@@ -93,11 +106,12 @@ namespace SongsOfConquestAccess.Scanner
         /// </summary>
         public List<ScannerClusterShape> Cluster(
             string scope,
+            string stamp,
             IReadOnlyList<ScannerClusterPoint> present,
             Func<Vector2Int, bool> walkable,
             Dictionary<string, HashSet<Vector2Int>> fills)
         {
-            List<ScannerClusterPoint> points = Recall(scope, present, walkable);
+            List<ScannerClusterPoint> points = Recall(scope, stamp, present, walkable);
             Func<Vector2Int, bool> ground = tile => !_blockedWhenSeen.Contains(tile) && walkable(tile);
             return ScannerClusterRule.Build(points, ground, ScannerClusterRule.Radius, fills);
         }

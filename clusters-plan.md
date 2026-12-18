@@ -38,7 +38,8 @@ player hears groups, each placed by direction in a voice panned east or west.
   Links never cross guarding: things link only if guarded by the same commander or both
   unguarded, and everything one commander guards is one cluster, centred on it. The commander
   is a member when the selected category includes it, and the cluster is announced as
-  guarded by it.
+  within its zone of control, in the wording the map's tile reading uses, said before the
+  member landed on.
 - **Stability within a game load.** The mod remembers the objects it has seen, so a looted
   pile still holds its cluster: looting and visiting never split a cluster. Guards are not
   remembered: when a neutral army dies or goes out of sight, or an enemy wielder moves away,
@@ -140,7 +141,7 @@ player hears groups, each placed by direction in a voice panned east or west.
     backwards; `ScannerNext/PreviousCustomMember*`, in the gesture catalog) step through the
     current cluster's members by the instance cycle; off that walk they land as the slot key
     does. `ScannerClusterSpeech` composes "line. Nearby: names" (a repeated name with its
-    count), "line. Guarded by X" and both; a cluster of one adds only its guard; the guard is
+    count), "Within X's zone of control: line" and both; a cluster of one adds only its guard; the guard is
     not said when the member landed on is the guard. The paging cycles speak the cluster when
     they land on a new Clusters item. Action labels for the slot keys now say cluster; nine
     strings translated into all 13 languages. Tests: `ScannerClusterWalkTests` (Clusters beside
@@ -156,5 +157,20 @@ player hears groups, each placed by direction in a voice panned east or west.
     2. Guarded by Skeleton Guards. Nearby: Pile of Stone". Home, End and Backspace acted on the
     selected member after a hot reload. Measured: a snapshot 31 ms, the clusters 5 to 6 ms on
     top, per key press; the map screen's build 0.25 to 0.48 ms, nothing of the clusters in it.
+    2026-12-18, after the owner tried it: a guarded cluster now leads with the scanner's own
+    zone-of-control words, "Within Skeleton Guards' zone of control: Pile of Stone, 3e. Nearby:
+    Pile of Stone" (`ScannerResultLabels.WithinZoneOfControl` over `Spatial.WithinZoneOfControl`;
+    the "Guarded by" strings are gone). Editing a custom category re-clusters it from what it
+    matches now: the synthesizer stamps the custom category with its selectors and keywords
+    (`ScannerCategory.MembershipStamp`) and `ScannerClusterMemory` forgets a scope whose stamp
+    differs from the one its points were remembered under; other slots and the built-in
+    categories keep theirs. Tests: `ScannerClusterWalkTests` (the guarded
+    wording, a guarded cluster of one, an edited slot re-clustering). In game (`test` save,
+    Cecilia teleported to 53,42, not saved): `,` said "Within Skeleton Guards' zone of control:
+    Pile of Stone, ... 56, 43, 1 of 31. Nearby: Skeleton Guards, Pile of Stone, Stone Deposit";
+    with the explorer slot's neutral wielders and neutral resource generators deselected the
+    slot remembered 56 points instead of 65 and said "Within Skeleton Guards' zone of control:
+    Pile of Stone, ... 1 of 28. Nearby: Pile of Stone"; both selectors put back, 65 again and
+    the first line again.
 - [ ] 3. Spatial system voice and its settings.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.

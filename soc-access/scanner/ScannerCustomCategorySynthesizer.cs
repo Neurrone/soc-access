@@ -1,4 +1,5 @@
 ﻿using System.Collections.Generic;
+using System.Text;
 using SongsOfConquestAccess.Localization;
 
 namespace SongsOfConquestAccess.Scanner
@@ -87,7 +88,8 @@ namespace SongsOfConquestAccess.Scanner
                 CategoryKeyFor(slot),
                 () => definition.Name)
             {
-                IsCustom = true
+                IsCustom = true,
+                MembershipStamp = Stamp(definition)
             };
             ScannerSubcategory all = category.GetOrAddSubcategory(
                 ScannerSubcategoryKeys.All,
@@ -105,6 +107,22 @@ namespace SongsOfConquestAccess.Scanner
             }
 
             return category;
+        }
+
+        private static string Stamp(ScannerCustomCategory definition)
+        {
+            StringBuilder stamp = new StringBuilder();
+            for (int i = 0; i < definition.Selectors.Count; i++)
+            {
+                stamp.Append(SelectorKeyPrefix).Append(definition.Selectors[i].CategoryKey).Append(':').Append(definition.Selectors[i].SubcategoryKey).Append('\n');
+            }
+
+            for (int i = 0; i < definition.Keywords.Count; i++)
+            {
+                stamp.Append(KeywordKeyPrefix).Append(definition.Keywords[i]).Append('\n');
+            }
+
+            return stamp.ToString();
         }
 
         private static void AddSelector(

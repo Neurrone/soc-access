@@ -5016,15 +5016,15 @@ msgctxt "Actions.ScannerPreviousCustomClusterMember"
 msgid "Move To Previous Member Of The Cluster In Custom Category {0}"
 msgstr "사용자 지정 범주 {0}에서 묶음의 이전 구성원으로 이동"
 
-#. Scanner.ClusterGuarded
-msgctxt "Scanner.ClusterGuarded"
-msgid "{0}. Guarded by {1}"
-msgstr "{0}. 경비: {1}"
+#. Scanner.ClusterInZoneOfControl
+msgctxt "Scanner.ClusterInZoneOfControl"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
 
-#. Scanner.ClusterGuardedNearby
-msgctxt "Scanner.ClusterGuardedNearby"
-msgid "{0}. Guarded by {1}. Nearby: {2}"
-msgstr "{0}. 경비: {1}. 근처: {2}"
+#. Scanner.ClusterInZoneOfControlNearby
+msgctxt "Scanner.ClusterInZoneOfControlNearby"
+msgid "{0}: {1}. Nearby: {2}"
+msgstr "{0}: {1}. 근처: {2}"
 
 #. Scanner.ClusterMemberCount
 msgctxt "Scanner.ClusterMemberCount"

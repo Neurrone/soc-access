@@ -101,8 +101,53 @@ namespace SongsOfConquestAccess.Tests
             string alone = ScannerClusterSpeech.Describe("Pile of Wood 5e", new ScannerCluster(ScannerClusterPoint.NoGuard, null), wood, new[] { wood });
 
             Assert.AreEqual("Pile of Wood 5e. Nearby: Gold Mine, 2 Ancient Amber", plain);
-            Assert.AreEqual("Pile of Wood 5e. Guarded by Skeleton Guards. Nearby: Gold Mine, 2 Ancient Amber", guarded);
+            Assert.AreEqual("Within Skeleton Guards' zone of control: Pile of Wood 5e. Nearby: Gold Mine, 2 Ancient Amber", guarded);
             Assert.AreEqual("Pile of Wood 5e", alone);
+        }
+
+        [TestMethod]
+        public void GuardedClusterOfOneLeadsWithTheZoneOfControl()
+        {
+            ScannerResult stone = Thing(1, "Pile of Stone", 3, 0);
+
+            string guarded = ScannerClusterSpeech.Describe("Pile of Stone, 3e", new ScannerCluster(9, "Skeleton Guards"), stone, new[] { stone });
+
+            Assert.AreEqual("Within Skeleton Guards' zone of control: Pile of Stone, 3e", guarded);
+        }
+
+        /// <summary>The gold between the two piles of wood held them together while the slot
+        /// selected it; once the slot is edited to wood alone, the gold is forgotten and the piles
+        /// six steps apart are two clusters.</summary>
+        [TestMethod]
+        public void EditingTheSlotClustersWhatItMatchesNow()
+        {
+            FakeFacts facts = new FakeFacts();
+            ScannerClusterMemory memory = new ScannerClusterMemory();
+            ScannerCustomCategory slot = new ScannerCustomCategory("Explorer");
+            slot.SetSelector("things", "wood", true);
+            slot.SetSelector("things", "gold", true);
+            ScannerCustomSlots slots = new ScannerCustomSlots();
+            slots.Set(0, slot);
+
+            Assert.AreEqual(1, CustomClusters(facts, memory, slots).Count);
+            slot.SetSelector("things", "gold", false);
+            List<ScannerItem> after = CustomClusters(facts, memory, slots);
+
+            Assert.AreEqual(2, after.Count);
+            CollectionAssert.AreEquivalent(new[] { "1", "3" }, after.SelectMany(c => c.Instances).Select(r => r.Key).ToArray());
+        }
+
+        private static List<ScannerItem> CustomClusters(FakeFacts facts, ScannerClusterMemory memory, ScannerCustomSlots slots)
+        {
+            ScannerSnapshot snapshot = new ScannerSnapshot();
+            ScannerCategory things = snapshot.GetOrAddCategory("things", () => "Things");
+            things.GetOrAddSubcategory("wood", () => "Wood").Add(Thing(1, "Wood", 0, 0));
+            things.GetOrAddSubcategory("gold", () => "Gold").Add(Thing(2, "Gold", 3, 0));
+            things.GetOrAddSubcategory("wood", () => "Wood").Add(Thing(3, "Wood", 6, 0));
+            ScannerCustomCategorySynthesizer.Apply(snapshot, slots);
+            ScannerClusterSynthesizer.Apply(snapshot, facts, memory);
+            ScannerCategory custom = snapshot.Categories.First(c => c.Key == CategoryKey);
+            return custom.Subcategories.First(c => c.Key == ScannerSubcategoryKeys.Clusters).Items;
         }
 
         private static ScannerController Controller(FakeFacts facts, ScannerClusterMemory memory, params ScannerResult[] things)

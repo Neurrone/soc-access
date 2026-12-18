@@ -42,6 +42,13 @@ namespace SongsOfConquestAccess.Scanner
         public bool IsCustom { get; set; }
 
         /// <summary>
+        /// What a custom category matches, as text that changes whenever its definition does (its
+        /// selectors and keywords); null for a built-in category. The cluster memory forgets a
+        /// category's remembered points when it changes.
+        /// </summary>
+        public string MembershipStamp { get; set; }
+
+        /// <summary>
         /// Applies to every subcategory under this category, including ones
         /// added later, so a category that wants a flat list cannot end up half
         /// grouped.

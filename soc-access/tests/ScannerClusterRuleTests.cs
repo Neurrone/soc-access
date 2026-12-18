@@ -119,8 +119,8 @@ namespace SongsOfConquestAccess.Tests
             ScannerClusterPoint middle = Point("middle", 3, 0);
             ScannerClusterPoint east = Point("east", 6, 0);
 
-            memory.Cluster("pickups", new[] { west, middle, east }, Walkable(new HashSet<Vector2Int>(), west, middle, east), null);
-            List<ScannerClusterShape> after = memory.Cluster("pickups", new[] { west, east }, Walkable(new HashSet<Vector2Int>(), west, east), null);
+            memory.Cluster("pickups", null, new[] { west, middle, east }, Walkable(new HashSet<Vector2Int>(), west, middle, east), null);
+            List<ScannerClusterShape> after = memory.Cluster("pickups", null, new[] { west, east }, Walkable(new HashSet<Vector2Int>(), west, east), null);
 
             Assert.AreEqual(1, after.Count);
             Assert.AreEqual("middle", after[0].Centre.Key);

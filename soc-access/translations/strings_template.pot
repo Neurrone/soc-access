@@ -4334,14 +4334,14 @@ msgctxt "Scanner.Buildings"
 msgid "Buildings"
 msgstr ""
 
-#. Scanner.ClusterGuarded
-msgctxt "Scanner.ClusterGuarded"
-msgid "{0}. Guarded by {1}"
+#. Scanner.ClusterInZoneOfControl
+msgctxt "Scanner.ClusterInZoneOfControl"
+msgid "{0}: {1}"
 msgstr ""
 
-#. Scanner.ClusterGuardedNearby
-msgctxt "Scanner.ClusterGuardedNearby"
-msgid "{0}. Guarded by {1}. Nearby: {2}"
+#. Scanner.ClusterInZoneOfControlNearby
+msgctxt "Scanner.ClusterInZoneOfControlNearby"
+msgid "{0}: {1}. Nearby: {2}"
 msgstr ""
 
 #. Scanner.ClusterMemberCount

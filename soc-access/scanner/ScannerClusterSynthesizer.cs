@@ -89,7 +89,7 @@ namespace SongsOfConquestAccess.Scanner
                 () => ModText.Get(ModStrings.Scanner.Clusters));
             category.Subcategories.Insert(allIndex + 1, clusters);
 
-            List<ScannerClusterShape> shapes = memory.Cluster(category.Key, points, facts.IsWalkable, fills);
+            List<ScannerClusterShape> shapes = memory.Cluster(category.Key, category.MembershipStamp, points, facts.IsWalkable, fills);
             for (int s = 0; s < shapes.Count; s++)
             {
                 ScannerClusterShape shape = shapes[s];

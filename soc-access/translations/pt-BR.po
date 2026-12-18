@@ -5381,15 +5381,15 @@ msgctxt "Actions.ScannerPreviousCustomClusterMember"
 msgid "Move To Previous Member Of The Cluster In Custom Category {0}"
 msgstr "Ir para o membro anterior do grupo da categoria personalizada {0}"
 
-#. Scanner.ClusterGuarded
-msgctxt "Scanner.ClusterGuarded"
-msgid "{0}. Guarded by {1}"
-msgstr "{0}. Guardado por {1}"
+#. Scanner.ClusterInZoneOfControl
+msgctxt "Scanner.ClusterInZoneOfControl"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
 
-#. Scanner.ClusterGuardedNearby
-msgctxt "Scanner.ClusterGuardedNearby"
-msgid "{0}. Guarded by {1}. Nearby: {2}"
-msgstr "{0}. Guardado por {1}. Por perto: {2}"
+#. Scanner.ClusterInZoneOfControlNearby
+msgctxt "Scanner.ClusterInZoneOfControlNearby"
+msgid "{0}: {1}. Nearby: {2}"
+msgstr "{0}: {1}. Por perto: {2}"
 
 #. Scanner.ClusterMemberCount
 msgctxt "Scanner.ClusterMemberCount"

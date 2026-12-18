@@ -188,6 +188,12 @@ namespace SongsOfConquestAccess.Scanner
             return ModText.Get(ModStrings.Spatial.ZoneOfControlInstance, tileText, FormatPossessive(name));
         }
 
+        /// <summary>"Within Skeleton Guards' zone of control", as the map's tile reading says it.</summary>
+        public static string WithinZoneOfControl(string name)
+        {
+            return ModText.Get(ModStrings.Spatial.WithinZoneOfControl, FormatPossessive(name));
+        }
+
         private static string FormatPossessive(string name)
         {
             return ModText.FormatPossessiveName(name, ModStrings.Spatial.CommanderPossessive);

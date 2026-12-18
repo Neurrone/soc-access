@@ -1146,11 +1146,12 @@
             public static readonly ModString Blocked = new ModString("Scanner.Blocked", "blocked, {0}");
             public static readonly ModString BlockedBy = new ModString("Scanner.BlockedBy", "blocked by {0}, {1}");
             public static readonly ModString Buildings = new ModString("Scanner.Buildings", "Buildings");
-            // A cluster as the slot keys and the Clusters subcategory land on it: {0} is the member
-            // read as any scanner result, {1} and {2} the guarding commander's name and the other
-            // members, a list of names each with its count where there is more than one.
-            public static readonly ModString ClusterGuarded = new ModString("Scanner.ClusterGuarded", "{0}. Guarded by {1}");
-            public static readonly ModString ClusterGuardedNearby = new ModString("Scanner.ClusterGuardedNearby", "{0}. Guarded by {1}. Nearby: {2}");
+            // A guarded cluster as the slot keys and the Clusters subcategory land on it: {0} is
+            // Spatial.WithinZoneOfControl naming the guarding commander, {1} the member read as any
+            // scanner result, {2} the other members, a list of names each with its count where
+            // there is more than one.
+            public static readonly ModString ClusterInZoneOfControl = new ModString("Scanner.ClusterInZoneOfControl", "{0}: {1}");
+            public static readonly ModString ClusterInZoneOfControlNearby = new ModString("Scanner.ClusterInZoneOfControlNearby", "{0}: {1}. Nearby: {2}");
             public static readonly ModString ClusterMemberCount = new ModString("Scanner.ClusterMemberCount", "{0} {1}");
             public static readonly ModString ClusterNearby = new ModString("Scanner.ClusterNearby", "{0}. Nearby: {1}");
             public static readonly ModString Clusters = new ModString("Scanner.Clusters", "Clusters");
