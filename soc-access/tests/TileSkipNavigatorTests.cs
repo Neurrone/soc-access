@@ -71,6 +71,18 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void AdventureSignatureTreatsElevationChangeAsInteresting()
+        {
+            AdventureMapTile low = AdventureTile(visible: true, explored: true);
+            AdventureMapTile high = AdventureTile(visible: true, explored: true);
+            high.Elevation = 2;
+
+            Assert.AreNotEqual(
+                AdventureTileSkipSignature.FromTile(low, hasBookmark: false, stopsAtRoadForks: false),
+                AdventureTileSkipSignature.FromTile(high, hasBookmark: false, stopsAtRoadForks: false));
+        }
+
+        [TestMethod]
         public void AdventureSignatureIgnoresTerrainWhenSameMapEntityOccupiesBothTiles()
         {
             AdventureMapTile first = AdventureTile(visible: true, explored: true);

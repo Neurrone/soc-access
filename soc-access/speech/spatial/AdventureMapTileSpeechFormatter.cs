@@ -166,6 +166,13 @@ namespace SongsOfConquestAccess.Speech.Spatial
                 yield return new AnnouncementPart(AdventureMapAnnouncementDefinitions.TileKeys.Terrain, terrain);
             }
 
+            if (tile.Elevation > 0)
+            {
+                yield return new AnnouncementPart(
+                    AdventureMapAnnouncementDefinitions.TileKeys.Elevation,
+                    ModText.Get(ModStrings.Spatial.ElevatedGroundHeight, tile.Elevation));
+            }
+
             string effects = DescribeEffect(tile.Effect);
             if (!string.IsNullOrWhiteSpace(effects))
             {

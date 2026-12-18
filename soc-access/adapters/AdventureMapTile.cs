@@ -105,6 +105,10 @@ namespace SongsOfConquestAccess.Adapters
         /// when it paints nothing.</summary>
         public AdventureEffectKind Effect { get; set; }
 
+        /// <summary>The game's elevation of the tile (<c>Level.GetElevation</c>), 0 at ground level.
+        /// A wielder steps only between neighbours at most one level apart.</summary>
+        public byte Elevation { get; set; }
+
         /// <summary>
         /// The neighbouring tiles this road carries on into, empty for anything that is not a
         /// road. Worked out on first read rather than up front, because finding them looks at

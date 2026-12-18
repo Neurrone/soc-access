@@ -23,6 +23,17 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void DescribeTileSaysTheHeightOfRaisedGroundOnly()
+        {
+            AdventureMapTile raised = TileFixtures.Tile(54, 40, AdventureTerrainKind.Grass);
+            raised.Elevation = 2;
+            AdventureMapTile flat = TileFixtures.Tile(53, 42, AdventureTerrainKind.Grass);
+
+            Assert.AreEqual("Grass, elevated ground, height 2, 54, 40.", CreateFormatter().DescribeTile(raised));
+            Assert.AreEqual("Grass, 53, 42.", CreateFormatter().DescribeTile(flat));
+        }
+
+        [TestMethod]
         public void DescribeTileReadsDirtRoadAsTheOnlyTerrain()
         {
             AdventureMapTile tile = TileFixtures.Tile(4, 2, AdventureTerrainKind.DirtRoad);

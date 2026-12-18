@@ -813,6 +813,7 @@ namespace SongsOfConquestAccess.Adapters
             tile.Terrain = GetTerrain(clamped);
             tile.TerrainBeneath = GetTerrainBeneathDecorations(clamped);
             tile.Effect = GetEffect(clamped);
+            tile.Elevation = _facade.Level.GetElevation(clamped);
             if (IsRoadTerrain(tile.Terrain))
             {
                 // GetTerrain answers with the surface terrain whenever there is one, so a tile

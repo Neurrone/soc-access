@@ -45,6 +45,20 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void RaisedWalkableGroundLayersTheElevationCueUnderTheTerrain()
+        {
+            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
+            tile.Elevation = 4;
+
+            IReadOnlyList<TileCue> cues = TileCueSelector.ForAdventureTile(tile);
+
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGround, CueLibrary.HexElevation2 }, ToArray(cues));
+            Assert.IsFalse(cues[1].FollowsPrevious);
+            Assert.AreEqual(CueLibrary.HexElevation1, TileCueSelector.AdventureElevationCueKey(2));
+            Assert.AreEqual(CueLibrary.HexElevation3, TileCueSelector.AdventureElevationCueKey(8));
+        }
+
+        [TestMethod]
         public void TerrainFamiliesFollowThePlannedGrouping()
         {
             AssertTerrainCue(CueLibrary.TerrainRoad, AdventureTerrainKind.Road, AdventureTerrainKind.DirtRoad, AdventureTerrainKind.CobblestoneRoad, AdventureTerrainKind.Bridge);

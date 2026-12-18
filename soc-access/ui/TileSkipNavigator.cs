@@ -81,6 +81,7 @@ namespace SongsOfConquestAccess.UI
         private AdventureTileSkipSignature(
             AdventureTileVisibility visibility,
             AdventureTerrainKind terrain,
+            byte elevation,
             bool isReachable,
             bool hasBookmark,
             string occupantKind,
@@ -89,6 +90,7 @@ namespace SongsOfConquestAccess.UI
         {
             Visibility = visibility;
             Terrain = terrain;
+            Elevation = elevation;
             IsReachable = isReachable;
             HasBookmark = hasBookmark;
             OccupantKind = occupantKind ?? string.Empty;
@@ -99,6 +101,8 @@ namespace SongsOfConquestAccess.UI
         public AdventureTileVisibility Visibility { get; private set; }
 
         public AdventureTerrainKind Terrain { get; private set; }
+
+        public byte Elevation { get; private set; }
 
         public bool IsReachable { get; private set; }
 
@@ -123,6 +127,7 @@ namespace SongsOfConquestAccess.UI
                 return new AdventureTileSkipSignature(
                     AdventureTileVisibility.Unexplored,
                     AdventureTerrainKind.Unknown,
+                    0,
                     false,
                     hasBookmark,
                     string.Empty,
@@ -151,6 +156,7 @@ namespace SongsOfConquestAccess.UI
             return new AdventureTileSkipSignature(
                 GetVisibility(tile),
                 tile.Terrain,
+                tile.Elevation,
                 tile.IsReachable,
                 hasBookmark,
                 occupantKind,
@@ -162,7 +168,7 @@ namespace SongsOfConquestAccess.UI
         {
             return other != null
                 && Visibility == other.Visibility
-                && (Terrain == other.Terrain || HasSameOccupyingEntity(other))
+                && ((Terrain == other.Terrain && Elevation == other.Elevation) || HasSameOccupyingEntity(other))
                 && IsReachable == other.IsReachable
                 && HasBookmark == other.HasBookmark
                 && OccupantKind == other.OccupantKind

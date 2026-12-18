@@ -14,6 +14,12 @@ Tiles within the movement range of the currently selected wielder are indicated 
 
 Tiles that cannot be entered because of terrain are announced as impassable. A tile next to an enemy or neutral army is announced as within that army's zone of control; entering such tiles will cause you to be attacked.
 
+### Elevation
+
+The map has raised ground, from height 0 up to height 8. A raised tile reads its height, such as `Grass, elevated ground, height 2`; ground at height 0 says nothing. A wielder can only step between neighbouring tiles whose heights differ by at most 1, so a jump of 2 or more is a cliff that has to be walked around. Elevation can be turned off or moved in the adventure map's tile announcement settings.
+
+A raised tile also plays the battlefield's elevation sound under its terrain sound: the first for heights 1 and 2, the second for heights 3 and 4, and the third for height 5 and above. The shift+arrow keys stop where the height changes.
+
 ### Following Roads
 
 A road tile names the neighbouring tiles the road continues into, so a road running east to west reads as `Dirt road, e w` and a fork reads as `Dirt road, n e w`. Reading road directions is enabled by default.
