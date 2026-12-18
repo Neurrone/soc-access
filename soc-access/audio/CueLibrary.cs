@@ -160,6 +160,10 @@ namespace SongsOfConquestAccess.Audio
         /// at; the synthesised cues were tuned at full scale under that same default.</summary>
         private const float SampleGain = 100f / ModSettings.CueVolumeDefault;
 
+        /// <summary>The recordings play at half their recorded level, so the ground sits under the
+        /// stingers and the elevation glide, which keep their own level.</summary>
+        private const float RecordingLevel = 0.5f;
+
         /// <summary>
         /// Plays the cue flat and centred with the user's live settings applied. The clip
         /// cache is keyed on the cue key alone, so every setter that changes a cue must
@@ -564,7 +568,7 @@ namespace SongsOfConquestAccess.Audio
 
             CueSegment segment = Tone(CueWaveform.Sample, 0f, 0f, sample.DurationMs, 1f, 8f);
             segment.SampleFile = file;
-            segment.Gain = SampleGain * gain;
+            segment.Gain = SampleGain * RecordingLevel * gain;
             spec.Segments.Add(segment);
             return spec;
         }
