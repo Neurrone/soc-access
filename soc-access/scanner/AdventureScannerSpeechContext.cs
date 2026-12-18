@@ -17,7 +17,7 @@ namespace SongsOfConquestAccess.Scanner
             : base(
                 result,
                 AdventureMapAnnouncementDefinitions.ScannerContent,
-                BuildTileParts(tile, directions),
+                BuildTileParts(tile, directions, result),
                 () => new AdventureMapTileSpeechFormatter().DescribeCoordinates(tile),
                 directions,
                 resultIndex,
@@ -34,12 +34,16 @@ namespace SongsOfConquestAccess.Scanner
         /// </summary>
         public static IEnumerable<AnnouncementPart> BuildTileParts(AdventureMapTile tile)
         {
-            return BuildTileParts(tile, null);
+            return BuildTileParts(tile, null, null);
         }
 
         /// <summary>The tile parts, with "blocked" or "blocked by X" from
-        /// <paramref name="directions"/> leading the reachability part.</summary>
-        public static IEnumerable<AnnouncementPart> BuildTileParts(AdventureMapTile tile, IReadOnlyList<ScannerDirectionStep> directions)
+        /// <paramref name="directions"/> leading the reachability part, and the height of the
+        /// result's tile above 0, worded as combat's scanner and the tile reading word it. Unlike
+        /// combat, an impassable tile keeps its height: an object's own tile is always impassable
+        /// on the map, and how high it stands decides whether a wielder can climb to it. A
+        /// terrain result names the ground itself, so it is not given a height.</summary>
+        public static IEnumerable<AnnouncementPart> BuildTileParts(AdventureMapTile tile, IReadOnlyList<ScannerDirectionStep> directions, ScannerResult result)
         {
             List<string> reach = new List<string>();
             string blocked = ScannerSpeechUtility.FormatBlocked(directions);
@@ -60,6 +64,13 @@ namespace SongsOfConquestAccess.Scanner
                 yield return new AnnouncementPart(
                     AdventureMapAnnouncementDefinitions.TileKeys.ReachabilityOrRoutePreview,
                     route);
+            }
+
+            if (tile != null && tile.Elevation > 0 && (result == null || result.Kind != ScannerResultKind.TerrainPoint))
+            {
+                yield return new AnnouncementPart(
+                    AdventureMapAnnouncementDefinitions.TileKeys.Elevation,
+                    ModText.Get(ModStrings.Spatial.ElevatedGroundHeight, tile.Elevation));
             }
 
             string movementCost = AdventureMapTileSpeechFormatter.DescribeMovementCost(tile);

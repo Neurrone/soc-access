@@ -31,6 +31,7 @@ namespace SongsOfConquestAccess.Speech.Spatial
             new AnnouncementElementDefinition(ContentKeys.Owner, ModStrings.Screens.AnnouncementOwner, defaultEnabled: false),
             new AnnouncementElementDefinition(ContentKeys.Status, ModStrings.Screens.AnnouncementStatus, defaultEnabled: false),
             new AnnouncementElementDefinition(AdventureMapAnnouncementDefinitions.TileKeys.ReachabilityOrRoutePreview, ModStrings.Screens.AnnouncementReachabilityOrRoutePreview, defaultEnabled: false),
+            new AnnouncementElementDefinition(AdventureMapAnnouncementDefinitions.TileKeys.Elevation, ModStrings.Screens.AnnouncementElevation, defaultEnabled: false),
             new AnnouncementElementDefinition(AdventureMapAnnouncementDefinitions.TileKeys.MovementCost, ModStrings.Screens.AnnouncementMovementCost),
             new AnnouncementElementDefinition(ResultKeys.Direction, ModStrings.Screens.AnnouncementDirection),
             new AnnouncementElementDefinition(ResultKeys.Coordinates, ModStrings.Screens.AnnouncementCoordinates),

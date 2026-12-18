@@ -166,7 +166,7 @@ namespace SongsOfConquestAccess.Tests
         public void EveryScannerContentGroupLeadsWithTheResultBeforeTheTile()
         {
             Assert.AreEqual(
-                "name,owner,status,reachability_or_route_preview,movement_cost",
+                "name,owner,status,reachability_or_route_preview,elevation,movement_cost",
                 AdventureMapAnnouncementDefinitions.ScannerContent.DefaultOrderCsv);
             Assert.AreEqual(
                 "attackable,name,active_ability,restrictions,effects,owner,status,reachable,elevation",
@@ -321,7 +321,7 @@ namespace SongsOfConquestAccess.Tests
                 new List<ScannerDirectionStep> { new ScannerDirectionStep(2, ScannerDirection.North) },
                 blocked: true,
                 blockerName: "Skeleton Guards");
-            IEnumerable<AnnouncementPart> parts = AdventureScannerSpeechContext.BuildTileParts(tile, directions);
+            IEnumerable<AnnouncementPart> parts = AdventureScannerSpeechContext.BuildTileParts(tile, directions, result);
 
             Assert.AreEqual("Gold, blocked by Skeleton Guards", Describe(result, parts));
             Assert.AreEqual("Gold", ScannerResultContentFormatter.Describe(
@@ -332,6 +332,25 @@ namespace SongsOfConquestAccess.Tests
                 (group, element) => element.Key != AdventureMapAnnouncementDefinitions.TileKeys.ReachabilityOrRoutePreview
                     && element.DefaultEnabled,
                 (group, element) => element.DefaultSuffix));
+        }
+
+        /// <summary>A map result on raised ground says its height, as combat's scanner does, even
+        /// on the impassable tile an object stands on; a terrain result does not.</summary>
+        [TestMethod]
+        public void ReadsTheHeightOfARaisedResultButNotOfTerrain()
+        {
+            AdventureMapTile tile = TileFixtures.Tile(4, 2, AdventureTerrainKind.DirtRoad);
+            tile.Elevation = 2;
+            tile.IsImpassable = true;
+            ScannerResult chest = new ScannerResult("pickup:chest", "Chest", tile.Position) { InstanceLabel = "Chest" };
+            ScannerResult road = new ScannerResult("terrain:road:4:2", "Dirt road", tile.Position)
+            {
+                InstanceLabel = "Dirt road",
+                Kind = ScannerResultKind.TerrainPoint
+            };
+
+            Assert.AreEqual("Chest, impassable, elevated ground, height 2", Describe(chest, AdventureScannerSpeechContext.BuildTileParts(tile, null, chest)));
+            Assert.AreEqual("Dirt road, impassable", Describe(road, AdventureScannerSpeechContext.BuildTileParts(tile, null, road)));
         }
 
         private static AdventureMapTile CreateReachableRoadTile()
