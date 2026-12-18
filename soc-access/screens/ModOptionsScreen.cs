@@ -39,25 +39,25 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The index of the Keybinds tab in <see cref="TabLabels"/> - the one page whose rows
         /// are the mod's own gestures rather than game controls.</summary>
-        private const int KeybindsTab = 6;
+        private const int KeybindsTab = 7;
 
         /// <summary>The index of the Bookmarks tab in <see cref="TabLabels"/> - the one page that
         /// holds no setting, only what is on disk now and the three things that can be done with it.
         /// </summary>
-        private const int BookmarksTab = 7;
+        private const int BookmarksTab = 8;
 
         /// <summary>The index of the Help tab in <see cref="TabLabels"/> - three links out of the
         /// game, and last on Windows for that reason.</summary>
-        private const int HelpTab = 8;
+        private const int HelpTab = 9;
 
         public const string HomepageUrl = "https://neurrone.github.io/soc-access/intro.html";
         public const string DiscordUrl = "https://discord.gg/4wgAFFyPCH";
         public const string PatreonUrl = "https://patreon.com/NeurronesMods";
 
         /// <summary>The index of the Speech tab: the spatial voice's settings on both platforms, and on
-        /// macOS whether the mod speaks through VoiceOver (<see cref="SpeechService"/>). After Help,
-        /// where it was when it was drawn on macOS only.</summary>
-        private const int SpeechTab = 9;
+        /// macOS whether the mod speaks through VoiceOver (<see cref="SpeechService"/>). Right after
+        /// Audio, the other tab about what the mod sounds like.</summary>
+        private const int SpeechTab = 6;
 
         /// <summary>The window this screen reads, or null when it is not open. Written by
         /// <see cref="Open"/>: the screen is registered once and lives for the whole mod load.
@@ -241,10 +241,10 @@ namespace SongsOfConquestAccess.Screens
                 ModStrings.Screens.TroopDeployment,
                 ModStrings.Screens.Combat,
                 ModStrings.Screens.Audio,
+                ModStrings.Screens.Speech,
                 ModStrings.Screens.Keybinds,
                 ModStrings.Screens.Bookmarks,
-                ModStrings.Screens.Help,
-                ModStrings.Screens.Speech
+                ModStrings.Screens.Help
             };
             return labels.ToArray();
         }
