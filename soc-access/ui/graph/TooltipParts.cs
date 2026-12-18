@@ -427,9 +427,11 @@ namespace SongsOfConquestAccess.UI.Graph
         }
 
         // Whether a line reads as a sentence rather than a heading, a stat or an item: four words or
-        // more, and no "heading: value" colon. A language written without spaces never counts its
-        // words this way, so its lines take the list separator, and a sentence there ends in its own
-        // full stop, which the separator gives way to.
+        // more with letters in them ("Spell Description (Tier 1)" is three), no "heading: value"
+        // colon, and not opening on a figure or a sign the way an itemised line does ("+3 Creation
+        // Essence from troops"). A language written without spaces never counts its words this way,
+        // so its lines take the list separator, and a sentence there ends in its own full stop, which
+        // the separator gives way to.
         private static bool IsProse(string line)
         {
             if (line.IndexOf(':') >= 0 || line.IndexOf('\uFF1A') >= 0)
@@ -437,20 +439,35 @@ namespace SongsOfConquestAccess.UI.Graph
                 return false;
             }
 
-            int words = 0;
-            bool inWord = false;
-            for (int i = 0; i < line.Length; i++)
+            char first = line[0];
+            if (char.IsDigit(first) || first == '+' || first == '-' || first == '\u2212')
             {
-                bool letter = !char.IsWhiteSpace(line[i]);
-                if (letter && !inWord)
+                return false;
+            }
+
+            int words = 0;
+            foreach (string word in line.Split((char[])null, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (HasLetter(word))
                 {
                     words++;
                 }
-
-                inWord = letter;
             }
 
             return words >= 4;
+        }
+
+        private static bool HasLetter(string word)
+        {
+            for (int i = 0; i < word.Length; i++)
+            {
+                if (char.IsLetter(word[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static IList<string> Resolve(Func<IList<string>> lines)

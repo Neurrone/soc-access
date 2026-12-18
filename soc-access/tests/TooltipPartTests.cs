@@ -85,6 +85,22 @@ namespace SongsOfConquestAccess.Tests
             );
         }
 
+        /// <summary>A heading and itemised lines are not sentences, however many words they have.
+        /// </summary>
+        [TestMethod]
+        public void HeadingsAndItemsTakeCommasBesideProse()
+        {
+            Assert.AreEqual(
+                "New Game, button, Spell Description (Tier 1), Summon 3 mines that deal damage, +3 Creation Essence from troops, +1 Creation Essence from Essence Anomaly, 2 of 3",
+                Readout(Section(
+                    TooltipMode.Announce,
+                    "Spell Description (Tier 1)",
+                    "Summon 3 mines that deal damage",
+                    "+3 Creation Essence from troops",
+                    "+1 Creation Essence from Essence Anomaly"))
+            );
+        }
+
         [TestMethod]
         public void AnnounceModeJoinsTheTooltipsLinesIntoOneReadout()
         {
