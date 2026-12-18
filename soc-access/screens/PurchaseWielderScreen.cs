@@ -320,9 +320,11 @@ namespace SongsOfConquestAccess.Screens
             Tooltip tooltip = Live.GetTroopTooltip(index);
             return tooltip == null
                 ? null
-                : tooltip.WithSaidElsewhere(() => Live.GetTroopAmount(index) > 0
-                    ? new SaidElsewhere { Title = true, Rows = new[] { TroopDetailRows.TroopSize() } }
-                    : new SaidElsewhere { Title = true });
+                : tooltip.WithSaidElsewhere(() => new SaidElsewhere
+                {
+                    Title = !string.IsNullOrWhiteSpace(Live.GetTroopName(index)),
+                    Rows = Live.GetTroopAmount(index) > 0 ? new[] { TroopDetailRows.TroopSize() } : null,
+                });
         }
 
         private string TroopLabel(int index)

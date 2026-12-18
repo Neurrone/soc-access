@@ -203,7 +203,7 @@ namespace SongsOfConquestAccess.UI
                 null,
                 it == null || it.Tooltip == null || !it.IsOccupied
                     ? (it == null ? null : it.Tooltip)
-                    : it.Tooltip.WithSaidElsewhere(() => TroopHudRows.SaidByLabel(it.CurrentSize, it.MaxSize)));
+                    : it.Tooltip.WithSaidElsewhere(() => TroopHudRows.SaidByLabel(it.TroopName, it.CurrentSize, it.MaxSize)));
             if (it != null)
             {
                 vtable.OnFocusVisual = () => it.Focus();

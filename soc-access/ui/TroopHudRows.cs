@@ -544,7 +544,7 @@ namespace SongsOfConquestAccess.UI
             NodeVtable vtable = GraphNodes.Text(
                 () => Label(it),
                 null,
-                it.IsOccupied && it.Details != null ? it.Details.WithSaidElsewhere(() => SaidByLabel(it.CurrentSize, it.MaxSize)) : null);
+                it.IsOccupied && it.Details != null ? it.Details.WithSaidElsewhere(() => SaidByLabel(it.TroopName, it.CurrentSize, it.MaxSize)) : null);
             vtable.Announcements.Add(GraphNodes.DisabledPart(enabled));
             vtable.Announcements[0].Live = true;
             // Selecting the entry is what makes the game draw the troop's details for it.
@@ -599,12 +599,17 @@ namespace SongsOfConquestAccess.UI
         /// <summary>What a troop row's label (<see cref="Label"/>) gives of the troop's tooltip: the
         /// troop's name, which is the tooltip's title whatever form of it the count calls for, and
         /// with the sizes, the troop size and the most the slot holds. Shared with the settlement's
-        /// defence slots, which read the same way.</summary>
-        public static SaidElsewhere SaidByLabel(int currentSize, int maxSize)
+        /// defence slots, which read the same way. A label with no name has not said the title.
+        /// </summary>
+        public static SaidElsewhere SaidByLabel(string troopName, int currentSize, int maxSize)
         {
-            return currentSize > 0 && maxSize > 0
-                ? new SaidElsewhere { Title = true, Rows = new[] { TroopDetailRows.TroopSize(), TroopDetailRows.MaxTroopSize() } }
-                : new SaidElsewhere { Title = true };
+            return new SaidElsewhere
+            {
+                Title = !string.IsNullOrWhiteSpace(troopName),
+                Rows = currentSize > 0 && maxSize > 0
+                    ? new[] { TroopDetailRows.TroopSize(), TroopDetailRows.MaxTroopSize() }
+                    : null,
+            };
         }
 
         /// <summary>The drop, through the game's own drag. A merge onto an empty slot or onto the same

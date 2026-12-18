@@ -48,10 +48,14 @@ namespace SongsOfConquestAccess.Adapters
             AccessTools.Field(typeof(BattleCommanderHUD), "_playerNameContainer");
         private static readonly FieldInfo PlayerNameTextField =
             AccessTools.Field(typeof(BattleCommanderHUD), "_playerNameText");
+        private static readonly FieldInfo CommanderFacadeWielderLookupField =
+            AccessTools.Field(typeof(SongsOfConquest.Common.Battle.Facade.ClientBattleCommanderFacade), "_wielderLookup");
 
         private readonly BattleHUDStateHandler.Settings _settings;
         private readonly IClientBattleFacade _facade;
         private readonly ILocalizationHandler _localization;
+        private IWielderLookup _wielderLookup;
+        private bool _wielderLookupProbed;
         // Every recovery below says so the first time it happens; see FaultLog.
         private readonly FaultLog _faults = new FaultLog("BattleCommanderHudAdapter");
 
@@ -103,15 +107,10 @@ namespace SongsOfConquestAccess.Adapters
                     : ModText.Get(ModStrings.Screens.DefenderPortrait);
             }
 
-            // The short name, which is the one the game's own battle log names a wielder by. GetName
-            // looks the wielder's unique id up as if it were a text key, and answers the id itself
-            // ("RascVanilla") where no such text exists.
             string name = string.Empty;
             try
             {
-                name = _facade != null && _facade.Commanders != null
-                    ? _facade.Commanders.GetShortName(commander.Id)
-                    : string.Empty;
+                name = WielderName(commander);
             }
             catch (Exception exception)
             {
@@ -132,6 +131,33 @@ namespace SongsOfConquestAccess.Adapters
                     : ModText.Get(ModStrings.Screens.Defender),
                 name,
                 commander.GetLevel());
+        }
+
+        /// <summary>The wielder's full name, the one its tooltip opens with ("Baron Aldus of Loth"),
+        /// off its definition, which the battle facade keeps to itself. The facade's own GetName looks
+        /// the wielder's unique id up as if it were a text key and answers the id ("BaronAldus",
+        /// "RascVanilla"); its short name ("Aldus") is the fallback where the definition cannot be
+        /// reached.</summary>
+        private string WielderName(ICommanderState commander)
+        {
+            if (_facade == null || _facade.Commanders == null)
+            {
+                return string.Empty;
+            }
+
+            if (!_wielderLookupProbed)
+            {
+                _wielderLookupProbed = true;
+                _wielderLookup = CommanderFacadeWielderLookupField != null
+                    ? CommanderFacadeWielderLookupField.GetValue(_facade.Commanders) as IWielderLookup
+                    : null;
+            }
+
+            ICommanderDefinition definition = _wielderLookup != null && _wielderLookup.Has(commander.Reference)
+                ? _wielderLookup.Get(commander.Reference)
+                : null;
+            string name = definition != null ? SpokenText.Get(_localization, definition.NameKey, string.Empty) : string.Empty;
+            return string.IsNullOrWhiteSpace(name) ? _facade.Commanders.GetShortName(commander.Id) : name;
         }
 
         /// <summary>The level line under the name in the wielder's tooltip, in the game's words

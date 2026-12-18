@@ -86,12 +86,15 @@ namespace SongsOfConquestAccess.Adapters
         /// "Hunter" title. Asked at read time; null says nothing is given.</summary>
         public Tooltip WithSaidElsewhere(Func<SaidElsewhere> said)
         {
+            // Asks this tooltip whether it is long rather than asking the game again: a screen may
+            // wrap the same tooltip on every build, and the answer is this one's to remember.
+            Tooltip original = this;
             Tooltip copy = new Tooltip(
                 _getTextLines,
                 VisualMetadata,
                 PrimaryInstruction,
                 SecondaryInstruction,
-                _getIsLong);
+                () => original.IsLong);
             copy._saidElsewhere = said;
             return copy;
         }
