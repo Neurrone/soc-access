@@ -83,6 +83,15 @@ player hears groups, each placed by direction in a voice panned east or west.
   (Owner, 2026-12-18:) not only clusters: ordinary scanner readouts (Page Up/Down and the
   other scanner keys) are spoken the same way. A setting turns the spatial system voice on;
   it is off by default, and everything is then spoken by the screen reader as now.
+  (Owner, 2026-12-18:) one toggle for all scanner speech, at the top of the Speech tab, which
+  is shown on Windows too: Speak through VoiceOver (Mac only), the spatial voice toggle, then
+  Voice, Rate, Volume, Boost (Windows), shown whether or not the toggle is on, and a Preview.
+  The rendered samples go through a head model in C#, as Loadstar's: level difference and a
+  small per-ear delay for east/west, a treble cut growing to due south for "behind" (north
+  is ahead), and a tonal tilt for a result higher or lower than the cursor's tile, scaled by
+  the height difference. The rear and elevation cues each get a strength slider down to none;
+  if the two blur, height moves to pitch. The Preview speaks from ahead, right, behind, left,
+  higher and lower.
 - **Voice settings.** Windows gets a OneCore voice picker plus rate, volume and boost through
   new Prism bindings; the Mac's system voice gets the same settings; the Speech tab is shown
   on Windows too, holding only these.
