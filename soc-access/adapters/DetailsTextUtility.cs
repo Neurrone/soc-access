@@ -350,13 +350,56 @@ namespace SongsOfConquestAccess.Adapters
             string right = rightText ?? string.Empty;
             if (!string.IsNullOrWhiteSpace(left) && !string.IsNullOrWhiteSpace(right))
             {
-                Add(left.TrimEnd(':') + ": " + right);
+                Add(RowPrefix(left) + right);
             }
             else
             {
                 Add(left);
                 Add(right);
             }
+        }
+
+        /// <summary>How a heading-and-value row begins once captured: the heading, then ": ".</summary>
+        public static string RowPrefix(string header)
+        {
+            return (header ?? string.Empty).TrimEnd(':') + ": ";
+        }
+
+        /// <summary><paramref name="lines"/> without the heading-and-value rows drawn under any of
+        /// <paramref name="headers"/> - the game's own heading text, as the details block drew it.
+        /// A line that only happens to start with the same words is not a row and stays: a row is
+        /// the heading followed by the separator this drawer put after it.</summary>
+        public static IReadOnlyList<string> WithoutRows(IReadOnlyList<string> lines, IList<string> headers)
+        {
+            if (lines == null || headers == null || headers.Count == 0)
+            {
+                return lines;
+            }
+
+            List<string> kept = new List<string>(lines.Count);
+            for (int i = 0; i < lines.Count; i++)
+            {
+                if (!IsRowUnder(lines[i], headers))
+                {
+                    kept.Add(lines[i]);
+                }
+            }
+
+            return kept;
+        }
+
+        private static bool IsRowUnder(string line, IList<string> headers)
+        {
+            for (int i = 0; line != null && i < headers.Count; i++)
+            {
+                if (!string.IsNullOrWhiteSpace(headers[i])
+                    && line.StartsWith(RowPrefix(headers[i]), StringComparison.Ordinal))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void AddResourceRow(ResourceType resourceType, string text, string value)

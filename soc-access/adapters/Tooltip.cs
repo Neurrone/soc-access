@@ -16,6 +16,10 @@ namespace SongsOfConquestAccess.Adapters
         private readonly Func<bool> _getIsLong;
         private bool _isLongAsked;
         private bool _isLong;
+        // The headings of the rows the control's own readout gives in words of its own, asked when
+        // the readout is read (a player can turn the label's part off between reads). Null for every
+        // tooltip whose control says none of its rows.
+        private Func<IList<string>> _rowsSaidElsewhere;
 
         public Tooltip(
             Func<IReadOnlyList<string>> getTextLines,
@@ -58,6 +62,43 @@ namespace SongsOfConquestAccess.Adapters
             get { return _getTextLines != null ? _getTextLines() ?? EmptyLines : EmptyLines; }
         }
 
+        /// <summary>Whether the control's readout gives some of these rows itself
+        /// (<see cref="WithRowsSaidElsewhere"/>).</summary>
+        public bool SaysRowsElsewhere
+        {
+            get { return _rowsSaidElsewhere != null; }
+        }
+
+        /// <summary>The lines the focus readout speaks: <see cref="TextLines"/> without the rows the
+        /// control's own readout already gives. The review buffer keeps <see cref="TextLines"/>.
+        /// </summary>
+        public IReadOnlyList<string> ReadoutLines
+        {
+            get
+            {
+                IReadOnlyList<string> lines = TextLines;
+                return _rowsSaidElsewhere == null
+                    ? lines
+                    : DetailsTextUtility.WithoutRows(lines, _rowsSaidElsewhere());
+            }
+        }
+
+        /// <summary>This tooltip, for a control whose readout gives the rows drawn under
+        /// <paramref name="headers"/> in words of its own: a troop label's "7 / 7 health" is the
+        /// "Health" row. The headers are the game's own heading text, asked at read time; null or
+        /// empty leaves every row in.</summary>
+        public Tooltip WithRowsSaidElsewhere(Func<IList<string>> headers)
+        {
+            Tooltip copy = new Tooltip(
+                _getTextLines,
+                VisualMetadata,
+                PrimaryInstruction,
+                SecondaryInstruction,
+                _getIsLong);
+            copy._rowsSaidElsewhere = headers;
+            return copy;
+        }
+
         public VisualTooltipMetadata VisualMetadata { get; private set; }
 
         // What the game's own instruction rows said a click here would do. Only
@@ -72,12 +113,14 @@ namespace SongsOfConquestAccess.Adapters
         /// selected as being chosen.</summary>
         public Tooltip ShownWithoutSelecting()
         {
-            return new Tooltip(
+            Tooltip copy = new Tooltip(
                 _getTextLines,
                 VisualMetadata != null ? VisualMetadata.WithoutSelecting() : null,
                 PrimaryInstruction,
                 SecondaryInstruction,
                 _getIsLong);
+            copy._rowsSaidElsewhere = _rowsSaidElsewhere;
+            return copy;
         }
 
         public static Tooltip ForComponent(Component component, ILocalizationHandler localization)

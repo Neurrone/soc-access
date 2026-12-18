@@ -27,6 +27,57 @@ namespace SongsOfConquestAccess.UI.Graph
                 && string.Equals(left.Trim(), right.Trim(), StringComparison.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// Whether <paramref name="text"/> says <paramref name="phrase"/> as a whole phrase of its own:
+        /// case-insensitive, and with no letter or digit run on at either end, so "18 Hunters" says
+        /// "Hunters" and "Hunterslodge" does not. A phrase with no letter in it is never said this
+        /// way - a bare number turns up inside a position or a count by coincidence.
+        ///
+        /// In a language written without spaces a name sits against the words beside it and is not
+        /// found, which leaves the line in: the safe way to be wrong.
+        /// </summary>
+        public static bool ContainsPhrase(string text, string phrase)
+        {
+            if (TextUtil.IsBlank(text) || TextUtil.IsBlank(phrase))
+            {
+                return false;
+            }
+
+            string needle = phrase.Trim();
+            if (!HasLetter(needle))
+            {
+                return false;
+            }
+
+            int at = text.IndexOf(needle, StringComparison.OrdinalIgnoreCase);
+            while (at >= 0)
+            {
+                int end = at + needle.Length;
+                if ((at == 0 || !char.IsLetterOrDigit(text[at - 1]))
+                    && (end == text.Length || !char.IsLetterOrDigit(text[end])))
+                {
+                    return true;
+                }
+
+                at = text.IndexOf(needle, at + 1, StringComparison.OrdinalIgnoreCase);
+            }
+
+            return false;
+        }
+
+        private static bool HasLetter(string text)
+        {
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (char.IsLetter(text[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Whether any of <paramref name="lines"/> is the same spoken line as
         /// <paramref name="line"/>.</summary>
         public static bool Mentions(IList<string> lines, string line)

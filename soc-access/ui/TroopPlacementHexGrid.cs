@@ -109,9 +109,21 @@ namespace SongsOfConquestAccess.UI
             }
         }
 
+        /// <summary>The troop's dossier, without the troop size the tile's own readout already gives
+        /// as the count in front of the name.</summary>
         public Tooltip GetTooltip()
         {
-            return _adapter != null ? _adapter.GetTileTooltip(GetFocusedTile()) : null;
+            Tooltip tooltip = _adapter != null ? _adapter.GetTileTooltip(GetFocusedTile()) : null;
+            return tooltip != null ? tooltip.WithRowsSaidElsewhere(RowsTheReadoutSays) : null;
+        }
+
+        // The troop part of the readout is "18 Hunters": the stack's size is said when that part is.
+        private static IList<string> RowsTheReadoutSays()
+        {
+            AnnouncementGroupDefinition tile = TroopDeploymentAnnouncementDefinitions.Tile;
+            return ModSettings.GetAnnouncementElementEnabled(tile, tile.GetElement(TroopDeploymentAnnouncementDefinitions.TileKeys.Troop))
+                ? new[] { TroopDetailRows.TroopSize() }
+                : null;
         }
 
         public bool ClaimsAction(string actionKey)

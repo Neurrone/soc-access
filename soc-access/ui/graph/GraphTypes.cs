@@ -201,6 +201,20 @@ namespace SongsOfConquestAccess.UI.Graph
         /// count, where saying it again is saying it twice.</summary>
         public Func<string> Cost;
 
+        /// <summary>
+        /// THE WORDS THIS SECTION SPEAKS IN THE READOUT, when they are fewer than the words it puts in
+        /// the review buffer; null - the ordinary case - speaks <see cref="Lines"/>.
+        ///
+        /// It exists for a tooltip some of whose rows the control's own readout has already given in
+        /// its own words: a stack's label says "7 / 7 health", and its tooltip's "Health: 7/7" row
+        /// is the same fact again. No text comparison can tell those apart from a coincidence (a
+        /// position "2, 6" holds the 2 of "Defence: 2"), so the door that knows what the label says
+        /// hands the section the lines without those rows. The buffer keeps reading
+        /// <see cref="Lines"/>, so the whole tooltip is still there to walk.
+        ///
+        /// Set at the one door, like <see cref="Late"/>, and never by a screen.</summary>
+        public readonly Func<IList<string>> Spoken;
+
         private NodeSection(
             Func<IList<string>> lines,
             TooltipMode mode,
@@ -208,7 +222,8 @@ namespace SongsOfConquestAccess.UI.Graph
             bool fromTooltip,
             object source,
             Func<string> cost,
-            Func<IList<string>> late
+            Func<IList<string>> late,
+            Func<IList<string>> spoken
         )
         {
             Lines = lines;
@@ -218,6 +233,7 @@ namespace SongsOfConquestAccess.UI.Graph
             Source = source;
             Cost = cost;
             Late = late;
+            Spoken = spoken;
         }
 
         /// <summary>Content the control draws: reviewable, never spoken on focus.</summary>
@@ -225,7 +241,7 @@ namespace SongsOfConquestAccess.UI.Graph
         {
             return lines == null
                 ? null
-                : new NodeSection(lines, TooltipMode.None, null, false, null, null, null);
+                : new NodeSection(lines, TooltipMode.None, null, false, null, null, null, null);
         }
 
         /// <summary>
@@ -241,7 +257,7 @@ namespace SongsOfConquestAccess.UI.Graph
         {
             return lines == null
                 ? null
-                : new NodeSection(lines, TooltipMode.Announce, null, false, null, null, null);
+                : new NodeSection(lines, TooltipMode.Announce, null, false, null, null, null, null);
         }
 
         /// <summary>
@@ -261,17 +277,19 @@ namespace SongsOfConquestAccess.UI.Graph
         /// (<see cref="Cost"/>), which is the door's answer too - a cost line is a fact about the
         /// tooltip class, and a screen naming one for itself is a screen that can name the wrong one.
         /// <paramref name="late"/> is what it speaks while its own words are not written yet
-        /// (<see cref="Late"/>).
+        /// (<see cref="Late"/>). <paramref name="spoken"/> is what it says in the readout when that is
+        /// less than what it buffers (<see cref="Spoken"/>).
         public static NodeSection Derived(
             Func<IList<string>> lines,
             TooltipMode mode,
             Func<bool> indicates,
             object source = null,
             Func<string> cost = null,
-            Func<IList<string>> late = null
+            Func<IList<string>> late = null,
+            Func<IList<string>> spoken = null
         )
         {
-            return new NodeSection(lines, mode, indicates, true, source, cost, late);
+            return new NodeSection(lines, mode, indicates, true, source, cost, late, spoken);
         }
     }
 

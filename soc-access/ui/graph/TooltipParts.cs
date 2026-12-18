@@ -74,7 +74,11 @@ namespace SongsOfConquestAccess.UI.Graph
     ///   first line of their own tooltip, and a control whose label was read off the tooltip used to
     ///   have to choose between saying that line twice ("Empire Summary, button, Empire Summary Click
     ///   to consult...") and throwing the whole tooltip away. Neither is the answer: the line the label
-    ///   already said comes out, the rest is announced, and no call site has to know.
+    ///   already said comes out, the rest is announced, and no call site has to know. The FIRST line
+    ///   - the tooltip's title - also comes out when the readout says it inside a longer phrase
+    ///   ("18 Hunters" has said "Hunters"); and a row the readout gives in words of its own ("7 / 7
+    ///   health" for "Health: 7/7") is left out by the door that knows it does
+    ///   (<see cref="NodeSection.Spoken"/>), since no text compare can tell it from a coincidence.
     ///
     /// Kept beside the graph types rather than in a game adapter so the wording and these rules are the
     /// same on every screen and testable without the game.
@@ -262,7 +266,12 @@ namespace SongsOfConquestAccess.UI.Graph
                 return section.Late;
             }
 
-            return section.Mode == TooltipMode.Announce ? section.Lines : null;
+            if (section.Mode != TooltipMode.Announce)
+            {
+                return null;
+            }
+
+            return section.Spoken ?? section.Lines;
         }
 
         // The parts as they stood when the node was composed. A copy, because the caller goes on
@@ -284,8 +293,12 @@ namespace SongsOfConquestAccess.UI.Graph
             return copy;
         }
 
-        // Whether the readout is going to say this line anyway, in the words it would say it in.
-        private static bool AlreadySaid(NodeAnnouncement[] said, string line)
+        // Whether the readout is going to say this line anyway, in the words it would say it in. A
+        // block's TITLE - its first line - counts as said when the readout holds it as a whole phrase
+        // anywhere: a tooltip opens with the thing's name, and a label that composed "18 Hunters"
+        // has said "Hunters". Only the title, because a later line is a stat whose words can turn
+        // up in a label by coincidence.
+        private static bool AlreadySaid(NodeAnnouncement[] said, string line, bool title)
         {
             for (int i = 0; said != null && i < said.Length; i++)
             {
@@ -305,7 +318,7 @@ namespace SongsOfConquestAccess.UI.Graph
                     continue;
                 }
 
-                if (SpokenText.SameLine(text, line))
+                if (SpokenText.SameLine(text, line) || (title && SpokenText.ContainsPhrase(text, line)))
                 {
                     return true;
                 }
@@ -336,6 +349,7 @@ namespace SongsOfConquestAccess.UI.Graph
             {
                 IList<string> spoken = Resolve(sections[s]);
                 int start = earlier.Count;
+                bool title = true;
                 for (int i = 0; spoken != null && i < spoken.Count; i++)
                 {
                     if (TextUtil.IsBlank(spoken[i]))
@@ -344,7 +358,9 @@ namespace SongsOfConquestAccess.UI.Graph
                     }
 
                     string line = spoken[i].Trim();
-                    if (AlreadySaid(said, line) || SpokenText.Mentions(earlier, start, line))
+                    bool isTitle = title;
+                    title = false;
+                    if (AlreadySaid(said, line, isTitle) || SpokenText.Mentions(earlier, start, line))
                     {
                         continue;
                     }

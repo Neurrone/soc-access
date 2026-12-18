@@ -435,6 +435,50 @@ namespace SongsOfConquestAccess.Tests
             );
         }
 
+        // ---- a title the label already gave, and rows the label gives in its own words ----
+
+        /// <summary>A tooltip opens with the thing's name, and a label that composed the name into a
+        /// longer phrase has said it: "18 Hunters" has said "Hunters".</summary>
+        [TestMethod]
+        public void ATitleTheLabelSaysInsideALongerPhraseIsNotSaidAgain()
+        {
+            Assert.AreEqual(
+                "New Game, button, Starts a campaign, 2 of 3",
+                Readout(Section(TooltipMode.Announce, "new game", "Starts a campaign"))
+            );
+            Assert.AreEqual(
+                "New Game, button, Starts a campaign, 2 of 3",
+                Readout(Section(TooltipMode.Announce, "Game", "Starts a campaign"))
+            );
+            Assert.AreEqual(
+                "New Game, button, Gam Starts a campaign, 2 of 3",
+                Readout(Section(TooltipMode.Announce, "Gam", "Starts a campaign"))
+            );
+        }
+
+        /// <summary>Only the title: a later line whose words happen to be in the label is a fact of
+        /// its own and still reads.</summary>
+        [TestMethod]
+        public void ALaterLineInsideTheLabelStillReads()
+        {
+            Assert.AreEqual(
+                "New Game, button, Starts a campaign Game, 2 of 3",
+                Readout(Section(TooltipMode.Announce, "Starts a campaign", "Game"))
+            );
+        }
+
+        /// <summary>A section whose readout words are fewer than its buffered ones speaks the fewer,
+        /// and leaves the declaration's own lines whole for the buffer.</summary>
+        [TestMethod]
+        public void ASectionsSpokenLinesAreWhatTheReadoutSays()
+        {
+            List<string> all = new List<string> { "Damage: 2-3", "Health: 7/7", "Defence: 2" };
+            List<string> spoken = new List<string> { "Damage: 2-3", "Defence: 2" };
+            NodeSection section = NodeSection.Derived(() => all, TooltipMode.Announce, null, spoken: () => spoken);
+            Assert.AreEqual("New Game, button, Damage: 2-3 Defence: 2, 2 of 3", Readout(section));
+            Assert.AreEqual(3, section.Lines().Count);
+        }
+
         /// <summary>The dedupe is the ANNOUNCEMENT's alone. Nothing is taken out of the declaration,
         /// so the tooltip part built without the rest of the readout still says every line - which is
         /// what the parity audit and the buffer read.</summary>
