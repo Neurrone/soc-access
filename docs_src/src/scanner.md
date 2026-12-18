@@ -79,6 +79,10 @@ Use `Ctrl+f` to perform a search across all categories of the scanner. This is u
 
 ### Look Around
 
-Use `L` to look around from the currently focused tile. Results are placed in a temporary category, similar to the search command. Results start north of the cursor and continue clockwise.
+Use `L` to sweep around the currently focused tile: every cluster within the look radius is read, one after another, starting north of the cursor and continuing clockwise by the direction of the member each cluster lands on, the nearer first when two lie the same way. Each cluster is read as landing on it in `Clusters` reads it (see Clusters above, and Cluster announcements in the mod settings), for example `Look around, Clusters. Within Skeleton Guards' zone of control: Pile of Stone. Nearby: Pile of Stone, Stone Deposit. Movement cost: 2.21, 1 north, 3 east, 56, 43, 1 of 4`, then `Treasure Chest Level 1. Nearby: Celestial Ore. 3 south, 53, 39, 1 of 2`, and so on. With `Speak scanner results in a spatial voice` on, each cluster is spoken from where it lies, one after the other; otherwise your screen reader reads them in turn. Any key stops the rest.
 
-Use `K` to increase the look radius and `Shift+K` to decrease it. The default radius is 15 tiles. Changing the radius does not refresh existing results; press `L` again to scan with the new radius.
+Only things on a single tile are swept; terrain and other areas are not. As in every `Clusters` subcategory, a cluster only shows what is still worth a visit for the selected wielder, and the clusters are made from what lies within the radius, so a wider radius can group things differently.
+
+After a sweep the scanner is on the temporary `Look around` category's `Clusters`, on the first cluster. `Page Up` and `Page Down` move through the clusters in the order the sweep read them, and the instance keys move through the members of a cluster, each read as any other scanner result. The order stays the same, with directions from where you swept, until you press `L` again, even if you move the cursor. `All` and the subcategories after it still hold every result within the radius, clockwise from north.
+
+Use `K` to increase the look radius and `Shift+K` to decrease it, from 5 to 30 tiles in steps of 5. The default radius is 5 tiles. Changing the radius does not refresh existing results; press `L` again to sweep with the new radius.
