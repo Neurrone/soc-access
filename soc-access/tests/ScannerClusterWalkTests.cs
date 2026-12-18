@@ -73,6 +73,24 @@ namespace SongsOfConquestAccess.Tests
             Assert.IsNotNull(second.Cluster);
         }
 
+        /// <summary>A guarded cluster lands on its nearest member other than the guard, even with
+        /// the guard nearer, and the guard is the next member.</summary>
+        [TestMethod]
+        public void GuardedClusterLandsPastItsGuard()
+        {
+            FakeFacts facts = new FakeFacts();
+            facts.Guards[1] = 9;
+            facts.Guards[9] = 9;
+            ScannerController controller = Controller(facts, new ScannerClusterMemory(),
+                Thing(9, "Undead Soldiers", 0, 2), Thing(1, "Burnt Building", 0, 3));
+
+            ScannerCommandResult landing = controller.ExecuteMoveCustomCategoryEntry(CategoryKey, 1);
+
+            Assert.AreEqual("1", landing.Result.Key);
+            Assert.AreEqual(9, landing.Cluster.GuardId);
+            Assert.AreEqual("9", landing.ClusterMembers[1].Key);
+        }
+
         [TestMethod]
         public void AltChordStepsThroughTheCurrentClustersMembers()
         {
@@ -309,10 +327,12 @@ namespace SongsOfConquestAccess.Tests
             return result.Clone();
         }
 
-        /// <summary>Every thing a point on its own tile, open ground all round, nothing guarded.</summary>
+        /// <summary>Every thing a point on its own tile, open ground all round, guarded only as
+        /// <see cref="Guards"/> says.</summary>
         private sealed class FakeFacts : IScannerClusterFacts
         {
             public readonly HashSet<int> Spent = new HashSet<int>();
+            public readonly Dictionary<int, int> Guards = new Dictionary<int, int>();
 
             public bool TryGetInteractionTiles(int id, List<Vector2Int> tiles, out Vector2Int origin)
             {
@@ -322,12 +342,13 @@ namespace SongsOfConquestAccess.Tests
 
             public int GetGuard(int id)
             {
-                return ScannerClusterPoint.NoGuard;
+                int guard;
+                return Guards.TryGetValue(id, out guard) ? guard : ScannerClusterPoint.NoGuard;
             }
 
             public string GetGuardName(int commanderId)
             {
-                return null;
+                return Guards.ContainsValue(commanderId) ? "Guard " + commanderId : null;
             }
 
             public bool IsWalkable(Vector2Int tile)

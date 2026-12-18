@@ -272,7 +272,10 @@ namespace SongsOfConquestAccess.Scanner
         /// <summary>
         /// Instances sort inside their item, then items sort by their leading
         /// instance, so the item cycle runs nearest first for the same reason
-        /// the flat list used to.
+        /// the flat list used to. A guarded cluster leads with its nearest member
+        /// other than the guard (clusters-plan.md): the line it is read with
+        /// already names the guard first, and a landing on the guard would leave
+        /// the guarded things unsaid.
         /// </summary>
         private static void SortSubcategory(ScannerSubcategory subcategory, Comparison<ScannerResult> comparison)
         {
@@ -280,9 +283,26 @@ namespace SongsOfConquestAccess.Scanner
             for (int i = 0; i < items.Count; i++)
             {
                 items[i].Instances.Sort(comparison);
+                LeadPastGuard(items[i]);
             }
 
             items.Sort((left, right) => comparison(left.Instances[0], right.Instances[0]));
+        }
+
+        private static void LeadPastGuard(ScannerItem item)
+        {
+            List<ScannerResult> instances = item.Instances;
+            if (item.Cluster == null || item.Cluster.GuardId == ScannerClusterPoint.NoGuard || instances.Count < 2)
+            {
+                return;
+            }
+
+            ScannerResult first = instances[0];
+            if (first != null && first.StableReference is int && (int)first.StableReference == item.Cluster.GuardId)
+            {
+                instances.RemoveAt(0);
+                instances.Insert(1, first);
+            }
         }
 
         public bool TryLocateByKey(

@@ -202,5 +202,10 @@ player hears groups, each placed by direction in a voice panned east or west.
     control: Pile of Stone, Movement cost: 2.21, 1 north, 3 east, 56, 43, 1 of 31. Nearby: Pile
     of Stone, Stone Deposit"; Alt+`,` then stepped Skeleton Guards (2 of 4), Pile of Stone,
     Stone Deposit.
+  - 2026-12-18, owner: a guarded cluster lands on its nearest member other than the guard, so
+    the line names what is guarded ("Within Undead Soldiers' zone of control: Burnt Building,
+    ...") instead of landing on the army and leaving the Burnt Building under Nearby; the guard
+    is the next member of the Alt walk, and clusters order by that landing member
+    (`ScannerSnapshot.LeadPastGuard`). A cluster that is only its guard reads the guard.
 - [ ] 3. Spatial system voice and its settings.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.
