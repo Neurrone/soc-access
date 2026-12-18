@@ -252,7 +252,8 @@ namespace SongsOfConquestAccess.UI.Graph
         {
             GraphNode parent = CurrentParent;
             List<NodeAnnouncement> anns = new List<NodeAnnouncement> { NodeAnnouncement.Static(label) };
-            if (!string.IsNullOrEmpty(role)) anns.Add(NodeAnnouncement.Static(role));
+            // Role-kinded so the host's part filter can silence it with every control's own role word.
+            if (!string.IsNullOrEmpty(role)) anns.Add(new NodeAnnouncement(() => role, kind: AnnouncementKinds.Role));
             GraphNode node = new GraphNode
             {
                 // A level of presentation the MOD invented: nothing is drawn for it, so it is

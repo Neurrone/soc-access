@@ -3559,6 +3559,11 @@ msgctxt "Screens.Help"
 msgid "Help"
 msgstr ""
 
+#. Screens.Interface
+msgctxt "Screens.Interface"
+msgid "Interface"
+msgstr ""
+
 #. Screens.ModHomepage
 msgctxt "Screens.ModHomepage"
 msgid "Mod homepage"
@@ -3714,6 +3719,16 @@ msgctxt "Screens.PlayerMovedToTeam"
 msgid "{0} moved to team {1}"
 msgstr ""
 
+#. Screens.ReadControlTypes
+msgctxt "Screens.ReadControlTypes"
+msgid "Read control types"
+msgstr ""
+
+#. Screens.ReadControlTypesTooltip
+msgctxt "Screens.ReadControlTypesTooltip"
+msgid "Whether controls say what kind they are, such as button or checkbox"
+msgstr ""
+
 #. Screens.ReadEnemyInfluence
 msgctxt "Screens.ReadEnemyInfluence"
 msgid "Read attack, deadly and movement range for enemies on tiles in combat"
@@ -3727,6 +3742,16 @@ msgstr ""
 #. Screens.ReadLongTooltipsTooltip
 msgctxt "Screens.ReadLongTooltipsTooltip"
 msgid "Whether long tooltips like wielder and troop information are automatically read"
+msgstr ""
+
+#. Screens.ReadPositions
+msgctxt "Screens.ReadPositions"
+msgid "Read positions"
+msgstr ""
+
+#. Screens.ReadPositionsTooltip
+msgctxt "Screens.ReadPositionsTooltip"
+msgid "Whether controls say where they are in their list, such as 3 of 12"
 msgstr ""
 
 #. Screens.ReadStoryCameraFocusChanges

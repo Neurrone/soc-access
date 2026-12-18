@@ -1025,6 +1025,16 @@ msgctxt "Screens.Quickbar"
 msgid "Quickbar"
 msgstr "Barra rapida"
 
+#. Screens.ReadControlTypes
+msgctxt "Screens.ReadControlTypes"
+msgid "Read control types"
+msgstr "Leggi i tipi di controllo"
+
+#. Screens.ReadControlTypesTooltip
+msgctxt "Screens.ReadControlTypesTooltip"
+msgid "Whether controls say what kind they are, such as button or checkbox"
+msgstr "Se i controlli dicono di che tipo sono, come pulsante o casella di controllo"
+
 #. Screens.ReadEnemyInfluence
 msgctxt "Screens.ReadEnemyInfluence"
 msgid "Read attack, deadly and movement range for enemies on tiles in combat"
@@ -1039,6 +1049,16 @@ msgstr "Leggi i suggerimenti lunghi"
 msgctxt "Screens.ReadLongTooltipsTooltip"
 msgid "Whether long tooltips like wielder and troop information are automatically read"
 msgstr "Se i suggerimenti lunghi, come le informazioni su portatori e truppe, vengono letti automaticamente"
+
+#. Screens.ReadPositions
+msgctxt "Screens.ReadPositions"
+msgid "Read positions"
+msgstr "Leggi le posizioni"
+
+#. Screens.ReadPositionsTooltip
+msgctxt "Screens.ReadPositionsTooltip"
+msgid "Whether controls say where they are in their list, such as 3 of 12"
+msgstr "Se i controlli dicono dove si trovano nel loro elenco, come 3 di 12"
 
 #. Screens.ReadStoryCameraFocusChanges
 msgctxt "Screens.ReadStoryCameraFocusChanges"
@@ -4314,6 +4334,11 @@ msgstr "Griglia esagonale"
 msgctxt "Screens.Help"
 msgid "Help"
 msgstr "Aiuto"
+
+#. Screens.Interface
+msgctxt "Screens.Interface"
+msgid "Interface"
+msgstr "Interfaccia"
 
 #. Screens.ModHomepage
 msgctxt "Screens.ModHomepage"

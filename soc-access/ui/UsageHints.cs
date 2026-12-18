@@ -3,8 +3,8 @@ using SongsOfConquestAccess.UI.Graph;
 namespace SongsOfConquestAccess.UI
 {
     /// <summary>
-    /// Whether a control's USAGE HINTS reach the focus readout, installed as the engine's
-    /// <see cref="GraphAnnouncer.PartFilter"/> by <see cref="GraphNavigator.InstallWiring"/>.
+    /// Whether a control's USAGE HINTS reach the focus readout, asked by
+    /// <see cref="ReadoutFilter"/>, the engine's <see cref="GraphAnnouncer.PartFilter"/>.
     ///
     /// The filter is asked about every part of every control, and everything that is not a hint
     /// passes: the announcer runs its automatic position part through here too, so a filter that

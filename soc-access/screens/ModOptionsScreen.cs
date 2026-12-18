@@ -39,16 +39,16 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The index of the Keybinds tab in <see cref="TabLabels"/> - the one page whose rows
         /// are the mod's own gestures rather than game controls.</summary>
-        private const int KeybindsTab = 7;
+        private const int KeybindsTab = 8;
 
         /// <summary>The index of the Bookmarks tab in <see cref="TabLabels"/> - the one page that
         /// holds no setting, only what is on disk now and the three things that can be done with it.
         /// </summary>
-        private const int BookmarksTab = 8;
+        private const int BookmarksTab = 9;
 
         /// <summary>The index of the Help tab in <see cref="TabLabels"/> - three links out of the
         /// game, and last on Windows for that reason.</summary>
-        private const int HelpTab = 9;
+        private const int HelpTab = 10;
 
         public const string HomepageUrl = "https://neurrone.github.io/soc-access/intro.html";
         public const string DiscordUrl = "https://discord.gg/4wgAFFyPCH";
@@ -57,7 +57,7 @@ namespace SongsOfConquestAccess.Screens
         /// <summary>The index of the Speech tab: the spatial voice's settings on both platforms, and on
         /// macOS whether the mod speaks through VoiceOver (<see cref="SpeechService"/>). Right after
         /// Audio, the other tab about what the mod sounds like.</summary>
-        private const int SpeechTab = 6;
+        private const int SpeechTab = 7;
 
         /// <summary>The window this screen reads, or null when it is not open. Written by
         /// <see cref="Open"/>: the screen is registered once and lives for the whole mod load.
@@ -236,6 +236,7 @@ namespace SongsOfConquestAccess.Screens
             List<ModString> labels = new List<ModString>
             {
                 ModStrings.Screens.General,
+                ModStrings.Screens.Interface,
                 ModStrings.Screens.Scanner,
                 ModStrings.Screens.AdventureMap,
                 ModStrings.Screens.TroopDeployment,
@@ -259,18 +260,21 @@ namespace SongsOfConquestAccess.Screens
                     DrawGeneral();
                     break;
                 case 1:
-                    DrawScanner();
+                    DrawInterface();
                     break;
                 case 2:
-                    DrawAdventureMap();
+                    DrawScanner();
                     break;
                 case 3:
-                    DrawTroopDeployment();
+                    DrawAdventureMap();
                     break;
                 case 4:
-                    DrawCombat();
+                    DrawTroopDeployment();
                     break;
                 case 5:
+                    DrawCombat();
+                    break;
+                case 6:
                     DrawAudio();
                     break;
                 case KeybindsTab:
@@ -306,6 +310,21 @@ namespace SongsOfConquestAccess.Screens
                 ModSettings.ReadUsageHints != UsageHintReading.Never,
                 on => ModSettings.SetReadUsageHints(on ? UsageHintReading.Always : UsageHintReading.Never),
                 tooltip: ModText.Get(ModStrings.Screens.ReadUsageHintsTooltip));
+        }
+
+        /// <summary>How every control reads: its role word and its position in its list.</summary>
+        private void DrawInterface()
+        {
+            _dialog.AddToggle(
+                ModText.Get(ModStrings.Screens.ReadControlTypes),
+                ModSettings.ReadControlTypes,
+                ModSettings.SetReadControlTypes,
+                tooltip: ModText.Get(ModStrings.Screens.ReadControlTypesTooltip));
+            _dialog.AddToggle(
+                ModText.Get(ModStrings.Screens.ReadPositions),
+                ModSettings.ReadPositions,
+                ModSettings.SetReadPositions,
+                tooltip: ModText.Get(ModStrings.Screens.ReadPositionsTooltip));
         }
 
         private void DrawScanner()

@@ -19,6 +19,8 @@ A stop is one panel of the game. Use the arrow keys to explore the contents of a
 
 The mod speaks usage hints when there are additional commands available for the focused element. These hints are also written to the bottom of the buffer.
 
+Controls are read with their type, such as button or checkbox, and their position in their list, such as 3 of 12. Either can be turned off in the Interface tab of the mod settings.
+
 ## Type-ahead search
 
 Start typing to find something in the current tab stop. This is especially useful in long lists like the research or recruitment screens.

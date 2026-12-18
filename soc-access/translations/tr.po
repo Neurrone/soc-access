@@ -1025,6 +1025,16 @@ msgctxt "Screens.Quickbar"
 msgid "Quickbar"
 msgstr "Hızlı çubuk"
 
+#. Screens.ReadControlTypes
+msgctxt "Screens.ReadControlTypes"
+msgid "Read control types"
+msgstr "Denetim türlerini oku"
+
+#. Screens.ReadControlTypesTooltip
+msgctxt "Screens.ReadControlTypesTooltip"
+msgid "Whether controls say what kind they are, such as button or checkbox"
+msgstr "Denetimlerin düğme veya onay kutusu gibi türlerini söyleyip söylemeyeceği"
+
 #. Screens.ReadEnemyInfluence
 msgctxt "Screens.ReadEnemyInfluence"
 msgid "Read attack, deadly and movement range for enemies on tiles in combat"
@@ -1039,6 +1049,16 @@ msgstr "Uzun ipuçlarını oku"
 msgctxt "Screens.ReadLongTooltipsTooltip"
 msgid "Whether long tooltips like wielder and troop information are automatically read"
 msgstr "Wielder ve birlik bilgileri gibi uzun ipuçlarının otomatik olarak okunup okunmayacağı"
+
+#. Screens.ReadPositions
+msgctxt "Screens.ReadPositions"
+msgid "Read positions"
+msgstr "Konumları oku"
+
+#. Screens.ReadPositionsTooltip
+msgctxt "Screens.ReadPositionsTooltip"
+msgid "Whether controls say where they are in their list, such as 3 of 12"
+msgstr "Denetimlerin listedeki yerlerini, örneğin 3 / 12, söyleyip söylemeyeceği"
 
 #. Screens.ReadStoryCameraFocusChanges
 msgctxt "Screens.ReadStoryCameraFocusChanges"
@@ -4269,6 +4289,11 @@ msgstr "Altıgen ızgara"
 msgctxt "Screens.Help"
 msgid "Help"
 msgstr "Yardım"
+
+#. Screens.Interface
+msgctxt "Screens.Interface"
+msgid "Interface"
+msgstr "Arayüz"
 
 #. Screens.ModHomepage
 msgctxt "Screens.ModHomepage"
