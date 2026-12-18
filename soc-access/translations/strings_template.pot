@@ -3019,6 +3019,11 @@ msgctxt "Screens.CustomCategoryDefaultName"
 msgid "Custom {0}"
 msgstr ""
 
+#. Screens.CustomCategoryExplorer
+msgctxt "Screens.CustomCategoryExplorer"
+msgid "Explorer"
+msgstr ""
+
 #. Screens.CustomCategorySlot
 msgctxt "Screens.CustomCategorySlot"
 msgid "Custom category {0}: {1}"

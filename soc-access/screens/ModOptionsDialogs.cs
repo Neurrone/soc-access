@@ -429,7 +429,8 @@ namespace SongsOfConquestAccess.Screens
 
         /// <summary>The three slots, always all three and always in order, each named by its number
         /// and by what it holds, so an empty one is a row the player can walk onto and fill rather
-        /// than something they have to add first.</summary>
+        /// than something they have to add first; then Reset to defaults, which puts back the
+        /// context's default categories in place of all three.</summary>
         private static void DrawCustomCategories(ModDialogScreen screen, ScannerTaxonomy taxonomy)
         {
             ModDialog dialog = screen.Dialog;
@@ -446,6 +447,14 @@ namespace SongsOfConquestAccess.Screens
                             : ModText.Get(ModStrings.Screens.CustomCategorySlotEmpty)),
                     () => OpenCustomCategory(screen, taxonomy, slot));
             }
+
+            dialog.AddButton(
+                ModText.Get(ModStrings.Screens.ResetToDefaults),
+                () =>
+                {
+                    ModSettings.ResetScannerCustomCategories(taxonomy.Key);
+                    screen.Redraw();
+                });
         }
 
         // ---- one slot ----

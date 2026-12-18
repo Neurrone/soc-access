@@ -12,7 +12,8 @@
   - Every scanner category except Wielders, including your custom categories, has a Clusters subcategory after All
   - A new Cluster Announcements group in the Scanner tab of the mod settings chooses what a cluster's line says and in what order
 - Elevation is now read, sounded and stopped at on the map, as in combat: the tile reading says "elevated ground, height 2" above height 0, raised ground you can walk on plays an elevation sound with its terrain sound, and `Shift+Arrow keys` stop where the height changes. A wielder can only step between tiles whose heights differ by at most 1
-- "Blocked" and "blocked by" in scanner results are now part of the Reachability or route preview announcement instead of the directions, so turning that announcement off silences them
+- On the adventure map, custom category 1 now starts as "Explorer", holding unvisited pickups, special sites, and the resource generators, wielders, settlements, troop sources and buildings that are neutral or an enemy's. It is added once, only where the slot is empty. A new "Reset to defaults" button in the custom categories list puts it back
+- "Blocked" and "blocked by" in scanner results are now part of the Reachability or route preview announcement instead of the directions, so turning that announcement off silences them. The distance and direction keys still say them
 - Fixed the scanner treating something on top of a cliff as reached from the foot of it, so it was read without "blocked" and ordered as if it were close
 
 ### Sounds

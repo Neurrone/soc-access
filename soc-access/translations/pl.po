@@ -3094,6 +3094,11 @@ msgctxt "Screens.CustomCategories"
 msgid "{0} custom categories"
 msgstr "Własne kategorie: {0}"
 
+#. Screens.CustomCategoryExplorer
+msgctxt "Screens.CustomCategoryExplorer"
+msgid "Explorer"
+msgstr "Odkrywca"
+
 #. Screens.CustomCategoryDefaultName
 msgctxt "Screens.CustomCategoryDefaultName"
 msgid "Custom {0}"

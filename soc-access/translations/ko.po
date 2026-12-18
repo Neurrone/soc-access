@@ -3054,6 +3054,11 @@ msgctxt "Screens.CustomCategories"
 msgid "{0} custom categories"
 msgstr "{0} 사용자 지정 범주"
 
+#. Screens.CustomCategoryExplorer
+msgctxt "Screens.CustomCategoryExplorer"
+msgid "Explorer"
+msgstr "탐험"
+
 #. Screens.CustomCategoryDefaultName
 msgctxt "Screens.CustomCategoryDefaultName"
 msgid "Custom {0}"

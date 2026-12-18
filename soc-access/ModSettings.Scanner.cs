@@ -5,6 +5,7 @@ using System.Linq;
 using System.Text;
 using SongsOfConquestAccess.Audio;
 using SongsOfConquestAccess.Input;
+using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Scanner;
 using SongsOfConquestAccess.Speech.Spatial;
 
@@ -47,6 +48,30 @@ namespace SongsOfConquestAccess
 
             SaveScannerCustomSlots(taxonomyKey, slots);
             return category;
+        }
+
+        /// <summary>Puts the context's default custom categories back (Explorer in the adventure
+        /// map's first slot, nothing else), replacing every slot.</summary>
+        public static void ResetScannerCustomCategories(string taxonomyKey)
+        {
+            ScannerCustomCategoryConfig config = GetScannerCustomCategoryConfig(taxonomyKey);
+            if (config == null)
+            {
+                return;
+            }
+
+            config.Slots = DefaultScannerCustomSlots(taxonomyKey);
+            if (config.Seeded != null)
+            {
+                config.Seeded.Value = true;
+            }
+
+            SaveScannerCustomSlots(taxonomyKey, config.Slots);
+        }
+
+        private static ScannerCustomSlots DefaultScannerCustomSlots(string taxonomyKey)
+        {
+            return ScannerCustomDefaults.For(taxonomyKey, ModText.Get(ModStrings.Screens.CustomCategoryExplorer));
         }
 
         /// <summary>Empties a slot. The slot itself stays, so there is nothing
@@ -133,7 +158,12 @@ namespace SongsOfConquestAccess
                         "Scanner",
                         ToConfigKeyPrefix(taxonomyKey) + "CustomCategorySlots",
                         string.Empty,
-                        "The three player-defined scanner categories for this context. Edited through the mod settings screen.")
+                        "The three player-defined scanner categories for this context. Edited through the mod settings screen."),
+                    Seeded = config.Bind(
+                        "Scanner",
+                        ToConfigKeyPrefix(taxonomyKey) + "CustomCategoriesSeeded",
+                        false,
+                        "Whether this context's default custom categories have been added. Set once, so a default category you remove does not come back.")
                 };
             }
         }
@@ -156,7 +186,37 @@ namespace SongsOfConquestAccess
                 config.Slots = ScannerCustomSlotsCodec.Decode(config.Entry != null ? config.Entry.Value : null);
             }
 
+            SeedScannerCustomCategories(taxonomyKey, config);
             return config.Slots;
+        }
+
+        /// <summary>
+        /// Adds the context's default categories once, into the slots that are empty, the first
+        /// time the slots are read with the game's localization up - the plugin binds its settings
+        /// before the game has a language, and a default's name is localized. After that the flag
+        /// keeps a default the player removed from coming back.
+        /// </summary>
+        private static void SeedScannerCustomCategories(string taxonomyKey, ScannerCustomCategoryConfig config)
+        {
+            if (config.Seeded == null
+                || config.Seeded.Value
+                || SongsOfConquest.Common.Localization.GlobalLocalizationVariables.LocalizationHandler == null)
+            {
+                return;
+            }
+
+            ScannerCustomSlots defaults = DefaultScannerCustomSlots(taxonomyKey);
+            for (int i = 0; i < ScannerCustomSlots.Count; i++)
+            {
+                ScannerCustomCategory category = defaults.Slot(i);
+                if (category != null && config.Slots.Slot(i) == null && !config.Slots.NameTaken(category.Name, i))
+                {
+                    config.Slots.Set(i, category);
+                }
+            }
+
+            config.Seeded.Value = true;
+            SaveScannerCustomSlots(taxonomyKey, config.Slots);
         }
 
         private static ScannerCustomCategoryConfig GetScannerCustomCategoryConfig(string taxonomyKey)
@@ -195,6 +255,7 @@ namespace SongsOfConquestAccess
         private sealed class ScannerCustomCategoryConfig
         {
             public ConfigEntry<string> Entry { get; set; }
+            public ConfigEntry<bool> Seeded { get; set; }
             public ScannerCustomSlots Slots { get; set; }
         }
     }

@@ -800,6 +800,8 @@
             public static readonly ModString ClearCustomCategory = new ModString("Screens.ClearCustomCategory", "Clear this custom category");
             public static readonly ModString CustomCategoryCleared = new ModString("Screens.CustomCategoryCleared", "Custom category {0} cleared");
             public static readonly ModString CustomCategoryDefaultName = new ModString("Screens.CustomCategoryDefaultName", "Custom {0}");
+            /// <summary>The adventure map's default first custom category: what a wielder out exploring visits.</summary>
+            public static readonly ModString CustomCategoryExplorer = new ModString("Screens.CustomCategoryExplorer", "Explorer");
             /// <summary>One of the three fixed slots as the settings list names it: its number and what it holds.</summary>
             public static readonly ModString CustomCategorySlot = new ModString("Screens.CustomCategorySlot", "Custom category {0}: {1}");
             public static readonly ModString CustomCategorySlotEmpty = new ModString("Screens.CustomCategorySlotEmpty", "empty");

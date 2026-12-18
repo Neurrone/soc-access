@@ -53,5 +53,25 @@ namespace SongsOfConquestAccess.Tests
             Assert.IsFalse(ModSettings.ClearScannerCustomCategory(Taxonomy, 0));
             Assert.IsNotNull(ModSettings.AddScannerCustomCategory(Taxonomy, 0, "Custom 1"));
         }
+
+        /// <summary>Reset to defaults replaces every slot with the context's defaults: Explorer
+        /// in the adventure map's first slot, the other two empty.</summary>
+        [TestMethod]
+        public void ResetPutsExplorerInTheFirstSlotAndEmptiesTheRest()
+        {
+            BindTemporaryConfig();
+            ModSettings.AddScannerCustomCategory(Taxonomy, 0, "Mine");
+            ModSettings.AddScannerCustomCategory(Taxonomy, 2, "Custom 3");
+
+            ModSettings.ResetScannerCustomCategories(Taxonomy);
+
+            ScannerCustomCategory explorer = ModSettings.GetScannerCustomCategory(Taxonomy, 0);
+            Assert.AreEqual("Explorer", explorer.Name);
+            Assert.IsTrue(explorer.HasSelector("pickups", "unvisited"));
+            Assert.IsTrue(explorer.HasSelector("wielders", "enemy"));
+            Assert.AreEqual(12, explorer.Selectors.Count);
+            Assert.IsNull(ModSettings.GetScannerCustomCategory(Taxonomy, 1));
+            Assert.IsNull(ModSettings.GetScannerCustomCategory(Taxonomy, 2));
+        }
     }
 }

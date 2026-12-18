@@ -3094,6 +3094,11 @@ msgctxt "Screens.CustomCategories"
 msgid "{0} custom categories"
 msgstr "Власні категорії: {0}"
 
+#. Screens.CustomCategoryExplorer
+msgctxt "Screens.CustomCategoryExplorer"
+msgid "Explorer"
+msgstr "Розвідник"
+
 #. Screens.CustomCategoryDefaultName
 msgctxt "Screens.CustomCategoryDefaultName"
 msgid "Custom {0}"
