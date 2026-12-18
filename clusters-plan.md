@@ -237,7 +237,7 @@ player hears groups, each placed by direction in a voice panned east or west.
     not the direction text, for every scanner result (`ScannerSpeechUtility.FormatBlocked`,
     `AdventureScannerSpeechContext.BuildTileParts`), so turning reachability off silences them.
     The distance and direction keys still say them, ahead of the directions.
-- [ ] 3. Spatial system voice and its settings.
+- [x] **3. Spatial system voice and its settings.**
   - 2026-12-18, the voice. `speech/SpatialVoice.cs` renders a line through a system voice
     (`ISpatialRenderer`), places it with `audio/HeadModel.cs` and plays it through
     `audio/SpatialVoicePlayer.cs`, one stereo `AudioSource` of the mod's own (spatialBlend 0, the

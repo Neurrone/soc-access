@@ -15,6 +15,7 @@
 - On the adventure map, custom category 1 now starts as "Explorer", holding unvisited pickups, special sites, and the resource generators, wielders, settlements, troop sources and buildings that are neutral or an enemy's. It is added once, only where the slot is empty. A new "Reset to defaults" button in the custom categories list puts it back
 - "Blocked" and "blocked by" in scanner results are now part of the Reachability or route preview announcement instead of the directions, so turning that announcement off silences them. The distance and direction keys still say them
 - Fixed the scanner treating something on top of a cliff as reached from the foot of it, so it was read without "blocked" and ordered as if it were close
+- A new setting in the Speech tab of the mod settings, `Speak scanner results in a spatial voice`, off by default, has scanner results on the map spoken by a system voice placed around you: on your left or right by where the result lies, muffled when it is behind the cursor, brighter when it is higher and darker when it is lower. The same tab, now shown on Windows too, chooses the voice, its rate, volume and boost and the strength of the behind and height cues, and has a Preview; see [Mod Settings](mod-settings.md#speech)
 
 ### Sounds
 
