@@ -15,6 +15,8 @@ Coordinates are spoken from the bottom-left origin, `0, 0`. The first number `x`
 
 For example, from `0, 0`, moving northeast lands at `0.5, 1`. Moving southeast from there lands at `1, 0`, so one west move returns to `0, 0`.
 
+A raised hex plays an elevation sound, one for each height from 1 to 3, each a step higher than the one below. They are the first three of the [adventure map's](adventure-map.md#elevation) elevation sounds.
+
 ## Battlefield Descriptions
 
 Each possible battlefield layout has an AI written description of its overall shape and important terrain features. This can be accessed by `Ctrl+D` in troop deployment or in combat. The troop deployment screen has a description tab stop with this information as well.

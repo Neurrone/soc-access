@@ -214,6 +214,37 @@ namespace SongsOfConquestAccess
                         "Length of this sound cue as a percentage of its default, from 50 to 200.")
                 };
             }
+
+            MigrateRenamedCues(config);
+        }
+
+        /// <summary>The battlefield's three hex elevation cues became the first three of the eight
+        /// elevation cues the map shares (2026-12-18). A setting the player moved from its default
+        /// under the old name moves to the new one, unless that was already moved too, and the old
+        /// entries leave the file.</summary>
+        private static void MigrateRenamedCues(ConfigFile config)
+        {
+            for (int height = 1; height <= 3; height++)
+            {
+                AudioCueConfig target = GetAudioCueConfig(CueLibrary.ElevationKeys[height - 1]);
+                string prefix = "HexElevation" + height + ".";
+                MigrateEntry(config, prefix + "Enabled", true, target.Enabled);
+                MigrateEntry(config, prefix + "Volume", CueVolumeDefault, target.Volume);
+                MigrateEntry(config, prefix + "PitchSemitones", CuePitchSemitonesDefault, target.PitchSemitones);
+                MigrateEntry(config, prefix + "DurationScale", CueDurationScaleDefault, target.DurationScale);
+            }
+        }
+
+        private static void MigrateEntry<T>(ConfigFile config, string oldKey, T defaultValue, ConfigEntry<T> target)
+        {
+            ConfigEntry<T> old = config.Bind(AudioSection, oldKey, defaultValue);
+            EqualityComparer<T> equality = EqualityComparer<T>.Default;
+            if (!equality.Equals(old.Value, defaultValue) && equality.Equals(target.Value, defaultValue))
+            {
+                target.Value = old.Value;
+            }
+
+            config.Remove(old.Definition);
         }
 
         private static AudioCueConfig GetAudioCueConfig(string cueKey)

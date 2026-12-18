@@ -17,6 +17,14 @@ namespace SongsOfConquestAccess.Tests
             CueLibrary.TerrainTrees,
             CueLibrary.TerrainImpassable,
             CueLibrary.TerrainUnexplored,
+            CueLibrary.Elevation1,
+            CueLibrary.Elevation2,
+            CueLibrary.Elevation3,
+            CueLibrary.Elevation4,
+            CueLibrary.Elevation5,
+            CueLibrary.Elevation6,
+            CueLibrary.Elevation7,
+            CueLibrary.Elevation8,
             CueLibrary.EntityFriendly,
             CueLibrary.EntityEnemy,
             CueLibrary.SweepWielder,
@@ -24,9 +32,6 @@ namespace SongsOfConquestAccess.Tests
             CueLibrary.SweepResource,
             CueLibrary.SweepPickup,
             CueLibrary.MoveDenied,
-            CueLibrary.HexElevation1,
-            CueLibrary.HexElevation2,
-            CueLibrary.HexElevation3,
             CueLibrary.HexDanger,
             CueLibrary.HexActive
         };
@@ -92,16 +97,16 @@ namespace SongsOfConquestAccess.Tests
         [TestMethod]
         public void ElevationCuesAreOneGroundTickAtBakedVarispeed()
         {
-            CueSegment flat = CueLibrary.GetCue(CueLibrary.HexElevation1).DefaultSpec.Segments[0];
-            string[] elevationKeys = { CueLibrary.HexElevation1, CueLibrary.HexElevation2, CueLibrary.HexElevation3 };
-            float[] expectedSemitones = { 4f, 8f, 12f };
+            CueSegment flat = CueLibrary.GetCue(CueLibrary.Elevation1).DefaultSpec.Segments[0];
+            string[] elevationKeys = CueLibrary.ElevationKeys;
+            float[] expectedSemitones = { -2f, 0f, 2f, 4f, 6f, 8f, 10f, 12f };
 
-            int firstIndex = IndexOf(CueLibrary.HexElevation1);
+            int firstIndex = IndexOf(CueLibrary.Elevation1);
             for (int i = 0; i < elevationKeys.Length; i++)
             {
                 CueDefinition cue = CueLibrary.GetCue(elevationKeys[i]);
                 Assert.AreEqual(firstIndex + i, IndexOf(elevationKeys[i]), elevationKeys[i]);
-                Assert.AreEqual(CueCategory.Combat, cue.Category, elevationKeys[i]);
+                Assert.AreEqual(CueCategory.Terrain, cue.Category, elevationKeys[i]);
                 Assert.AreEqual(1, cue.DefaultSpec.Segments.Count, elevationKeys[i]);
 
                 CueSegment segment = cue.DefaultSpec.Segments[0];

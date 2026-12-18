@@ -52,10 +52,23 @@ namespace SongsOfConquestAccess.Tests
 
             IReadOnlyList<TileCue> cues = TileCueSelector.ForAdventureTile(tile);
 
-            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGround, CueLibrary.HexElevation2 }, ToArray(cues));
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGround, CueLibrary.Elevation4 }, ToArray(cues));
             Assert.IsFalse(cues[1].FollowsPrevious);
-            Assert.AreEqual(CueLibrary.HexElevation1, TileCueSelector.AdventureElevationCueKey(2));
-            Assert.AreEqual(CueLibrary.HexElevation3, TileCueSelector.AdventureElevationCueKey(8));
+        }
+
+        /// <summary>The map's eight heights each play their own cue: height N is the Nth.</summary>
+        [TestMethod]
+        public void EveryMapHeightPlaysItsOwnElevationCue()
+        {
+            for (byte height = 1; height <= 8; height++)
+            {
+                AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
+                tile.Elevation = height;
+
+                IReadOnlyList<TileCue> cues = TileCueSelector.ForAdventureTile(tile);
+
+                Assert.AreEqual("elevation_" + height, cues[1].Key);
+            }
         }
 
         [TestMethod]
@@ -375,7 +388,7 @@ namespace SongsOfConquestAccess.Tests
 
             IReadOnlyList<TileCue> cues = TileCueSelector.ForCombatTile(tile, isEnemyTroop: false, isActingTroop: false, isThreatened: false);
 
-            CollectionAssert.AreEqual(new[] { CueLibrary.HexElevation2 }, ToArray(cues));
+            CollectionAssert.AreEqual(new[] { CueLibrary.Elevation2 }, ToArray(cues));
             CollectionAssert.AreEqual(new[] { 0f }, ToSemitones(cues));
         }
 
@@ -386,7 +399,7 @@ namespace SongsOfConquestAccess.Tests
 
             IReadOnlyList<TileCue> cues = TileCueSelector.ForCombatTile(tile, isEnemyTroop: true, isActingTroop: false, isThreatened: false);
 
-            CollectionAssert.AreEqual(new[] { CueLibrary.HexElevation1, CueLibrary.EntityEnemy }, ToArray(cues));
+            CollectionAssert.AreEqual(new[] { CueLibrary.Elevation1, CueLibrary.EntityEnemy }, ToArray(cues));
             CollectionAssert.AreEqual(new[] { 0f, 0f }, ToSemitones(cues));
         }
 
@@ -462,7 +475,7 @@ namespace SongsOfConquestAccess.Tests
                 isEnemyTroop: false,
                 isActingTroop: false,
                 isThreatened: true);
-            CollectionAssert.AreEqual(new[] { CueLibrary.HexDanger, CueLibrary.HexElevation2 }, ToArray(elevatedCues));
+            CollectionAssert.AreEqual(new[] { CueLibrary.HexDanger, CueLibrary.Elevation2 }, ToArray(elevatedCues));
             Assert.IsTrue(elevatedCues[1].FollowsPrevious);
 
             IReadOnlyList<TileCue> obstacleCues = TileCueSelector.ForCombatTile(
@@ -498,12 +511,12 @@ namespace SongsOfConquestAccess.Tests
         {
             TileCue[] cues =
             {
-                new TileCue(CueLibrary.HexElevation2, 0f),
+                new TileCue(CueLibrary.Elevation2, 0f),
                 new TileCue(CueLibrary.EntityFriendly, 0f, followsPrevious: true),
                 new TileCue(CueLibrary.HexActive, 0f)
             };
 
-            float[] delays = CueLibrary.ComputeDelaySeconds(cues, key => key == CueLibrary.HexElevation2 ? 0.05f : 0.1f);
+            float[] delays = CueLibrary.ComputeDelaySeconds(cues, key => key == CueLibrary.Elevation2 ? 0.05f : 0.1f);
 
             Assert.AreEqual(0f, delays[0]);
             Assert.AreEqual(0.05f + CueLibrary.StackGapSeconds, delays[1], 0.0001f);
@@ -515,7 +528,7 @@ namespace SongsOfConquestAccess.Tests
         {
             TileCue[] cues =
             {
-                new TileCue(CueLibrary.HexElevation2, 0f),
+                new TileCue(CueLibrary.Elevation2, 0f),
                 new TileCue(CueLibrary.EntityFriendly, 0f, followsPrevious: true)
             };
 
@@ -526,12 +539,12 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
-        public void ElevationClampsAtLevelThree()
+        public void BattlefieldHeightNPlaysTheNthElevationCue()
         {
             Assert.IsNull(TileCueSelector.ElevationCueKey(0));
-            Assert.AreEqual(CueLibrary.HexElevation1, TileCueSelector.ElevationCueKey(1));
-            Assert.AreEqual(CueLibrary.HexElevation3, TileCueSelector.ElevationCueKey(3));
-            Assert.AreEqual(CueLibrary.HexElevation3, TileCueSelector.ElevationCueKey(7));
+            Assert.AreEqual(CueLibrary.Elevation1, TileCueSelector.ElevationCueKey(1));
+            Assert.AreEqual(CueLibrary.Elevation2, TileCueSelector.ElevationCueKey(2));
+            Assert.AreEqual(CueLibrary.Elevation3, TileCueSelector.ElevationCueKey(3));
         }
 
         [TestMethod]
@@ -541,11 +554,11 @@ namespace SongsOfConquestAccess.Tests
             TroopPlacementTile empty = new TroopPlacementTile(new Vector2Int(2, 5)) { Elevation = 1 };
 
             IReadOnlyList<TileCue> occupiedCues = TileCueSelector.ForTroopPlacementTile(occupied, isOwnTroop: true);
-            CollectionAssert.AreEqual(new[] { CueLibrary.HexElevation2, CueLibrary.EntityFriendly }, ToArray(occupiedCues));
+            CollectionAssert.AreEqual(new[] { CueLibrary.Elevation2, CueLibrary.EntityFriendly }, ToArray(occupiedCues));
             CollectionAssert.AreEqual(new[] { 0f, 0f }, ToSemitones(occupiedCues));
 
             IReadOnlyList<TileCue> emptyCues = TileCueSelector.ForTroopPlacementTile(empty, isOwnTroop: false);
-            CollectionAssert.AreEqual(new[] { CueLibrary.HexElevation1 }, ToArray(emptyCues));
+            CollectionAssert.AreEqual(new[] { CueLibrary.Elevation1 }, ToArray(emptyCues));
             CollectionAssert.AreEqual(new[] { 0f }, ToSemitones(emptyCues));
         }
 

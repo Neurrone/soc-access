@@ -58,13 +58,23 @@
             public static readonly ModString CategoryCombat = new ModString("Audio.CategoryCombat", "Battlefield");
             public static readonly ModString CategoryOverworld = new ModString("Audio.CategoryOverworld", "Map contents");
             public static readonly ModString CategoryTerrain = new ModString("Audio.CategoryTerrain", "Terrain");
+            public static readonly ModString Elevation1 = new ModString("Audio.Elevation1", "Elevation 1");
+            public static readonly ModString Elevation2 = new ModString("Audio.Elevation2", "Elevation 2");
+            public static readonly ModString Elevation3 = new ModString("Audio.Elevation3", "Elevation 3");
+            public static readonly ModString Elevation4 = new ModString("Audio.Elevation4", "Elevation 4");
+            public static readonly ModString Elevation5 = new ModString("Audio.Elevation5", "Elevation 5");
+            public static readonly ModString Elevation6 = new ModString("Audio.Elevation6", "Elevation 6");
+            public static readonly ModString Elevation7 = new ModString("Audio.Elevation7", "Elevation 7");
+            public static readonly ModString Elevation8 = new ModString("Audio.Elevation8", "Elevation 8");
+            /// <summary>The raised-ground cues' names by height: index 0 is height 1.</summary>
+            public static readonly ModString[] Elevation =
+            {
+                Elevation1, Elevation2, Elevation3, Elevation4, Elevation5, Elevation6, Elevation7, Elevation8
+            };
             public static readonly ModString EntityEnemy = new ModString("Audio.EntityEnemy", "Enemy");
             public static readonly ModString EntityFriendly = new ModString("Audio.EntityFriendly", "Ally");
             public static readonly ModString HexActive = new ModString("Audio.HexActive", "Battlefield: acting troop");
             public static readonly ModString HexDanger = new ModString("Audio.HexDanger", "Battlefield: threatened hex");
-            public static readonly ModString HexElevation1 = new ModString("Audio.HexElevation1", "Battlefield: hex, elevation 1");
-            public static readonly ModString HexElevation2 = new ModString("Audio.HexElevation2", "Battlefield: hex, elevation 2");
-            public static readonly ModString HexElevation3 = new ModString("Audio.HexElevation3", "Battlefield: hex, elevation 3");
             public static readonly ModString MoveDenied = new ModString("Audio.MoveDenied", "Map edge");
             public static readonly ModString SweepPickup = new ModString("Audio.SweepPickup", "Pickup");
             public static readonly ModString SweepResource = new ModString("Audio.SweepResource", "Resource deposit");

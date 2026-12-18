@@ -51,7 +51,7 @@ namespace SongsOfConquestAccess.Audio
             {
                 // Raised ground sounds beneath the terrain as it does beneath a hex; ground nothing
                 // walks on keeps its own sound alone, as an impassable hex does.
-                AddElevatedGround(cues, AdventureElevationCueKey(tile.Elevation));
+                AddElevatedGround(cues, ElevationCueKey(tile.Elevation));
             }
 
             string affiliation = AffiliationCueKey(tile);
@@ -184,27 +184,16 @@ namespace SongsOfConquestAccess.Audio
             return cues;
         }
 
-        /// <summary>Cue for raised ground, or null at ground level; levels above 3 sound as 3.</summary>
+        /// <summary>Cue for raised ground, or null at ground level: height N plays the Nth elevation
+        /// cue, on a battlefield (1-3) and on the map (1-8) alike. Anything higher sounds as 8.</summary>
         public static string ElevationCueKey(byte elevation)
         {
-            switch (elevation)
+            if (elevation == 0)
             {
-                case 0:
-                    return null;
-                case 1:
-                    return CueLibrary.HexElevation1;
-                case 2:
-                    return CueLibrary.HexElevation2;
-                default:
-                    return CueLibrary.HexElevation3;
+                return null;
             }
-        }
 
-        /// <summary>Cue for a map tile's raised ground, or null at ground level. The map has eight
-        /// levels where a battlefield has three, so each cue covers two: 1-2, 3-4, then 5 and up.</summary>
-        public static string AdventureElevationCueKey(byte elevation)
-        {
-            return ElevationCueKey((byte)System.Math.Min(3, (elevation + 1) / 2));
+            return CueLibrary.ElevationKeys[System.Math.Min(elevation, CueLibrary.ElevationKeys.Length) - 1];
         }
 
         /// <summary>The elevation cue for a cell's ground. Ground no troop can ever stand on - an

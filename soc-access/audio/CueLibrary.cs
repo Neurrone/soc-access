@@ -53,9 +53,21 @@ namespace SongsOfConquestAccess.Audio
         public const string SweepSettlement = "sweep_settlement";
         public const string SweepResource = "sweep_resource";
         public const string SweepPickup = "sweep_pickup";
-        public const string HexElevation1 = "hex_elevation_1";
-        public const string HexElevation2 = "hex_elevation_2";
-        public const string HexElevation3 = "hex_elevation_3";
+        public const string Elevation1 = "elevation_1";
+        public const string Elevation2 = "elevation_2";
+        public const string Elevation3 = "elevation_3";
+        public const string Elevation4 = "elevation_4";
+        public const string Elevation5 = "elevation_5";
+        public const string Elevation6 = "elevation_6";
+        public const string Elevation7 = "elevation_7";
+        public const string Elevation8 = "elevation_8";
+
+        /// <summary>The raised-ground cue for each height from 1, shared by a battlefield hex and a
+        /// map tile: index 0 is height 1.</summary>
+        public static readonly string[] ElevationKeys =
+        {
+            Elevation1, Elevation2, Elevation3, Elevation4, Elevation5, Elevation6, Elevation7, Elevation8
+        };
         public const string HexDanger = "hex_danger";
         public const string HexActive = "hex_active";
 
@@ -358,6 +370,18 @@ namespace SongsOfConquestAccess.Audio
                     TerrainUnexplored,
                     Tone(CueWaveform.Sine, 220f, 0f, 25f, 4f, 10f),
                     Tone(CueWaveform.Sine, 220f, 90f, 25f, 4f, 10f))));
+            // Raised ground, one cue per height for a battlefield hex (1-3) and a map tile (1-8):
+            // whole-tone steps from 463 Hz at height 1 to 1040 Hz at height 8. The top is the
+            // highest of the three battlefield cues these replaced (4, 8 and 12 semitones), so
+            // nothing climbs past what combat already played, and the varispeed shortens it.
+            for (int i = 0; i < ElevationKeys.Length; i++)
+            {
+                cues.Add(new CueDefinition(
+                    ElevationKeys[i],
+                    CueCategory.Terrain,
+                    ModStrings.Audio.Elevation[i],
+                    ElevatedHexSpec(ElevationKeys[i], -2f + 2f * i)));
+            }
 
             // Affiliation is one sound language: these also mark troops on the battlefield, so
             // they keep the context-free names "Ally" and "Enemy".
@@ -418,21 +442,6 @@ namespace SongsOfConquestAccess.Audio
                     Tone(CueWaveform.Sine, 180f, 0f, 35f, 4f, 8f),
                     Tone(CueWaveform.Sine, 120f, 35f, 35f, 4f, 20f))));
 
-            cues.Add(new CueDefinition(
-                HexElevation1,
-                CueCategory.Combat,
-                ModStrings.Audio.HexElevation1,
-                ElevatedHexSpec(HexElevation1, 4f)));
-            cues.Add(new CueDefinition(
-                HexElevation2,
-                CueCategory.Combat,
-                ModStrings.Audio.HexElevation2,
-                ElevatedHexSpec(HexElevation2, 8f)));
-            cues.Add(new CueDefinition(
-                HexElevation3,
-                CueCategory.Combat,
-                ModStrings.Audio.HexElevation3,
-                ElevatedHexSpec(HexElevation3, 12f)));
             // A falling tritone: the one dissonant interval in the set, so danger never reads
             // as a variant of another cue. Dropped a tritone rather than an octave: at 200 Hz a
             // 30 ms note is six cycles and clicks.

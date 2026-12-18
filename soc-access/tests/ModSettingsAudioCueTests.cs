@@ -1,3 +1,5 @@
+using System.IO;
+using BepInEx.Configuration;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
 using SongsOfConquestAccess.Audio;
 using SongsOfConquestAccess.Audio.Synth;
@@ -129,6 +131,27 @@ namespace SongsOfConquestAccess.Tests
 
             ModSettings.SetModVolume(ModSettings.ModVolumeDefault);
             Assert.AreEqual(ModSettings.ModVolumeDefault, ModSettings.GetModVolume());
+        }
+
+        /// <summary>The battlefield's hex elevation cues became the first three elevation cues: a
+        /// setting saved under the old key carries over, and the old key leaves the file.</summary>
+        [TestMethod]
+        public void SavedHexElevationSettingsMoveToTheElevationCues()
+        {
+            ModSettings.Reset();
+            File.WriteAllText(
+                ConfigPath,
+                "[Audio]\nHexElevation1.Enabled = false\nHexElevation2.Volume = 70\nHexElevation3.PitchSemitones = -4\n");
+
+            ConfigFile config = new ConfigFile(ConfigPath, saveOnInit: false);
+            ModSettings.Bind(config);
+
+            Assert.IsFalse(ModSettings.GetCueEnabled(CueLibrary.Elevation1));
+            Assert.AreEqual(70, ModSettings.GetCueVolume(CueLibrary.Elevation2));
+            Assert.AreEqual(-4, ModSettings.GetCuePitchSemitones(CueLibrary.Elevation3));
+            Assert.AreEqual(ModSettings.CueVolumeDefault, ModSettings.GetCueVolume(CueLibrary.Elevation1));
+            StringAssert.Contains(File.ReadAllText(ConfigPath), "Elevation2.Volume = 70");
+            Assert.IsFalse(File.ReadAllText(ConfigPath).Contains("HexElevation"));
         }
 
         [TestMethod]

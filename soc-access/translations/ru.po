@@ -3980,6 +3980,46 @@ msgctxt "Audio.CategoryTerrain"
 msgid "Terrain"
 msgstr "Местность"
 
+#. Audio.Elevation1
+msgctxt "Audio.Elevation1"
+msgid "Elevation 1"
+msgstr "Высота 1"
+
+#. Audio.Elevation2
+msgctxt "Audio.Elevation2"
+msgid "Elevation 2"
+msgstr "Высота 2"
+
+#. Audio.Elevation3
+msgctxt "Audio.Elevation3"
+msgid "Elevation 3"
+msgstr "Высота 3"
+
+#. Audio.Elevation4
+msgctxt "Audio.Elevation4"
+msgid "Elevation 4"
+msgstr "Высота 4"
+
+#. Audio.Elevation5
+msgctxt "Audio.Elevation5"
+msgid "Elevation 5"
+msgstr "Высота 5"
+
+#. Audio.Elevation6
+msgctxt "Audio.Elevation6"
+msgid "Elevation 6"
+msgstr "Высота 6"
+
+#. Audio.Elevation7
+msgctxt "Audio.Elevation7"
+msgid "Elevation 7"
+msgstr "Высота 7"
+
+#. Audio.Elevation8
+msgctxt "Audio.Elevation8"
+msgid "Elevation 8"
+msgstr "Высота 8"
+
 #. Audio.EntityEnemy
 msgctxt "Audio.EntityEnemy"
 msgid "Enemy"
@@ -3999,21 +4039,6 @@ msgstr "Поле боя: действующий отряд"
 msgctxt "Audio.HexDanger"
 msgid "Battlefield: threatened hex"
 msgstr "Поле боя: гекс под угрозой"
-
-#. Audio.HexElevation1
-msgctxt "Audio.HexElevation1"
-msgid "Battlefield: hex, elevation 1"
-msgstr "Поле боя: гекс, высота 1"
-
-#. Audio.HexElevation2
-msgctxt "Audio.HexElevation2"
-msgid "Battlefield: hex, elevation 2"
-msgstr "Поле боя: гекс, высота 2"
-
-#. Audio.HexElevation3
-msgctxt "Audio.HexElevation3"
-msgid "Battlefield: hex, elevation 3"
-msgstr "Поле боя: гекс, высота 3"
 
 #. Audio.MoveDenied
 msgctxt "Audio.MoveDenied"
