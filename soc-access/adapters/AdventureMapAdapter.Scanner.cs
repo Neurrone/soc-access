@@ -1715,7 +1715,7 @@ namespace SongsOfConquestAccess.Adapters
             for (int i = 0; i < targets.Count; i++)
             {
                 float cost;
-                if (TryGetStandingCost(costs, targets[i], out cost) && cost < best)
+                if (TryGetStandingCost(costs, targets[i], _facade.Level.HasValidElevationDifference, out cost) && cost < best)
                 {
                     best = cost;
                 }
@@ -1730,9 +1730,15 @@ namespace SongsOfConquestAccess.Adapters
         /// entity's interaction point is the entity's own tile and a wielder can never stand there,
         /// so without this every entity would read as out of reach; the game reports the same
         /// number, the cost of the node before the destination
-        /// (see <see cref="TryGetReachableMapEntityDistance"/>).
+        /// (see <see cref="TryGetReachableMapEntityDistance"/>). Only a neighbour the game lets a
+        /// wielder step from onto the target counts (<paramref name="canStep"/>, the game's
+        /// elevation rule): a reachable tile at the foot of a cliff does not reach what is on top.
         /// </summary>
-        private static bool TryGetStandingCost(Dictionary<Vector2Int, float> costs, Vector2Int target, out float cost)
+        public static bool TryGetStandingCost(
+            Dictionary<Vector2Int, float> costs,
+            Vector2Int target,
+            Func<Vector2Int, Vector2Int, bool> canStep,
+            out float cost)
         {
             if (costs.TryGetValue(target, out cost))
             {
@@ -1751,8 +1757,10 @@ namespace SongsOfConquestAccess.Adapters
                     }
 
                     float neighbour;
-                    if (costs.TryGetValue(new Vector2Int(target.x + x, target.y + y), out neighbour)
-                        && neighbour < cost)
+                    Vector2Int point = new Vector2Int(target.x + x, target.y + y);
+                    if (costs.TryGetValue(point, out neighbour)
+                        && neighbour < cost
+                        && canStep(point, target))
                     {
                         cost = neighbour;
                         found = true;

@@ -64,6 +64,22 @@ namespace SongsOfConquestAccess.Tests
             Assert.AreEqual(2f, tile.ReachableMovementCost.Value);
         }
 
+        [TestMethod]
+        public void TryGetStandingCostSkipsANeighbourTheElevationRuleRefuses()
+        {
+            // The ore on a cliff top at 54,40: the reachable tile below at 55,41 cannot step up,
+            // the plateau tile at 53,39 can.
+            Vector2Int target = new Vector2Int(54, 40);
+            Vector2Int below = new Vector2Int(55, 41);
+            var costs = new System.Collections.Generic.Dictionary<Vector2Int, float> { { below, 2f } };
+
+            Assert.IsFalse(AdventureMapAdapter.TryGetStandingCost(costs, target, (from, to) => from != below, out float cost));
+
+            costs.Add(new Vector2Int(53, 39), 20f);
+            Assert.IsTrue(AdventureMapAdapter.TryGetStandingCost(costs, target, (from, to) => from != below, out cost));
+            Assert.AreEqual(20f, cost);
+        }
+
         private static PathNode Node(int x, int y, float cost)
         {
             return new PathNode
