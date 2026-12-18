@@ -99,7 +99,30 @@ player hears groups, each placed by direction in a voice panned east or west.
     (Decisions above), compared offline against radius 2 on the same five dumps
     (`centre.py`, not committed); guards follow the game's tooltip rule, visible only, and
     enemy wielders guard too. Phase 0 is done.
-- [ ] 1. Cluster model and memory (offline-tested), adapter facts it needs.
+- [x] **1. Cluster model and memory (offline-tested), adapter facts it needs.**
+  - 2026-12-18, done. `scanner/ScannerClusterRule.cs` is the rule (fill, guard partition, greedy
+    centres; ties by row, column, key over points sorted first, so input order does not matter),
+    `ScannerClusterPoint` a point made from a scanner result, `ScannerClusterMemory` the per game
+    and team memory (a `PlayerScope` entry): every point each scope has held, recalled unguarded
+    once gone, and every tile a remembered point blocked when seen, which the fill keeps treating
+    as blocked, so a taken pile neither leaves its cluster nor opens the ground between members.
+    The adapter facts are `IScannerClusterFacts`, implemented in
+    `adapters/AdventureMapAdapter.Clusters.cs`: interaction tiles; the guard by
+    AdventureTooltipManager's rule (living, not in partnership with the selected wielder's team,
+    `AreNeighboursWithValidElevationDifference` to the entity's position, first in facade order,
+    none without a selected wielder), only while the object's tooltip could show and only by a
+    commander seen now; walkable as explored and finite `GetStaticTravelCost` plus the map-entity
+    cache's `GetForTeam` (bound once as a delegate, its interface derives from one in an
+    unreferenced assembly); relevance by `ShouldExcludeReachableMapEntity`. A commander is a point
+    on the tile its result gives, so one out of sight stays where it was last seen. Tests:
+    `ScannerClusterRuleTests` (centre and radius, obstacle, diagonal, guard partition, one cluster
+    per point and order-free, looting the centre). In game (`test` save, round 20), from `/eval`
+    `ClusterDump.Clusters("pickups")`: 63 points in 37 clusters, the clusters away from other
+    categories' things the same as `centre.py`'s (Ancient Amber 88,28 with its three; Dead
+    Commander 45,40 with its three; Cairn 81,31), Burnt Building 46,35 guarded by the visible
+    Undead Soldiers, the stone piles at 56,43 and 56,44 unguarded as the Skeleton Guards beside
+    them are out of sight; wielders: each visible neutral army its own guard. Clustering 63 points
+    takes 1.7 ms warm (8.9 ms the first time, JIT); the map screen's build stays 0.23 ms.
 - [ ] 2. Scanner "Clusters" subcategory, and the custom slot keys walking clusters.
 - [ ] 3. Spatial system voice and its settings.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.

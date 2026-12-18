@@ -50,6 +50,76 @@ namespace SongsOfConquestAccess.Dev
             }
         }
 
+        /// <summary>
+        /// The clusters of one scanner category's All, as the cluster model makes them now from the
+        /// player's own cluster memory: one line per cluster, the centre first, members as
+        /// "name x,y", a gone member marked "(gone)", and the time the clustering took. From /eval:
+        /// <c>SongsOfConquestAccess.Dev.ClusterDump.Clusters("pickups")</c>.
+        /// </summary>
+        public static string Clusters(string categoryKey)
+        {
+            try
+            {
+                AdventureMapScreen screen = SocAccessMod.Instance.ScreenManager.Current as AdventureMapScreen;
+                AdventureMapAdapter map = screen != null ? screen.Live : null;
+                if (map == null)
+                {
+                    return DevJson.Error("the map is not the top screen");
+                }
+
+                ICommanderState selected = map.SelectionHandler != null ? map.SelectionHandler.SelectedCommander : null;
+                ScannerSnapshot snapshot = ScannerCustomCategorySynthesizer.ApplyFromSettings(
+                    map.BuildScannerSnapshot(selected != null ? selected.Position : Vector2Int.zero));
+                ScannerCategory category = snapshot.Categories.Find(c => c.Key == categoryKey);
+                ScannerSubcategory all = category != null ? category.Subcategories.Find(s => s.Key == ScannerSubcategoryKeys.All) : null;
+                if (all == null)
+                {
+                    return DevJson.Error("no All in " + categoryKey);
+                }
+
+                ScannerClusterMemory memory = SocAccessMod.Instance.ForPlayer<ScannerClusterMemory>() ?? new ScannerClusterMemory();
+                System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
+                IScannerClusterFacts facts = map.CreateClusterFacts();
+                Dictionary<string, ScannerResult> byKey = new Dictionary<string, ScannerResult>();
+                List<ScannerClusterPoint> points = new List<ScannerClusterPoint>();
+                foreach (ScannerResult result in all.AllResults)
+                {
+                    ScannerClusterPoint point;
+                    if (!byKey.ContainsKey(result.Key) && ScannerClusterPoint.TryFrom(result, facts, out point))
+                    {
+                        byKey.Add(result.Key, result);
+                        points.Add(point);
+                    }
+                }
+
+                List<ScannerClusterShape> shapes = memory.Cluster(categoryKey, points, facts.IsWalkable, null);
+                double ms = watch.Elapsed.TotalMilliseconds;
+                List<string> lines = new List<string>();
+                foreach (ScannerClusterShape shape in shapes)
+                {
+                    List<string> members = new List<string>();
+                    foreach (ScannerClusterPoint member in shape.Members)
+                    {
+                        ScannerResult result;
+                        string name = byKey.TryGetValue(member.Key, out result) ? result.Label : member.Key + " (gone)";
+                        string relevant = result != null && !facts.IsRelevant(member.Id) ? " (spent)" : string.Empty;
+                        members.Add(name + relevant + " " + member.Position.x + "," + member.Position.y);
+                    }
+
+                    string guard = shape.Guard != ScannerClusterPoint.NoGuard ? "guarded by " + facts.GetGuardName(shape.Guard) + ": " : string.Empty;
+                    lines.Add(guard + string.Join("; ", members.ToArray()));
+                }
+
+                lines.Sort((a, b) => string.CompareOrdinal(a, b));
+                return points.Count + " points, " + shapes.Count + " clusters, " + ms.ToString("0.00", CultureInfo.InvariantCulture) + " ms\n"
+                    + string.Join("\n", lines.ToArray());
+            }
+            catch (Exception exception)
+            {
+                return DevJson.Error(exception.ToString());
+            }
+        }
+
         private static string Json(AdventureMapAdapter map)
         {
             IClientAdventureFacade facade = map.Facade;
