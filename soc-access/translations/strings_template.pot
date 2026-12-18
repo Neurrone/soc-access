@@ -1609,9 +1609,14 @@ msgctxt "Actions.ScannerNextCategory"
 msgid "Next Scanner Category"
 msgstr ""
 
+#. Actions.ScannerNextCustomClusterMember
+msgctxt "Actions.ScannerNextCustomClusterMember"
+msgid "Move To Next Member Of The Cluster In Custom Category {0}"
+msgstr ""
+
 #. Actions.ScannerNextCustomEntry
 msgctxt "Actions.ScannerNextCustomEntry"
-msgid "Move To Next Result In Custom Category {0}"
+msgid "Move To Next Cluster In Custom Category {0}"
 msgstr ""
 
 #. Actions.ScannerNextInstance
@@ -1634,9 +1639,14 @@ msgctxt "Actions.ScannerPreviousCategory"
 msgid "Previous Scanner Category"
 msgstr ""
 
+#. Actions.ScannerPreviousCustomClusterMember
+msgctxt "Actions.ScannerPreviousCustomClusterMember"
+msgid "Move To Previous Member Of The Cluster In Custom Category {0}"
+msgstr ""
+
 #. Actions.ScannerPreviousCustomEntry
 msgctxt "Actions.ScannerPreviousCustomEntry"
-msgid "Move To Previous Result In Custom Category {0}"
+msgid "Move To Previous Cluster In Custom Category {0}"
 msgstr ""
 
 #. Actions.ScannerPreviousInstance
@@ -4322,6 +4332,31 @@ msgstr ""
 #. Scanner.Buildings
 msgctxt "Scanner.Buildings"
 msgid "Buildings"
+msgstr ""
+
+#. Scanner.ClusterGuarded
+msgctxt "Scanner.ClusterGuarded"
+msgid "{0}. Guarded by {1}"
+msgstr ""
+
+#. Scanner.ClusterGuardedNearby
+msgctxt "Scanner.ClusterGuardedNearby"
+msgid "{0}. Guarded by {1}. Nearby: {2}"
+msgstr ""
+
+#. Scanner.ClusterMemberCount
+msgctxt "Scanner.ClusterMemberCount"
+msgid "{0} {1}"
+msgstr ""
+
+#. Scanner.ClusterNearby
+msgctxt "Scanner.ClusterNearby"
+msgid "{0}. Nearby: {1}"
+msgstr ""
+
+#. Scanner.Clusters
+msgctxt "Scanner.Clusters"
+msgid "Clusters"
 msgstr ""
 
 #. Scanner.CustomCategoryEmpty

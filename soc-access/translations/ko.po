@@ -4067,13 +4067,13 @@ msgstr "{0}개 선택됨"
 
 #. Actions.ScannerNextCustomEntry
 msgctxt "Actions.ScannerNextCustomEntry"
-msgid "Move To Next Result In Custom Category {0}"
-msgstr "사용자 지정 범주 {0}의 다음 결과로 이동"
+msgid "Move To Next Cluster In Custom Category {0}"
+msgstr "사용자 지정 범주 {0}의 다음 묶음으로 이동"
 
 #. Actions.ScannerPreviousCustomEntry
 msgctxt "Actions.ScannerPreviousCustomEntry"
-msgid "Move To Previous Result In Custom Category {0}"
-msgstr "사용자 지정 범주 {0}의 이전 결과로 이동"
+msgid "Move To Previous Cluster In Custom Category {0}"
+msgstr "사용자 지정 범주 {0}의 이전 묶음으로 이동"
 
 #. Screens.CustomCategoryName
 msgctxt "Screens.CustomCategoryName"
@@ -5005,3 +5005,38 @@ msgstr "VoiceOver로 말하기"
 msgctxt "Screens.SpeakThroughVoiceOverTooltip"
 msgid "Speaks through VoiceOver while it is running. VoiceOver cannot queue speech, so one line can cut off the next."
 msgstr "VoiceOver가 실행 중일 때 VoiceOver로 말합니다. VoiceOver는 음성을 대기열에 넣을 수 없으므로 한 줄이 다음 줄을 끊을 수 있습니다."
+
+#. Actions.ScannerNextCustomClusterMember
+msgctxt "Actions.ScannerNextCustomClusterMember"
+msgid "Move To Next Member Of The Cluster In Custom Category {0}"
+msgstr "사용자 지정 범주 {0}에서 묶음의 다음 구성원으로 이동"
+
+#. Actions.ScannerPreviousCustomClusterMember
+msgctxt "Actions.ScannerPreviousCustomClusterMember"
+msgid "Move To Previous Member Of The Cluster In Custom Category {0}"
+msgstr "사용자 지정 범주 {0}에서 묶음의 이전 구성원으로 이동"
+
+#. Scanner.ClusterGuarded
+msgctxt "Scanner.ClusterGuarded"
+msgid "{0}. Guarded by {1}"
+msgstr "{0}. 경비: {1}"
+
+#. Scanner.ClusterGuardedNearby
+msgctxt "Scanner.ClusterGuardedNearby"
+msgid "{0}. Guarded by {1}. Nearby: {2}"
+msgstr "{0}. 경비: {1}. 근처: {2}"
+
+#. Scanner.ClusterMemberCount
+msgctxt "Scanner.ClusterMemberCount"
+msgid "{0} {1}"
+msgstr "{1} {0}개"
+
+#. Scanner.ClusterNearby
+msgctxt "Scanner.ClusterNearby"
+msgid "{0}. Nearby: {1}"
+msgstr "{0}. 근처: {1}"
+
+#. Scanner.Clusters
+msgctxt "Scanner.Clusters"
+msgid "Clusters"
+msgstr "묶음"

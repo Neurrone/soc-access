@@ -78,8 +78,11 @@ namespace SongsOfConquestAccess.UI
             HydrateBookmarks();
             RearmBeacons();
             _scanner = new ScannerController(
-                origin => ScannerCustomCategorySynthesizer.ApplyFromSettings(
-                    _adapter != null ? _adapter.BuildScannerSnapshot(origin) : null),
+                origin => ScannerClusterSynthesizer.Apply(
+                    ScannerCustomCategorySynthesizer.ApplyFromSettings(
+                        _adapter != null ? _adapter.BuildScannerSnapshot(origin) : null),
+                    _adapter != null ? _adapter.CreateClusterFacts() : null,
+                    SocAccessMod.Instance?.ForPlayer<ScannerClusterMemory>()),
                 () => _cursorTile,
                 (result, cursorHint) => _adapter != null
                     ? _adapter.TryRefreshScannerResult(result, cursorHint)
@@ -574,18 +577,24 @@ namespace SongsOfConquestAccess.UI
             int delta;
             if (TryGetCustomEntrySlot(action.Key, out slot, out delta))
             {
-                return MoveCustomCategoryEntry(slot, delta);
+                return MoveCustomCategoryEntry(slot, delta, members: false);
+            }
+
+            if (TryGetCustomMemberSlot(action.Key, out slot, out delta))
+            {
+                return MoveCustomCategoryEntry(slot, delta, members: true);
             }
 
             return false;
         }
 
         /// <summary>
-        /// Steps the custom category in the slot this key walks. An empty slot
+        /// Steps the custom category in the slot this key walks, from cluster to
+        /// cluster, or through the members of the cluster it is on. An empty slot
         /// says so rather than falling silent, because a dead keypress reads as
         /// the mod having missed it.
         /// </summary>
-        private bool MoveCustomCategoryEntry(int slot, int delta)
+        private bool MoveCustomCategoryEntry(int slot, int delta, bool members)
         {
             if (ModSettings.GetScannerCustomCategory(ScannerTaxonomyKeys.Adventure, slot) == null)
             {
@@ -595,9 +604,41 @@ namespace SongsOfConquestAccess.UI
                 return true;
             }
 
-            return HandleScannerNavigationResult(_scanner.ExecuteMoveCustomCategoryEntry(
-                ScannerCustomCategorySynthesizer.CategoryKeyFor(slot),
-                delta));
+            string categoryKey = ScannerCustomCategorySynthesizer.CategoryKeyFor(slot);
+            return HandleScannerNavigationResult(members
+                ? _scanner.ExecuteMoveCustomCategoryMember(categoryKey, delta)
+                : _scanner.ExecuteMoveCustomCategoryEntry(categoryKey, delta));
+        }
+
+        /// <summary>Alt with comma, period or slash steps through the members of the cluster that
+        /// slot's walk is on; Shift backwards.</summary>
+        private static bool TryGetCustomMemberSlot(string actionKey, out int slot, out int delta)
+        {
+            InputAction[] next =
+            {
+                AccessibilityActions.ScannerNextCustomMemberComma,
+                AccessibilityActions.ScannerNextCustomMemberPeriod,
+                AccessibilityActions.ScannerNextCustomMemberSlash
+            };
+            InputAction[] previous =
+            {
+                AccessibilityActions.ScannerPreviousCustomMemberComma,
+                AccessibilityActions.ScannerPreviousCustomMemberPeriod,
+                AccessibilityActions.ScannerPreviousCustomMemberSlash
+            };
+            for (int i = 0; i < next.Length; i++)
+            {
+                if (actionKey == next[i].Key || actionKey == previous[i].Key)
+                {
+                    slot = i;
+                    delta = actionKey == next[i].Key ? 1 : -1;
+                    return true;
+                }
+            }
+
+            slot = -1;
+            delta = 0;
+            return false;
         }
 
         /// <summary>Comma walks slot 1, period slot 2 and slash slot 3; Shift
@@ -930,7 +971,8 @@ namespace SongsOfConquestAccess.UI
         {
             int slot;
             int delta;
-            return TryGetCustomEntrySlot(actionKey, out slot, out delta);
+            return TryGetCustomEntrySlot(actionKey, out slot, out delta)
+                || TryGetCustomMemberSlot(actionKey, out slot, out delta);
         }
 
         private static bool IsBookmarkAction(string actionKey)

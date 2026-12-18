@@ -55,6 +55,10 @@ namespace SongsOfConquestAccess.Scanner
     public static class ScannerSubcategoryKeys
     {
         public const string All = "all";
+
+        /// <summary>The clusters of the All beside it (clusters-plan.md): built from the snapshot,
+        /// never declared by a taxonomy, so a custom category cannot select it.</summary>
+        public const string Clusters = "clusters";
         public const string Unvisited = "unvisited";
         public const string Knowledge = "knowledge";
         public const string Power = "power";

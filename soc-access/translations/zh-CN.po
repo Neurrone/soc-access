@@ -4067,13 +4067,13 @@ msgstr "已选 {0} 项"
 
 #. Actions.ScannerNextCustomEntry
 msgctxt "Actions.ScannerNextCustomEntry"
-msgid "Move To Next Result In Custom Category {0}"
-msgstr "移动到自定义类别 {0} 的下一个结果"
+msgid "Move To Next Cluster In Custom Category {0}"
+msgstr "移动到自定义类别 {0} 的下一个集群"
 
 #. Actions.ScannerPreviousCustomEntry
 msgctxt "Actions.ScannerPreviousCustomEntry"
-msgid "Move To Previous Result In Custom Category {0}"
-msgstr "移动到自定义类别 {0} 的上一个结果"
+msgid "Move To Previous Cluster In Custom Category {0}"
+msgstr "移动到自定义类别 {0} 的上一个集群"
 
 #. Screens.CustomCategoryName
 msgctxt "Screens.CustomCategoryName"
@@ -5005,3 +5005,38 @@ msgstr "通过 VoiceOver 朗读"
 msgctxt "Screens.SpeakThroughVoiceOverTooltip"
 msgid "Speaks through VoiceOver while it is running. VoiceOver cannot queue speech, so one line can cut off the next."
 msgstr "VoiceOver 运行时通过它朗读。VoiceOver 无法将语音排队，因此一行可能会打断下一行。"
+
+#. Actions.ScannerNextCustomClusterMember
+msgctxt "Actions.ScannerNextCustomClusterMember"
+msgid "Move To Next Member Of The Cluster In Custom Category {0}"
+msgstr "移动到自定义类别 {0} 中当前集群的下一个成员"
+
+#. Actions.ScannerPreviousCustomClusterMember
+msgctxt "Actions.ScannerPreviousCustomClusterMember"
+msgid "Move To Previous Member Of The Cluster In Custom Category {0}"
+msgstr "移动到自定义类别 {0} 中当前集群的上一个成员"
+
+#. Scanner.ClusterGuarded
+msgctxt "Scanner.ClusterGuarded"
+msgid "{0}. Guarded by {1}"
+msgstr "{0}。守卫：{1}"
+
+#. Scanner.ClusterGuardedNearby
+msgctxt "Scanner.ClusterGuardedNearby"
+msgid "{0}. Guarded by {1}. Nearby: {2}"
+msgstr "{0}。守卫：{1}。附近：{2}"
+
+#. Scanner.ClusterMemberCount
+msgctxt "Scanner.ClusterMemberCount"
+msgid "{0} {1}"
+msgstr "{0}个{1}"
+
+#. Scanner.ClusterNearby
+msgctxt "Scanner.ClusterNearby"
+msgid "{0}. Nearby: {1}"
+msgstr "{0}。附近：{1}"
+
+#. Scanner.Clusters
+msgctxt "Scanner.Clusters"
+msgid "Clusters"
+msgstr "集群"

@@ -4097,13 +4097,13 @@ msgstr "{0} sélectionnées"
 
 #. Actions.ScannerNextCustomEntry
 msgctxt "Actions.ScannerNextCustomEntry"
-msgid "Move To Next Result In Custom Category {0}"
-msgstr "Aller au résultat suivant de la catégorie personnalisée {0}"
+msgid "Move To Next Cluster In Custom Category {0}"
+msgstr "Aller au groupe suivant de la catégorie personnalisée {0}"
 
 #. Actions.ScannerPreviousCustomEntry
 msgctxt "Actions.ScannerPreviousCustomEntry"
-msgid "Move To Previous Result In Custom Category {0}"
-msgstr "Aller au résultat précédent de la catégorie personnalisée {0}"
+msgid "Move To Previous Cluster In Custom Category {0}"
+msgstr "Aller au groupe précédent de la catégorie personnalisée {0}"
 
 #. Screens.CustomCategoryName
 msgctxt "Screens.CustomCategoryName"
@@ -5370,3 +5370,38 @@ msgstr "Parler via VoiceOver"
 msgctxt "Screens.SpeakThroughVoiceOverTooltip"
 msgid "Speaks through VoiceOver while it is running. VoiceOver cannot queue speech, so one line can cut off the next."
 msgstr "Parle via VoiceOver lorsqu'il est actif. VoiceOver ne peut pas mettre la parole en file d'attente, une ligne peut donc couper la suivante."
+
+#. Actions.ScannerNextCustomClusterMember
+msgctxt "Actions.ScannerNextCustomClusterMember"
+msgid "Move To Next Member Of The Cluster In Custom Category {0}"
+msgstr "Aller au membre suivant du groupe de la catégorie personnalisée {0}"
+
+#. Actions.ScannerPreviousCustomClusterMember
+msgctxt "Actions.ScannerPreviousCustomClusterMember"
+msgid "Move To Previous Member Of The Cluster In Custom Category {0}"
+msgstr "Aller au membre précédent du groupe de la catégorie personnalisée {0}"
+
+#. Scanner.ClusterGuarded
+msgctxt "Scanner.ClusterGuarded"
+msgid "{0}. Guarded by {1}"
+msgstr "{0}. Gardé par {1}"
+
+#. Scanner.ClusterGuardedNearby
+msgctxt "Scanner.ClusterGuardedNearby"
+msgid "{0}. Guarded by {1}. Nearby: {2}"
+msgstr "{0}. Gardé par {1}. À proximité : {2}"
+
+#. Scanner.ClusterMemberCount
+msgctxt "Scanner.ClusterMemberCount"
+msgid "{0} {1}"
+msgstr "{0} {1}"
+
+#. Scanner.ClusterNearby
+msgctxt "Scanner.ClusterNearby"
+msgid "{0}. Nearby: {1}"
+msgstr "{0}. À proximité : {1}"
+
+#. Scanner.Clusters
+msgctxt "Scanner.Clusters"
+msgid "Clusters"
+msgstr "Groupes"

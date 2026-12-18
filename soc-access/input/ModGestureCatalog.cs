@@ -171,6 +171,12 @@ namespace SongsOfConquestAccess.Input
                 AccessibilityActions.ScannerPreviousCustomEntryPeriod,
                 AccessibilityActions.ScannerNextCustomEntrySlash,
                 AccessibilityActions.ScannerPreviousCustomEntrySlash,
+                AccessibilityActions.ScannerNextCustomMemberComma,
+                AccessibilityActions.ScannerPreviousCustomMemberComma,
+                AccessibilityActions.ScannerNextCustomMemberPeriod,
+                AccessibilityActions.ScannerPreviousCustomMemberPeriod,
+                AccessibilityActions.ScannerNextCustomMemberSlash,
+                AccessibilityActions.ScannerPreviousCustomMemberSlash,
             }));
 
             groups.Add(new Group(ModStrings.Screens.HexGrid, new[]

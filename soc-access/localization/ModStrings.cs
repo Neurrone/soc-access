@@ -479,12 +479,14 @@
             public static readonly ModString ScannerJumpToResultAlternate = new ModString("Actions.ScannerJumpToResultAlternate", "Jump To Scanner Result (Alternate)");
             public static readonly ModString ScannerLookAround = new ModString("Actions.ScannerLookAround", "Look Around");
             public static readonly ModString ScannerNextCategory = new ModString("Actions.ScannerNextCategory", "Next Scanner Category");
-            public static readonly ModString ScannerNextCustomEntry = new ModString("Actions.ScannerNextCustomEntry", "Move To Next Result In Custom Category {0}");
+            public static readonly ModString ScannerNextCustomClusterMember = new ModString("Actions.ScannerNextCustomClusterMember", "Move To Next Member Of The Cluster In Custom Category {0}");
+            public static readonly ModString ScannerNextCustomEntry = new ModString("Actions.ScannerNextCustomEntry", "Move To Next Cluster In Custom Category {0}");
             public static readonly ModString ScannerNextInstance = new ModString("Actions.ScannerNextInstance", "Next Scanner Instance");
             public static readonly ModString ScannerNextItem = new ModString("Actions.ScannerNextItem", "Next Scanner Item");
             public static readonly ModString ScannerNextSubcategory = new ModString("Actions.ScannerNextSubcategory", "Next Scanner Subcategory");
             public static readonly ModString ScannerPreviousCategory = new ModString("Actions.ScannerPreviousCategory", "Previous Scanner Category");
-            public static readonly ModString ScannerPreviousCustomEntry = new ModString("Actions.ScannerPreviousCustomEntry", "Move To Previous Result In Custom Category {0}");
+            public static readonly ModString ScannerPreviousCustomClusterMember = new ModString("Actions.ScannerPreviousCustomClusterMember", "Move To Previous Member Of The Cluster In Custom Category {0}");
+            public static readonly ModString ScannerPreviousCustomEntry = new ModString("Actions.ScannerPreviousCustomEntry", "Move To Previous Cluster In Custom Category {0}");
             public static readonly ModString ScannerPreviousInstance = new ModString("Actions.ScannerPreviousInstance", "Previous Scanner Instance");
             public static readonly ModString ScannerPreviousItem = new ModString("Actions.ScannerPreviousItem", "Previous Scanner Item");
             public static readonly ModString ScannerPreviousSubcategory = new ModString("Actions.ScannerPreviousSubcategory", "Previous Scanner Subcategory");
@@ -1144,6 +1146,14 @@
             public static readonly ModString Blocked = new ModString("Scanner.Blocked", "blocked, {0}");
             public static readonly ModString BlockedBy = new ModString("Scanner.BlockedBy", "blocked by {0}, {1}");
             public static readonly ModString Buildings = new ModString("Scanner.Buildings", "Buildings");
+            // A cluster as the slot keys and the Clusters subcategory land on it: {0} is the member
+            // read as any scanner result, {1} and {2} the guarding commander's name and the other
+            // members, a list of names each with its count where there is more than one.
+            public static readonly ModString ClusterGuarded = new ModString("Scanner.ClusterGuarded", "{0}. Guarded by {1}");
+            public static readonly ModString ClusterGuardedNearby = new ModString("Scanner.ClusterGuardedNearby", "{0}. Guarded by {1}. Nearby: {2}");
+            public static readonly ModString ClusterMemberCount = new ModString("Scanner.ClusterMemberCount", "{0} {1}");
+            public static readonly ModString ClusterNearby = new ModString("Scanner.ClusterNearby", "{0}. Nearby: {1}");
+            public static readonly ModString Clusters = new ModString("Scanner.Clusters", "Clusters");
             public static readonly ModString CustomCategoryEmpty = new ModString("Scanner.CustomCategoryEmpty", "Custom category {0} is empty");
             public static readonly ModString Dangerous = new ModString("Scanner.Dangerous", "Dangerous");
             public static readonly ModString DirectionStep = new ModString("Scanner.DirectionStep", "{0}{1}");

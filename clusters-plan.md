@@ -123,6 +123,38 @@ player hears groups, each placed by direction in a voice panned east or west.
     Undead Soldiers, the stone piles at 56,43 and 56,44 unguarded as the Skeleton Guards beside
     them are out of sight; wielders: each visible neutral army its own guard. Clustering 63 points
     takes 1.7 ms warm (8.9 ms the first time, JIT); the map screen's build stays 0.23 ms.
-- [ ] 2. Scanner "Clusters" subcategory, and the custom slot keys walking clusters.
+- [x] **2. Scanner "Clusters" subcategory, and the custom slot keys walking clusters.**
+  - 2026-12-18, done. `scanner/ScannerClusterSynthesizer.cs` runs after the custom categories
+    in the map grid's snapshot builder, so only when the scanner builds a snapshot: beside
+    every All that holds points (not Terrain or Exploration, which have no All) and in every
+    custom category it inserts a Clusters subcategory, items the clusters (`ScannerItem.Cluster`
+    carries the guard), instances All's own result objects; members not relevant to the
+    selected wielder are left out, a cluster with none is not offered, and a result that is no
+    point (terrain, a zone of control) is a cluster of its own so a slot key still reaches it.
+    The memory scope is the category key, so a custom slot's clusters are its own. The slot
+    walk (`ScannerController.ExecuteMoveCustomCategoryEntry`) walks the custom category's
+    Clusters, one entry per cluster in item order (nearest member under the result order),
+    landing on its first member, which is the one nearest the cursor under that order; the
+    parked-cursor step-on and the new-results restart count every member. Without a Clusters
+    subcategory (no team in control) it walks All flat as before. Alt+`,` `.` `/` (Shift
+    backwards; `ScannerNext/PreviousCustomMember*`, in the gesture catalog) step through the
+    current cluster's members by the instance cycle; off that walk they land as the slot key
+    does. `ScannerClusterSpeech` composes "line. Nearby: names" (a repeated name with its
+    count), "line. Guarded by X" and both; a cluster of one adds only its guard; the guard is
+    not said when the member landed on is the guard. The paging cycles speak the cluster when
+    they land on a new Clusters item. Action labels for the slot keys now say cluster; nine
+    strings translated into all 13 languages. Tests: `ScannerClusterWalkTests` (Clusters beside
+    All, relevance filter and empty cluster, walk order by nearest member, Alt member walk, the
+    spoken form). In game (`test` save): `,` said "Guardian Monument, ... 1 of 28. Nearby:
+    Aurelian Statue", then "Undead Soldiers, ... Nearby: Burnt Building"; Alt+`,` stepped
+    "Burning Rune Stone, ... 2 of 2" and back; Cecilia picked up the Pouch of Gold at 32,19
+    (map right-click twice, "+500 Gold"), the centre of the Pickups cluster of Old Camp 31,16
+    and Pile of Wood 34,22, which are six rows apart: the cluster stayed whole ("Pickups,
+    Clusters. Stone Altar ... 1 of 5. Nearby: Road Sign, Burning Rune Stone, Pile of Wood, Old
+    Camp"). The stone piles at 56,43 and 56,44 were unguarded with the Skeleton Guards out of
+    sight; with Cecilia teleported to 53,42 they became one cluster, "Pile of Stone, ... 1 of
+    2. Guarded by Skeleton Guards. Nearby: Pile of Stone". Home, End and Backspace acted on the
+    selected member after a hot reload. Measured: a snapshot 31 ms, the clusters 5 to 6 ms on
+    top, per key press; the map screen's build 0.25 to 0.48 ms, nothing of the clusters in it.
 - [ ] 3. Spatial system voice and its settings.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.

@@ -228,6 +228,26 @@ namespace SongsOfConquestAccess.Input
         public static readonly InputAction ScannerPreviousCustomEntrySlash =
             CustomEntry("scanner_previous_custom_entry_slash", ModStrings.Actions.ScannerPreviousCustomEntry, 3, Key.Slash, shift: true);
 
+        // Alt with a custom category's key steps through the members of the cluster that key's
+        // walk is on (clusters-plan.md); Shift walks them backwards.
+        public static readonly InputAction ScannerNextCustomMemberComma =
+            CustomMember("scanner_next_custom_member_comma", ModStrings.Actions.ScannerNextCustomClusterMember, 1, Key.Comma, shift: false);
+
+        public static readonly InputAction ScannerPreviousCustomMemberComma =
+            CustomMember("scanner_previous_custom_member_comma", ModStrings.Actions.ScannerPreviousCustomClusterMember, 1, Key.Comma, shift: true);
+
+        public static readonly InputAction ScannerNextCustomMemberPeriod =
+            CustomMember("scanner_next_custom_member_period", ModStrings.Actions.ScannerNextCustomClusterMember, 2, Key.Period, shift: false);
+
+        public static readonly InputAction ScannerPreviousCustomMemberPeriod =
+            CustomMember("scanner_previous_custom_member_period", ModStrings.Actions.ScannerPreviousCustomClusterMember, 2, Key.Period, shift: true);
+
+        public static readonly InputAction ScannerNextCustomMemberSlash =
+            CustomMember("scanner_next_custom_member_slash", ModStrings.Actions.ScannerNextCustomClusterMember, 3, Key.Slash, shift: false);
+
+        public static readonly InputAction ScannerPreviousCustomMemberSlash =
+            CustomMember("scanner_previous_custom_member_slash", ModStrings.Actions.ScannerPreviousCustomClusterMember, 3, Key.Slash, shift: true);
+
         // The graph engine's own keys (screens/GraphScreen.cs). Named for what the player is doing
         // rather than for the control under the cursor, because on a graph screen one key means
         // several things in turn: Left adjusts a slider, else steps along a row, else collapses a
@@ -478,6 +498,15 @@ namespace SongsOfConquestAccess.Input
                 .AddBinding(new KeyboardBinding(boundKey, shift: shift));
         }
 
+        private static InputAction CustomMember(string key, ModString label, int slotNumber, Key boundKey, bool shift)
+        {
+            return new InputAction(
+                    key,
+                    () => ModText.Get(label, slotNumber),
+                    InputClaimScope.FocusedWidget)
+                .AddBinding(new KeyboardBinding(boundKey, shift: shift, alt: true));
+        }
+
         /// <summary>Ten actions, one per bookmark slot. The label names the slot the key answers
         /// for, so it takes the slot number as a placeholder rather than being assembled from an
         /// English prefix.</summary>
@@ -590,6 +619,12 @@ namespace SongsOfConquestAccess.Input
                 ScannerPreviousCustomEntryPeriod,
                 ScannerNextCustomEntrySlash,
                 ScannerPreviousCustomEntrySlash,
+                ScannerNextCustomMemberComma,
+                ScannerPreviousCustomMemberComma,
+                ScannerNextCustomMemberPeriod,
+                ScannerPreviousCustomMemberPeriod,
+                ScannerNextCustomMemberSlash,
+                ScannerPreviousCustomMemberSlash,
                 HexGridWest,
                 HexGridEast,
                 HexGridNorthWest,

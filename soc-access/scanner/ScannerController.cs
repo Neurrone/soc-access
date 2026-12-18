@@ -343,12 +343,14 @@ namespace SongsOfConquestAccess.Scanner
         }
 
         /// <summary>
-        /// Walks one custom category from a single key, as one flat list of
-        /// instances taken nearest first and with the item grouping ignored.
-        /// A single key has no separate instance axis the way the paging cycles
-        /// do, so two chests gathered under one item stop would leave the second
-        /// one unreachable; flattening is what lets the one key reach
-        /// everything.
+        /// Walks one custom category from a single key, cluster by cluster
+        /// (clusters-plan.md): each press lands on a cluster, nearest first by
+        /// its nearest member, and selects that member, which is the one nearest
+        /// the cursor. The members are stepped through with
+        /// <see cref="ExecuteMoveCustomCategoryMember"/>. A snapshot without
+        /// clusters is walked as one flat list of instances taken nearest first
+        /// with the item grouping ignored, since a single key has no separate
+        /// instance axis the way the paging cycles do.
         ///
         /// The walk answers "nearest first from where I am", so a cursor that
         /// has left the origin the snapshot was sorted from starts a fresh
@@ -398,6 +400,27 @@ namespace SongsOfConquestAccess.Scanner
         }
 
         /// <summary>
+        /// Steps through the members of the cluster the custom category's walk
+        /// is on, each spoken on its own as an instance is. Off that walk, it
+        /// lands on the category's nearest cluster as the walk's own key does,
+        /// so the chord never falls silent.
+        /// </summary>
+        public ScannerCommandResult ExecuteMoveCustomCategoryMember(string categoryKey, int delta)
+        {
+            ScannerItem item = CurrentItem();
+            if (_snapshot != null
+                && !_snapshot.IsTemporarySnapshot
+                && IsSeatedInCustomCategory(categoryKey)
+                && item != null
+                && item.Cluster != null)
+            {
+                return ExecuteMoveInstance(delta);
+            }
+
+            return ExecuteMoveCustomCategoryEntry(categoryKey, delta);
+        }
+
+        /// <summary>
         /// Whether the category holds a thing it did not when this walk last
         /// answered a press. Nothing is new to a category not walked yet.
         /// Terrain and unexplored ground never count: their keys are made of
@@ -412,12 +435,14 @@ namespace SongsOfConquestAccess.Scanner
 
             for (int i = 0; i < walk.Count; i++)
             {
-                ScannerResult result = walk[i].Result;
-                if (result != null
-                    && (result.Kind == ScannerResultKind.Point || result.Kind == ScannerResultKind.CommanderZoneOfControl)
-                    && !_walkedKeys.Contains(result.Key))
+                foreach (ScannerResult result in EntryResults(walk[i]))
                 {
-                    return true;
+                    if (result != null
+                        && (result.Kind == ScannerResultKind.Point || result.Kind == ScannerResultKind.CommanderZoneOfControl)
+                        && !_walkedKeys.Contains(result.Key))
+                    {
+                        return true;
+                    }
                 }
             }
 
@@ -430,11 +455,47 @@ namespace SongsOfConquestAccess.Scanner
             _walkedKeys.Clear();
             for (int i = 0; i < walk.Count; i++)
             {
-                if (walk[i].Result != null)
+                foreach (ScannerResult result in EntryResults(walk[i]))
                 {
-                    _walkedKeys.Add(walk[i].Result.Key);
+                    if (result != null)
+                    {
+                        _walkedKeys.Add(result.Key);
+                    }
                 }
             }
+        }
+
+        /// <summary>The results one entry of the walk stands for: a cluster's members, or the one
+        /// instance of a flat walk.</summary>
+        private IEnumerable<ScannerResult> EntryResults(FlatWalkEntry entry)
+        {
+            ScannerSubcategory subcategory = CurrentSubcategory();
+            if (entry.InstanceIndex >= 0 || subcategory == null || entry.ItemIndex >= subcategory.Items.Count)
+            {
+                return new[] { entry.Result };
+            }
+
+            return subcategory.Items[entry.ItemIndex].Instances;
+        }
+
+        /// <summary>Whether the entry holds the result the walk was on and the cursor stands on one
+        /// of the entry's results, which is what a jump to it leaves behind.</summary>
+        private bool EntryHoldsParked(FlatWalkEntry entry, string previousKey, Vector2Int origin)
+        {
+            bool holds = false;
+            bool parked = false;
+            foreach (ScannerResult result in EntryResults(entry))
+            {
+                if (result == null)
+                {
+                    continue;
+                }
+
+                holds = holds || result.Key == previousKey;
+                parked = parked || result.Position == origin;
+            }
+
+            return holds && parked;
         }
 
         private ScannerCommandResult StepFlatWalk(string categoryKey, int delta, bool locatedCurrent)
@@ -461,7 +522,7 @@ namespace SongsOfConquestAccess.Scanner
             }
 
             _itemIndex = walk[position].ItemIndex;
-            _instanceIndex = walk[position].InstanceIndex;
+            _instanceIndex = Math.Max(0, walk[position].InstanceIndex);
             return BuildFlatWalkResult(wrapped, walk);
         }
 
@@ -510,7 +571,7 @@ namespace SongsOfConquestAccess.Scanner
 
             int categoryIndex = IndexOfCategory(categoryKey);
             int subcategoryIndex = categoryIndex >= 0
-                ? IndexOfSubcategory(_snapshot.Categories[categoryIndex], ScannerSubcategoryKeys.All)
+                ? IndexOfSubcategory(_snapshot.Categories[categoryIndex], WalkSubcategoryKey(_snapshot.Categories[categoryIndex]))
                 : -1;
             if (subcategoryIndex < 0)
             {
@@ -542,15 +603,13 @@ namespace SongsOfConquestAccess.Scanner
             int position = 0;
             if (previousKey != null
                 && walk.Count > 1
-                && walk[0].Result != null
-                && walk[0].Result.Key == previousKey
-                && walk[0].Result.Position == origin)
+                && EntryHoldsParked(walk[0], previousKey, origin))
             {
                 position = hasNewResults ? 1 : WrapIndex(0, walk.Count, delta);
             }
 
             _itemIndex = walk[position].ItemIndex;
-            _instanceIndex = walk[position].InstanceIndex;
+            _instanceIndex = Math.Max(0, walk[position].InstanceIndex);
             return BuildFlatWalkResult(wrapped: false, walk: walk);
         }
 
@@ -597,7 +656,9 @@ namespace SongsOfConquestAccess.Scanner
                 HasOrigin = true,
                 Origin = origin,
                 IncludePath = false,
-                Wrapped = wrapped
+                Wrapped = wrapped,
+                Cluster = item != null ? item.Cluster : null,
+                ClusterMembers = item != null && item.Cluster != null ? item.Instances : null
             };
         }
 
@@ -615,9 +676,21 @@ namespace SongsOfConquestAccess.Scanner
                 return walk;
             }
 
+            bool clusters = subcategory.Key == ScannerSubcategoryKeys.Clusters;
             for (int itemIndex = 0; itemIndex < subcategory.Items.Count; itemIndex++)
             {
                 List<ScannerResult> instances = subcategory.Items[itemIndex].Instances;
+                if (clusters)
+                {
+                    // A cluster is one entry, standing on its nearest member.
+                    if (instances.Count > 0)
+                    {
+                        walk.Add(new FlatWalkEntry(itemIndex, -1, instances[0]));
+                    }
+
+                    continue;
+                }
+
                 for (int instanceIndex = 0; instanceIndex < instances.Count; instanceIndex++)
                 {
                     walk.Add(new FlatWalkEntry(itemIndex, instanceIndex, instances[instanceIndex]));
@@ -640,7 +713,7 @@ namespace SongsOfConquestAccess.Scanner
         {
             for (int i = 0; i < walk.Count; i++)
             {
-                if (walk[i].ItemIndex == itemIndex && walk[i].InstanceIndex == instanceIndex)
+                if (walk[i].ItemIndex == itemIndex && (walk[i].InstanceIndex < 0 || walk[i].InstanceIndex == instanceIndex))
                 {
                     return i;
                 }
@@ -656,7 +729,16 @@ namespace SongsOfConquestAccess.Scanner
             return category != null
                 && category.Key == categoryKey
                 && subcategory != null
-                && subcategory.Key == ScannerSubcategoryKeys.All;
+                && subcategory.Key == WalkSubcategoryKey(category);
+        }
+
+        /// <summary>What a custom category's single key walks: its clusters where the snapshot has
+        /// them, else its All.</summary>
+        private static string WalkSubcategoryKey(ScannerCategory category)
+        {
+            return IndexOfSubcategory(category, ScannerSubcategoryKeys.Clusters) >= 0
+                ? ScannerSubcategoryKeys.Clusters
+                : ScannerSubcategoryKeys.All;
         }
 
         private bool IsCursorAtSortOrigin()
@@ -811,6 +893,9 @@ namespace SongsOfConquestAccess.Scanner
             int resultIndex;
             int resultCount;
             GetResultPosition(subcategory, item, out resultIndex, out resultCount);
+            bool includeItemName = takesItemNameTurn && TakeItemNameTurn(category, subcategory, item);
+            // A landing on a cluster speaks the cluster; a step between its members speaks the member.
+            bool landsOnCluster = includeItemName && item != null && item.Cluster != null;
             return new ScannerCommandResult(ScannerCommandStatus.Result)
             {
                 Result = result,
@@ -818,11 +903,13 @@ namespace SongsOfConquestAccess.Scanner
                 SubcategoryLabel = subcategory != null ? subcategory.Label : null,
                 ResultIndex = resultIndex,
                 ResultCount = resultCount,
-                IncludeItemName = takesItemNameTurn && TakeItemNameTurn(category, subcategory, item),
+                IncludeItemName = includeItemName,
                 Directions = directions,
                 HasOrigin = true,
                 Origin = origin,
-                IncludePath = includePath
+                IncludePath = includePath,
+                Cluster = landsOnCluster ? item.Cluster : null,
+                ClusterMembers = landsOnCluster ? item.Instances : null
             };
         }
 

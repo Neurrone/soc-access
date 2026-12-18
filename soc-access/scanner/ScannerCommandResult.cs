@@ -56,6 +56,12 @@ namespace SongsOfConquestAccess.Scanner
 
         public bool Wrapped { get; set; }
 
+        /// <summary>The cluster this announcement lands on, said after the member, and every member
+        /// of it, the result among them; null where the announcement is one result alone.</summary>
+        public ScannerCluster Cluster { get; set; }
+
+        public IReadOnlyList<ScannerResult> ClusterMembers { get; set; }
+
         public string NoResultsText { get; set; }
 
         public SpeechRequest ToSpeechRequest(
@@ -85,6 +91,10 @@ namespace SongsOfConquestAccess.Scanner
             SpeechRequest request = context != null
                 ? context.ToSpeechRequest()
                 : BuildNoResults();
+            if (context != null && Cluster != null)
+            {
+                request = new SpeechRequest(ScannerClusterSpeech.Describe(request.Text, Cluster, Result, ClusterMembers), request.Interrupt);
+            }
 
             if (IncludePath && !string.IsNullOrWhiteSpace(CategoryLabel) && !string.IsNullOrWhiteSpace(SubcategoryLabel))
             {
