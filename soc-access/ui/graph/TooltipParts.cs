@@ -374,14 +374,16 @@ namespace SongsOfConquestAccess.UI.Graph
         // long tooltip is read from the review buffer, which the player checks whether or not anything
         // said there was something in it.
         //
-        // A tooltip's lines are the game's own prose: they join with a space, never the list
-        // separator (localization.md - "Permanently deletes the selected custom faction, This
-        // faction cannot be edited" was a comma splice the game never wrote; any pause belongs
-        // to the game's own punctuation).
+        // A tooltip's lines are separate things the game drew on separate rows - a heading, a stat,
+        // an item - so they are separated the way the readout separates everything else, with the
+        // list separator ("Stats, Offence: 6, Defence: 6"; owner ruling 2026-12-18). The one
+        // exception is two lines of prose in a row: those join with a space, because "Permanently
+        // deletes the selected custom faction, This faction cannot be edited" was a comma splice the
+        // game never wrote (localization.md). A line that already ends a sentence is never followed
+        // by a comma either (MessageBuilder).
         //
-        // Two BLOCKS - a sentence the row composed and the tooltip it also carries - are two separate
-        // things to say, so they are separated the way the readout separates everything else; the lines
-        // WITHIN one block stay the prose they were. And a line an earlier block already put in the
+        // Two BLOCKS - a sentence the row composed and the tooltip it also carries - are separated
+        // the same way. And a line an earlier block already put in the
         // readout is not repeated by a later one: a row that composed its sentence out of the same
         // words its tooltip carries would otherwise say it twice.
         private static string Compose(List<Func<IList<string>>> sections, NodeAnnouncement[] said)
@@ -408,7 +410,7 @@ namespace SongsOfConquestAccess.UI.Graph
                         continue;
                     }
 
-                    if (earlier.Count == start)
+                    if (earlier.Count == start || !IsProse(earlier[earlier.Count - 1]) || !IsProse(line))
                     {
                         message.ListItem(line);
                     }
@@ -422,6 +424,33 @@ namespace SongsOfConquestAccess.UI.Graph
             }
 
             return message.Build();
+        }
+
+        // Whether a line reads as a sentence rather than a heading, a stat or an item: four words or
+        // more, and no "heading: value" colon. A language written without spaces never counts its
+        // words this way, so its lines take the list separator, and a sentence there ends in its own
+        // full stop, which the separator gives way to.
+        private static bool IsProse(string line)
+        {
+            if (line.IndexOf(':') >= 0 || line.IndexOf('\uFF1A') >= 0)
+            {
+                return false;
+            }
+
+            int words = 0;
+            bool inWord = false;
+            for (int i = 0; i < line.Length; i++)
+            {
+                bool letter = !char.IsWhiteSpace(line[i]);
+                if (letter && !inWord)
+                {
+                    words++;
+                }
+
+                inWord = letter;
+            }
+
+            return words >= 4;
         }
 
         private static IList<string> Resolve(Func<IList<string>> lines)

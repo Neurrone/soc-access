@@ -65,11 +65,31 @@ namespace SongsOfConquestAccess.Tests
             );
         }
 
+        /// <summary>Two sentences in a row are the game's prose and join with a space: a comma
+        /// between them is a comma splice the game never wrote. A line that ends its sentence takes
+        /// no comma after it either.</summary>
+        [TestMethod]
+        public void TwoLinesOfProseJoinWithASpace()
+        {
+            Assert.AreEqual(
+                "New Game, button, Permanently deletes the selected custom faction This faction cannot be edited, Offence: 6, 2 of 3",
+                Readout(Section(
+                    TooltipMode.Announce,
+                    "Permanently deletes the selected custom faction",
+                    "This faction cannot be edited",
+                    "Offence: 6"))
+            );
+            Assert.AreEqual(
+                "New Game, button, Skips setup. Uses the last settings, 2 of 3",
+                Readout(Section(TooltipMode.Announce, "Skips setup.", "Uses the last settings"))
+            );
+        }
+
         [TestMethod]
         public void AnnounceModeJoinsTheTooltipsLinesIntoOneReadout()
         {
             Assert.AreEqual(
-                "New Game, button, Quick start Skips setup Uses the last settings, 2 of 3",
+                "New Game, button, Quick start, Skips setup, Uses the last settings, 2 of 3",
                 Readout(
                     Section(
                         TooltipMode.Announce,
@@ -366,7 +386,7 @@ namespace SongsOfConquestAccess.Tests
             name = "This world is barren";
             lines[1] = "Outpost first";
             Assert.AreEqual(
-                "This world is barren, Colonize Outpost first",
+                "This world is barren, Colonize, Outpost first",
                 GraphAnnouncer.LeafText(node)
             );
         }
@@ -451,7 +471,7 @@ namespace SongsOfConquestAccess.Tests
                 Readout(Section(TooltipMode.Announce, "Game", "Starts a campaign"))
             );
             Assert.AreEqual(
-                "New Game, button, Gam Starts a campaign, 2 of 3",
+                "New Game, button, Gam, Starts a campaign, 2 of 3",
                 Readout(Section(TooltipMode.Announce, "Gam", "Starts a campaign"))
             );
         }
@@ -467,7 +487,7 @@ namespace SongsOfConquestAccess.Tests
                 Readout(Section(TooltipMode.Announce, "Game (new)", "+1 Offence"))
             );
             Assert.AreEqual(
-                "New Game, button, Game (visited) +1 Offence, 2 of 3",
+                "New Game, button, Game (visited), +1 Offence, 2 of 3",
                 Readout(Section(TooltipMode.Announce, "Game (visited)", "+1 Offence"))
             );
         }
@@ -478,7 +498,7 @@ namespace SongsOfConquestAccess.Tests
         public void ALaterLineInsideTheLabelStillReads()
         {
             Assert.AreEqual(
-                "New Game, button, Starts a campaign Game, 2 of 3",
+                "New Game, button, Starts a campaign, Game, 2 of 3",
                 Readout(Section(TooltipMode.Announce, "Starts a campaign", "Game"))
             );
         }
@@ -491,7 +511,7 @@ namespace SongsOfConquestAccess.Tests
             List<string> all = new List<string> { "Damage: 2-3", "Health: 7/7", "Defence: 2" };
             List<string> spoken = new List<string> { "Damage: 2-3", "Defence: 2" };
             NodeSection section = NodeSection.Derived(() => all, TooltipMode.Announce, null, spoken: () => spoken);
-            Assert.AreEqual("New Game, button, Damage: 2-3 Defence: 2, 2 of 3", Readout(section));
+            Assert.AreEqual("New Game, button, Damage: 2-3, Defence: 2, 2 of 3", Readout(section));
             Assert.AreEqual(3, section.Lines().Count);
         }
 
@@ -504,7 +524,7 @@ namespace SongsOfConquestAccess.Tests
             NodeAnnouncement part = TooltipParts.Part(
                 new[] { Section(TooltipMode.Announce, "New Game", "Skips setup") }
             );
-            Assert.AreEqual("New Game Skips setup", part.Text());
+            Assert.AreEqual("New Game, Skips setup", part.Text());
         }
     }
 }
