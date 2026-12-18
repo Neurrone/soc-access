@@ -11,28 +11,41 @@ player hears groups, each placed by direction in a voice panned east or west.
 
 ## Decisions (owner, 2026-12-18)
 
-- **Cluster rule: chained.** Two points of interest link when one is at most 3 steps from the
-  other. A cluster is everything linked through such steps, so each point is in exactly one
-  cluster.
+- **Cluster rule: centred, radius 3 (revised after Phase 0).** Each cluster has a centre
+  member and every other member is at most 3 path steps from it, so every member is near the
+  spot the player travels to. Points first chain into groups (links of at most 3 steps between
+  points with the same guard); each group is then split greedily: the unassigned point that
+  reaches the most unassigned points within 3 steps (ties by position) becomes a centre and
+  takes them all, until every point is in exactly one cluster. A pure chain was rejected: on
+  Blade's Edge it made one cluster of 24 things 15 tiles across; centred at 3 steps the widest
+  cluster on five maps is 6 to 8 tiles (10 only for a town's own buildings). Radius 2 was
+  compared and left about a third more things alone for barely smaller clusters.
 - **Distance is path steps, not straight-line or movement cost.** Steps are counted by flood
-  fill over walkable, explored tiles, from the tiles where each object is interacted with
-  (`IInteractableComponent.CalculatedInteractionPoints`), not the object's own tiles. A gold
-  mine 3 east of a pile of wood across impassable ground is a separate cluster.
-- **No information a sighted player lacks.** Walkability comes from the team's own travel
-  cost (`GetTravelCost(teamId, point)`): for a human team the game makes every unexplored tile
-  infinite (`AdventurePathfinderCache.GetExplorationCost`), so the fill never crosses fog.
-  Only objects the player has seen are clustered.
-- **Guards.** A point of interest inside a neutral army's zone of control (the table
-  `GetZoneOfControlNames` already builds, which only counts armies standing on visible tiles)
-  is guarded by that army. Links never cross guarding: things link only if they are guarded by
-  the same army or both unguarded, and everything one army guards is one cluster. An object
-  cannot be in two zones at once (owner). Enemy wielders are not guards; they are ordinary
-  items. The army is an item of its cluster when the selected category includes it, and the
-  cluster is announced as guarded by it.
-- **Stability within a game load.** The mod remembers the objects it has seen and the guard
-  links, so a looted pile keeps its cluster together: clusters shrink or merge, never split.
-  When the army dies its things are no longer guarded, the cluster stops saying so, and it may
-  merge with nearby unguarded clusters. A reload recomputes from what is visible.
+  fill, 8 directions, refusing a diagonal between two blocked tiles (as the game's pathfinder
+  does). Interaction tiles (`IInteractableComponent.CalculatedInteractionPoints`) are the
+  object's own blocked tiles, so the fill starts on them and steps off. A gold mine 3 east of
+  a pile of wood across impassable ground is a separate cluster.
+- **No information a sighted player lacks.** Walkable means finite terrain-plus-object cost
+  (`GetStaticTravelCost` plus the map-entity cache, reached through the level facade's
+  `_cacheManager`) on an explored tile. `GetTravelCost` is not used: its dynamic cache blocks
+  every non-allied army's 3 by 3 square, seen or not. Only objects the player has seen are
+  clustered.
+- **Guards follow the game's tooltip.** An object is guarded when the game's own rule for its
+  tooltip's "Guarded" line holds (`AdventureTooltipManager`: a living non-allied commander on
+  a neighbouring tile, `AreNeighboursWithValidElevationDifference`), and only while the object
+  is in sight, since out of sight the game shows no tooltip; an army or wielder the player
+  cannot see now is never used or mentioned. Both neutral armies and enemy wielders guard.
+  Links never cross guarding: things link only if guarded by the same commander or both
+  unguarded, and everything one commander guards is one cluster, centred on it. The commander
+  is a member when the selected category includes it, and the cluster is announced as
+  guarded by it.
+- **Stability within a game load.** The mod remembers the objects it has seen, so a looted
+  pile still holds its cluster: looting and visiting never split a cluster. Guards are not
+  remembered: when a neutral army dies or goes out of sight, or an enemy wielder moves away,
+  its things become unguarded, the cluster stops saying so and may merge with nearby
+  unguarded clusters; when an enemy wielder moves next to things they split off into its
+  cluster, the one split allowed, because the map changed. Clusters are recomputed when the
+  sweep speaks or a slot key is pressed. A reload recomputes from what is visible.
 - **Per-wielder presentation.** A cluster shows only the members still relevant to the
   selected wielder, by the rule `a` (`GetReachableAdventureEntities`) excludes with: pickups
   this wielder visited, pillaged structures not ours, resource generators we own. A cluster
@@ -65,7 +78,7 @@ player hears groups, each placed by direction in a voice panned east or west.
 
 ## Phases
 
-- [ ] **0. Real-map check.** Dump objects, interaction points, travel costs and zones of
+- [x] **0. Real-map check.** Dump objects, interaction points, travel costs and zones of
   control from several adventure maps and run the cluster rule offline; the owner judges the
   clusters before anything is built.
   - 2026-12-18, run, awaiting the owner's judgement. Maps: Vassals and Villains (`test`, round
@@ -82,6 +95,10 @@ player hears groups, each placed by direction in a voice panned east or west.
     refuses a diagonal between two blocked tiles; start areas chain (Blade's Edge's first view is
     one cluster of 27 of 42 points, 15 tiles across), and 2 steps instead of 3 removes most long
     chains while leaving more things alone.
+  - 2026-12-18, owner's judgement: the chain rule was replaced by centred clusters at radius 3
+    (Decisions above), compared offline against radius 2 on the same five dumps
+    (`centre.py`, not committed); guards follow the game's tooltip rule, visible only, and
+    enemy wielders guard too. Phase 0 is done.
 - [ ] 1. Cluster model and memory (offline-tested), adapter facts it needs.
 - [ ] 2. Scanner "Clusters" subcategory, and the custom slot keys walking clusters.
 - [ ] 3. Spatial system voice and its settings.
