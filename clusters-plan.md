@@ -213,5 +213,8 @@ player hears groups, each placed by direction in a voice panned east or west.
     guard (`ScannerCommandResult.ClusterDirections`); another army in the way, or the zone part
     off, keeps it. In game: "Within Undead Soldiers' zone of control: Burnt Building, 7 south,
     7 west, 46, 35, 7 of 31".
+    The guard is matched by game id, not name (`ScannerDirections.BlockerId`, found by
+    `FindZoneSourceId` among the visible hostile armies around the blocking tile), so a
+    different army of the same name in the way is still said.
 - [ ] 3. Spatial system voice and its settings.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.

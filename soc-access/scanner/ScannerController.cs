@@ -1195,8 +1195,9 @@ namespace SongsOfConquestAccess.Scanner
             }
 
             string armyName;
-            bool blocked = _pathSource.TryGetPathBlocker(origin, result, out armyName);
-            return new ScannerDirections(steps, blocked, armyName);
+            int armyId;
+            bool blocked = _pathSource.TryGetPathBlocker(origin, result, out armyName, out armyId);
+            return new ScannerDirections(steps, blocked, armyName, armyId);
         }
 
         private IReadOnlyList<ScannerDirectionStep> BuildStraightLineDirections(Vector2Int origin, Vector2Int target)

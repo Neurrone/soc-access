@@ -11,10 +11,11 @@ namespace SongsOfConquestAccess.Scanner
     {
         /// <summary>Whether something other than the ground stops the walk to a result no route
         /// reaches, with <paramref name="armyName"/> the army whose zone of control the walk runs
-        /// into where the player can see one. False where terrain alone is the answer, which the
-        /// readout says nothing about. Asked when a result whose <see cref="GetPathCost"/> is
-        /// infinite is read, in either order mode.</summary>
-        bool TryGetPathBlocker(Vector2Int origin, ScannerResult result, out string armyName);
+        /// into where the player can see one, and <paramref name="armyId"/> its game id, or
+        /// <see cref="ScannerDirections.NoBlocker"/> where none is named. False where terrain alone
+        /// is the answer, which the readout says nothing about. Asked when a result whose
+        /// <see cref="GetPathCost"/> is infinite is read, in either order mode.</summary>
+        bool TryGetPathBlocker(Vector2Int origin, ScannerResult result, out string armyName, out int armyId);
 
         /// <summary>What walking from <paramref name="origin"/> to the result costs the wielder
         /// today, or <see cref="float.PositiveInfinity"/> where an army or something built on the

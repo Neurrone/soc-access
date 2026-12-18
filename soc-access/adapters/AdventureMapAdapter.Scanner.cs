@@ -1598,9 +1598,10 @@ namespace SongsOfConquestAccess.Adapters
         ///
         /// One extra path query, only for a result no route reaches, only when it is read.
         /// </summary>
-        public bool TryGetPathBlocker(Vector2Int origin, ScannerResult result, out string armyName)
+        public bool TryGetPathBlocker(Vector2Int origin, ScannerResult result, out string armyName, out int armyId)
         {
             armyName = null;
+            armyId = ScannerDirections.NoBlocker;
             if (_facade == null || _facade.Level == null || !IsWithinMap(origin))
             {
                 return false;
@@ -1632,7 +1633,7 @@ namespace SongsOfConquestAccess.Adapters
                 return false;
             }
 
-            armyName = FindRouteArmyName(route, teamId);
+            armyName = FindRouteArmyName(route, teamId, out armyId);
             return true;
         }
 
@@ -1641,10 +1642,13 @@ namespace SongsOfConquestAccess.Adapters
         /// whose zone of control covers one of the route's tiles. Neither end of the route is a
         /// candidate - the cursor is where the player stands and the last tile is the thing they
         /// are asking about, which would otherwise name itself. Null where no visible army lies
-        /// anywhere on the route.
+        /// anywhere on the route. <paramref name="armyId"/> is the named army's game id, found among
+        /// the visible hostile armies around the tile whose zone it is, so two armies of one name
+        /// are told apart; <see cref="ScannerDirections.NoBlocker"/> where none is named.
         /// </summary>
-        private string FindRouteArmyName(PathNode[] route, int teamId)
+        private string FindRouteArmyName(PathNode[] route, int teamId, out int armyId)
         {
+            armyId = ScannerDirections.NoBlocker;
             Dictionary<Vector2Int, List<string>> zones = GetZoneOfControlNames(teamId);
             for (int i = 1; i < route.Length - 1; i++)
             {
@@ -1660,6 +1664,7 @@ namespace SongsOfConquestAccess.Adapters
                 List<string> names;
                 if (zones.TryGetValue(point, out names) && names.Count > 0)
                 {
+                    armyId = FindZoneSourceId(point, names[0], teamId);
                     return names[0];
                 }
 
@@ -1668,11 +1673,42 @@ namespace SongsOfConquestAccess.Adapters
                 {
                     // An army the zone map does not cover, which is how a hostile army under
                     // partial fog reads.
+                    if (tile.Commander.Raw != null)
+                    {
+                        armyId = tile.Commander.Raw.Id;
+                    }
+
                     return tile.Commander.Name;
                 }
             }
 
             return null;
+        }
+
+        /// <summary>The visible hostile army named <paramref name="name"/> whose zone of control
+        /// covers <paramref name="point"/>: one standing on it or next to it, as the zone is the
+        /// army's tile and its eight neighbours.</summary>
+        private int FindZoneSourceId(Vector2Int point, string name, int teamId)
+        {
+            for (int dy = -1; dy <= 1; dy++)
+            {
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    ICommanderState commander = GetCommanderAtVisiblePoint(new Vector2Int(point.x + dx, point.y + dy));
+                    if (commander != null
+                        && IsOverlayVisibleZoneOfControlSource(commander)
+                        && IsHostileZoneOfControlSource(commander, teamId)
+                        && string.Equals(
+                            FirstNonEmpty(AdventureMapEntityLabel.GetCommanderName(_facade, commander), ModText.Get(ModStrings.Spatial.Commander)),
+                            name,
+                            StringComparison.Ordinal))
+                    {
+                        return commander.Id;
+                    }
+                }
+            }
+
+            return ScannerDirections.NoBlocker;
         }
 
         /// <summary>

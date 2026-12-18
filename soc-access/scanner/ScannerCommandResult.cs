@@ -118,15 +118,15 @@ namespace SongsOfConquestAccess.Scanner
         /// </summary>
         /// <summary>The way to the result as a cluster landing reads it: the zone of control the
         /// line opens with already says its guard is in the way, so a route blocked by that same
-        /// guard drops its "blocked by" and keeps the steps. A route another army blocks, or a
-        /// line that does not name the zone, keeps it.</summary>
+        /// army, by its game id, drops its "blocked by" and keeps the steps. A route another army
+        /// blocks, even one of the same name, or a line that does not name the zone, keeps it.</summary>
         private IReadOnlyList<ScannerDirectionStep> ClusterDirections()
         {
             ScannerDirections blocked = Directions as ScannerDirections;
             if (Cluster == null
                 || blocked == null
                 || !blocked.Blocked
-                || !string.Equals(blocked.BlockerName, Cluster.GuardName, StringComparison.Ordinal)
+                || blocked.BlockerId != Cluster.GuardId
                 || !ScannerClusterSpeech.SaysZone(Cluster, Result))
             {
                 return Directions;

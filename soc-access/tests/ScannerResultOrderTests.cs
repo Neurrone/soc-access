@@ -155,8 +155,9 @@ namespace SongsOfConquestAccess.Tests
                 _blocked[key] = null;
             }
 
-            public bool TryGetPathBlocker(Vector2Int origin, ScannerResult result, out string armyName)
+            public bool TryGetPathBlocker(Vector2Int origin, ScannerResult result, out string armyName, out int armyId)
             {
+                armyId = ScannerDirections.NoBlocker;
                 return _blocked.TryGetValue(result.Key, out armyName);
             }
 

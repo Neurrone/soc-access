@@ -13,16 +13,20 @@ namespace SongsOfConquestAccess.Scanner
     {
         private readonly IReadOnlyList<ScannerDirectionStep> _steps;
 
+        /// <summary>The <see cref="BlockerId"/> of a result no named army blocks.</summary>
+        public const int NoBlocker = -1;
+
         public ScannerDirections(IReadOnlyList<ScannerDirectionStep> steps)
-            : this(steps, false, null)
+            : this(steps, false, null, NoBlocker)
         {
         }
 
-        public ScannerDirections(IReadOnlyList<ScannerDirectionStep> steps, bool blocked, string blockerName)
+        public ScannerDirections(IReadOnlyList<ScannerDirectionStep> steps, bool blocked, string blockerName, int blockerId = NoBlocker)
         {
             _steps = steps ?? new List<ScannerDirectionStep>();
             Blocked = blocked;
             BlockerName = blockerName;
+            BlockerId = blockerId;
         }
 
         /// <summary>Whether something other than the ground stands between the cursor and the
@@ -34,6 +38,10 @@ namespace SongsOfConquestAccess.Scanner
         /// one. Null where the result is not blocked, and where no visible army is in the way,
         /// which is said without a name.</summary>
         public string BlockerName { get; private set; }
+
+        /// <summary>The game id of the army <see cref="BlockerName"/> names, so two armies of one
+        /// name are told apart; <see cref="NoBlocker"/> where none is named.</summary>
+        public int BlockerId { get; private set; }
 
         public int Count
         {
