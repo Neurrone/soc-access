@@ -135,9 +135,16 @@ namespace SongsOfConquestAccess.Scanner
             return new ScannerDirections(blocked);
         }
 
+        /// <summary>The distance and direction keys' readout: the directions, led by "blocked" or
+        /// "blocked by X" where no route reaches the result. These keys have no announcement
+        /// settings, so the blockage is always said here.</summary>
         public string FormatDistanceAndDirection(bool useLongDirections)
         {
-            return ScannerSpeechUtility.FormatDirections(Directions, useLongDirections);
+            string directions = ScannerSpeechUtility.FormatDirections(Directions, useLongDirections);
+            string blocked = ScannerSpeechUtility.FormatBlocked(Directions);
+            return string.IsNullOrWhiteSpace(blocked)
+                ? directions
+                : ModText.JoinListWithCommas(new[] { blocked, directions });
         }
 
         private SpeechRequest BuildNoResults()

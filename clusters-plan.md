@@ -227,6 +227,6 @@ player hears groups, each placed by direction in a voice panned east or west.
   - 2026-12-18, owner: "blocked" and "blocked by X" are said by the reachability element,
     not the direction text, for every scanner result (`ScannerSpeechUtility.FormatBlocked`,
     `AdventureScannerSpeechContext.BuildTileParts`), so turning reachability off silences them.
-    The directions-only readout no longer says them either.
+    The distance and direction keys still say them, ahead of the directions.
 - [ ] 3. Spatial system voice and its settings.
 - [ ] 4. Sweep replacing look-around, next/previous cluster.
