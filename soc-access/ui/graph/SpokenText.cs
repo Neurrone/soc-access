@@ -153,6 +153,34 @@ namespace SongsOfConquestAccess.UI.Graph
             return pieces;
         }
 
+        [ModOwned("a constant list nobody writes")]
+        private static readonly char[] NameBreaks = { '\u2013', '\u2014' };
+
+        /// <summary>
+        /// A tooltip title cut into the names the game set side by side with a dash: a building's
+        /// details read "Southcreek Flats – Lean-To", its settlement then its own name
+        /// (AdventureBuildingDetails). A title with no dash is one name. A hyphen joins the words of
+        /// one name ("Lean-To") and is not a break.
+        /// </summary>
+        public static IList<string> TitleNames(string title)
+        {
+            List<string> names = new List<string>();
+            if (TextUtil.IsBlank(title))
+            {
+                return names;
+            }
+
+            foreach (string name in title.Split(NameBreaks))
+            {
+                if (!TextUtil.IsBlank(name))
+                {
+                    names.Add(name.Trim());
+                }
+            }
+
+            return names;
+        }
+
         private static bool HasLetter(string text)
         {
             for (int i = 0; i < text.Length; i++)

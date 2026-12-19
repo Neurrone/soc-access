@@ -34,6 +34,8 @@ namespace SongsOfConquestAccess.Tests
         {
             CollectionAssert.AreEqual(new[] { "Cairn", "visited" }, new System.Collections.Generic.List<string>(SpokenText.TitlePieces("Cairn (visited)")));
             CollectionAssert.AreEqual(new[] { "Hunters" }, new System.Collections.Generic.List<string>(SpokenText.TitlePieces("Hunters")));
+            CollectionAssert.AreEqual(new[] { "Southcreek Flats", "Lean-To" }, new System.Collections.Generic.List<string>(SpokenText.TitleNames("Southcreek Flats \u2013 Lean-To")));
+            CollectionAssert.AreEqual(new[] { "Lean-To" }, new System.Collections.Generic.List<string>(SpokenText.TitleNames("Lean-To")));
         }
 
         [TestMethod]
