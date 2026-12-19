@@ -519,6 +519,29 @@ namespace SongsOfConquestAccess.Tests
             );
         }
 
+        /// <summary>A title of two names the game set side by side with a dash, "Southcreek Flats –
+        /// Lean-To", keeps the name the label did not say and loses the one it did.</summary>
+        [TestMethod]
+        public void ATitleOfTwoNamesKeepsTheOneTheLabelDidNotSay()
+        {
+            Assert.AreEqual(
+                "New Game, button, Southcreek Flats, +1 Offence, 2 of 3",
+                Readout(Section(TooltipMode.Announce, "Southcreek Flats \u2013 New Game", "+1 Offence"))
+            );
+            Assert.AreEqual(
+                "New Game, button, +1 Offence, 2 of 3",
+                Readout(Section(TooltipMode.Announce, "New \u2013 Game", "+1 Offence"))
+            );
+            Assert.AreEqual(
+                "New Game, button, Southcreek Flats \u2013 Lean-To, +1 Offence, 2 of 3",
+                Readout(Section(TooltipMode.Announce, "Southcreek Flats \u2013 Lean-To", "+1 Offence"))
+            );
+            Assert.AreEqual(
+                "New Game, button, Starts a campaign, Southcreek Flats \u2013 Game, 2 of 3",
+                Readout(Section(TooltipMode.Announce, "Starts a campaign", "Southcreek Flats \u2013 Game"))
+            );
+        }
+
         /// <summary>Only the title: a later line whose words happen to be in the label is a fact of
         /// its own and still reads.</summary>
         [TestMethod]
