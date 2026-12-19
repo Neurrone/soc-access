@@ -303,7 +303,7 @@ namespace SongsOfConquestAccess.Screens
                 NodeVtable vtable = GraphNodes.Text(
                     () => TroopLabel(index),
                     null,
-                    Live.GetTroopTooltip(index));
+                    TroopTooltip(index));
                 vtable.OnFocusVisual = () => Live.FocusTroop(index);
                 builder.AddItem(new DrawnNode(
                     ControlId.For(slot, "purchase-wielder:troop/" + index),
@@ -312,6 +312,19 @@ namespace SongsOfConquestAccess.Screens
             }
 
             EndRegion(builder, header);
+        }
+
+        // The label's count is the tooltip's troop size, and its name the tooltip's title.
+        private Tooltip TroopTooltip(int index)
+        {
+            Tooltip tooltip = Live.GetTroopTooltip(index);
+            return tooltip == null
+                ? null
+                : tooltip.WithSaidElsewhere(() => new SaidElsewhere
+                {
+                    Title = !string.IsNullOrWhiteSpace(Live.GetTroopName(index)),
+                    Rows = Live.GetTroopAmount(index) > 0 ? new[] { TroopDetailRows.TroopSize() } : null,
+                });
         }
 
         private string TroopLabel(int index)

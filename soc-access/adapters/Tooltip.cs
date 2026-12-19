@@ -16,6 +16,10 @@ namespace SongsOfConquestAccess.Adapters
         private readonly Func<bool> _getIsLong;
         private bool _isLongAsked;
         private bool _isLong;
+        // What the control's own readout already gives of this tooltip, asked when the readout is
+        // read (a player can turn the label's part off between reads). Null for every tooltip whose
+        // control says none of it.
+        private Func<SaidElsewhere> _saidElsewhere;
 
         public Tooltip(
             Func<IReadOnlyList<string>> getTextLines,
@@ -58,6 +62,43 @@ namespace SongsOfConquestAccess.Adapters
             get { return _getTextLines != null ? _getTextLines() ?? EmptyLines : EmptyLines; }
         }
 
+        /// <summary>Whether the control's readout gives some of this tooltip itself
+        /// (<see cref="WithSaidElsewhere"/>).</summary>
+        public bool SaysRowsElsewhere
+        {
+            get { return _saidElsewhere != null; }
+        }
+
+        /// <summary>The lines the focus readout speaks: <see cref="TextLines"/> without what the
+        /// control's own readout already gives. The review buffer keeps <see cref="TextLines"/>.
+        /// </summary>
+        public IReadOnlyList<string> ReadoutLines
+        {
+            get
+            {
+                IReadOnlyList<string> lines = TextLines;
+                return _saidElsewhere == null ? lines : SaidElsewhere.Without(lines, _saidElsewhere());
+            }
+        }
+
+        /// <summary>This tooltip, for a control whose readout gives some of it in words of its own:
+        /// a troop label's "7 / 7 health" is the "Health" row, a troop row's "Hunters, 1 / 50" is the
+        /// "Hunter" title. Asked at read time; null says nothing is given.</summary>
+        public Tooltip WithSaidElsewhere(Func<SaidElsewhere> said)
+        {
+            // Asks this tooltip whether it is long rather than asking the game again: a screen may
+            // wrap the same tooltip on every build, and the answer is this one's to remember.
+            Tooltip original = this;
+            Tooltip copy = new Tooltip(
+                _getTextLines,
+                VisualMetadata,
+                PrimaryInstruction,
+                SecondaryInstruction,
+                () => original.IsLong);
+            copy._saidElsewhere = said;
+            return copy;
+        }
+
         public VisualTooltipMetadata VisualMetadata { get; private set; }
 
         // What the game's own instruction rows said a click here would do. Only
@@ -72,12 +113,14 @@ namespace SongsOfConquestAccess.Adapters
         /// selected as being chosen.</summary>
         public Tooltip ShownWithoutSelecting()
         {
-            return new Tooltip(
+            Tooltip copy = new Tooltip(
                 _getTextLines,
                 VisualMetadata != null ? VisualMetadata.WithoutSelecting() : null,
                 PrimaryInstruction,
                 SecondaryInstruction,
                 _getIsLong);
+            copy._saidElsewhere = _saidElsewhere;
+            return copy;
         }
 
         public static Tooltip ForComponent(Component component, ILocalizationHandler localization)

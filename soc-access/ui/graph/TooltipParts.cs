@@ -74,7 +74,11 @@ namespace SongsOfConquestAccess.UI.Graph
     ///   first line of their own tooltip, and a control whose label was read off the tooltip used to
     ///   have to choose between saying that line twice ("Empire Summary, button, Empire Summary Click
     ///   to consult...") and throwing the whole tooltip away. Neither is the answer: the line the label
-    ///   already said comes out, the rest is announced, and no call site has to know.
+    ///   already said comes out, the rest is announced, and no call site has to know. The FIRST line
+    ///   - the tooltip's title - also comes out when the readout says it inside a longer phrase
+    ///   ("18 Hunters" has said "Hunters"); and a row the readout gives in words of its own ("7 / 7
+    ///   health" for "Health: 7/7") is left out by the door that knows it does
+    ///   (<see cref="NodeSection.Spoken"/>), since no text compare can tell it from a coincidence.
     ///
     /// Kept beside the graph types rather than in a game adapter so the wording and these rules are the
     /// same on every screen and testable without the game.
@@ -262,7 +266,12 @@ namespace SongsOfConquestAccess.UI.Graph
                 return section.Late;
             }
 
-            return section.Mode == TooltipMode.Announce ? section.Lines : null;
+            if (section.Mode != TooltipMode.Announce)
+            {
+                return null;
+            }
+
+            return section.Spoken ?? section.Lines;
         }
 
         // The parts as they stood when the node was composed. A copy, because the caller goes on
@@ -284,28 +293,47 @@ namespace SongsOfConquestAccess.UI.Graph
             return copy;
         }
 
-        // Whether the readout is going to say this line anyway, in the words it would say it in.
-        private static bool AlreadySaid(NodeAnnouncement[] said, string line)
+        // Whether the readout is going to say this line anyway, in the words it would say it in. A
+        // block's TITLE - its first line - also counts as said when the readout holds every piece of
+        // it as a whole phrase somewhere: a tooltip opens with the thing's name, a label that
+        // composed "18 Hunters" has said "Hunters", and one that read "Cairn, visited" has said
+        // "Cairn (visited)" (SpokenText.TitlePieces). Only the title, because a later line is a
+        // stat whose words can turn up in a label by coincidence. Any line of two or more numbers and
+        // no words counts as said when the readout holds it as it stands: "Experience, Level 3,
+        // 1830 / 2500" has said "1830 / 2500" (SpokenText.ContainsFigures).
+        private static bool AlreadySaid(NodeAnnouncement[] said, string line, bool title)
         {
-            for (int i = 0; said != null && i < said.Length; i++)
+            List<string> texts = Texts(said);
+            for (int i = 0; i < texts.Count; i++)
             {
-                NodeAnnouncement part = said[i];
-                if (part == null || part.Text == null)
+                if (SpokenText.SameLine(texts[i], line) || SpokenText.ContainsFigures(texts[i], line))
                 {
-                    continue;
+                    return true;
                 }
+            }
 
-                string text;
-                try
-                {
-                    text = part.Text();
-                }
-                catch (Exception)
-                {
-                    continue;
-                }
+            if (!title || texts.Count == 0)
+            {
+                return false;
+            }
 
-                if (SpokenText.SameLine(text, line))
+            IList<string> pieces = SpokenText.TitlePieces(line);
+            for (int p = 0; p < pieces.Count; p++)
+            {
+                if (!AnySays(texts, pieces[p]))
+                {
+                    return false;
+                }
+            }
+
+            return pieces.Count > 0;
+        }
+
+        private static bool AnySays(List<string> texts, string phrase)
+        {
+            for (int i = 0; i < texts.Count; i++)
+            {
+                if (SpokenText.ContainsPhrase(texts[i], phrase))
                 {
                     return true;
                 }
@@ -314,18 +342,48 @@ namespace SongsOfConquestAccess.UI.Graph
             return false;
         }
 
+        // The words each part of the readout says, read once per line compared.
+        private static List<string> Texts(NodeAnnouncement[] said)
+        {
+            List<string> texts = new List<string>();
+            for (int i = 0; said != null && i < said.Length; i++)
+            {
+                NodeAnnouncement part = said[i];
+                if (part == null || part.Text == null)
+                {
+                    continue;
+                }
+
+                try
+                {
+                    string text = part.Text();
+                    if (!TextUtil.IsBlank(text))
+                    {
+                        texts.Add(text);
+                    }
+                }
+                catch (Exception)
+                {
+                }
+            }
+
+            return texts;
+        }
+
         // What the player hears: the short tooltip's own words, and nothing about the long one - a
         // long tooltip is read from the review buffer, which the player checks whether or not anything
         // said there was something in it.
         //
-        // A tooltip's lines are the game's own prose: they join with a space, never the list
-        // separator (localization.md - "Permanently deletes the selected custom faction, This
-        // faction cannot be edited" was a comma splice the game never wrote; any pause belongs
-        // to the game's own punctuation).
+        // A tooltip's lines are separate things the game drew on separate rows - a heading, a stat,
+        // an item - so they are separated the way the readout separates everything else, with the
+        // list separator ("Stats, Offence: 6, Defence: 6"; owner ruling 2026-12-18). The one
+        // exception is two lines of prose in a row: those join with a space, because "Permanently
+        // deletes the selected custom faction, This faction cannot be edited" was a comma splice the
+        // game never wrote (localization.md). A line that already ends a sentence is never followed
+        // by a comma either (MessageBuilder), nor is one that ends on a colon (IntroducesNext).
         //
-        // Two BLOCKS - a sentence the row composed and the tooltip it also carries - are two separate
-        // things to say, so they are separated the way the readout separates everything else; the lines
-        // WITHIN one block stay the prose they were. And a line an earlier block already put in the
+        // Two BLOCKS - a sentence the row composed and the tooltip it also carries - are separated
+        // the same way. And a line an earlier block already put in the
         // readout is not repeated by a later one: a row that composed its sentence out of the same
         // words its tooltip carries would otherwise say it twice.
         private static string Compose(List<Func<IList<string>>> sections, NodeAnnouncement[] said)
@@ -336,6 +394,7 @@ namespace SongsOfConquestAccess.UI.Graph
             {
                 IList<string> spoken = Resolve(sections[s]);
                 int start = earlier.Count;
+                bool title = true;
                 for (int i = 0; spoken != null && i < spoken.Count; i++)
                 {
                     if (TextUtil.IsBlank(spoken[i]))
@@ -344,12 +403,16 @@ namespace SongsOfConquestAccess.UI.Graph
                     }
 
                     string line = spoken[i].Trim();
-                    if (AlreadySaid(said, line) || SpokenText.Mentions(earlier, start, line))
+                    bool isTitle = title;
+                    title = false;
+                    if (AlreadySaid(said, line, isTitle) || SpokenText.Mentions(earlier, start, line))
                     {
                         continue;
                     }
 
-                    if (earlier.Count == start)
+                    if (earlier.Count == start
+                        || (!IntroducesNext(earlier[earlier.Count - 1])
+                            && (!IsProse(earlier[earlier.Count - 1]) || !IsProse(line))))
                     {
                         message.ListItem(line);
                     }
@@ -363,6 +426,59 @@ namespace SongsOfConquestAccess.UI.Graph
             }
 
             return message.Build();
+        }
+
+        // Whether a line reads as a sentence rather than a heading, a stat or an item: four words or
+        // more with letters in them ("Spell Description (Tier 1)" is three), no "heading: value"
+        // colon, and not opening on a figure or a sign the way an itemised line does ("+3 Creation
+        // Essence from troops"). A language written without spaces never counts its words this way,
+        // so its lines take the list separator, and a sentence there ends in its own full stop, which
+        // the separator gives way to.
+        private static bool IsProse(string line)
+        {
+            if (line.IndexOf(':') >= 0 || line.IndexOf('\uFF1A') >= 0)
+            {
+                return false;
+            }
+
+            char first = line[0];
+            if (char.IsDigit(first) || first == '+' || first == '-' || first == '\u2212')
+            {
+                return false;
+            }
+
+            int words = 0;
+            foreach (string word in line.Split((char[])null, StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (HasLetter(word))
+                {
+                    words++;
+                }
+            }
+
+            return words >= 4;
+        }
+
+        // Whether a line ends on a colon, introducing the line after it ("Receives for each step:"
+        // over "+10 Melee Offence"): the two read as one, and a comma after the colon would be a
+        // stray one.
+        private static bool IntroducesNext(string line)
+        {
+            char last = line[line.Length - 1];
+            return last == ':' || last == '\uFF1A';
+        }
+
+        private static bool HasLetter(string word)
+        {
+            for (int i = 0; i < word.Length; i++)
+            {
+                if (char.IsLetter(word[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static IList<string> Resolve(Func<IList<string>> lines)

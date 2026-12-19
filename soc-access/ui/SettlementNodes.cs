@@ -198,7 +198,12 @@ namespace SongsOfConquestAccess.UI
             DefenceSlotListAdapter.Slot slot)
         {
             DefenceSlotListAdapter.Slot it = slot;
-            NodeVtable vtable = GraphNodes.Text(() => SlotLabel(it), null, it == null ? null : it.Tooltip);
+            NodeVtable vtable = GraphNodes.Text(
+                () => SlotLabel(it),
+                null,
+                it == null || it.Tooltip == null || !it.IsOccupied
+                    ? (it == null ? null : it.Tooltip)
+                    : it.Tooltip.WithSaidElsewhere(() => TroopHudRows.SaidByLabel(it.TroopName, it.CurrentSize, it.MaxSize)));
             if (it != null)
             {
                 vtable.OnFocusVisual = () => it.Focus();

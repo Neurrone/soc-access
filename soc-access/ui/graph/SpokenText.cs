@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SongsOfConquestAccess.Scopes;
 
 namespace SongsOfConquestAccess.UI.Graph
 {
@@ -25,6 +26,144 @@ namespace SongsOfConquestAccess.UI.Graph
             return !TextUtil.IsBlank(left)
                 && !TextUtil.IsBlank(right)
                 && string.Equals(left.Trim(), right.Trim(), StringComparison.OrdinalIgnoreCase);
+        }
+
+        /// <summary>
+        /// Whether <paramref name="text"/> says <paramref name="phrase"/> as a whole phrase of its own:
+        /// case-insensitive, and with no letter or digit run on at either end, so "18 Hunters" says
+        /// "Hunters" and "Hunterslodge" does not. A phrase with no letter in it is never said this
+        /// way - a bare number turns up inside a position or a count by coincidence.
+        ///
+        /// In a language written without spaces a name sits against the words beside it and is not
+        /// found, which leaves the line in: the safe way to be wrong.
+        /// </summary>
+        public static bool ContainsPhrase(string text, string phrase)
+        {
+            if (TextUtil.IsBlank(text) || TextUtil.IsBlank(phrase))
+            {
+                return false;
+            }
+
+            string needle = phrase.Trim();
+            if (!HasLetter(needle))
+            {
+                return false;
+            }
+
+            int at = text.IndexOf(needle, StringComparison.OrdinalIgnoreCase);
+            while (at >= 0)
+            {
+                int end = at + needle.Length;
+                if ((at == 0 || !char.IsLetterOrDigit(text[at - 1]))
+                    && (end == text.Length || !char.IsLetterOrDigit(text[end])))
+                {
+                    return true;
+                }
+
+                at = text.IndexOf(needle, at + 1, StringComparison.OrdinalIgnoreCase);
+            }
+
+            return false;
+        }
+
+        /// <summary>
+        /// Whether <paramref name="text"/> says <paramref name="figures"/> - a line of numbers and no
+        /// words, such as "1830 / 2500" - as it stands, spacing aside, with no digit run on at either
+        /// end. Only a line of at least two numbers: one number turns up inside a position or a count
+        /// by coincidence, while "1830 / 2500" is a reading of its own.
+        /// </summary>
+        public static bool ContainsFigures(string text, string figures)
+        {
+            if (TextUtil.IsBlank(text) || TextUtil.IsBlank(figures) || HasLetter(figures) || NumberCount(figures) < 2)
+            {
+                return false;
+            }
+
+            string haystack = WithoutSpaces(text);
+            string needle = WithoutSpaces(figures);
+            int at = haystack.IndexOf(needle, StringComparison.Ordinal);
+            while (at >= 0)
+            {
+                int end = at + needle.Length;
+                if ((at == 0 || !char.IsDigit(haystack[at - 1]))
+                    && (end == haystack.Length || !char.IsDigit(haystack[end])))
+                {
+                    return true;
+                }
+
+                at = haystack.IndexOf(needle, at + 1, StringComparison.Ordinal);
+            }
+
+            return false;
+        }
+
+        private static int NumberCount(string text)
+        {
+            int count = 0;
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (char.IsDigit(text[i]) && (i == 0 || !char.IsDigit(text[i - 1])))
+                {
+                    count++;
+                }
+            }
+
+            return count;
+        }
+
+        private static string WithoutSpaces(string text)
+        {
+            System.Text.StringBuilder kept = new System.Text.StringBuilder(text.Length);
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (!char.IsWhiteSpace(text[i]))
+                {
+                    kept.Append(text[i]);
+                }
+            }
+
+            return kept.ToString();
+        }
+
+        [ModOwned("a constant list nobody writes")]
+        private static readonly char[] TitleBreaks = { '(', ')', '[', ']', ',', '\uFF08', '\uFF09', '\uFF0C', '\u3001' };
+
+        /// <summary>
+        /// A tooltip title cut where the game itself set its words apart - brackets and commas, in
+        /// their full-width forms too - so "Cairn (visited)" is "Cairn" and "visited". A title
+        /// counts as said when every piece is (<see cref="ContainsPhrase"/>), which is how a label
+        /// that read "Cairn, visited" has said it. A title the game did not cut is one piece.
+        /// </summary>
+        public static IList<string> TitlePieces(string title)
+        {
+            List<string> pieces = new List<string>();
+            if (TextUtil.IsBlank(title))
+            {
+                return pieces;
+            }
+
+            foreach (string piece in title.Split(TitleBreaks))
+            {
+                if (!TextUtil.IsBlank(piece))
+                {
+                    pieces.Add(piece.Trim());
+                }
+            }
+
+            return pieces;
+        }
+
+        private static bool HasLetter(string text)
+        {
+            for (int i = 0; i < text.Length; i++)
+            {
+                if (char.IsLetter(text[i]))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Whether any of <paramref name="lines"/> is the same spoken line as

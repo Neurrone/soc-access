@@ -611,10 +611,19 @@ namespace SongsOfConquestAccess.Screens
             {
                 // The stats behind the portrait are captured when the tooltip is READ, never when the
                 // build asks whether there is one.
+                // The label names the wielder and its level, which are the tooltip's first two lines: the
+                // name is the same line, which the readout drops without being told, and the level
+                // is told here.
+                Tooltip portrait = Portrait.BuildNativeTooltip(() => commanders.GetPortraitButton(side), commanders.Localization);
                 NodeVtable vtable = GraphNodes.Text(
                     () => commanders.GetPortraitLabel(side),
                     null,
-                    Portrait.BuildNativeTooltip(() => commanders.GetPortraitButton(side), commanders.Localization));
+                    portrait == null
+                        ? null
+                        : portrait.WithSaidElsewhere(() => new SaidElsewhere
+                        {
+                            Lines = new[] { commanders.GetPortraitLevelLine(side) },
+                        }));
                 vtable.OnFocusVisual = () => Portrait.FocusNative(() => commanders.GetPortraitButton(side));
                 builder.AddItem(new SyntheticNode(ControlId.Structural(key + "portrait"), vtable));
             }

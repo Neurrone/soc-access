@@ -138,7 +138,8 @@ namespace SongsOfConquestAccess.UI
                 () => SpokenLines.Of(it.TextLines),
                 ModeFor(it),
                 () => it.VisualMetadata != null,
-                it);
+                it,
+                spoken: it.SaysRowsElsewhere ? (Func<IList<string>>)(() => SpokenLines.Of(it.ReadoutLines)) : null);
         }
 
         /// <summary>
