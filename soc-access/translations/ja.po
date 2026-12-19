@@ -870,11 +870,6 @@ msgctxt "Screens.GraphType"
 msgid "Graph type"
 msgstr "グラフ種別"
 
-#. Screens.General
-msgctxt "Screens.General"
-msgid "General"
-msgstr "一般"
-
 #. Screens.Group
 msgctxt "Screens.Group"
 msgid "Group {0}"
@@ -1047,8 +1042,8 @@ msgstr "長いツールチップを読み上げる"
 
 #. Screens.ReadLongTooltipsTooltip
 msgctxt "Screens.ReadLongTooltipsTooltip"
-msgid "Whether long tooltips like wielder and troop information are automatically read"
-msgstr "ウィールダーや部隊の情報などの長いツールチップを自動的に読み上げるかどうか"
+msgid "Whether long tooltips like wielder, troop and town information are automatically read"
+msgstr "ウィールダー、部隊、町の情報などの長いツールチップを自動的に読み上げるかどうか"
 
 #. Screens.ReadPositions
 msgctxt "Screens.ReadPositions"

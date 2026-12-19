@@ -870,11 +870,6 @@ msgctxt "Screens.GraphType"
 msgid "Graph type"
 msgstr "Grafik türü"
 
-#. Screens.General
-msgctxt "Screens.General"
-msgid "General"
-msgstr "Genel"
-
 #. Screens.Group
 msgctxt "Screens.Group"
 msgid "Group {0}"
@@ -1047,8 +1042,8 @@ msgstr "Uzun ipuçlarını oku"
 
 #. Screens.ReadLongTooltipsTooltip
 msgctxt "Screens.ReadLongTooltipsTooltip"
-msgid "Whether long tooltips like wielder and troop information are automatically read"
-msgstr "Wielder ve birlik bilgileri gibi uzun ipuçlarının otomatik olarak okunup okunmayacağı"
+msgid "Whether long tooltips like wielder, troop and town information are automatically read"
+msgstr "Wielder, birlik ve kasaba bilgileri gibi uzun ipuçlarının otomatik olarak okunup okunmayacağı"
 
 #. Screens.ReadPositions
 msgctxt "Screens.ReadPositions"

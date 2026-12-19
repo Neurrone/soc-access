@@ -875,11 +875,6 @@ msgctxt "Screens.GraphType"
 msgid "Graph type"
 msgstr "Typ wykresu"
 
-#. Screens.General
-msgctxt "Screens.General"
-msgid "General"
-msgstr "Ogólne"
-
 #. Screens.Group
 msgctxt "Screens.Group"
 msgid "Group {0}"
@@ -1052,8 +1047,8 @@ msgstr "Czytaj długie podpowiedzi"
 
 #. Screens.ReadLongTooltipsTooltip
 msgctxt "Screens.ReadLongTooltipsTooltip"
-msgid "Whether long tooltips like wielder and troop information are automatically read"
-msgstr "Czy długie podpowiedzi, takie jak informacje o bohaterach i oddziałach, są czytane automatycznie"
+msgid "Whether long tooltips like wielder, troop and town information are automatically read"
+msgstr "Czy długie podpowiedzi, takie jak informacje o bohaterach, oddziałach i miastach, są czytane automatycznie"
 
 #. Screens.ReadPositions
 msgctxt "Screens.ReadPositions"

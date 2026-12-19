@@ -1,16 +1,33 @@
 # Changelog
 
-## Unreleased
+## V1.1.2
+
+Changes from Rashad Naqeeb.
+
+### Combat
+
+- Fixed some spell and ability effects being misread using developer only placeholders instead of their actual names: "10 enemy Faey Spirits at 3.5, 1 takes 30 Dev Only ExplosiveSeeds damage, killing 3"
+- Fixed reading of battle portrait wielder names
+
+### UI
+
+- A tooltip read on focus no longer repeats what the control's own readout just said. Its lines are now separated by commas.
+
+  Before: 18 Hunters, spawn point, 2, 6, Hunters Troop Size: 18 Max Troop Size: 50 Damage: 2–3 ...
+
+  After: 18 Hunters, spawn point, 2, 6, Max Troop Size: 50, Damage: 2–3, ...
+
+  The review buffer still holds the whole tooltip; only the focus readout changes.
+
+- Renamed general tab to interface in mod settings. Added two settings to configure whether control types and positions are read, enabled by default
+- Wielder experience now read better: the game renders it as "1 830" as space was the group separator, this now reads as "1,830" instead
 
 ### Sounds
 
-- The tile sounds are now natural recordings instead of synthesised tones: grass, dirt, sand, water, trees, mountains, roads, ruins, fire and many more each have their own sound, on the adventure map and on the battlefield. Water of every kind shares one sound
+- The adventure map and battlefield tile sounds are now natural recordings instead of synthesised tones, and the scanner goes back to a single directional beep. Every terrain and effect brush type has its own sound
 - A tile out of sight plays the fog sound over its own, and an unexplored tile is silent
-- Elevation is now one short tone gliding up or down, a bigger step the bigger the climb, from the tile the cursor came from; on the battlefield too
-- The ally, enemy, wielder, threatened hex and active troop sounds now play just after the tile's own sound instead of replacing it
-- Scanner results, on the adventure map and the battlefield, now play one short beep pointing toward the result instead of its tile's sounds. It has its own `Play scanner beep` checkbox and `Configure Scanner beep` button in the Audio tab of the mod settings, and the tile sounds switch leaves it alone
-- Picking up or placing a troop, or anything else that leaves the cursor where it is, no longer plays the tile's sound again
-- Sound settings carry over: a sound you had switched off or turned down, such as the old open ground sound, stays that way on the sounds that replace it
+- Elevation is now one short tone gliding up or down, a bigger step the bigger the climb, from the tile the cursor came from
+- A landing on the tile the cursor already stood on no longer replays its sounds. Examples are picking up or placing a troop, an action, or the board rebuilt under the cursor. A real move, a landing on the map from elsewhere, and the battlefield's centre key still play.
 
 ## V1.1.1
 
