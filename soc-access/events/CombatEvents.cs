@@ -785,7 +785,7 @@ namespace SongsOfConquestAccess.Events.Combat
         public string Kind { get { return AccessibilityEvents.Combat.BacteriaRemoved; } }
         public TroopRef Target { get; private set; }
         public BacteriaRef Bacteria { get; private set; }
-        public string GetSpeechText() { return ModText.Get(ModStrings.Combat.RemovedFrom, Bacteria.Name, Target.Format(includePosition: true)); }
+        public string GetSpeechText() { return ModText.Get(ModStrings.Combat.RemovedFrom, FormatBacteriaName(Bacteria), Target.Format(includePosition: true)); }
     }
 
     public sealed class BacteriaModifierAppliedEvent : IAccessibilityEvent
@@ -804,7 +804,7 @@ namespace SongsOfConquestAccess.Events.Combat
 
         public string GetSpeechText()
         {
-            string text = ModText.Get(ModStrings.Combat.Affects, Bacteria.Name, Target.Format(includePosition: true));
+            string text = ModText.Get(ModStrings.Combat.Affects, FormatBacteriaName(Bacteria), Target.Format(includePosition: true));
             if (Changes.Count > 0)
             {
                 text = ModText.Get(
@@ -833,7 +833,7 @@ namespace SongsOfConquestAccess.Events.Combat
 
         public string GetSpeechText()
         {
-            string name = Bacteria != null ? Bacteria.Name : ModText.Get(ModStrings.Combat.Effect);
+            string name = FormatBacteriaName(Bacteria);
             return ModText.Get(ModStrings.Combat.RemovedFrom, name, EffectTargetSummary.FormatTargets(Targets.ToList(), TargetSummaryKind));
         }
     }
@@ -896,7 +896,7 @@ namespace SongsOfConquestAccess.Events.Combat
                     : ModText.Get(ModStrings.Common.ListSeparator, targets, group.Key));
             }
 
-            string name = Bacteria != null ? Bacteria.Name : ModText.Get(ModStrings.Combat.Effect);
+            string name = FormatBacteriaName(Bacteria);
             return ModText.Get(ModStrings.Combat.Affects, name, FormatList(parts));
         }
 
@@ -1155,9 +1155,19 @@ namespace SongsOfConquestAccess.Events.Combat
             }
 
             // The bacteria's name is the game's own and is left cased as the game cased it: a
-            // language that capitalises its nouns is not served by lowercasing them.
-            parts.Add(bacteria != null ? bacteria.Name : FormatDamageType(type));
+            // language that capitalises its nouns is not served by lowercasing them. A bacteria the
+            // game gives no name says the damage type instead.
+            parts.Add(bacteria != null && !string.IsNullOrWhiteSpace(bacteria.Name) ? bacteria.Name : FormatDamageType(type));
             return ModText.JoinList(ModStrings.Common.PhraseSeparator, parts);
+        }
+
+        /// <summary>The bacteria's name, or "effect" when there is no bacteria or the game gives
+        /// it no name.</summary>
+        public static string FormatBacteriaName(BacteriaRef bacteria)
+        {
+            return bacteria != null && !string.IsNullOrWhiteSpace(bacteria.Name)
+                ? bacteria.Name
+                : ModText.Get(ModStrings.Combat.Effect);
         }
 
         public static string FormatAttackTrigger(AttackTrigger trigger)
