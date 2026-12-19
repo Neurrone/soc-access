@@ -957,6 +957,8 @@
             public static readonly ModString HexGrid = new ModString("Screens.HexGrid", "Hex grid");
             /// <summary>The Help tab: the three places to read about the mod, ask about it and support it.</summary>
             public static readonly ModString Help = new ModString("Screens.Help", "Help");
+            /// <summary>The mod options tab for how controls are read.</summary>
+            public static readonly ModString Interface = new ModString("Screens.Interface", "Interface");
             public static readonly ModString ModHomepage = new ModString("Screens.ModHomepage", "Mod homepage");
             public static readonly ModString JoinDiscordServer = new ModString("Screens.JoinDiscordServer", "Join Discord server");
             public static readonly ModString SupportOnPatreon = new ModString("Screens.SupportOnPatreon", "Support my work on Patreon");
@@ -1008,9 +1010,13 @@
             public static readonly ModString PlayerChoseFaction = new ModString("Screens.PlayerChoseFaction", "{0} chose {1}");
             /// <summary>In the online lobby: another player has changed which team (partnership) they are in. {1} is its number.</summary>
             public static readonly ModString PlayerMovedToTeam = new ModString("Screens.PlayerMovedToTeam", "{0} moved to team {1}");
+            public static readonly ModString ReadControlTypes = new ModString("Screens.ReadControlTypes", "Read control types");
+            public static readonly ModString ReadControlTypesTooltip = new ModString("Screens.ReadControlTypesTooltip", "Whether controls say what kind they are, such as button or checkbox");
             public static readonly ModString ReadEnemyInfluence = new ModString("Screens.ReadEnemyInfluence", "Read attack, deadly and movement range for enemies on tiles in combat");
             public static readonly ModString ReadLongTooltips = new ModString("Screens.ReadLongTooltips", "Read long tooltips");
             public static readonly ModString ReadLongTooltipsTooltip = new ModString("Screens.ReadLongTooltipsTooltip", "Whether long tooltips like wielder and troop information are automatically read");
+            public static readonly ModString ReadPositions = new ModString("Screens.ReadPositions", "Read positions");
+            public static readonly ModString ReadPositionsTooltip = new ModString("Screens.ReadPositionsTooltip", "Whether controls say where they are in their list, such as 3 of 12");
             public static readonly ModString ReadStoryCameraFocusChanges = new ModString("Screens.ReadStoryCameraFocusChanges", "Read story camera focus change events");
             public static readonly ModString ReadUsageHints = new ModString("Screens.ReadUsageHints", "Read usage hints");
             public static readonly ModString ReadUsageHintsTooltip = new ModString("Screens.ReadUsageHintsTooltip", "Whether usage hints in buffers are automatically read");

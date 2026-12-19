@@ -1025,6 +1025,16 @@ msgctxt "Screens.Quickbar"
 msgid "Quickbar"
 msgstr "クイックバー"
 
+#. Screens.ReadControlTypes
+msgctxt "Screens.ReadControlTypes"
+msgid "Read control types"
+msgstr "コントロールの種類を読み上げる"
+
+#. Screens.ReadControlTypesTooltip
+msgctxt "Screens.ReadControlTypesTooltip"
+msgid "Whether controls say what kind they are, such as button or checkbox"
+msgstr "ボタンやチェックボックスなど、コントロールの種類を読み上げるかどうか"
+
 #. Screens.ReadEnemyInfluence
 msgctxt "Screens.ReadEnemyInfluence"
 msgid "Read attack, deadly and movement range for enemies on tiles in combat"
@@ -1039,6 +1049,16 @@ msgstr "長いツールチップを読み上げる"
 msgctxt "Screens.ReadLongTooltipsTooltip"
 msgid "Whether long tooltips like wielder and troop information are automatically read"
 msgstr "ウィールダーや部隊の情報などの長いツールチップを自動的に読み上げるかどうか"
+
+#. Screens.ReadPositions
+msgctxt "Screens.ReadPositions"
+msgid "Read positions"
+msgstr "位置を読み上げる"
+
+#. Screens.ReadPositionsTooltip
+msgctxt "Screens.ReadPositionsTooltip"
+msgid "Whether controls say where they are in their list, such as 3 of 12"
+msgstr "12中3など、リスト内の位置を読み上げるかどうか"
 
 #. Screens.ReadStoryCameraFocusChanges
 msgctxt "Screens.ReadStoryCameraFocusChanges"
@@ -4364,6 +4384,11 @@ msgstr "ヘクスグリッド"
 msgctxt "Screens.Help"
 msgid "Help"
 msgstr "ヘルプ"
+
+#. Screens.Interface
+msgctxt "Screens.Interface"
+msgid "Interface"
+msgstr "インターフェース"
 
 #. Screens.ModHomepage
 msgctxt "Screens.ModHomepage"

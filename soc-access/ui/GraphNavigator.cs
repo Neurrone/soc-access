@@ -157,10 +157,11 @@ namespace SongsOfConquestAccess.UI
             // re-bound gesture re-words every hint that names it, with nothing to keep in step.
             NodeHints.Chord = ChordNames.Of;
 
-            // Whether a hint is SAID. One stable delegate for the whole mod load: the announcer's
-            // per-node memo has the filter reference in its key, so re-assigning this when the
-            // setting changes would throw away every memo instead of changing one answer.
-            GraphAnnouncer.PartFilter = UsageHints.Speaks;
+            // Whether a hint, a role word or a position is SAID. One stable delegate for the whole
+            // mod load: the announcer's per-node memo has the filter reference in its key, so
+            // re-assigning this when a setting changes would throw away every memo instead of
+            // changing one answer.
+            GraphAnnouncer.PartFilter = ReadoutFilter.Speaks;
 
             // The carry's three gestures, named to the engine so its pick-up announcement and its
             // two derived hints spell whatever chords those actions are bound to now.

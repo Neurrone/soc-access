@@ -1045,6 +1045,16 @@ msgctxt "Screens.Quickbar"
 msgid "Quickbar"
 msgstr "Панель швидкого доступу"
 
+#. Screens.ReadControlTypes
+msgctxt "Screens.ReadControlTypes"
+msgid "Read control types"
+msgstr "Читати типи елементів"
+
+#. Screens.ReadControlTypesTooltip
+msgctxt "Screens.ReadControlTypesTooltip"
+msgid "Whether controls say what kind they are, such as button or checkbox"
+msgstr "Чи називати тип елемента керування, наприклад кнопка або прапорець"
+
 #. Screens.ReadEnemyInfluence
 msgctxt "Screens.ReadEnemyInfluence"
 msgid "Read attack, deadly and movement range for enemies on tiles in combat"
@@ -1059,6 +1069,16 @@ msgstr "Читати довгі підказки"
 msgctxt "Screens.ReadLongTooltipsTooltip"
 msgid "Whether long tooltips like wielder and troop information are automatically read"
 msgstr "Чи читати автоматично довгі підказки, як-от відомості про героїв і війська"
+
+#. Screens.ReadPositions
+msgctxt "Screens.ReadPositions"
+msgid "Read positions"
+msgstr "Читати позиції"
+
+#. Screens.ReadPositionsTooltip
+msgctxt "Screens.ReadPositionsTooltip"
+msgid "Whether controls say where they are in their list, such as 3 of 12"
+msgstr "Чи називати місце елемента в списку, наприклад 3 з 12"
 
 #. Screens.ReadStoryCameraFocusChanges
 msgctxt "Screens.ReadStoryCameraFocusChanges"
@@ -4454,6 +4474,11 @@ msgstr "Гексагональна сітка"
 msgctxt "Screens.Help"
 msgid "Help"
 msgstr "Довідка"
+
+#. Screens.Interface
+msgctxt "Screens.Interface"
+msgid "Interface"
+msgstr "Інтерфейс"
 
 #. Screens.ModHomepage
 msgctxt "Screens.ModHomepage"

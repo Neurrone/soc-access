@@ -1025,6 +1025,16 @@ msgctxt "Screens.Quickbar"
 msgid "Quickbar"
 msgstr "빠른바"
 
+#. Screens.ReadControlTypes
+msgctxt "Screens.ReadControlTypes"
+msgid "Read control types"
+msgstr "컨트롤 유형 읽기"
+
+#. Screens.ReadControlTypesTooltip
+msgctxt "Screens.ReadControlTypesTooltip"
+msgid "Whether controls say what kind they are, such as button or checkbox"
+msgstr "버튼이나 체크 상자처럼 컨트롤의 종류를 읽을지 여부"
+
 #. Screens.ReadEnemyInfluence
 msgctxt "Screens.ReadEnemyInfluence"
 msgid "Read attack, deadly and movement range for enemies on tiles in combat"
@@ -1039,6 +1049,16 @@ msgstr "긴 툴팁 읽기"
 msgctxt "Screens.ReadLongTooltipsTooltip"
 msgid "Whether long tooltips like wielder and troop information are automatically read"
 msgstr "위더 및 부대 정보와 같은 긴 툴팁을 자동으로 읽을지 여부"
+
+#. Screens.ReadPositions
+msgctxt "Screens.ReadPositions"
+msgid "Read positions"
+msgstr "위치 읽기"
+
+#. Screens.ReadPositionsTooltip
+msgctxt "Screens.ReadPositionsTooltip"
+msgid "Whether controls say where they are in their list, such as 3 of 12"
+msgstr "12 중 3처럼 목록에서의 위치를 읽을지 여부"
 
 #. Screens.ReadStoryCameraFocusChanges
 msgctxt "Screens.ReadStoryCameraFocusChanges"
@@ -4364,6 +4384,11 @@ msgstr "헥스 그리드"
 msgctxt "Screens.Help"
 msgid "Help"
 msgstr "도움말"
+
+#. Screens.Interface
+msgctxt "Screens.Interface"
+msgid "Interface"
+msgstr "인터페이스"
 
 #. Screens.ModHomepage
 msgctxt "Screens.ModHomepage"

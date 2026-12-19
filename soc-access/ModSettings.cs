@@ -67,6 +67,8 @@ namespace SongsOfConquestAccess
         private static ConfigEntry<bool> _adventureMapUsesLongRoadDirections;
         private static ConfigEntry<bool> _readLongTooltips;
         private static ConfigEntry<string> _readUsageHints;
+        private static ConfigEntry<bool> _readControlTypes;
+        private static ConfigEntry<bool> _readPositions;
         private static readonly Dictionary<string, AnnouncementGroupConfig> _announcementGroups =
             new Dictionary<string, AnnouncementGroupConfig>();
         private static readonly Dictionary<string, AudioCueConfig> _audioCues =
@@ -139,6 +141,20 @@ namespace SongsOfConquestAccess
                 string value = _readUsageHints == null ? null : _readUsageHints.Value;
                 return value == UsageHintReading.Never ? UsageHintReading.Never : UsageHintReading.Always;
             }
+        }
+
+        /// <summary>Whether a control says what kind it is ("button", "checkbox", "table") on
+        /// focus.</summary>
+        public static bool ReadControlTypes
+        {
+            get { return _readControlTypes == null || _readControlTypes.Value; }
+        }
+
+        /// <summary>Whether a control says where it sits in its list or table ("3 of 12") on
+        /// focus.</summary>
+        public static bool ReadPositions
+        {
+            get { return _readPositions == null || _readPositions.Value; }
         }
 
         public static void Bind(ConfigFile config)
@@ -221,6 +237,16 @@ namespace SongsOfConquestAccess
                 "ReadUsageHints",
                 UsageHintReading.Always,
                 "Whether usage hints in buffers are automatically read: \"always\" or \"never\".");
+            _readControlTypes = config.Bind(
+                "Interface",
+                "ReadControlTypes",
+                true,
+                "Whether controls say what kind they are, such as button or checkbox.");
+            _readPositions = config.Bind(
+                "Interface",
+                "ReadPositions",
+                true,
+                "Whether controls say where they are in their list, such as 3 of 12.");
             BindAnnouncementGroups(config);
             BindAudioCues(config);
             BindScannerCustomCategories(config);
@@ -270,6 +296,28 @@ namespace SongsOfConquestAccess
             }
 
             _readUsageHints.Value = value;
+            _config?.Save();
+        }
+
+        public static void SetReadControlTypes(bool value)
+        {
+            if (_readControlTypes == null)
+            {
+                return;
+            }
+
+            _readControlTypes.Value = value;
+            _config?.Save();
+        }
+
+        public static void SetReadPositions(bool value)
+        {
+            if (_readPositions == null)
+            {
+                return;
+            }
+
+            _readPositions.Value = value;
             _config?.Save();
         }
 
@@ -332,6 +380,8 @@ namespace SongsOfConquestAccess
             _adventureMapUsesLongRoadDirections = null;
             _readLongTooltips = null;
             _readUsageHints = null;
+            _readControlTypes = null;
+            _readPositions = null;
             _announcementGroups.Clear();
             _audioCues.Clear();
             _scannerCustomCategories.Clear();
