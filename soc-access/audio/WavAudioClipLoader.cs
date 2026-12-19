@@ -14,7 +14,23 @@ namespace SongsOfConquestAccess.Audio
                 throw new ArgumentException("Missing WAV path");
             }
 
-            byte[] bytes = File.ReadAllBytes(path);
+            int channels;
+            int sampleRate;
+            float[] samples = ReadPcm16(File.ReadAllBytes(path), out channels, out sampleRate);
+            AudioClip clip = AudioClip.Create(
+                string.IsNullOrWhiteSpace(clipName) ? "SongsOfConquestAccess_Wav" : clipName,
+                samples.Length / channels,
+                channels,
+                sampleRate,
+                false);
+            ClipSamples.Set(clip, samples);
+            return clip;
+        }
+
+        /// <summary>A 16-bit PCM WAV file's samples as floats in [-1, 1), interleaved when it has
+        /// more than one channel. Pure, so a test can read the mod's own sound files.</summary>
+        public static float[] ReadPcm16(byte[] bytes, out int channels, out int sampleRate)
+        {
             using (BinaryReader reader = new BinaryReader(new MemoryStream(bytes)))
             {
                 ExpectFourCc(reader, "RIFF");
@@ -22,8 +38,8 @@ namespace SongsOfConquestAccess.Audio
                 ExpectFourCc(reader, "WAVE");
 
                 short audioFormat = 0;
-                short channels = 0;
-                int sampleRate = 0;
+                short channelCount = 0;
+                int rate = 0;
                 short bitsPerSample = 0;
                 byte[] data = null;
 
@@ -35,8 +51,8 @@ namespace SongsOfConquestAccess.Audio
                     if (chunkId == "fmt ")
                     {
                         audioFormat = reader.ReadInt16();
-                        channels = reader.ReadInt16();
-                        sampleRate = reader.ReadInt32();
+                        channelCount = reader.ReadInt16();
+                        rate = reader.ReadInt32();
                         reader.ReadInt32();
                         reader.ReadInt16();
                         bitsPerSample = reader.ReadInt16();
@@ -54,7 +70,7 @@ namespace SongsOfConquestAccess.Audio
                     throw new InvalidDataException("Only PCM WAV files are supported");
                 }
 
-                if (channels <= 0 || sampleRate <= 0)
+                if (channelCount <= 0 || rate <= 0)
                 {
                     throw new InvalidDataException("WAV format chunk is incomplete");
                 }
@@ -77,14 +93,9 @@ namespace SongsOfConquestAccess.Audio
                     samples[i] = value / 32768f;
                 }
 
-                AudioClip clip = AudioClip.Create(
-                    string.IsNullOrWhiteSpace(clipName) ? "SongsOfConquestAccess_Wav" : clipName,
-                    sampleCount / channels,
-                    channels,
-                    sampleRate,
-                    false);
-                ClipSamples.Set(clip, samples);
-                return clip;
+                channels = channelCount;
+                sampleRate = rate;
+                return samples;
             }
         }
 

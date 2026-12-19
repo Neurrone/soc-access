@@ -673,7 +673,8 @@ namespace SongsOfConquestAccess.Adapters
             tile.IsEntityAttackable = IsAttackable(tile.Entity);
             AddDangerousMapEffects(point, tile);
             AddRootEffects(point, tile);
-            tile.DecorativeFeature = GetDecorativeFeatureAt(point, tile.Entity);
+            tile.HasDebris = HasDebrisAt(point, tile.Entity);
+            tile.DecorativeFeature = tile.HasDebris ? ModText.Get(ModStrings.Spatial.Debris) : string.Empty;
             BattlefieldTerrain terrain = GetTerrain();
             tile.Kind = terrain != null ? terrain.GetKind(point) : BattlefieldCellKind.OffGrid;
             tile.Obstacle = terrain != null ? terrain.GetObstacle(point) : null;
@@ -1473,22 +1474,22 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
-        private string GetDecorativeFeatureAt(Vector2Int point, IMapEntity attackableEntity)
+        private bool HasDebrisAt(Vector2Int point, IMapEntity attackableEntity)
         {
             IMapEntity entity = _facade != null && _facade.MapEntities != null
                 ? _facade.MapEntities.GetAtIncludingNonBlockers(point)
                 : null;
             if (entity == null || !entity.IsEnabled)
             {
-                return string.Empty;
+                return false;
             }
 
             if (attackableEntity != null && entity.Id == attackableEntity.Id)
             {
-                return string.Empty;
+                return false;
             }
 
-            return IsDebris(entity) ? ModText.Get(ModStrings.Spatial.Debris) : string.Empty;
+            return IsDebris(entity);
         }
 
         private string GetMapEntityName(IMapEntity entity)

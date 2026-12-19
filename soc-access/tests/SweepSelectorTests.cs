@@ -94,8 +94,8 @@ namespace SongsOfConquestAccess.Tests
             Assert.AreEqual(2, entries[0].Cues.Count);
             Assert.AreEqual(CueLibrary.SweepWielder, entries[0].Cues[0].Key);
             Assert.AreEqual(CueLibrary.EntityEnemy, entries[0].Cues[1].Key);
-            Assert.IsFalse(entries[0].Cues[0].FollowsPrevious);
-            Assert.IsTrue(entries[0].Cues[1].FollowsPrevious);
+            Assert.IsTrue(entries[0].Cues[0].IsStinger);
+            Assert.IsTrue(entries[0].Cues[1].IsStinger);
         }
 
         [TestMethod]

@@ -12,7 +12,7 @@ namespace SongsOfConquestAccess.Audio
     /// <summary>
     /// Encodes the offset from the cursor to a remote tile into cue render offsets: horizontal
     /// distance becomes pan, vertical distance becomes pitch, straight-line distance becomes gain.
-    /// Ported from the retired scanner directional beep so the encoding stays familiar.
+    /// The encoding the scanner beep has always used, so it stays familiar.
     /// </summary>
     public static class DirectionalCueMath
     {

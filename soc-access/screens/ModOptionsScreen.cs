@@ -376,6 +376,13 @@ namespace SongsOfConquestAccess.Screens
                 ModSettings.TileCuesEnabled,
                 ModSettings.SetTileCuesEnabled);
             _dialog.AddButton(ModText.Get(ModStrings.Screens.AudioGlossary), ModOptionsDialogs.OpenAudioGlossary);
+            _dialog.AddToggle(
+                ModText.Get(ModStrings.Screens.PlayScannerBeep),
+                ModSettings.GetCueEnabled(CueLibrary.ScannerBeep),
+                value => ModSettings.SetCueEnabled(CueLibrary.ScannerBeep, value));
+            _dialog.AddButton(
+                ModText.Get(ModStrings.Screens.ConfigureAnnouncementElement, ModText.Get(ModStrings.Audio.ScannerBeep)),
+                () => ModOptionsDialogs.OpenCue(CueLibrary.GetCue(CueLibrary.ScannerBeep)));
         }
 
         /// <summary>The Keybinds tab: the reset-all button, then one of the game's own key-binding

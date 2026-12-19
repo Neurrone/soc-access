@@ -10,7 +10,11 @@ The sweep uses the look around radius, so `K` and `Shift+K` widen and narrow it.
 
 ### Scanner Results
 
-Paging through [scanner](scanner.md) results plays the sound of the result you land on, positioned relative to the accessibility cursor.
+Paging through [scanner](scanner.md) results plays a short beep pointing toward the result you land on, relative to the accessibility cursor: on your left or right for west or east, higher or lower for north or south, and quieter the farther away it is. The beep has its own settings in the Audio tab of the mod settings.
+
+## Tile Sounds
+
+Each tile plays a recorded sound of what it is: grass, dirt, sand, water, trees, rock, a road, a building and so on. A tile out of sight plays the fog sound with its own, and an unexplored tile is silent. A short tone gliding up or down says the tile is higher or lower than the one you came from, and a wielder, an ally or enemy, a threatened hex and the active troop each add their own short sound just after the tile's. A tile plays its sound when the cursor lands on it, not again while the cursor stays there.
 
 ## Bookmark Beacons
 

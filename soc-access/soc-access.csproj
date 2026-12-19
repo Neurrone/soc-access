@@ -22,6 +22,7 @@
     <PluginOutputDir>$(GameDir)\BepInEx\plugins\SongsOfConquestAccess</PluginOutputDir>
     <DeployTranslationsDir>$(GameDir)\BepInEx\config\SongsOfConquestAccess\translations</DeployTranslationsDir>
     <DeployBattlefieldsDir>$(GameDir)\BepInEx\config\SongsOfConquestAccess\battlefields</DeployBattlefieldsDir>
+    <DeployTileSoundsDir>$(GameDir)\BepInEx\config\SongsOfConquestAccess\sounds\tiles</DeployTileSoundsDir>
     <LoaderOutputDir>$(MSBuildProjectDirectory)\loader\bin\$(Configuration)\net472</LoaderOutputDir>
   </PropertyGroup>
   <PropertyGroup Condition="$([MSBuild]::IsOSPlatform('OSX'))">
@@ -30,6 +31,7 @@
     <PluginOutputDir>$(GameDir)/BepInEx/plugins/SongsOfConquestAccess</PluginOutputDir>
     <DeployTranslationsDir>$(GameDir)/BepInEx/config/SongsOfConquestAccess/translations</DeployTranslationsDir>
     <DeployBattlefieldsDir>$(GameDir)/BepInEx/config/SongsOfConquestAccess/battlefields</DeployBattlefieldsDir>
+    <DeployTileSoundsDir>$(GameDir)/BepInEx/config/SongsOfConquestAccess/sounds/tiles</DeployTileSoundsDir>
     <!-- Beside obj/mac (Directory.Build.props): a macOS build never shares an output folder
          with a Windows one, this checkout being built from both. -->
     <OutputPath>bin/mac/$(Configuration)/</OutputPath>
@@ -42,6 +44,7 @@
     <ReleaseTemplatePluginsDir>$(MSBuildProjectDirectory)\..\release-template\BepInEx\plugins\SongsOfConquestAccess</ReleaseTemplatePluginsDir>
     <ReleaseTemplateTranslationsDir>$(MSBuildProjectDirectory)\..\release-template\BepInEx\config\SongsOfConquestAccess\translations</ReleaseTemplateTranslationsDir>
     <ReleaseTemplateBattlefieldsDir>$(MSBuildProjectDirectory)\..\release-template\BepInEx\config\SongsOfConquestAccess\battlefields</ReleaseTemplateBattlefieldsDir>
+    <ReleaseTemplateTileSoundsDir>$(MSBuildProjectDirectory)\..\release-template\BepInEx\config\SongsOfConquestAccess\sounds\tiles</ReleaseTemplateTileSoundsDir>
     <ReleaseTemplatePluginDllPath>$(ReleaseTemplatePluginsDir)\$(AssemblyName).dll</ReleaseTemplatePluginDllPath>
     <ReleaseTemplatePluginPdbPath>$(ReleaseTemplatePluginsDir)\$(AssemblyName).pdb</ReleaseTemplatePluginPdbPath>
     <ReleaseTemplateLoaderDllPath>$(ReleaseTemplatePluginsDir)\SongsOfConquest.Access.Loader.dll</ReleaseTemplateLoaderDllPath>
@@ -237,6 +240,22 @@
           DestinationFolder="$(DeployBattlefieldsDir)"
           SkipUnchangedFiles="false"
           Condition="'@(ModBattlefieldFiles)' != ''" />
+    <!-- The recorded tile sounds, one per cue, named by its key (audio/synth/SampleBank.cs). -->
+    <ItemGroup>
+      <ModTileSoundFiles Include="$(MSBuildProjectDirectory)\..\sounds\tiles\*.wav" />
+    </ItemGroup>
+    <MakeDir Directories="$(DeployTileSoundsDir)"
+             Condition="'@(ModTileSoundFiles)' != ''" />
+    <!-- A sound removed or renamed in the repository leaves the folder too. -->
+    <ItemGroup>
+      <DeployedTileSoundPresent Include="$(DeployTileSoundsDir)\*.wav" />
+      <DeployedTileSoundStale Include="@(DeployedTileSoundPresent)" Condition="!Exists('$(MSBuildProjectDirectory)\..\sounds\tiles\%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <Delete Files="@(DeployedTileSoundStale)" />
+    <Copy SourceFiles="@(ModTileSoundFiles)"
+          DestinationFolder="$(DeployTileSoundsDir)"
+          SkipUnchangedFiles="true"
+          Condition="'@(ModTileSoundFiles)' != ''" />
     <!-- macOS only: the signed Prism and Doorstop libraries from macos/bin (macos/sign-binaries.sh)
          sit next to the .app, where run-modded.sh and NativeLoader look for them, and the
          launcher players point Steam at is installed executable (Copy would not keep the bit). -->
@@ -265,10 +284,18 @@
       <SecondCopyFiles Include="$(TargetDir)$(AssemblyName).pdb" Condition="Exists('$(TargetDir)$(AssemblyName).pdb')" />
       <SecondTranslationFiles Include="$(MSBuildProjectDirectory)\translations\*.po" />
       <SecondBattlefieldFiles Include="$(MSBuildProjectDirectory)\battlefields\*.json" />
+      <SecondTileSoundFiles Include="$(MSBuildProjectDirectory)\..\sounds\tiles\*.wav" />
     </ItemGroup>
     <Copy SourceFiles="@(SecondCopyFiles)" DestinationFolder="$(SecondPluginDir)" ContinueOnError="WarnAndContinue" />
     <Copy SourceFiles="@(SecondTranslationFiles)" DestinationFolder="$(SecondConfigDir)\translations" ContinueOnError="WarnAndContinue" />
     <Copy SourceFiles="@(SecondBattlefieldFiles)" DestinationFolder="$(SecondConfigDir)\battlefields" ContinueOnError="WarnAndContinue" />
+    <!-- A sound removed or renamed in the repository leaves the folder too. -->
+    <ItemGroup>
+      <SecondTileSoundPresent Include="$(SecondConfigDir)\sounds\tiles\*.wav" />
+      <SecondTileSoundStale Include="@(SecondTileSoundPresent)" Condition="!Exists('$(MSBuildProjectDirectory)\..\sounds\tiles\%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <Delete Files="@(SecondTileSoundStale)" ContinueOnError="WarnAndContinue" />
+    <Copy SourceFiles="@(SecondTileSoundFiles)" DestinationFolder="$(SecondConfigDir)\sounds\tiles" SkipUnchangedFiles="true" ContinueOnError="WarnAndContinue" />
   </Target>
 
   <Target Name="CopyReleaseDllToTemplatePlugins"
@@ -312,6 +339,21 @@
           DestinationFolder="$(ReleaseTemplateBattlefieldsDir)"
           SkipUnchangedFiles="false"
           Condition="'@(ModBattlefieldFiles)' != ''" />
+    <ItemGroup>
+      <ModTileSoundFiles Include="$(MSBuildProjectDirectory)\..\sounds\tiles\*.wav" />
+    </ItemGroup>
+    <MakeDir Directories="$(ReleaseTemplateTileSoundsDir)"
+             Condition="'@(ModTileSoundFiles)' != ''" />
+    <!-- A sound removed or renamed in the repository leaves the folder too. -->
+    <ItemGroup>
+      <ReleaseTileSoundPresent Include="$(ReleaseTemplateTileSoundsDir)\*.wav" />
+      <ReleaseTileSoundStale Include="@(ReleaseTileSoundPresent)" Condition="!Exists('$(MSBuildProjectDirectory)\..\sounds\tiles\%(Filename)%(Extension)')" />
+    </ItemGroup>
+    <Delete Files="@(ReleaseTileSoundStale)" />
+    <Copy SourceFiles="@(ModTileSoundFiles)"
+          DestinationFolder="$(ReleaseTemplateTileSoundsDir)"
+          SkipUnchangedFiles="false"
+          Condition="'@(ModTileSoundFiles)' != ''" />
   </Target>
 
 </Project>

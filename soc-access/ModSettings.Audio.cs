@@ -215,35 +215,163 @@ namespace SongsOfConquestAccess
                 };
             }
 
-            MigrateRenamedCues(config);
+            MigrateToRecordedSounds(config);
         }
 
-        /// <summary>The battlefield's three hex elevation cues became the first three of the eight
-        /// elevation cues the map shares (2026-12-18). A setting the player moved from its default
-        /// under the old name moves to the new one, unless that was already moved too, and the old
-        /// entries leave the file.</summary>
-        private static void MigrateRenamedCues(ConfigFile config)
+        /// <summary>The cues the recorded tile sounds replaced (2026-12-18): the eight elevation
+        /// heights, which became one glide up and one down, open ground, which became grass, dirt
+        /// and the other kinds of ground, and the unexplored tick, now silence; and the three
+        /// battlefield heights the eight were themselves renamed from, for a file that skipped that
+        /// version. Their entries leave the file.</summary>
+        private static readonly string[] RemovedCueConfigPrefixes =
         {
-            for (int height = 1; height <= 3; height++)
+            "Elevation1.", "Elevation2.", "Elevation3.", "Elevation4.",
+            "Elevation5.", "Elevation6.", "Elevation7.", "Elevation8.",
+            "HexElevation1.", "HexElevation2.", "HexElevation3.",
+            "TerrainGround.", "TerrainUnexplored."
+        };
+
+        /// <summary>Each new recorded cue and the cue its tiles played before, whose on/off and
+        /// volume it takes over, so a sound the player had turned off or down stays that way.</summary>
+        private static readonly string[][] InheritedCueSettings =
+        {
+            new[] { CueLibrary.TerrainGrass, "TerrainGround." },
+            new[] { CueLibrary.TerrainDirt, "TerrainGround." },
+            new[] { CueLibrary.TerrainFarmland, "TerrainGround." },
+            new[] { CueLibrary.TerrainStructures, "TerrainGround." },
+            new[] { CueLibrary.TerrainStumps, "TerrainGround." },
+            new[] { CueLibrary.TerrainExcavation, "TerrainGround." },
+            new[] { CueLibrary.TerrainBodies, "TerrainGround." },
+            new[] { CueLibrary.TerrainBones, "TerrainGround." },
+            new[] { CueLibrary.TerrainFishing, "TerrainGround." },
+            new[] { CueLibrary.TerrainPaving, "TerrainRoad." },
+            new[] { CueLibrary.TerrainBridge, "TerrainRoad." },
+            new[] { CueLibrary.TerrainBamboo, "TerrainTrees." },
+            new[] { CueLibrary.TerrainMagic, "TerrainTrees." },
+            new[] { CueLibrary.TerrainMountain, "TerrainImpassable." },
+            new[] { CueLibrary.TerrainRocks, "TerrainImpassable." },
+            new[] { CueLibrary.TerrainWall, "TerrainImpassable." },
+            new[] { CueLibrary.TerrainPalisade, "TerrainImpassable." },
+            new[] { CueLibrary.TerrainRuins, "TerrainImpassable." }
+        };
+
+        /// <summary>The cues that kept their key but now play a recording: a pitch or length tuned
+        /// for the synthesised sound means nothing for the recording, so they start again from the
+        /// default. Their on/off and volume stay.</summary>
+        private static readonly string[] RerecordedCues =
+        {
+            CueLibrary.TerrainRoad, CueLibrary.TerrainSand, CueLibrary.TerrainWater,
+            CueLibrary.TerrainTrees, CueLibrary.TerrainImpassable,
+            CueLibrary.SweepSettlement, CueLibrary.SweepResource, CueLibrary.SweepPickup
+        };
+
+        /// <summary>Once per config file: the new cues take over the settings of the ones they
+        /// replace, the re-recorded cues drop a pitch or length tuned for the old sound, and the
+        /// removed cues leave the file. A file that has done this is only swept of removed entries
+        /// again, so a later edit by the player is never overwritten.</summary>
+        private static void MigrateToRecordedSounds(ConfigFile config)
+        {
+            ConfigEntry<bool> migrated = config.Bind(
+                AudioSection,
+                "RecordedTileSoundsMigrated",
+                false,
+                "Whether the settings of the synthesised tile sounds have been carried over to the recorded ones. Set once.");
+            if (migrated.Value)
             {
-                AudioCueConfig target = GetAudioCueConfig(CueLibrary.ElevationKeys[height - 1]);
-                string prefix = "HexElevation" + height + ".";
-                MigrateEntry(config, prefix + "Enabled", true, target.Enabled);
-                MigrateEntry(config, prefix + "Volume", CueVolumeDefault, target.Volume);
-                MigrateEntry(config, prefix + "PitchSemitones", CuePitchSemitonesDefault, target.PitchSemitones);
-                MigrateEntry(config, prefix + "DurationScale", CueDurationScaleDefault, target.DurationScale);
+                RetireRemovedCues(config);
+                return;
+            }
+
+            for (int i = 0; i < InheritedCueSettings.Length; i++)
+            {
+                Inherit(config, InheritedCueSettings[i][0], InheritedCueSettings[i][1]);
+            }
+
+            InheritElevation(config, CueLibrary.ElevationUp);
+            InheritElevation(config, CueLibrary.ElevationDown);
+
+            for (int i = 0; i < RerecordedCues.Length; i++)
+            {
+                AudioCueConfig cue = GetAudioCueConfig(RerecordedCues[i]);
+                cue.PitchSemitones.Value = CuePitchSemitonesDefault;
+                cue.DurationScale.Value = CueDurationScaleDefault;
+            }
+
+            RetireRemovedCues(config);
+            migrated.Value = true;
+            config.Save();
+        }
+
+        /// <summary>An old cue switched off, or set to another volume, carries that over.</summary>
+        private static void Inherit(ConfigFile config, string cueKey, string oldPrefix)
+        {
+            AudioCueConfig cue = GetAudioCueConfig(cueKey);
+            if (!config.Bind(AudioSection, oldPrefix + "Enabled", true).Value)
+            {
+                cue.Enabled.Value = false;
+            }
+
+            int volume = config.Bind(AudioSection, oldPrefix + "Volume", CueVolumeDefault).Value;
+            if (volume != CueVolumeDefault)
+            {
+                cue.Volume.Value = Clamp(volume, CueVolumeMinimum, CueVolumeMaximum);
             }
         }
 
-        private static void MigrateEntry<T>(ConfigFile config, string oldKey, T defaultValue, ConfigEntry<T> target)
+        /// <summary>The glide is off where every old height was off - the eight map heights, or,
+        /// in a file from before they were named so, the three battlefield heights - and takes the
+        /// lowest height's volume, the one a player heard most, where it was changed.</summary>
+        private static void InheritElevation(ConfigFile config, string cueKey)
         {
-            ConfigEntry<T> old = config.Bind(AudioSection, oldKey, defaultValue);
-            EqualityComparer<T> equality = EqualityComparer<T>.Default;
-            if (!equality.Equals(old.Value, defaultValue) && equality.Equals(target.Value, defaultValue))
+            bool anyEnabled = AnyEnabled(config, "Elevation", 8) && AnyEnabled(config, "HexElevation", 3);
+            AudioCueConfig cue = GetAudioCueConfig(cueKey);
+            if (!anyEnabled)
             {
-                target.Value = old.Value;
+                cue.Enabled.Value = false;
             }
 
+            int volume = config.Bind(AudioSection, "Elevation1.Volume", CueVolumeDefault).Value;
+            if (volume == CueVolumeDefault)
+            {
+                volume = config.Bind(AudioSection, "HexElevation1.Volume", CueVolumeDefault).Value;
+            }
+
+            if (volume != CueVolumeDefault)
+            {
+                cue.Volume.Value = Clamp(volume, CueVolumeMinimum, CueVolumeMaximum);
+            }
+        }
+
+        private static bool AnyEnabled(ConfigFile config, string name, int heights)
+        {
+            for (int height = 1; height <= heights; height++)
+            {
+                if (config.Bind(AudioSection, name + height + ".Enabled", true).Value)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static void RetireRemovedCues(ConfigFile config)
+        {
+            for (int i = 0; i < RemovedCueConfigPrefixes.Length; i++)
+            {
+                string prefix = RemovedCueConfigPrefixes[i];
+                RemoveEntry(config, prefix + "Enabled", true);
+                RemoveEntry(config, prefix + "Volume", CueVolumeDefault);
+                RemoveEntry(config, prefix + "PitchSemitones", CuePitchSemitonesDefault);
+                RemoveEntry(config, prefix + "DurationScale", CueDurationScaleDefault);
+            }
+        }
+
+        /// <summary>Bound first so an entry only the file still holds is taken over, then removed,
+        /// so the next save leaves it out.</summary>
+        private static void RemoveEntry<T>(ConfigFile config, string key, T defaultValue)
+        {
+            ConfigEntry<T> old = config.Bind(AudioSection, key, defaultValue);
             config.Remove(old.Definition);
         }
 

@@ -3320,6 +3320,11 @@ msgctxt "UI.StatusBattleLost"
 msgid "battle lost"
 msgstr "전투 패배"
 
+#. Screens.PlayScannerBeep
+msgctxt "Screens.PlayScannerBeep"
+msgid "Play scanner beep"
+msgstr "스캐너 신호음 재생"
+
 #. Screens.PlayerActions
 msgctxt "Screens.PlayerActions"
 msgid "Player actions"
@@ -3940,46 +3945,6 @@ msgctxt "Audio.CategoryTerrain"
 msgid "Terrain"
 msgstr "지형"
 
-#. Audio.Elevation1
-msgctxt "Audio.Elevation1"
-msgid "Elevation 1"
-msgstr "고도 1"
-
-#. Audio.Elevation2
-msgctxt "Audio.Elevation2"
-msgid "Elevation 2"
-msgstr "고도 2"
-
-#. Audio.Elevation3
-msgctxt "Audio.Elevation3"
-msgid "Elevation 3"
-msgstr "고도 3"
-
-#. Audio.Elevation4
-msgctxt "Audio.Elevation4"
-msgid "Elevation 4"
-msgstr "고도 4"
-
-#. Audio.Elevation5
-msgctxt "Audio.Elevation5"
-msgid "Elevation 5"
-msgstr "고도 5"
-
-#. Audio.Elevation6
-msgctxt "Audio.Elevation6"
-msgid "Elevation 6"
-msgstr "고도 6"
-
-#. Audio.Elevation7
-msgctxt "Audio.Elevation7"
-msgid "Elevation 7"
-msgstr "고도 7"
-
-#. Audio.Elevation8
-msgctxt "Audio.Elevation8"
-msgid "Elevation 8"
-msgstr "고도 8"
-
 #. Audio.EntityEnemy
 msgctxt "Audio.EntityEnemy"
 msgid "Enemy"
@@ -4010,6 +3975,11 @@ msgctxt "Audio.SweepPickup"
 msgid "Pickup"
 msgstr "획득물"
 
+#. Audio.ScannerBeep
+msgctxt "Audio.ScannerBeep"
+msgid "Scanner beep"
+msgstr "스캐너 신호음"
+
 #. Audio.SweepResource
 msgctxt "Audio.SweepResource"
 msgid "Resource deposit"
@@ -4025,10 +3995,140 @@ msgctxt "Audio.SweepWielder"
 msgid "Wielder"
 msgstr "위더"
 
-#. Audio.TerrainGround
-msgctxt "Audio.TerrainGround"
-msgid "Open ground"
-msgstr "열린 지형"
+#. Audio.ElevationDown
+msgctxt "Audio.ElevationDown"
+msgid "Lower ground"
+msgstr "더 낮은 지대"
+
+#. Audio.ElevationUp
+msgctxt "Audio.ElevationUp"
+msgid "Higher ground"
+msgstr "더 높은 지대"
+
+#. Audio.TerrainBamboo
+msgctxt "Audio.TerrainBamboo"
+msgid "Bamboo"
+msgstr "대나무"
+
+#. Audio.TerrainBodies
+msgctxt "Audio.TerrainBodies"
+msgid "Bodies"
+msgstr "시체"
+
+#. Audio.TerrainBones
+msgctxt "Audio.TerrainBones"
+msgid "Bones"
+msgstr "뾼"
+
+#. Audio.TerrainBridge
+msgctxt "Audio.TerrainBridge"
+msgid "Bridge"
+msgstr "다리"
+
+#. Audio.TerrainBushes
+msgctxt "Audio.TerrainBushes"
+msgid "Bushes"
+msgstr "덤불"
+
+#. Audio.TerrainDirt
+msgctxt "Audio.TerrainDirt"
+msgid "Dirt"
+msgstr "흙"
+
+#. Audio.TerrainExcavation
+msgctxt "Audio.TerrainExcavation"
+msgid "Excavation"
+msgstr "발굴지"
+
+#. Audio.TerrainFarmland
+msgctxt "Audio.TerrainFarmland"
+msgid "Farmland"
+msgstr "농지"
+
+#. Audio.TerrainFire
+msgctxt "Audio.TerrainFire"
+msgid "Fire"
+msgstr "불"
+
+#. Audio.TerrainFireflies
+msgctxt "Audio.TerrainFireflies"
+msgid "Fireflies"
+msgstr "반딧불이"
+
+#. Audio.TerrainFishing
+msgctxt "Audio.TerrainFishing"
+msgid "Fishing spot"
+msgstr "낚시터"
+
+#. Audio.TerrainFog
+msgctxt "Audio.TerrainFog"
+msgid "Fog and tiles out of sight"
+msgstr "안개 및 보이지 않는 타일"
+
+#. Audio.TerrainGrass
+msgctxt "Audio.TerrainGrass"
+msgid "Grass"
+msgstr "풀밭"
+
+#. Audio.TerrainLight
+msgctxt "Audio.TerrainLight"
+msgid "Rays of light"
+msgstr "빛줄기"
+
+#. Audio.TerrainMagic
+msgctxt "Audio.TerrainMagic"
+msgid "Magical glow"
+msgstr "마법의 빛"
+
+#. Audio.TerrainMountain
+msgctxt "Audio.TerrainMountain"
+msgid "Mountain"
+msgstr "산"
+
+#. Audio.TerrainMushrooms
+msgctxt "Audio.TerrainMushrooms"
+msgid "Mushrooms"
+msgstr "버섯"
+
+#. Audio.TerrainPalisade
+msgctxt "Audio.TerrainPalisade"
+msgid "Palisade"
+msgstr "목책"
+
+#. Audio.TerrainPaving
+msgctxt "Audio.TerrainPaving"
+msgid "Paving"
+msgstr "포석"
+
+#. Audio.TerrainRocks
+msgctxt "Audio.TerrainRocks"
+msgid "Rocks"
+msgstr "바위"
+
+#. Audio.TerrainRuins
+msgctxt "Audio.TerrainRuins"
+msgid "Ruins"
+msgstr "폐허"
+
+#. Audio.TerrainSnow
+msgctxt "Audio.TerrainSnow"
+msgid "Snow"
+msgstr "눈"
+
+#. Audio.TerrainStructures
+msgctxt "Audio.TerrainStructures"
+msgid "Structures"
+msgstr "구조물"
+
+#. Audio.TerrainStumps
+msgctxt "Audio.TerrainStumps"
+msgid "Tree stumps"
+msgstr "그루터기"
+
+#. Audio.TerrainWall
+msgctxt "Audio.TerrainWall"
+msgid "Wall"
+msgstr "벽"
 
 #. Audio.TerrainImpassable
 msgctxt "Audio.TerrainImpassable"
@@ -4049,11 +4149,6 @@ msgstr "모래"
 msgctxt "Audio.TerrainTrees"
 msgid "Trees"
 msgstr "나무"
-
-#. Audio.TerrainUnexplored
-msgctxt "Audio.TerrainUnexplored"
-msgid "Unexplored tile"
-msgstr "미탐색 타일"
 
 #. Audio.TerrainWater
 msgctxt "Audio.TerrainWater"

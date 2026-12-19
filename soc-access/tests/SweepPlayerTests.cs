@@ -176,8 +176,8 @@ namespace SongsOfConquestAccess.Tests
         {
             List<TileCue> cues = new List<TileCue>
             {
-                new TileCue(CueLibrary.SweepWielder, 0f),
-                new TileCue(CueLibrary.EntityEnemy, 0f, followsPrevious: true)
+                TileCue.Stinger(CueLibrary.SweepWielder),
+                TileCue.Stinger(CueLibrary.EntityEnemy)
             };
 
             List<SweepStep> steps = Build(new List<SweepEntry> { new SweepEntry(new Vector2Int(2, 2), cues) });
@@ -212,8 +212,8 @@ namespace SongsOfConquestAccess.Tests
                     new Vector2Int(i, 0),
                     new List<TileCue>
                     {
-                        new TileCue(CueLibrary.SweepWielder, 0f),
-                        new TileCue(CueLibrary.EntityEnemy, 0f, followsPrevious: true)
+                        TileCue.Stinger(CueLibrary.SweepWielder),
+                        TileCue.Stinger(CueLibrary.EntityEnemy)
                     }));
             }
 

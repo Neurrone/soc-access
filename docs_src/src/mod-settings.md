@@ -10,7 +10,7 @@ Disabling this option shortens the readout for the focus tile to only mention if
 
 ## Audio
 
-The Audio tab holds `Play tile sound cues`, the master switch for the mod's sound cues, and the `Audio glossary` button, where every cue can be played and tuned individually.
+The Audio tab holds `Play tile sound cues`, the master switch for the mod's tile sounds, and the `Audio glossary` button, where every tile sound can be played and tuned individually. Below them, `Play scanner beep` turns the scanner's beep on and off, and `Configure Scanner beep` sets its volume, pitch and length; the tile sounds switch does not affect it.
 
 ## Long Directions
 

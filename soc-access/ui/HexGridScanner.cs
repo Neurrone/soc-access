@@ -27,21 +27,16 @@ namespace SongsOfConquestAccess.UI
         private readonly ScannerJumpAnchor _jumpAnchor = new ScannerJumpAnchor();
         private readonly Func<Vector2Int> _getCursor;
         private readonly Func<Vector2Int, bool> _setCursor;
-        private readonly Action<Vector2Int, float, float, float> _playTileCues;
 
-        /// <param name="playTileCues">The tile's own cues at a point, panned, gain-scaled and pitched
-        /// - the grid's per-tile cue selection, which differs between the two boards.</param>
         public HexGridScanner(
             Func<Vector2Int, ScannerSnapshot> snapshotBuilder,
             Func<ScannerResult, Vector2Int, ScannerResultRefresh> refreshResult,
             Func<ScannerResult, IReadOnlyList<ScannerDirectionStep>, int, int, bool, IScannerSpeechContext> speechContextProvider,
             Func<Vector2Int> getCursor,
-            Func<Vector2Int, bool> setCursor,
-            Action<Vector2Int, float, float, float> playTileCues)
+            Func<Vector2Int, bool> setCursor)
         {
             _getCursor = getCursor;
             _setCursor = setCursor;
-            _playTileCues = playTileCues;
             _scanner = new ScannerController(
                 snapshotBuilder,
                 getCursor,
@@ -176,15 +171,16 @@ namespace SongsOfConquestAccess.UI
 
             if (result != null && result.Status == ScannerCommandStatus.Result && result.Result != null)
             {
-                PlayDirectionalTileCues(_getCursor(), result.Result.Position);
+                PlayScannerBeep(_getCursor(), result.Result.Position);
             }
 
             _scanner.Output(result);
             return true;
         }
 
-        /// <summary>The remote tile's own cues carry the direction to it; out of range plays nothing.</summary>
-        private void PlayDirectionalTileCues(Vector2Int origin, Vector2Int target)
+        /// <summary>The scanner beep, panned and pitched toward the result; out of range plays
+        /// nothing.</summary>
+        private void PlayScannerBeep(Vector2Int origin, Vector2Int target)
         {
             float pan;
             float semitones;
@@ -194,7 +190,7 @@ namespace SongsOfConquestAccess.UI
                 return;
             }
 
-            _playTileCues(target, pan, gainScale, semitones);
+            CueLibrary.PlayCue(CueLibrary.ScannerBeep, semitones, 0f, pan, gainScale, 0);
         }
     }
 }

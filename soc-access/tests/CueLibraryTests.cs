@@ -10,21 +10,38 @@ namespace SongsOfConquestAccess.Tests
     {
         private static readonly string[] InventoryKeys =
         {
-            CueLibrary.TerrainRoad,
-            CueLibrary.TerrainGround,
+            CueLibrary.TerrainGrass,
+            CueLibrary.TerrainDirt,
             CueLibrary.TerrainSand,
+            CueLibrary.TerrainRoad,
+            CueLibrary.TerrainPaving,
+            CueLibrary.TerrainBridge,
             CueLibrary.TerrainWater,
+            CueLibrary.TerrainFishing,
             CueLibrary.TerrainTrees,
+            CueLibrary.TerrainBamboo,
+            CueLibrary.TerrainBushes,
+            CueLibrary.TerrainMushrooms,
+            CueLibrary.TerrainMagic,
+            CueLibrary.TerrainMountain,
+            CueLibrary.TerrainRocks,
+            CueLibrary.TerrainWall,
+            CueLibrary.TerrainPalisade,
+            CueLibrary.TerrainRuins,
+            CueLibrary.TerrainStructures,
+            CueLibrary.TerrainFarmland,
+            CueLibrary.TerrainStumps,
+            CueLibrary.TerrainExcavation,
+            CueLibrary.TerrainBodies,
+            CueLibrary.TerrainBones,
+            CueLibrary.TerrainFire,
+            CueLibrary.TerrainSnow,
+            CueLibrary.TerrainFireflies,
+            CueLibrary.TerrainFog,
+            CueLibrary.TerrainLight,
             CueLibrary.TerrainImpassable,
-            CueLibrary.TerrainUnexplored,
-            CueLibrary.Elevation1,
-            CueLibrary.Elevation2,
-            CueLibrary.Elevation3,
-            CueLibrary.Elevation4,
-            CueLibrary.Elevation5,
-            CueLibrary.Elevation6,
-            CueLibrary.Elevation7,
-            CueLibrary.Elevation8,
+            CueLibrary.ElevationUp,
+            CueLibrary.ElevationDown,
             CueLibrary.EntityFriendly,
             CueLibrary.EntityEnemy,
             CueLibrary.SweepWielder,
@@ -33,7 +50,8 @@ namespace SongsOfConquestAccess.Tests
             CueLibrary.SweepPickup,
             CueLibrary.MoveDenied,
             CueLibrary.HexDanger,
-            CueLibrary.HexActive
+            CueLibrary.HexActive,
+            CueLibrary.ScannerBeep
         };
 
         [TestMethod]
@@ -52,10 +70,44 @@ namespace SongsOfConquestAccess.Tests
                 {
                     CueSegment segment = cue.DefaultSpec.Segments[segmentIndex];
                     Assert.IsTrue(segment.DurationMs > 0f, key);
-                    Assert.IsTrue(segment.FrequencyHz > 0f, key);
-                    Assert.IsTrue(segment.AttackMs >= 4f, key);
+                    if (segment.Waveform == CueWaveform.Sample)
+                    {
+                        Assert.AreEqual(CueLibrary.SampleFileName(key), segment.SampleFile, key);
+                        Assert.IsTrue(segment.AttackMs > 0f, key);
+                    }
+                    else
+                    {
+                        Assert.IsTrue(segment.FrequencyHz > 0f, key);
+                        Assert.IsTrue(segment.AttackMs >= 4f, key);
+                    }
                 }
             }
+        }
+
+        /// <summary>Every recorded cue's file is in the repository's sounds/tiles, which the build
+        /// deploys, and every file there is a cue's: a file named for no cue is a sound nothing plays.
+        /// </summary>
+        [TestMethod]
+        public void TheSoundFolderHoldsExactlyTheRecordedCues()
+        {
+            HashSet<string> expected = new HashSet<string>();
+            for (int i = 0; i < CueLibrary.AllCues.Count; i++)
+            {
+                CueDefinition cue = CueLibrary.AllCues[i];
+                if (cue.DefaultSpec.Segments.Count > 0 && cue.DefaultSpec.Segments[0].Waveform == CueWaveform.Sample)
+                {
+                    expected.Add(CueLibrary.SampleFileName(cue.Key));
+                }
+            }
+
+            HashSet<string> present = new HashSet<string>();
+            foreach (string path in System.IO.Directory.GetFiles(SampleBank.Directory, "*.wav"))
+            {
+                present.Add(System.IO.Path.GetFileName(path));
+            }
+
+            Assert.IsTrue(expected.Count > 0);
+            CollectionAssert.AreEquivalent(new List<string>(expected), new List<string>(present));
         }
 
         /// <summary>
@@ -90,58 +142,61 @@ namespace SongsOfConquestAccess.Tests
             }
 
             CollectionAssert.AreEqual(
-                new[] { CueCategory.Terrain, CueCategory.Overworld, CueCategory.Combat },
+                new[] { CueCategory.Terrain, CueCategory.Overworld, CueCategory.Combat, CueCategory.Scanner },
                 categories);
         }
 
         [TestMethod]
-        public void ElevationCuesAreOneGroundTickAtBakedVarispeed()
+        public void ElevationCuesGlideOneStepUpAndDownOverAQuarterSecond()
         {
-            CueSegment flat = CueLibrary.GetCue(CueLibrary.Elevation1).DefaultSpec.Segments[0];
-            string[] elevationKeys = CueLibrary.ElevationKeys;
-            float[] expectedSemitones = { -2f, 0f, 2f, 4f, 6f, 8f, 10f, 12f };
+            CueSegment up = CueLibrary.GetCue(CueLibrary.ElevationUp).DefaultSpec.Segments[0];
+            CueSegment down = CueLibrary.GetCue(CueLibrary.ElevationDown).DefaultSpec.Segments[0];
 
-            int firstIndex = IndexOf(CueLibrary.Elevation1);
-            for (int i = 0; i < elevationKeys.Length; i++)
-            {
-                CueDefinition cue = CueLibrary.GetCue(elevationKeys[i]);
-                Assert.AreEqual(firstIndex + i, IndexOf(elevationKeys[i]), elevationKeys[i]);
-                Assert.AreEqual(CueCategory.Terrain, cue.Category, elevationKeys[i]);
-                Assert.AreEqual(1, cue.DefaultSpec.Segments.Count, elevationKeys[i]);
+            Assert.AreEqual(CueWaveform.Glide, up.Waveform);
+            Assert.AreEqual(CueWaveform.Glide, down.Waveform);
+            Assert.AreEqual(CueLibrary.GlideSemitonesPerStep, up.GlideSemitones, 0.001f);
+            Assert.AreEqual(-CueLibrary.GlideSemitonesPerStep, down.GlideSemitones, 0.001f);
+            Assert.AreEqual(250f, up.DurationMs, 0.001f);
+            Assert.AreEqual(up.FrequencyHz, down.FrequencyHz, 0.001f);
+            Assert.AreEqual(CueCategory.Terrain, CueLibrary.GetCue(CueLibrary.ElevationUp).Category);
+        }
 
-                CueSegment segment = cue.DefaultSpec.Segments[0];
-                Assert.AreEqual(expectedSemitones[i], segment.RateSemitones, 0.001f, elevationKeys[i]);
-                Assert.AreEqual(flat.Waveform, segment.Waveform, elevationKeys[i]);
-                Assert.AreEqual(flat.FrequencyHz, segment.FrequencyHz, 0.001f, elevationKeys[i]);
-                Assert.AreEqual(flat.DurationMs, segment.DurationMs, 0.001f, elevationKeys[i]);
-                Assert.AreEqual(flat.AttackMs, segment.AttackMs, 0.001f, elevationKeys[i]);
-                Assert.AreEqual(flat.ReleaseMs, segment.ReleaseMs, 0.001f, elevationKeys[i]);
-            }
+        /// <summary>A rising glide crosses zero faster at its end than at its start, and a falling one
+        /// slower: the direction the player hears.</summary>
+        [TestMethod]
+        public void AGlideMovesItsPitchTheWayItIsAsked()
+        {
+            Assert.IsTrue(EndToStartCrossingRatio(new GlideGrain(400f, 12f, 0.25f)) > 1.5f);
+            Assert.IsTrue(EndToStartCrossingRatio(new GlideGrain(400f, -12f, 0.25f)) < 0.67f);
         }
 
         [TestMethod]
-        public void SweepVoicesStayShortAndHighEnoughToPrecedeAnAffiliationMarker()
+        public void TheWielderStingerStaysShortAndHighEnoughToPrecedeAnAffiliationMarker()
         {
-            string[] sweepKeys = { CueLibrary.SweepWielder, CueLibrary.SweepSettlement, CueLibrary.SweepResource, CueLibrary.SweepPickup };
-            for (int i = 0; i < sweepKeys.Length; i++)
+            CueDefinition cue = CueLibrary.GetCue(CueLibrary.SweepWielder);
+            Assert.AreEqual(CueCategory.Overworld, cue.Category);
+
+            float endMs = 0f;
+            for (int segmentIndex = 0; segmentIndex < cue.DefaultSpec.Segments.Count; segmentIndex++)
             {
-                CueDefinition cue = CueLibrary.GetCue(sweepKeys[i]);
-                Assert.AreEqual(CueCategory.Overworld, cue.Category, sweepKeys[i]);
+                CueSegment segment = cue.DefaultSpec.Segments[segmentIndex];
+                Assert.IsTrue(segment.FrequencyHz >= 250f);
+                Assert.IsTrue(segment.AttackMs >= 4f);
+                endMs = System.Math.Max(endMs, segment.StartMs + segment.DurationMs);
+            }
 
-                float endMs = 0f;
-                for (int segmentIndex = 0; segmentIndex < cue.DefaultSpec.Segments.Count; segmentIndex++)
-                {
-                    CueSegment segment = cue.DefaultSpec.Segments[segmentIndex];
-                    Assert.IsTrue(segment.FrequencyHz >= 250f, sweepKeys[i]);
-                    Assert.IsTrue(segment.AttackMs >= 4f, sweepKeys[i]);
-                    float segmentEnd = segment.StartMs + segment.DurationMs;
-                    if (segmentEnd > endMs)
-                    {
-                        endMs = segmentEnd;
-                    }
-                }
+            Assert.IsTrue(endMs >= 40f && endMs <= 80f, "lasts " + endMs + " ms");
+        }
 
-                Assert.IsTrue(endMs >= 40f && endMs <= 80f, sweepKeys[i] + " lasts " + endMs + " ms");
+        [TestMethod]
+        public void SettlementsResourcesAndPickupsAreRecordings()
+        {
+            string[] keys = { CueLibrary.SweepSettlement, CueLibrary.SweepResource, CueLibrary.SweepPickup };
+            for (int i = 0; i < keys.Length; i++)
+            {
+                CueDefinition cue = CueLibrary.GetCue(keys[i]);
+                Assert.AreEqual(CueCategory.Overworld, cue.Category, keys[i]);
+                Assert.AreEqual(CueWaveform.Sample, cue.DefaultSpec.Segments[0].Waveform, keys[i]);
             }
         }
 
@@ -156,9 +211,9 @@ namespace SongsOfConquestAccess.Tests
         [TestMethod]
         public void DurationScaleStretchesStartAndDurationOfEverySegment()
         {
-            CueSpec defaultSpec = CueLibrary.GetCue(CueLibrary.TerrainUnexplored).DefaultSpec;
+            CueSpec defaultSpec = CueLibrary.GetCue(CueLibrary.HexDanger).DefaultSpec;
 
-            CueSpec spec = CueLibrary.GetEffectiveSpec(CueLibrary.TerrainUnexplored, 50);
+            CueSpec spec = CueLibrary.GetEffectiveSpec(CueLibrary.HexDanger, 50);
 
             Assert.AreEqual(defaultSpec.Segments.Count, spec.Segments.Count);
             for (int i = 0; i < spec.Segments.Count; i++)
@@ -203,17 +258,29 @@ namespace SongsOfConquestAccess.Tests
             }
         }
 
-        private static int IndexOf(string key)
+        private static float EndToStartCrossingRatio(Grain grain)
         {
-            for (int i = 0; i < CueLibrary.AllCues.Count; i++)
+            int count = (int)(grain.DurationSeconds * GrainTimeline.SampleRate);
+            int quarter = count / 4;
+            return Crossings(grain, count - quarter, count) / (float)Crossings(grain, 0, quarter);
+        }
+
+        private static int Crossings(Grain grain, int from, int to)
+        {
+            int crossings = 0;
+            float previous = grain.Evaluate(from / (float)GrainTimeline.SampleRate);
+            for (int i = from + 1; i < to; i++)
             {
-                if (CueLibrary.AllCues[i].Key == key)
+                float current = grain.Evaluate(i / (float)GrainTimeline.SampleRate);
+                if ((previous < 0f) != (current < 0f))
                 {
-                    return i;
+                    crossings++;
                 }
+
+                previous = current;
             }
 
-            return -1;
+            return crossings;
         }
     }
 }

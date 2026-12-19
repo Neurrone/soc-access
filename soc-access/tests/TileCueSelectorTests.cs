@@ -12,16 +12,6 @@ namespace SongsOfConquestAccess.Tests
     [TestClass]
     public sealed class TileCueSelectorTests
     {
-        private static readonly HashSet<string> TerrainCues = new HashSet<string>
-        {
-            CueLibrary.TerrainRoad,
-            CueLibrary.TerrainGround,
-            CueLibrary.TerrainSand,
-            CueLibrary.TerrainWater,
-            CueLibrary.TerrainTrees,
-            CueLibrary.TerrainImpassable
-        };
-
         [TestMethod]
         public void NullTilesProduceNoCues()
         {
@@ -30,84 +20,161 @@ namespace SongsOfConquestAccess.Tests
             Assert.AreEqual(0, TileCueSelector.ForTroopPlacementTile(null, isOwnTroop: false).Count);
         }
 
+        /// <summary>Every terrain kind has a recorded sound of its own family, and a plain tile is that
+        /// sound alone.</summary>
         [TestMethod]
-        public void EveryTerrainKindMapsToExactlyOneTerrainCue()
+        public void EveryTerrainKindMapsToOneRecordedGroundCue()
         {
             foreach (AdventureTerrainKind terrain in Enum.GetValues(typeof(AdventureTerrainKind)))
             {
                 string cue = TileCueSelector.ForTerrain(terrain);
-                Assert.IsTrue(TerrainCues.Contains(cue), terrain + " mapped to unexpected cue " + cue);
+                CueDefinition definition = CueLibrary.GetCue(cue);
+                Assert.IsNotNull(definition, terrain + " mapped to unknown cue " + cue);
+                Assert.AreEqual(CueCategory.Terrain, definition.Category, terrain.ToString());
 
                 IReadOnlyList<TileCue> cues = TileCueSelector.ForAdventureTile(ExploredTile(terrain));
                 Assert.AreEqual(1, cues.Count, terrain + " produced more than one cue");
                 Assert.AreEqual(cue, cues[0].Key);
-            }
-        }
-
-        [TestMethod]
-        public void RaisedWalkableGroundLayersTheElevationCueUnderTheTerrain()
-        {
-            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
-            tile.Elevation = 4;
-
-            IReadOnlyList<TileCue> cues = TileCueSelector.ForAdventureTile(tile);
-
-            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGround, CueLibrary.Elevation4 }, ToArray(cues));
-            Assert.IsFalse(cues[1].FollowsPrevious);
-        }
-
-        [TestMethod]
-        public void AdventureTileLeavesTheElevationCueOutWhenAskedTo()
-        {
-            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
-            tile.Elevation = 4;
-
-            CollectionAssert.AreEqual(
-                new[] { CueLibrary.TerrainGround },
-                ToArray(TileCueSelector.ForAdventureTile(tile, includeElevation: false)));
-        }
-
-        /// <summary>The map's eight heights each play their own cue: height N is the Nth.</summary>
-        [TestMethod]
-        public void EveryMapHeightPlaysItsOwnElevationCue()
-        {
-            for (byte height = 1; height <= 8; height++)
-            {
-                AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
-                tile.Elevation = height;
-
-                IReadOnlyList<TileCue> cues = TileCueSelector.ForAdventureTile(tile);
-
-                Assert.AreEqual("elevation_" + height, cues[1].Key);
+                Assert.IsFalse(cues[0].IsStinger);
             }
         }
 
         [TestMethod]
         public void TerrainFamiliesFollowThePlannedGrouping()
         {
-            AssertTerrainCue(CueLibrary.TerrainRoad, AdventureTerrainKind.Road, AdventureTerrainKind.DirtRoad, AdventureTerrainKind.CobblestoneRoad, AdventureTerrainKind.Bridge);
-            AssertTerrainCue(CueLibrary.TerrainGround, AdventureTerrainKind.Grass, AdventureTerrainKind.Dirt, AdventureTerrainKind.Deforestation, AdventureTerrainKind.Farmland, AdventureTerrainKind.Unknown);
-            AssertTerrainCue(CueLibrary.TerrainGround, AdventureTerrainKind.DeadBodies, AdventureTerrainKind.DeadSoldiers, AdventureTerrainKind.Bones, AdventureTerrainKind.DragonBones, AdventureTerrainKind.Structures);
-            AssertTerrainCue(CueLibrary.TerrainGround, AdventureTerrainKind.Campfire, AdventureTerrainKind.Excavation, AdventureTerrainKind.HuntingCamp, AdventureTerrainKind.FishingSpot);
+            AssertTerrainCue(CueLibrary.TerrainGrass, AdventureTerrainKind.Grass, AdventureTerrainKind.Unknown);
+            AssertTerrainCue(CueLibrary.TerrainDirt, AdventureTerrainKind.Dirt);
             AssertTerrainCue(CueLibrary.TerrainSand, AdventureTerrainKind.Sand);
+            AssertTerrainCue(CueLibrary.TerrainRoad, AdventureTerrainKind.Road, AdventureTerrainKind.DirtRoad);
+            AssertTerrainCue(CueLibrary.TerrainPaving, AdventureTerrainKind.CobblestoneRoad);
+            AssertTerrainCue(CueLibrary.TerrainBridge, AdventureTerrainKind.Bridge);
             AssertTerrainCue(CueLibrary.TerrainWater, AdventureTerrainKind.Water, AdventureTerrainKind.ShallowWater, AdventureTerrainKind.DeepWater, AdventureTerrainKind.WaterEdge);
-            AssertTerrainCue(CueLibrary.TerrainTrees, AdventureTerrainKind.AridTrees, AdventureTerrainKind.TemperateTrees, AdventureTerrainKind.FaeyForest, AdventureTerrainKind.BirchForest, AdventureTerrainKind.Magnolia, AdventureTerrainKind.Bamboo);
-            AssertTerrainCue(CueLibrary.TerrainImpassable, AdventureTerrainKind.Mountain, AdventureTerrainKind.Wall, AdventureTerrainKind.Torch, AdventureTerrainKind.Palisade, AdventureTerrainKind.FortifiedGate, AdventureTerrainKind.Barricade);
-            AssertTerrainCue(CueLibrary.TerrainImpassable, AdventureTerrainKind.Tombstones, AdventureTerrainKind.Ruins, AdventureTerrainKind.WinterDecorations, AdventureTerrainKind.MidsummerDecorations, AdventureTerrainKind.Obstruction);
+            AssertTerrainCue(CueLibrary.TerrainTrees, AdventureTerrainKind.AridTrees, AdventureTerrainKind.TemperateTrees, AdventureTerrainKind.BirchForest, AdventureTerrainKind.Magnolia);
+            AssertTerrainCue(CueLibrary.TerrainBamboo, AdventureTerrainKind.Bamboo);
+            AssertTerrainCue(CueLibrary.TerrainMagic, AdventureTerrainKind.FaeyForest);
+            AssertTerrainCue(CueLibrary.TerrainMountain, AdventureTerrainKind.Mountain);
+            AssertTerrainCue(CueLibrary.TerrainRocks, AdventureTerrainKind.Obstruction);
+            AssertTerrainCue(CueLibrary.TerrainWall, AdventureTerrainKind.Wall);
+            AssertTerrainCue(CueLibrary.TerrainPalisade, AdventureTerrainKind.Palisade, AdventureTerrainKind.FortifiedGate, AdventureTerrainKind.Barricade);
+            AssertTerrainCue(CueLibrary.TerrainRuins, AdventureTerrainKind.Ruins, AdventureTerrainKind.Tombstones);
+            AssertTerrainCue(CueLibrary.TerrainFire, AdventureTerrainKind.Torch, AdventureTerrainKind.Campfire);
+            AssertTerrainCue(CueLibrary.TerrainStructures, AdventureTerrainKind.Structures, AdventureTerrainKind.HuntingCamp, AdventureTerrainKind.MidsummerDecorations);
+            AssertTerrainCue(CueLibrary.TerrainSnow, AdventureTerrainKind.WinterDecorations);
+            AssertTerrainCue(CueLibrary.TerrainFarmland, AdventureTerrainKind.Farmland);
+            AssertTerrainCue(CueLibrary.TerrainStumps, AdventureTerrainKind.Deforestation);
+            AssertTerrainCue(CueLibrary.TerrainExcavation, AdventureTerrainKind.Excavation);
+            AssertTerrainCue(CueLibrary.TerrainBodies, AdventureTerrainKind.DeadBodies, AdventureTerrainKind.DeadSoldiers);
+            AssertTerrainCue(CueLibrary.TerrainBones, AdventureTerrainKind.Bones, AdventureTerrainKind.DragonBones);
+            AssertTerrainCue(CueLibrary.TerrainFishing, AdventureTerrainKind.FishingSpot);
         }
 
         [TestMethod]
-        public void UnexploredTileSuppressesTerrainAndEntityCues()
+        public void EffectsLayerTheirSoundOverTheGround()
+        {
+            AssertEffect(AdventureEffectKind.Fireflies, CueLibrary.TerrainFireflies);
+            AssertEffect(AdventureEffectKind.BurnMarks, CueLibrary.TerrainFire);
+            AssertEffect(AdventureEffectKind.Smoke, CueLibrary.TerrainFire);
+            AssertEffect(AdventureEffectKind.Wildfire, CueLibrary.TerrainFire);
+            AssertEffect(AdventureEffectKind.Fog, CueLibrary.TerrainFog);
+            AssertEffect(AdventureEffectKind.RaysOfLight, CueLibrary.TerrainLight);
+            AssertEffect(AdventureEffectKind.Snow, CueLibrary.TerrainSnow);
+            Assert.IsNull(TileCueSelector.ForEffect(AdventureEffectKind.Unknown));
+        }
+
+        [TestMethod]
+        public void AnEffectThatIsAlsoTheGroundSoundsOnce()
+        {
+            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.WinterDecorations);
+            tile.Effect = AdventureEffectKind.Snow;
+
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainSnow }, ToArray(TileCueSelector.ForAdventureTile(tile)));
+        }
+
+        [TestMethod]
+        public void ATileOutOfSightLaysFogUnderItsGround()
+        {
+            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Sand);
+            tile.IsVisible = false;
+
+            IReadOnlyList<TileCue> cues = TileCueSelector.ForAdventureTile(tile);
+
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainSand, CueLibrary.TerrainFog }, ToArray(cues));
+            Assert.IsFalse(cues[1].IsStinger, "the fog plays with the ground, not after it");
+        }
+
+        [TestMethod]
+        public void AFoggedTileOutOfSightPlaysTheFogOnce()
+        {
+            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
+            tile.IsVisible = false;
+            tile.Effect = AdventureEffectKind.Fog;
+
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGrass, CueLibrary.TerrainFog }, ToArray(TileCueSelector.ForAdventureTile(tile)));
+        }
+
+        [TestMethod]
+        public void AnUnexploredTileIsSilent()
         {
             AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
             tile.IsExplored = false;
             tile.Commander = Commander(ScannerResultRelationship.Enemy, isOwnedByLocalTeam: false);
+            tile.EntityCategory = AdventureEntityCategory.Pickup;
 
-            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainUnexplored }, ToArray(TileCueSelector.ForAdventureTile(tile)));
+            Assert.AreEqual(0, TileCueSelector.ForAdventureTile(tile, elevationReference: 0).Count);
         }
 
         [TestMethod]
-        public void ImpassableFlagReplacesTerrainCue()
+        public void AStepUpOrDownGlidesByTheLevelsClimbed()
+        {
+            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
+            tile.Elevation = 4;
+
+            IReadOnlyList<TileCue> up = TileCueSelector.ForAdventureTile(tile, elevationReference: 1);
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGrass, CueLibrary.ElevationUp }, ToArray(up));
+            Assert.IsTrue(up[1].IsStinger);
+            Assert.AreEqual(3, up[1].GlideSteps);
+
+            IReadOnlyList<TileCue> down = TileCueSelector.ForAdventureTile(tile, elevationReference: 6);
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGrass, CueLibrary.ElevationDown }, ToArray(down));
+            Assert.AreEqual(2, down[1].GlideSteps);
+        }
+
+        [TestMethod]
+        public void LevelGroundOrNoReferenceHasNoGlide()
+        {
+            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
+            tile.Elevation = 4;
+
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGrass }, ToArray(TileCueSelector.ForAdventureTile(tile, elevationReference: 4)));
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGrass }, ToArray(TileCueSelector.ForAdventureTile(tile)));
+        }
+
+        [TestMethod]
+        public void GroundNothingWalksOnHasNoGlide()
+        {
+            AdventureMapTile water = ExploredTile(AdventureTerrainKind.WaterEdge);
+            water.IsImpassable = true;
+            water.Elevation = 3;
+            AdventureMapTile mountain = ExploredTile(AdventureTerrainKind.Mountain);
+            mountain.Elevation = 5;
+
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainWater }, ToArray(TileCueSelector.ForAdventureTile(water, elevationReference: 0)));
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainMountain }, ToArray(TileCueSelector.ForAdventureTile(mountain, elevationReference: 0)));
+        }
+
+        [TestMethod]
+        public void TheGlideNeverSpansMoreThanTheMapsHeights()
+        {
+            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
+            tile.Elevation = 20;
+
+            IReadOnlyList<TileCue> cues = TileCueSelector.ForAdventureTile(tile, elevationReference: 0);
+
+            Assert.AreEqual(CueLibrary.MaxGlideSteps, cues[1].GlideSteps);
+        }
+
+        [TestMethod]
+        public void ImpassableOpenGroundThuds()
         {
             AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
             tile.IsImpassable = true;
@@ -116,27 +183,18 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
-        public void ImpassableWaterAndTreesKeepTheirOwnCue()
+        public void WhatBlocksATileIsHeardAsItselfRatherThanAThud()
         {
             AdventureMapTile water = ExploredTile(AdventureTerrainKind.WaterEdge);
             water.IsImpassable = true;
             AdventureMapTile trees = ExploredTile(AdventureTerrainKind.TemperateTrees);
             trees.IsImpassable = true;
+            AdventureMapTile palisade = ExploredTile(AdventureTerrainKind.Palisade);
+            palisade.IsImpassable = true;
 
             CollectionAssert.AreEqual(new[] { CueLibrary.TerrainWater }, ToArray(TileCueSelector.ForAdventureTile(water)));
             CollectionAssert.AreEqual(new[] { CueLibrary.TerrainTrees }, ToArray(TileCueSelector.ForAdventureTile(trees)));
-        }
-
-        [TestMethod]
-        public void AWalkableDecorationSoundsAsWhatLiesBeneathIt()
-        {
-            AdventureMapTile bodiesOnSand = ExploredTile(AdventureTerrainKind.DeadBodies);
-            bodiesOnSand.TerrainBeneath = AdventureTerrainKind.Sand;
-            AdventureMapTile stumpsOnRoad = ExploredTile(AdventureTerrainKind.Deforestation);
-            stumpsOnRoad.TerrainBeneath = AdventureTerrainKind.CobblestoneRoad;
-
-            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainSand }, ToArray(TileCueSelector.ForAdventureTile(bodiesOnSand)));
-            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainRoad }, ToArray(TileCueSelector.ForAdventureTile(stumpsOnRoad)));
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainPalisade }, ToArray(TileCueSelector.ForAdventureTile(palisade)));
         }
 
         [TestMethod]
@@ -149,101 +207,50 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
-        public void ImpassableTileStillPlaysTheEntityOverlay()
-        {
-            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Mountain);
-            tile.MapEntityId = 42;
-            tile.MapEntityRelationshipKind = ScannerResultRelationship.Enemy;
-
-            CollectionAssert.AreEqual(
-                new[] { CueLibrary.TerrainImpassable, CueLibrary.EntityEnemy },
-                ToArray(TileCueSelector.ForAdventureTile(tile)));
-        }
-
-        [TestMethod]
-        public void OccupiedImpassableTilePlaysItsTerrainFamilyInsteadOfTheThud()
+        public void AnOccupiedImpassableTileKeepsItsGroundAndItsMarker()
         {
             AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
             tile.IsImpassable = true;
             tile.MapEntityId = 7;
-            tile.MapEntityRelationshipKind = ScannerResultRelationship.Neutral;
+            tile.MapEntityRelationshipKind = ScannerResultRelationship.Enemy;
 
-            CollectionAssert.AreEqual(
-                new[] { CueLibrary.TerrainGround },
-                ToArray(TileCueSelector.ForAdventureTile(tile)));
+            IReadOnlyList<TileCue> cues = TileCueSelector.ForAdventureTile(tile);
+
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGrass, CueLibrary.EntityEnemy }, ToArray(cues));
+            Assert.IsTrue(cues[1].IsStinger);
         }
 
         [TestMethod]
-        public void CommanderOnImpassableTilePlaysItsTerrainFamilyInsteadOfTheThud()
+        public void CommanderRelationshipSelectsTheStinger()
+        {
+            AssertCommander(ScannerResultRelationship.Friendly, true, CueLibrary.EntityFriendly);
+            AssertCommander(ScannerResultRelationship.Friendly, false, CueLibrary.EntityFriendly);
+            AssertCommander(ScannerResultRelationship.Enemy, false, CueLibrary.EntityEnemy);
+            AssertCommander(ScannerResultRelationship.Neutral, false, null);
+        }
+
+        /// <summary>A wielder stands on the ground: the ground plays, then the wielder stinger, then
+        /// whose it is.</summary>
+        [TestMethod]
+        public void AWielderLayersItsStingersOverTheGround()
         {
             AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Road);
-            tile.IsImpassable = true;
             tile.Commander = Commander(ScannerResultRelationship.Friendly, isOwnedByLocalTeam: true);
+            tile.EntityCategory = AdventureEntityCategory.Wielder;
+            tile.Elevation = 2;
+
+            IReadOnlyList<TileCue> cues = TileCueSelector.ForAdventureTile(tile, elevationReference: 1);
 
             CollectionAssert.AreEqual(
-                new[] { CueLibrary.TerrainRoad, CueLibrary.EntityFriendly },
-                ToArray(TileCueSelector.ForAdventureTile(tile)));
+                new[] { CueLibrary.TerrainRoad, CueLibrary.ElevationUp, CueLibrary.SweepWielder, CueLibrary.EntityFriendly },
+                ToArray(cues));
+            CollectionAssert.AreEqual(new[] { false, true, true, true }, ToStingerFlags(cues));
         }
 
+        /// <summary>A settlement, a resource deposit or a pickup is its tile's sound, with its marker
+        /// over it.</summary>
         [TestMethod]
-        public void OwnedCommanderPlaysTheFriendlyOverlay()
-        {
-            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
-            tile.Commander = Commander(ScannerResultRelationship.Friendly, isOwnedByLocalTeam: true);
-
-            CollectionAssert.AreEqual(
-                new[] { CueLibrary.TerrainGround, CueLibrary.EntityFriendly },
-                ToArray(TileCueSelector.ForAdventureTile(tile)));
-        }
-
-        [TestMethod]
-        public void AlliedCommanderPlaysTheFriendlyOverlay()
-        {
-            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Road);
-            tile.Commander = Commander(ScannerResultRelationship.Friendly, isOwnedByLocalTeam: false);
-
-            CollectionAssert.AreEqual(
-                new[] { CueLibrary.TerrainRoad, CueLibrary.EntityFriendly },
-                ToArray(TileCueSelector.ForAdventureTile(tile)));
-        }
-
-        [TestMethod]
-        public void EnemyCommanderPlaysTheEnemyOverlay()
-        {
-            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Road);
-            tile.Commander = Commander(ScannerResultRelationship.Enemy, isOwnedByLocalTeam: false);
-
-            CollectionAssert.AreEqual(
-                new[] { CueLibrary.TerrainRoad, CueLibrary.EntityEnemy },
-                ToArray(TileCueSelector.ForAdventureTile(tile)));
-        }
-
-        [TestMethod]
-        public void NeutralCommanderPlaysNoOverlay()
-        {
-            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Road);
-            tile.Commander = Commander(ScannerResultRelationship.Neutral, isOwnedByLocalTeam: false);
-
-            CollectionAssert.AreEqual(
-                new[] { CueLibrary.TerrainRoad },
-                ToArray(TileCueSelector.ForAdventureTile(tile)));
-        }
-
-        [TestMethod]
-        public void ACategorisedEntityReplacesTheTerrainCue()
-        {
-            // A treasure trove on grass is a pickup, and the pickup voice is the whole
-            // acknowledgment: the ground under it would only add noise.
-            AdventureMapTile trove = ExploredTile(AdventureTerrainKind.Grass);
-            trove.MapEntityId = 1;
-            trove.MapEntityRelationshipKind = ScannerResultRelationship.Neutral;
-            trove.EntityCategory = AdventureEntityCategory.Pickup;
-
-            CollectionAssert.AreEqual(new[] { CueLibrary.SweepPickup }, ToArray(TileCueSelector.ForAdventureTile(trove)));
-        }
-
-        [TestMethod]
-        public void ACategorisedEntityKeepsItsAffiliationMarkerBehindTheCategoryVoice()
+        public void ACategorisedEntityIsItsTilesSound()
         {
             AdventureMapTile generator = ExploredTile(AdventureTerrainKind.Sand);
             generator.MapEntityId = 2;
@@ -253,24 +260,11 @@ namespace SongsOfConquestAccess.Tests
             IReadOnlyList<TileCue> cues = TileCueSelector.ForAdventureTile(generator);
 
             CollectionAssert.AreEqual(new[] { CueLibrary.SweepResource, CueLibrary.EntityEnemy }, ToArray(cues));
-            Assert.IsFalse(cues[0].FollowsPrevious);
-            Assert.IsTrue(cues[1].FollowsPrevious);
+            CollectionAssert.AreEqual(new[] { false, true }, ToStingerFlags(cues));
         }
 
         [TestMethod]
-        public void AnOwnCommanderSoundsAsAFriendlyWielder()
-        {
-            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Road);
-            tile.Commander = Commander(ScannerResultRelationship.Friendly, isOwnedByLocalTeam: true);
-            tile.EntityCategory = AdventureEntityCategory.Wielder;
-
-            CollectionAssert.AreEqual(
-                new[] { CueLibrary.SweepWielder, CueLibrary.EntityFriendly },
-                ToArray(TileCueSelector.ForAdventureTile(tile)));
-        }
-
-        [TestMethod]
-        public void ACategorisedEntityOnImpassableGroundStillPlaysOnlyItsGesture()
+        public void ACategorisedEntityOnImpassableGroundIsStillItsOwnSound()
         {
             AdventureMapTile settlement = ExploredTile(AdventureTerrainKind.Mountain);
             settlement.IsImpassable = true;
@@ -278,32 +272,22 @@ namespace SongsOfConquestAccess.Tests
             settlement.MapEntityRelationshipKind = ScannerResultRelationship.Neutral;
             settlement.EntityCategory = AdventureEntityCategory.Settlement;
 
-            CollectionAssert.AreEqual(
-                new[] { CueLibrary.SweepSettlement },
-                ToArray(TileCueSelector.ForAdventureTile(settlement)));
+            CollectionAssert.AreEqual(new[] { CueLibrary.SweepSettlement }, ToArray(TileCueSelector.ForAdventureTile(settlement)));
         }
 
         [TestMethod]
-        public void AnUncategorisedOccupantStillPlaysTerrainAndItsMarker()
-        {
-            AdventureMapTile obstacle = ExploredTile(AdventureTerrainKind.Grass);
-            obstacle.MapEntityId = 4;
-            obstacle.MapEntityRelationshipKind = ScannerResultRelationship.Enemy;
-
-            IReadOnlyList<TileCue> cues = TileCueSelector.ForAdventureTile(obstacle);
-
-            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGround, CueLibrary.EntityEnemy }, ToArray(cues));
-            Assert.IsFalse(cues[1].FollowsPrevious);
-        }
-
-        [TestMethod]
-        public void UnexploredStillSuppressesTheCategoryVoice()
+        public void TheSweepPingsAnEntityWithoutItsGround()
         {
             AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
-            tile.IsExplored = false;
-            tile.EntityCategory = AdventureEntityCategory.Pickup;
+            tile.Commander = Commander(ScannerResultRelationship.Enemy, isOwnedByLocalTeam: false);
 
-            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainUnexplored }, ToArray(TileCueSelector.ForAdventureTile(tile)));
+            CollectionAssert.AreEqual(
+                new[] { CueLibrary.SweepWielder, CueLibrary.EntityEnemy },
+                ToArray(TileCueSelector.ForEntityCategory(AdventureEntityCategory.Wielder, tile)));
+            CollectionAssert.AreEqual(
+                new[] { CueLibrary.SweepPickup },
+                ToArray(TileCueSelector.ForEntityCategory(AdventureEntityCategory.Pickup, ExploredTile(AdventureTerrainKind.Grass))));
+            Assert.AreEqual(0, TileCueSelector.ForEntityCategory(AdventureEntityCategory.None, tile).Count);
         }
 
         [TestMethod]
@@ -317,14 +301,6 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
-        public void MapEntityRelationshipSelectsTheOverlayCue()
-        {
-            AssertMapEntityOverlay(ScannerResultRelationship.Friendly, CueLibrary.EntityFriendly);
-            AssertMapEntityOverlay(ScannerResultRelationship.Enemy, CueLibrary.EntityEnemy);
-            AssertMapEntityOverlay(ScannerResultRelationship.Neutral, null);
-        }
-
-        [TestMethod]
         public void CommanderTakesPrecedenceOverTheMapEntity()
         {
             AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
@@ -333,92 +309,75 @@ namespace SongsOfConquestAccess.Tests
             tile.MapEntityRelationshipKind = ScannerResultRelationship.Friendly;
 
             CollectionAssert.AreEqual(
-                new[] { CueLibrary.TerrainGround, CueLibrary.EntityEnemy },
+                new[] { CueLibrary.TerrainGrass, CueLibrary.EntityEnemy },
                 ToArray(TileCueSelector.ForAdventureTile(tile)));
         }
 
         [TestMethod]
-        public void CombatTileWithAlliedTroopPlaysTheAllyCue()
+        public void OpenBattlefieldGroundIsGrassAndStoneworkIsPaving()
         {
-            CombatTile tile = new CombatTile(new Vector2Int(3, 4)) { TroopId = 11 };
-
-            CollectionAssert.AreEqual(
-                new[] { CueLibrary.EntityFriendly },
-                ToArray(TileCueSelector.ForCombatTile(tile, isEnemyTroop: false, isActingTroop: false, isThreatened: false)));
+            Assert.AreEqual(CueLibrary.TerrainGrass, Ground(new CombatTile(new Vector2Int(2, 2))));
+            Assert.AreEqual(CueLibrary.TerrainGrass, Ground(new CombatTile(new Vector2Int(2, 2)) { Kind = BattlefieldCellKind.Elevated, Elevation = 2 }));
+            Assert.AreEqual(CueLibrary.TerrainPaving, Ground(new CombatTile(new Vector2Int(2, 2)) { Kind = BattlefieldCellKind.Wall }));
+            Assert.AreEqual(CueLibrary.TerrainPaving, Ground(new CombatTile(new Vector2Int(2, 2)) { Kind = BattlefieldCellKind.Tower }));
+            Assert.AreEqual(CueLibrary.TerrainPaving, Ground(new CombatTile(new Vector2Int(2, 2)) { Kind = BattlefieldCellKind.Stairs }));
+            Assert.AreEqual(CueLibrary.TerrainRuins, Ground(new CombatTile(new Vector2Int(2, 2)) { HasDebris = true }));
         }
 
         [TestMethod]
-        public void CombatTileWithEnemyTroopPlaysTheEnemyCue()
+        public void TroopsLayerTheirStingersOverTheGround()
         {
             CombatTile tile = new CombatTile(new Vector2Int(3, 4)) { TroopId = 11 };
 
-            CollectionAssert.AreEqual(
-                new[] { CueLibrary.EntityEnemy },
-                ToArray(TileCueSelector.ForCombatTile(tile, isEnemyTroop: true, isActingTroop: false, isThreatened: false)));
-        }
-
-        [TestMethod]
-        public void CombatTileWithActingTroopAppendsTheActiveCue()
-        {
-            CombatTile tile = new CombatTile(new Vector2Int(3, 4)) { TroopId = 11 };
+            IReadOnlyList<TileCue> ally = TileCueSelector.ForCombatTile(tile, isEnemyTroop: false, isActingTroop: false, isThreatened: false);
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGrass, CueLibrary.EntityFriendly }, ToArray(ally));
+            Assert.IsTrue(ally[1].IsStinger);
 
             CollectionAssert.AreEqual(
-                new[] { CueLibrary.EntityEnemy, CueLibrary.HexActive },
+                new[] { CueLibrary.TerrainGrass, CueLibrary.EntityEnemy, CueLibrary.HexActive },
                 ToArray(TileCueSelector.ForCombatTile(tile, isEnemyTroop: true, isActingTroop: true, isThreatened: false)));
         }
 
-        /// <summary>Statically unwalkable ground thuds and nothing else does: a blocked tile is any
-        /// tile the acting troop cannot walk onto, so every troop and every attackable thing stood on
-        /// one, and the board sounded like a wall.</summary>
+        /// <summary>A blocked tile is any tile the acting troop cannot walk onto, so a troop or an
+        /// attackable thing stood on every one, and only statically unwalkable ground is an obstacle.
+        /// </summary>
         [TestMethod]
-        public void OnlyImpassableCombatTilesPlayTheObstacleCue()
+        public void OnlyImpassableCombatTilesSoundAsObstacles()
         {
             CombatTile impassable = new CombatTile(new Vector2Int(1, 1)) { IsImpassable = true };
             CombatTile blocked = new CombatTile(new Vector2Int(1, 2)) { IsBlocked = true };
             CombatTile withEntity = new CombatTile(new Vector2Int(1, 3)) { EntityId = 5 };
 
             CollectionAssert.AreEqual(new[] { CueLibrary.TerrainImpassable }, ToArray(TileCueSelector.ForCombatTile(impassable, false, false, false)));
-            Assert.AreEqual(0, TileCueSelector.ForCombatTile(blocked, false, false, false).Count);
-            Assert.AreEqual(0, TileCueSelector.ForCombatTile(withEntity, false, false, false).Count);
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGrass }, ToArray(TileCueSelector.ForCombatTile(blocked, false, false, false)));
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGrass }, ToArray(TileCueSelector.ForCombatTile(withEntity, false, false, false)));
         }
 
         [TestMethod]
-        public void EmptyCombatTileAtGroundLevelIsSilent()
+        public void ABattlefieldObstacleIsHeardAsWhatItIs()
         {
-            CombatTile tile = new CombatTile(new Vector2Int(2, 2));
-
-            Assert.AreEqual(
-                0,
-                TileCueSelector.ForCombatTile(tile, isEnemyTroop: false, isActingTroop: false, isThreatened: false).Count);
+            AssertObstacle(BattlefieldObstacleKind.Rock, 0, CueLibrary.TerrainRocks);
+            AssertObstacle(BattlefieldObstacleKind.Growth, 0, CueLibrary.TerrainBushes);
+            AssertObstacle(BattlefieldObstacleKind.Growth, 3, CueLibrary.TerrainMushrooms);
+            AssertObstacle(BattlefieldObstacleKind.Growth, 5, CueLibrary.TerrainMushrooms);
+            AssertObstacle(BattlefieldObstacleKind.Manufactured, 0, CueLibrary.TerrainRuins);
+            AssertObstacle(BattlefieldObstacleKind.Manufactured, 5, CueLibrary.TerrainMushrooms);
+            AssertObstacle(BattlefieldObstacleKind.Light, 0, CueLibrary.TerrainFire);
+            AssertObstacle(BattlefieldObstacleKind.Light, 2, CueLibrary.TerrainFire);
+            AssertObstacle(BattlefieldObstacleKind.Light, 4, CueLibrary.TerrainFire);
+            AssertObstacle(BattlefieldObstacleKind.Light, 1, CueLibrary.TerrainMagic);
+            AssertObstacle(BattlefieldObstacleKind.Light, 6, CueLibrary.TerrainMagic);
+            AssertObstacle(BattlefieldObstacleKind.Fire, 0, CueLibrary.TerrainFire);
+            AssertObstacle(BattlefieldObstacleKind.Water, 0, CueLibrary.TerrainWater);
+            AssertObstacle(BattlefieldObstacleKind.Gatepost, 0, CueLibrary.TerrainWall);
+            AssertObstacle(BattlefieldObstacleKind.Other, 0, CueLibrary.TerrainImpassable);
         }
 
+        /// <summary>Ground no troop will ever stand on thuds alone, on either board: a cliff and
+        /// unreachable ground are walkable and still out of reach, and an obstacle with no name is
+        /// nothing more than blocked. No slope, no warning.</summary>
         [TestMethod]
-        public void EmptyElevatedCombatTilePlaysTheElevationCueAlone()
-        {
-            CombatTile tile = new CombatTile(new Vector2Int(2, 2)) { Elevation = 2 };
-
-            IReadOnlyList<TileCue> cues = TileCueSelector.ForCombatTile(tile, isEnemyTroop: false, isActingTroop: false, isThreatened: false);
-
-            CollectionAssert.AreEqual(new[] { CueLibrary.Elevation2 }, ToArray(cues));
-            CollectionAssert.AreEqual(new[] { 0f }, ToSemitones(cues));
-        }
-
-        [TestMethod]
-        public void OccupiedElevatedCombatTileStacksTheElevationCueUnderTheTroop()
-        {
-            CombatTile tile = new CombatTile(new Vector2Int(3, 4)) { TroopId = 11, Elevation = 1 };
-
-            IReadOnlyList<TileCue> cues = TileCueSelector.ForCombatTile(tile, isEnemyTroop: true, isActingTroop: false, isThreatened: false);
-
-            CollectionAssert.AreEqual(new[] { CueLibrary.Elevation1, CueLibrary.EntityEnemy }, ToArray(cues));
-            CollectionAssert.AreEqual(new[] { 0f, 0f }, ToSemitones(cues));
-        }
-
-        /// <summary>Ground no troop will ever stand on thuds and never sounds its height, on either
-        /// board: a raised obstacle, a cliff, unreachable ground. How high it is tells the player
-        /// nothing, and the readout says no height for it either.</summary>
-        [TestMethod]
-        public void GroundNoTroopCanStandOnThudsWithoutTheElevationCue()
+        public void GroundNoTroopCanStandOnThudsAlone()
         {
             CombatTile[] combat =
             {
@@ -435,70 +394,35 @@ namespace SongsOfConquestAccess.Tests
 
             for (int i = 0; i < combat.Length; i++)
             {
-                IReadOnlyList<TileCue> combatCues = TileCueSelector.ForCombatTile(combat[i], isEnemyTroop: false, isActingTroop: false, isThreatened: false);
-                IReadOnlyList<TileCue> placementCues = TileCueSelector.ForTroopPlacementTile(placement[i], isOwnTroop: false);
-
-                CollectionAssert.AreEqual(new[] { CueLibrary.TerrainImpassable }, ToArray(combatCues));
-                Assert.IsFalse(combatCues[0].FollowsPrevious);
-                CollectionAssert.AreEqual(new[] { CueLibrary.TerrainImpassable }, ToArray(placementCues));
-                Assert.IsFalse(placementCues[0].FollowsPrevious);
+                CollectionAssert.AreEqual(
+                    new[] { CueLibrary.TerrainImpassable },
+                    ToArray(TileCueSelector.ForCombatTile(combat[i], false, false, isThreatened: true, elevationReference: 0)));
+                CollectionAssert.AreEqual(
+                    new[] { CueLibrary.TerrainImpassable },
+                    ToArray(TileCueSelector.ForTroopPlacementTile(placement[i], isOwnTroop: false, elevationReference: 0)));
             }
         }
 
         [TestMethod]
-        public void OccupantCueFollowsTheElevationCueOnlyWhenElevated()
+        public void AHexStepGlidesFromTheHexLeft()
         {
-            CombatTile elevated = new CombatTile(new Vector2Int(3, 4)) { TroopId = 11, Elevation = 2 };
-            CombatTile flat = new CombatTile(new Vector2Int(3, 5)) { TroopId = 12 };
+            CombatTile tile = new CombatTile(new Vector2Int(2, 2)) { Elevation = 2, TroopId = 4 };
 
-            IReadOnlyList<TileCue> elevatedCues = TileCueSelector.ForCombatTile(elevated, isEnemyTroop: false, isActingTroop: true, isThreatened: false);
-            Assert.IsFalse(elevatedCues[0].FollowsPrevious);
-            Assert.IsTrue(elevatedCues[1].FollowsPrevious, "occupant cue must wait for the elevation tick");
-            Assert.IsFalse(elevatedCues[2].FollowsPrevious, "active cue stays aligned with the occupant cue");
+            IReadOnlyList<TileCue> cues = TileCueSelector.ForCombatTile(tile, isEnemyTroop: true, isActingTroop: false, isThreatened: false, elevationReference: 0);
 
-            IReadOnlyList<TileCue> flatCues = TileCueSelector.ForCombatTile(flat, isEnemyTroop: false, isActingTroop: false, isThreatened: false);
-            Assert.IsFalse(flatCues[0].FollowsPrevious);
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGrass, CueLibrary.ElevationUp, CueLibrary.EntityEnemy }, ToArray(cues));
+            Assert.AreEqual(2, cues[1].GlideSteps);
         }
 
         [TestMethod]
-        public void ThreatenedEmptyHexPlaysOnlyTheWarning()
+        public void TheThreatWarningIsTheFirstStinger()
         {
-            CombatTile tile = new CombatTile(new Vector2Int(4, 4));
+            CombatTile tile = new CombatTile(new Vector2Int(4, 5)) { Elevation = 0 };
 
-            IReadOnlyList<TileCue> cues = TileCueSelector.ForCombatTile(
-                tile,
-                isEnemyTroop: false,
-                isActingTroop: false,
-                isThreatened: true);
+            IReadOnlyList<TileCue> cues = TileCueSelector.ForCombatTile(tile, false, false, isThreatened: true, elevationReference: 2);
 
-            CollectionAssert.AreEqual(new[] { CueLibrary.HexDanger }, ToArray(cues));
-            Assert.IsFalse(cues[0].FollowsPrevious);
-        }
-
-        [TestMethod]
-        public void ThreatenedElevatedHexWarnsFirstAndThreatenedObstacleOnlyThuds()
-        {
-            CombatTile elevated = new CombatTile(new Vector2Int(4, 5)) { Elevation = 2 };
-            CombatTile obstacle = new CombatTile(new Vector2Int(4, 6)) { IsImpassable = true, Elevation = 1 };
-
-            IReadOnlyList<TileCue> elevatedCues = TileCueSelector.ForCombatTile(
-                elevated,
-                isEnemyTroop: false,
-                isActingTroop: false,
-                isThreatened: true);
-            CollectionAssert.AreEqual(new[] { CueLibrary.HexDanger, CueLibrary.Elevation2 }, ToArray(elevatedCues));
-            Assert.IsTrue(elevatedCues[1].FollowsPrevious);
-
-            IReadOnlyList<TileCue> obstacleCues = TileCueSelector.ForCombatTile(
-                obstacle,
-                isEnemyTroop: false,
-                isActingTroop: false,
-                isThreatened: true);
-            CollectionAssert.AreEqual(
-                new[] { CueLibrary.TerrainImpassable },
-                ToArray(obstacleCues),
-                "nothing can stand on an obstacle, so neither the threat over it nor its height is sounded");
-            Assert.IsFalse(obstacleCues[0].FollowsPrevious);
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGrass, CueLibrary.HexDanger, CueLibrary.ElevationDown }, ToArray(cues));
+            CollectionAssert.AreEqual(new[] { false, true, true }, ToStingerFlags(cues));
         }
 
         [TestMethod]
@@ -506,106 +430,117 @@ namespace SongsOfConquestAccess.Tests
         {
             CombatTile tile = new CombatTile(new Vector2Int(5, 5)) { TroopId = 9, Elevation = 1 };
 
-            IReadOnlyList<TileCue> threatened = TileCueSelector.ForCombatTile(
-                tile,
-                isEnemyTroop: true,
-                isActingTroop: false,
-                isThreatened: true);
-
             CollectionAssert.AreEqual(
                 ToArray(TileCueSelector.ForCombatTile(tile, isEnemyTroop: true, isActingTroop: false, isThreatened: false)),
-                ToArray(threatened));
+                ToArray(TileCueSelector.ForCombatTile(tile, isEnemyTroop: true, isActingTroop: false, isThreatened: true)));
         }
 
         [TestMethod]
-        public void ComputeDelaySerializesFollowersAndCarriesTheDelayForward()
+        public void TroopPlacementTilesAreGrassWithTheirTroopOverIt()
         {
-            TileCue[] cues =
-            {
-                new TileCue(CueLibrary.Elevation2, 0f),
-                new TileCue(CueLibrary.EntityFriendly, 0f, followsPrevious: true),
-                new TileCue(CueLibrary.HexActive, 0f)
-            };
-
-            float[] delays = CueLibrary.ComputeDelaySeconds(cues, key => key == CueLibrary.Elevation2 ? 0.05f : 0.1f);
-
-            Assert.AreEqual(0f, delays[0]);
-            Assert.AreEqual(0.05f + CueLibrary.StackGapSeconds, delays[1], 0.0001f);
-            Assert.AreEqual(delays[1], delays[2], "unmarked cue keeps the accumulated delay");
-        }
-
-        [TestMethod]
-        public void ComputeDelayIgnoresSilentPredecessors()
-        {
-            TileCue[] cues =
-            {
-                new TileCue(CueLibrary.Elevation2, 0f),
-                new TileCue(CueLibrary.EntityFriendly, 0f, followsPrevious: true)
-            };
-
-            float[] delays = CueLibrary.ComputeDelaySeconds(cues, key => 0f);
-
-            Assert.AreEqual(0f, delays[0]);
-            Assert.AreEqual(0f, delays[1], "a disabled elevation cue must not delay the occupant cue");
-        }
-
-        [TestMethod]
-        public void BattlefieldHeightNPlaysTheNthElevationCue()
-        {
-            Assert.IsNull(TileCueSelector.ElevationCueKey(0));
-            Assert.AreEqual(CueLibrary.Elevation1, TileCueSelector.ElevationCueKey(1));
-            Assert.AreEqual(CueLibrary.Elevation2, TileCueSelector.ElevationCueKey(2));
-            Assert.AreEqual(CueLibrary.Elevation3, TileCueSelector.ElevationCueKey(3));
-        }
-
-        [TestMethod]
-        public void ElevatedTroopPlacementTilesCarryTheElevationCue()
-        {
-            TroopPlacementTile occupied = new TroopPlacementTile(new Vector2Int(2, 4)) { TroopId = 3, Elevation = 2 };
-            TroopPlacementTile empty = new TroopPlacementTile(new Vector2Int(2, 5)) { Elevation = 1 };
-
-            IReadOnlyList<TileCue> occupiedCues = TileCueSelector.ForTroopPlacementTile(occupied, isOwnTroop: true);
-            CollectionAssert.AreEqual(new[] { CueLibrary.Elevation2, CueLibrary.EntityFriendly }, ToArray(occupiedCues));
-            CollectionAssert.AreEqual(new[] { 0f, 0f }, ToSemitones(occupiedCues));
-
-            IReadOnlyList<TileCue> emptyCues = TileCueSelector.ForTroopPlacementTile(empty, isOwnTroop: false);
-            CollectionAssert.AreEqual(new[] { CueLibrary.Elevation1 }, ToArray(emptyCues));
-            CollectionAssert.AreEqual(new[] { 0f }, ToSemitones(emptyCues));
-        }
-
-        [TestMethod]
-        public void TroopPlacementTroopTilesPlayTheOccupantCue()
-        {
-            TroopPlacementTile own = new TroopPlacementTile(new Vector2Int(1, 1)) { TroopId = 3 };
+            TroopPlacementTile own = new TroopPlacementTile(new Vector2Int(1, 1)) { TroopId = 3, Elevation = 1 };
             TroopPlacementTile enemy = new TroopPlacementTile(new Vector2Int(1, 2)) { TroopId = 4 };
+            TroopPlacementTile empty = new TroopPlacementTile(new Vector2Int(2, 3));
+            TroopPlacementTile withEntity = new TroopPlacementTile(new Vector2Int(2, 2)) { EntityId = 9 };
 
-            CollectionAssert.AreEqual(new[] { CueLibrary.EntityFriendly }, ToArray(TileCueSelector.ForTroopPlacementTile(own, isOwnTroop: true)));
-            CollectionAssert.AreEqual(new[] { CueLibrary.EntityEnemy }, ToArray(TileCueSelector.ForTroopPlacementTile(enemy, isOwnTroop: false)));
+            CollectionAssert.AreEqual(
+                new[] { CueLibrary.TerrainGrass, CueLibrary.ElevationUp, CueLibrary.EntityFriendly },
+                ToArray(TileCueSelector.ForTroopPlacementTile(own, isOwnTroop: true, elevationReference: 0)));
+            CollectionAssert.AreEqual(
+                new[] { CueLibrary.TerrainGrass, CueLibrary.EntityEnemy },
+                ToArray(TileCueSelector.ForTroopPlacementTile(enemy, isOwnTroop: false)));
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainGrass }, ToArray(TileCueSelector.ForTroopPlacementTile(empty, false)));
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainImpassable }, ToArray(TileCueSelector.ForTroopPlacementTile(withEntity, false)));
+        }
+
+        /// <summary>The ground starts at once; the stingers start a moment after it and one after
+        /// another.</summary>
+        [TestMethod]
+        public void StingersFollowTheGroundOneAfterAnother()
+        {
+            TileCue[] cues =
+            {
+                new TileCue(CueLibrary.TerrainGrass, 0f),
+                new TileCue(CueLibrary.TerrainFog, 0f),
+                TileCue.Stinger(CueLibrary.ElevationUp),
+                TileCue.Stinger(CueLibrary.EntityFriendly)
+            };
+
+            float[] delays = CueLibrary.ComputeDelaySeconds(cues, key => key == CueLibrary.ElevationUp ? 0.25f : 0.1f);
+
+            Assert.AreEqual(0f, delays[0]);
+            Assert.AreEqual(0f, delays[1]);
+            Assert.AreEqual(CueLibrary.StingerOffsetSeconds, delays[2], 0.0001f);
+            Assert.AreEqual(CueLibrary.StingerOffsetSeconds + 0.25f + CueLibrary.StackGapSeconds, delays[3], 0.0001f);
         }
 
         [TestMethod]
-        public void TroopPlacementObstacleAndEmptyTiles()
+        public void ASilencedStingerTakesNoRoom()
         {
-            TroopPlacementTile impassable = new TroopPlacementTile(new Vector2Int(2, 1)) { IsImpassable = true };
-            TroopPlacementTile withEntity = new TroopPlacementTile(new Vector2Int(2, 2)) { EntityId = 9 };
-            TroopPlacementTile empty = new TroopPlacementTile(new Vector2Int(2, 3));
+            TileCue[] cues =
+            {
+                new TileCue(CueLibrary.TerrainGrass, 0f),
+                TileCue.Stinger(CueLibrary.ElevationUp),
+                TileCue.Stinger(CueLibrary.EntityFriendly)
+            };
 
-            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainImpassable }, ToArray(TileCueSelector.ForTroopPlacementTile(impassable, false)));
-            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainImpassable }, ToArray(TileCueSelector.ForTroopPlacementTile(withEntity, false)));
-            Assert.AreEqual(0, TileCueSelector.ForTroopPlacementTile(empty, false).Count);
+            float[] delays = CueLibrary.ComputeDelaySeconds(cues, key => key == CueLibrary.ElevationUp ? 0f : 0.1f);
+
+            Assert.AreEqual(delays[1], delays[2], "a disabled glide must not delay the marker");
         }
 
-        /// <summary>A null expected cue means the affiliation is not marked at all.</summary>
-        private static void AssertMapEntityOverlay(ScannerResultRelationship relationship, string expectedCue)
+        /// <summary>A stack with no ground - a wielder pinged by the sweep - has nothing to wait for.
+        /// </summary>
+        [TestMethod]
+        public void StingersWithoutGroundStartAtOnce()
         {
-            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Grass);
-            tile.MapEntityId = 1;
-            tile.MapEntityRelationshipKind = relationship;
+            TileCue[] cues = { TileCue.Stinger(CueLibrary.SweepWielder), TileCue.Stinger(CueLibrary.EntityEnemy) };
+
+            float[] delays = CueLibrary.ComputeDelaySeconds(cues, key => 0.06f);
+
+            Assert.AreEqual(0f, delays[0]);
+            Assert.AreEqual(0.06f + CueLibrary.StackGapSeconds, delays[1], 0.0001f);
+        }
+
+        private static void AssertCommander(ScannerResultRelationship relationship, bool owned, string expectedCue)
+        {
+            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Road);
+            tile.Commander = Commander(relationship, owned);
 
             string[] expected = expectedCue == null
-                ? new[] { CueLibrary.TerrainGround }
-                : new[] { CueLibrary.TerrainGround, expectedCue };
-            CollectionAssert.AreEqual(expected, ToArray(TileCueSelector.ForAdventureTile(tile)));
+                ? new[] { CueLibrary.TerrainRoad }
+                : new[] { CueLibrary.TerrainRoad, expectedCue };
+            CollectionAssert.AreEqual(expected, ToArray(TileCueSelector.ForAdventureTile(tile)), relationship.ToString());
+        }
+
+        private static void AssertEffect(AdventureEffectKind effect, string expectedCue)
+        {
+            Assert.AreEqual(expectedCue, TileCueSelector.ForEffect(effect), effect.ToString());
+            AdventureMapTile tile = ExploredTile(AdventureTerrainKind.Dirt);
+            tile.Effect = effect;
+            IReadOnlyList<TileCue> cues = TileCueSelector.ForAdventureTile(tile);
+            CollectionAssert.AreEqual(new[] { CueLibrary.TerrainDirt, expectedCue }, ToArray(cues), effect.ToString());
+            Assert.IsFalse(cues[1].IsStinger, effect.ToString());
+        }
+
+        private static void AssertObstacle(BattlefieldObstacleKind kind, int theme, string expectedCue)
+        {
+            CombatTile tile = new CombatTile(new Vector2Int(1, 1))
+            {
+                IsImpassable = true,
+                Kind = BattlefieldCellKind.Impassable,
+                Obstacle = new BattlefieldObstacle(kind, theme, 1)
+            };
+
+            CollectionAssert.AreEqual(
+                new[] { expectedCue },
+                ToArray(TileCueSelector.ForCombatTile(tile, false, false, false)),
+                kind + " theme " + theme);
+        }
+
+        private static string Ground(CombatTile tile)
+        {
+            return TileCueSelector.ForCombatTile(tile, false, false, false)[0].Key;
         }
 
         private static void AssertTerrainCue(string expectedCue, params AdventureTerrainKind[] terrains)
@@ -641,12 +576,12 @@ namespace SongsOfConquestAccess.Tests
             return result;
         }
 
-        private static float[] ToSemitones(IReadOnlyList<TileCue> cues)
+        private static bool[] ToStingerFlags(IReadOnlyList<TileCue> cues)
         {
-            float[] result = new float[cues.Count];
+            bool[] result = new bool[cues.Count];
             for (int i = 0; i < cues.Count; i++)
             {
-                result[i] = cues[i].Semitones;
+                result[i] = cues[i].IsStinger;
             }
 
             return result;
