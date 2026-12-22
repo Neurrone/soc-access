@@ -559,7 +559,7 @@ namespace SongsOfConquestAccess.Screens
 
             if (action.Key == AccessibilityActions.ListCommands.Key)
             {
-                return CommandListScreen.Toggle(this);
+                return CommandListScreen.Open(this);
             }
 
             if (action.Key == AccessibilityActions.ToggleMod.Key)

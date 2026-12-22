@@ -299,7 +299,7 @@ namespace SongsOfConquestAccess.Screens
             GameTextEditor editor = Editor;
             if (editor != null)
             {
-                editor.Update(IsActive());
+                editor.Update(IsActive(), Navigator == null || Navigator.HasArrived(this));
             }
         }
 
@@ -309,7 +309,7 @@ namespace SongsOfConquestAccess.Screens
         {
             base.OnUnfocus();
             GameTextEditor editor = Editor;
-            if (editor != null)
+            if (editor != null && !(ActiveChild is CommandListScreen))
             {
                 editor.Abandon();
             }

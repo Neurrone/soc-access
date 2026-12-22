@@ -314,7 +314,7 @@ namespace SongsOfConquestAccess.Input
 
                 // The same stand-down a physical key meets, so the dev server sees what the player
                 // would: while the game's field has the keyboard, the mod answers nothing.
-                if (StandingDown())
+                if (StandingDown() && !ListsCommandsOverEdit(action))
                 {
                     injection.Outcome = "standing down";
                     return;
@@ -527,6 +527,41 @@ namespace SongsOfConquestAccess.Input
             return true;
         }
 
+        // The one command a text field does not keep from the mod: the edit waits while the list is up.
+        private static bool ListsCommandsOverEdit(InputAction action)
+        {
+            return ReferenceEquals(action, AccessibilityActions.ListCommands)
+                && GameTextEditor.AnyEditing
+                && !KeyCaptureFocus.IsCapturing();
+        }
+
+        private bool TryListCommandsOverEdit(KeyControl keyControl)
+        {
+            if (!ListsCommandsOverEdit(AccessibilityActions.ListCommands))
+            {
+                return false;
+            }
+
+            BindingMatch match = FindMatchingKeyboardBinding(
+                AccessibilityActions.ListCommands, keyControl, KeyboardStateSnapshot.Capture());
+            KeyboardBinding binding = match == null ? null : match.Binding as KeyboardBinding;
+
+            // Rebound to a chord that types a character (Ctrl+Alt is AltGr), the key stays the field's.
+            if (binding == null || !binding.Ctrl || binding.Alt)
+            {
+                return false;
+            }
+
+            SpeechPipeline.Silence();
+            if (!_screenManager.HandleGlobalAction(match.Action))
+            {
+                return false;
+            }
+
+            _activeBindings[match.Binding.Id] = new ActiveBindingState(match.PressedKey);
+            return true;
+        }
+
         private bool TryHandleKeyDown(KeyControl keyControl)
         {
             // Escape in a field the mod handed the keyboard to ends the edit, which TMP does off the
@@ -535,6 +570,11 @@ namespace SongsOfConquestAccess.Input
             if (keyControl.keyCode == Key.Escape && GameTextEditor.AnyEditing)
             {
                 _activeBindings[EditEscapeId] = new ActiveBindingState(Key.Escape);
+                return true;
+            }
+
+            if (TryListCommandsOverEdit(keyControl))
+            {
                 return true;
             }
 

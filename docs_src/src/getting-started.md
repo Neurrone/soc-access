@@ -23,9 +23,9 @@ Controls are read with their type, such as button or checkbox, and their positio
 
 ## Listing available commands
 
-Press `Shift+/` (the question mark) on any screen for a list of the mod's commands that work there, with their current keys. Commands specific to the screen come first, followed by the ones shared by most screens. Commands with a longer explanation have it as their tooltip.
+Press `Ctrl+H` on any screen for a list of the mod's commands that work there, with their current keys. Commands specific to the screen come first, followed by the ones shared by most screens. Commands with a longer explanation have it as their tooltip.
 
-Press `Shift+/` again or `Escape` to close the list. While you are editing text, `Shift+/` types a question mark as usual.
+Press `Escape` to close the list. It also works while you are editing text: closing the list puts you back in the edit field where you left off.
 
 ## Type-ahead search
 

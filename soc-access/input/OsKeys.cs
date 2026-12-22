@@ -23,6 +23,7 @@ namespace SongsOfConquestAccess.Input
     public static class OsKeys
     {
         private const int VkReturn = 0x0D;
+        private const int VkEscape = 0x1B;
 
         [DllImport("user32.dll")]
         private static extern short GetAsyncKeyState(int virtualKey);
@@ -31,6 +32,7 @@ namespace SongsOfConquestAccess.Input
         // kVK_ANSI_KeypadEnter), and the event source state that covers every input device.
         private const ushort MacReturn = 36;
         private const ushort MacKeypadEnter = 76;
+        private const ushort MacEscape = 53;
         private const int MacCombinedSessionState = 0;
 
         [DllImport("/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics", EntryPoint = "CGEventSourceKeyState")]
@@ -53,6 +55,22 @@ namespace SongsOfConquestAccess.Input
             catch (System.Exception exception)
             {
                 LogOnce.Warn("OsKeys.EnterIsDown: asking the operating system for the Enter key", exception);
+                return false;
+            }
+        }
+
+        /// <summary>Whether Escape is physically down right now.</summary>
+        public static bool EscapeIsDown()
+        {
+            try
+            {
+                return Platform.IsMacOS
+                    ? MacKeyState(MacCombinedSessionState, MacEscape)
+                    : (GetAsyncKeyState(VkEscape) & 0x8000) != 0;
+            }
+            catch (System.Exception exception)
+            {
+                LogOnce.Warn("OsKeys.EscapeIsDown: asking the operating system for the Escape key", exception);
                 return false;
             }
         }

@@ -55,7 +55,7 @@ namespace SongsOfConquestAccess.Input
             .Describe(() => ModText.Get(ModStrings.Actions.ToggleModTooltip));
 
         public static readonly InputAction ListCommands = OneShot("list_commands", ModStrings.Actions.ListCommands, InputClaimScope.Screen)
-            .AddBinding(new KeyboardBinding(Key.Slash, shift: true))
+            .AddBinding(new KeyboardBinding(Key.H, ctrl: true))
             .Describe(() => ModText.Get(ModStrings.Actions.ListCommandsTooltip));
 
         public static readonly InputAction PreviousBuffer = OneShot("previous_buffer", ModStrings.Actions.PreviousBuffer, InputClaimScope.Screen)
@@ -243,9 +243,8 @@ namespace SongsOfConquestAccess.Input
         public static readonly InputAction ScannerNextCustomEntrySlash =
             CustomEntry("scanner_next_custom_entry_slash", ModStrings.Actions.ScannerNextCustomEntry, 3, Key.Slash, shift: false);
 
-        // Ctrl, not Shift as on the other two: Shift+Slash is ListCommands, on every screen.
         public static readonly InputAction ScannerPreviousCustomEntrySlash =
-            CustomEntry("scanner_previous_custom_entry_slash", ModStrings.Actions.ScannerPreviousCustomEntry, 3, Key.Slash, shift: false, ctrl: true);
+            CustomEntry("scanner_previous_custom_entry_slash", ModStrings.Actions.ScannerPreviousCustomEntry, 3, Key.Slash, shift: true);
 
         // Alt with a custom category's key steps through the members of the cluster that key's
         // walk is on (clusters-plan.md); Shift walks them backwards.
@@ -508,13 +507,13 @@ namespace SongsOfConquestAccess.Input
         /// the player put in that slot can change, but which slot the key
         /// answers for never does.
         /// </summary>
-        private static InputAction CustomEntry(string key, ModString label, int slotNumber, Key boundKey, bool shift, bool ctrl = false)
+        private static InputAction CustomEntry(string key, ModString label, int slotNumber, Key boundKey, bool shift)
         {
             return new InputAction(
                     key,
                     () => ModText.Get(label, slotNumber),
                     InputClaimScope.FocusedWidget)
-                .AddBinding(new KeyboardBinding(boundKey, ctrl: ctrl, shift: shift));
+                .AddBinding(new KeyboardBinding(boundKey, shift: shift));
         }
 
         private static InputAction CustomMember(string key, ModString label, int slotNumber, Key boundKey, bool shift)

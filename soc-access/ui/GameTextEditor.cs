@@ -59,7 +59,7 @@ namespace SongsOfConquestAccess.UI
         /// lives in a shared row builder (the mod dialogs) cannot forget to say it owns the field.</summary>
         public static bool Owned
         {
-            get { return _owner != null; }
+            get { return _owner != null && !_owner._paused; }
         }
 
         /// <summary>Whether an editor has handed a field the keyboard - the mod's OWN word on it,
@@ -72,7 +72,21 @@ namespace SongsOfConquestAccess.UI
         /// <see cref="FramesToWaitForFocus"/>.</summary>
         public static bool AnyEditing
         {
-            get { return _owner != null && _owner._editing != null; }
+            get { return _owner != null && _owner._editing != null && !_owner._paused; }
+        }
+
+        /// <summary>Take the keyboard back from the field being edited without ending the edit, for the
+        /// command list to open over it. The owning screen's update hands it back once the list has
+        /// closed. False where the field cannot be paused.</summary>
+        public static bool PauseEdit()
+        {
+            if (!AnyEditing || !_owner._editing.SetTakesKeys(false))
+            {
+                return false;
+            }
+
+            _owner._paused = true;
+            return true;
         }
 
         private static GameTextEditor _owner;
@@ -96,13 +110,14 @@ namespace SongsOfConquestAccess.UI
         private string _snapshot;
         private bool _sawFocus;
         private int _framesWaited;
+        private bool _paused;
 
         /// <summary>An editor has been asked for and the keyboard has not changed hands yet. The
         /// owning screen answers <c>CapturesRawInput</c> with this: during the wait the mod's keys are
         /// still live, and what the player types next is meant for the field.</summary>
         public bool Pending
         {
-            get { return _requested != null; }
+            get { return _requested != null || _paused; }
         }
 
         /// <summary>A field the mod handed the keyboard to is live.</summary>
@@ -153,9 +168,11 @@ namespace SongsOfConquestAccess.UI
         /// The per-frame work, called from the owning screen's update.
         /// <paramref name="surfaceIsPresent"/> is that screen still being on the screen: when the
         /// player's Enter submitted the dialog the field and the surface go together, and an ending
-        /// nobody is left to hear is not announced.
+        /// nobody is left to hear is not announced. <paramref name="arrived"/> is the cursor having
+        /// landed on that screen: landing moves the game's selection, which would end an edit resumed
+        /// before it.
         /// </summary>
-        public void Update(bool surfaceIsPresent)
+        public void Update(bool surfaceIsPresent, bool arrived = true)
         {
             if (!surfaceIsPresent)
             {
@@ -181,6 +198,17 @@ namespace SongsOfConquestAccess.UI
                 return;
             }
 
+            if (_paused)
+            {
+                // The Escape that closed the list would cancel the edit if the field saw it down.
+                if (arrived && !SongsOfConquestAccess.Input.OsKeys.EscapeIsDown())
+                {
+                    Resume();
+                }
+
+                return;
+            }
+
             if (_editing.Focused)
             {
                 _sawFocus = true;
@@ -200,6 +228,13 @@ namespace SongsOfConquestAccess.UI
         /// closing or losing focus - and none of that is something the player did to the text.</summary>
         public void Abandon()
         {
+            if (_paused)
+            {
+                // The field answers the game again, which ends the edit as it closes the window.
+                _paused = false;
+                _editing?.SetTakesKeys(true);
+            }
+
             _requested = null;
             if (ReferenceEquals(_owner, this))
             {
@@ -244,6 +279,14 @@ namespace SongsOfConquestAccess.UI
             // Queued, so it follows whatever the activation itself said rather than cutting it off.
             Say(ModText.Get(ModStrings.UI.EditStarted));
             field.BeginEcho(_echo);
+        }
+
+        private void Resume()
+        {
+            _paused = false;
+            _editing.SetTakesKeys(true);
+            Say(ModText.Get(ModStrings.UI.EditStarted));
+            _editing.BeginEcho(_echo);
         }
 
         private void Finish(bool announce)
@@ -312,6 +355,10 @@ namespace SongsOfConquestAccess.UI
         /// </summary>
         private sealed class Field
         {
+            // What TMP's isFocused answers, and what it asks before reading any key.
+            private static readonly System.Reflection.FieldInfo AllowInputField =
+                HarmonyLib.AccessTools.Field(typeof(TMPro.TMP_InputField), "m_AllowInput");
+
             private readonly IUITextMeshInputField _game;
             private readonly TMPro.TMP_InputField _input;
 
@@ -422,6 +469,27 @@ namespace SongsOfConquestAccess.UI
                         return false;
                     }
                 }
+            }
+
+            /// <summary>Have the field stop reading keys, or start again. TMP's own way to stop is to
+            /// deactivate, which ends the edit: the game's handlers run, and the caret and the text an
+            /// Escape would put back are lost. This leaves all of that as it was.</summary>
+            public bool SetTakesKeys(bool takes)
+            {
+                if (_input == null || AllowInputField == null)
+                {
+                    return false;
+                }
+
+                AllowInputField.SetValue(_input, takes);
+                UnityEngine.EventSystems.EventSystem events = UnityEngine.EventSystems.EventSystem.current;
+                if (takes && events != null && events.currentSelectedGameObject != _input.gameObject)
+                {
+                    // Keys reach only the selected field. Already taking keys, it is not activated anew.
+                    events.SetSelectedGameObject(_input.gameObject);
+                }
+
+                return true;
             }
 
             public void Activate()

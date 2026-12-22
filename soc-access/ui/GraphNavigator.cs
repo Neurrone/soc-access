@@ -758,6 +758,13 @@ namespace SongsOfConquestAccess.UI
             return _ticked && ReferenceEquals(screen, _screen);
         }
 
+        /// <summary>Whether the cursor has landed on this screen since it was attached: its first
+        /// readout said, and the game's selection moved to match.</summary>
+        public bool HasArrived(GraphScreen screen)
+        {
+            return HasTicked(screen) && _lastSpokenKey != null;
+        }
+
         /// <summary>
         /// Seat the cursor if it needs seating, announce it if it moved, and watch the focused
         /// control's live parts. The single announcement site.

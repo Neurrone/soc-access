@@ -12,7 +12,7 @@ namespace SongsOfConquestAccess.Screens
     /// The mod's commands that work where the player is, as a list to read: one row per command, its
     /// key and what it does, under the Keybinds tab's captions (<see cref="AvailableCommands"/>).
     /// The mod's own surface, with nothing drawn in the game: a child of the page it was asked for
-    /// on, whose cursor stays where it was. Escape, or the key that opened it, closes it.
+    /// on, whose cursor stays where it was. Escape closes it.
     /// </summary>
     public sealed class CommandListScreen : GraphScreen
     {
@@ -23,8 +23,8 @@ namespace SongsOfConquestAccess.Screens
         [ModOwned("the mod's own command list")]
         private IReadOnlyList<AvailableCommands.Group> _groups;
 
-        /// <summary>Open the list over the current screen, or close it where it is already open.</summary>
-        public static bool Toggle(ScreenManager screens)
+        /// <summary>Open the list over the current screen.</summary>
+        public static bool Open(ScreenManager screens)
         {
             Screen owner = screens.Current;
             CommandListScreen list = screens.Registered<CommandListScreen>();
@@ -33,10 +33,17 @@ namespace SongsOfConquestAccess.Screens
                 return false;
             }
 
+            // Already open: nothing to do, but the key is still the mod's. The game's own H would
+            // otherwise hide its interface.
             if (ReferenceEquals(owner, list))
             {
-                list.CloseSelf();
                 return true;
+            }
+
+            // Over a text field, the edit waits where it is until the list closes.
+            if (GameTextEditor.AnyEditing && !GameTextEditor.PauseEdit())
+            {
+                return false;
             }
 
             list._groups = AvailableCommands.Collect(screens.CurrentScreenClaimsAction, screens.CanHandleGlobalAction);
