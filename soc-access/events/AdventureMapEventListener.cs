@@ -34,6 +34,8 @@ namespace SongsOfConquestAccess.Events
         // The new-round popup, if the game has built it: whether it waits for a confirm says whether
         // the game names the incoming player itself.
         private readonly Func<AdventureNewRoundPopup> _newRoundPopup;
+        // Why the game refused the destination it just refused, asked of the map adapter.
+        private readonly Func<NoPathReport> _explainNoPath;
         // What the team in control's own wielders and structures see: with an ally the fog shows what
         // the ally sees too, and only what the player's own side sees or uncovers is announced.
         private readonly AdventureOwnVision _ownVision;
@@ -74,7 +76,8 @@ namespace SongsOfConquestAccess.Events
             ILocalizationHandler localizationHandler,
             IFogManager fogManager,
             Func<AdventureMapRevealedRegistry> revealedRegistry = null,
-            Func<AdventureNewRoundPopup> newRoundPopup = null)
+            Func<AdventureNewRoundPopup> newRoundPopup = null,
+            Func<NoPathReport> explainNoPath = null)
         {
             _facade = facade;
             _selectionHandler = selectionHandler;
@@ -84,6 +87,7 @@ namespace SongsOfConquestAccess.Events
             _ownVision = new AdventureOwnVision(facade);
             _revealedRegistry = revealedRegistry;
             _newRoundPopup = newRoundPopup;
+            _explainNoPath = explainNoPath;
         }
 
         /// <summary>Raised for every change the map listens to, before the listener decides whether the
@@ -118,6 +122,10 @@ namespace SongsOfConquestAccess.Events
                     (Action<int>)Delegate.Combine(
                         _humanAdventureControllerFacade.OnDestinationSet,
                         new Action<int>(HandleDestinationSet));
+                _humanAdventureControllerFacade.OnDeniedMove =
+                    (Action<DeniedMoveReason>)Delegate.Combine(
+                        _humanAdventureControllerFacade.OnDeniedMove,
+                        new Action<DeniedMoveReason>(HandleDeniedMove));
             }
 
             if (_facade != null && _facade.Commands != null)
@@ -183,6 +191,10 @@ namespace SongsOfConquestAccess.Events
                     (Action<int>)Delegate.Remove(
                         _humanAdventureControllerFacade.OnDestinationSet,
                         new Action<int>(HandleDestinationSet));
+                _humanAdventureControllerFacade.OnDeniedMove =
+                    (Action<DeniedMoveReason>)Delegate.Remove(
+                        _humanAdventureControllerFacade.OnDeniedMove,
+                        new Action<DeniedMoveReason>(HandleDeniedMove));
             }
 
             if (_facade != null && _facade.Commands != null)
@@ -629,6 +641,23 @@ namespace SongsOfConquestAccess.Events
             else
             {
                 AccessibilityEventBus.Publish(new MapDestinationClearedEvent(commander.Id, name));
+            }
+        }
+
+        /// <summary>The game said "No available path" (AdventureMenuSystem.HandleDeniedMove, which
+        /// subscribed first, so its line is already queued): say what is in the way. The game's other
+        /// refusals already say their reason.</summary>
+        private void HandleDeniedMove(DeniedMoveReason reason)
+        {
+            if (reason != DeniedMoveReason.NoPath || _explainNoPath == null)
+            {
+                return;
+            }
+
+            NoPathReport report = _explainNoPath();
+            if (report != null && !report.IsEmpty)
+            {
+                AccessibilityEventBus.Publish(new MapPathBlockedEvent(report));
             }
         }
 

@@ -268,7 +268,8 @@ namespace SongsOfConquestAccess.Adapters
                 _localizationHandler,
                 _fogManager,
                 _revealedRegistry,
-                NewRoundPopup);
+                NewRoundPopup,
+                ExplainNoPath);
             _eventListener.OnMapChanged = onMapChanged;
             _eventListener.Attach();
             AttachPings();

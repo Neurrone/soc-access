@@ -367,6 +367,66 @@ namespace SongsOfConquestAccess.Events
         }
     }
 
+    /// <summary>Why the game just refused a destination with its own "No available path", said
+    /// after that line: the wielders in sight and the objects in the way, or the destination cut off
+    /// by cliffs or impassable ground, or, where the cause is out of sight or unexplored, the nearest
+    /// reachable tile (AdventureMapAdapter.PathBlockers).</summary>
+    public sealed class MapPathBlockedEvent : IAccessibilityEvent
+    {
+        public MapPathBlockedEvent(NoPathReport report)
+        {
+            Report = report;
+        }
+
+        public string Kind { get { return AccessibilityEvents.Notification.PathBlocked; } }
+
+        public NoPathReport Report { get; private set; }
+
+        public string GetSpeechText()
+        {
+            if (Report == null || Report.IsEmpty)
+            {
+                return string.Empty;
+            }
+
+            List<string> sentences = new List<string>();
+            if (Report.Blockers.Count > 0)
+            {
+                List<string> names = new List<string>();
+                for (int i = 0; i < Report.Blockers.Count; i++)
+                {
+                    PathBlocker blocker = Report.Blockers[i];
+                    string where = SquareCoordinateFormatter.Format(blocker.Tile);
+                    names.Add(string.IsNullOrWhiteSpace(blocker.Name)
+                        ? ModText.Get(ModStrings.Events.PathBlockerObjectAt, where)
+                        : ModText.Get(ModStrings.Events.PathBlockerAt, blocker.Name, where));
+                }
+
+                sentences.Add(ModText.Get(ModStrings.Events.PathBlockedBy, ModText.JoinList(names)));
+            }
+
+            if (Report.NearestReachable.HasValue)
+            {
+                sentences.Add(ModText.Get(ModStrings.Events.PathNearestReachable, SquareCoordinateFormatter.Format(Report.NearestReachable.Value)));
+            }
+
+            if (Report.CutOffByCliffs && Report.CutOffByGround)
+            {
+                sentences.Add(ModText.Get(ModStrings.Events.PathCutOffByCliffsAndGround));
+            }
+            else if (Report.CutOffByCliffs)
+            {
+                sentences.Add(ModText.Get(ModStrings.Events.PathCutOffByCliffs));
+            }
+            else if (Report.CutOffByGround)
+            {
+                sentences.Add(ModText.Get(ModStrings.Events.PathCutOffByGround));
+            }
+
+            return ModText.JoinList(ModStrings.Common.SentenceSeparator, sentences);
+        }
+    }
+
     public sealed class MapActionFailedEvent : IAccessibilityEvent
     {
         // This is an accessibility mod failure, not a native game denial.
