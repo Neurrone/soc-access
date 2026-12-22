@@ -3515,6 +3515,26 @@ msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"
 msgstr "Odczytaj kierunek do zakładki {0}"
 
+#. Actions.ToggleMod
+msgctxt "Actions.ToggleMod"
+msgid "Turn Mod On Or Off"
+msgstr "Włącz lub wyłącz moda"
+
+#. Actions.ToggleModTooltip
+msgctxt "Actions.ToggleModTooltip"
+msgid "While the mod is off, the keyboard and mouse work as if it were not installed. Press this key again to turn it back on"
+msgstr "Gdy mod jest wyłączony, klawiatura i mysz działają tak, jakby nie był zainstalowany. Naciśnij ten klawisz ponownie, aby go włączyć"
+
+#. Actions.ListCommands
+msgctxt "Actions.ListCommands"
+msgid "List Available Commands"
+msgstr "Pokaż dostępne polecenia"
+
+#. Actions.ListCommandsTooltip
+msgctxt "Actions.ListCommandsTooltip"
+msgid "Lists the mod's commands that work on the current screen, starting with those specific to it"
+msgstr "Pokazuje polecenia moda działające na bieżącym ekranie, zaczynając od tych, które są dla niego specyficzne"
+
 #. Actions.SubmitBugReport
 msgctxt "Actions.SubmitBugReport"
 msgid "Submit Bug Report With Screenshot"
@@ -4470,6 +4490,16 @@ msgctxt "Screens.BookmarksImportedForLaterGame_2"
 msgid "Imported {0} bookmarks. They will be used when that game is played."
 msgstr "Zaimportowano {0} zakładek. Zostaną użyte, gdy ta gra będzie rozgrywana."
 
+#. Screens.AvailableCommands
+msgctxt "Screens.AvailableCommands"
+msgid "Available Commands"
+msgstr "Dostępne polecenia"
+
+#. Screens.AvailableCommandRow
+msgctxt "Screens.AvailableCommandRow"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
 #. Screens.General
 msgctxt "Screens.General"
 msgid "General"
@@ -4549,6 +4579,16 @@ msgstr "pusta"
 msgctxt "Scanner.CustomCategoryEmpty"
 msgid "Custom category {0} is empty"
 msgstr "Własna kategoria {0} jest pusta"
+
+#. UI.ModEnabled
+msgctxt "UI.ModEnabled"
+msgid "Mod enabled"
+msgstr "Mod włączony"
+
+#. UI.ModDisabled
+msgctxt "UI.ModDisabled"
+msgid "Mod disabled"
+msgstr "Mod wyłączony"
 
 #. UI.ModReady
 msgctxt "UI.ModReady"

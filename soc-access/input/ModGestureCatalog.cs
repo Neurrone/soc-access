@@ -212,7 +212,9 @@ namespace SongsOfConquestAccess.Input
 
             groups.Add(new Group(ModStrings.Screens.General, new[]
             {
+                AccessibilityActions.ListCommands,
                 AccessibilityActions.SubmitBugReport,
+                AccessibilityActions.ToggleMod,
             }));
 
             // Last, and forty rows long: four gestures per bookmark slot, the jumps first.

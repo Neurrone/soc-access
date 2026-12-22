@@ -164,5 +164,14 @@ namespace SongsOfConquestAccess.Adapters
             EventSystem.current.SetSelectedGameObject(gameObject);
             return true;
         }
+
+        /// <summary>Leave nothing selected, as the mouse would find it.</summary>
+        public static void Clear()
+        {
+            if (EventSystem.current != null)
+            {
+                EventSystem.current.SetSelectedGameObject(null);
+            }
+        }
     }
 }

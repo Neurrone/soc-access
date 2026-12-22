@@ -1809,6 +1809,26 @@ msgctxt "Actions.SpeakTimeLeft"
 msgid "Speak Turn Time Left"
 msgstr ""
 
+#. Actions.ToggleMod
+msgctxt "Actions.ToggleMod"
+msgid "Turn Mod On Or Off"
+msgstr ""
+
+#. Actions.ToggleModTooltip
+msgctxt "Actions.ToggleModTooltip"
+msgid "While the mod is off, the keyboard and mouse work as if it were not installed. Press this key again to turn it back on"
+msgstr ""
+
+#. Actions.ListCommands
+msgctxt "Actions.ListCommands"
+msgid "List Available Commands"
+msgstr ""
+
+#. Actions.ListCommandsTooltip
+msgctxt "Actions.ListCommandsTooltip"
+msgid "Lists the mod's commands that work on the current screen, starting with those specific to it"
+msgstr ""
+
 #. Actions.SubmitBugReport
 msgctxt "Actions.SubmitBugReport"
 msgid "Submit Bug Report With Screenshot"
@@ -2874,6 +2894,16 @@ msgctxt "UI.Unselected"
 msgid "unselected"
 msgstr ""
 
+#. UI.ModEnabled
+msgctxt "UI.ModEnabled"
+msgid "Mod enabled"
+msgstr ""
+
+#. UI.ModDisabled
+msgctxt "UI.ModDisabled"
+msgid "Mod disabled"
+msgstr ""
+
 #. UI.ModReady
 msgctxt "UI.ModReady"
 msgid "Songs of Conquest Access v{0} ready"
@@ -3642,6 +3672,16 @@ msgstr ""
 #. Screens.BookmarksNotWritten
 msgctxt "Screens.BookmarksNotWritten"
 msgid "The bookmarks file could not be written"
+msgstr ""
+
+#. Screens.AvailableCommands
+msgctxt "Screens.AvailableCommands"
+msgid "Available Commands"
+msgstr ""
+
+#. Screens.AvailableCommandRow
+msgctxt "Screens.AvailableCommandRow"
+msgid "{0}: {1}"
 msgstr ""
 
 #. Screens.General

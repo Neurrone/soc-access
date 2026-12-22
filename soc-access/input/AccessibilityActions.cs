@@ -49,6 +49,15 @@ namespace SongsOfConquestAccess.Input
             .AddBinding(new KeyboardBinding(Key.B, ctrl: true, shift: true, alt: true))
             .Describe(() => ModText.Get(ModStrings.Actions.SubmitBugReportTooltip));
 
+        /// <summary>The one action that answers while the mod is off (<see cref="SocAccessMod.RequestToggle"/>).</summary>
+        public static readonly InputAction ToggleMod = OneShot("toggle_mod", ModStrings.Actions.ToggleMod, InputClaimScope.Screen)
+            .AddBinding(new KeyboardBinding(Key.A, ctrl: true, shift: true, alt: true))
+            .Describe(() => ModText.Get(ModStrings.Actions.ToggleModTooltip));
+
+        public static readonly InputAction ListCommands = OneShot("list_commands", ModStrings.Actions.ListCommands, InputClaimScope.Screen)
+            .AddBinding(new KeyboardBinding(Key.Slash, shift: true))
+            .Describe(() => ModText.Get(ModStrings.Actions.ListCommandsTooltip));
+
         public static readonly InputAction PreviousBuffer = OneShot("previous_buffer", ModStrings.Actions.PreviousBuffer, InputClaimScope.Screen)
             .AddBinding(new KeyboardBinding(Key.LeftArrow, ctrl: true));
 
@@ -72,7 +81,9 @@ namespace SongsOfConquestAccess.Input
             SummarizeResources,
             SummarizeEnemyResources,
             SpeakTimeLeft,
+            ListCommands,
             SubmitBugReport,
+            ToggleMod,
             PreviousBuffer,
             NextBuffer,
             PreviousBufferLine,
@@ -232,8 +243,9 @@ namespace SongsOfConquestAccess.Input
         public static readonly InputAction ScannerNextCustomEntrySlash =
             CustomEntry("scanner_next_custom_entry_slash", ModStrings.Actions.ScannerNextCustomEntry, 3, Key.Slash, shift: false);
 
+        // Ctrl, not Shift as on the other two: Shift+Slash is ListCommands, on every screen.
         public static readonly InputAction ScannerPreviousCustomEntrySlash =
-            CustomEntry("scanner_previous_custom_entry_slash", ModStrings.Actions.ScannerPreviousCustomEntry, 3, Key.Slash, shift: true);
+            CustomEntry("scanner_previous_custom_entry_slash", ModStrings.Actions.ScannerPreviousCustomEntry, 3, Key.Slash, shift: false, ctrl: true);
 
         // Alt with a custom category's key steps through the members of the cluster that key's
         // walk is on (clusters-plan.md); Shift walks them backwards.
@@ -496,13 +508,13 @@ namespace SongsOfConquestAccess.Input
         /// the player put in that slot can change, but which slot the key
         /// answers for never does.
         /// </summary>
-        private static InputAction CustomEntry(string key, ModString label, int slotNumber, Key boundKey, bool shift)
+        private static InputAction CustomEntry(string key, ModString label, int slotNumber, Key boundKey, bool shift, bool ctrl = false)
         {
             return new InputAction(
                     key,
                     () => ModText.Get(label, slotNumber),
                     InputClaimScope.FocusedWidget)
-                .AddBinding(new KeyboardBinding(boundKey, shift: shift));
+                .AddBinding(new KeyboardBinding(boundKey, ctrl: ctrl, shift: shift));
         }
 
         private static InputAction CustomMember(string key, ModString label, int slotNumber, Key boundKey, bool shift)

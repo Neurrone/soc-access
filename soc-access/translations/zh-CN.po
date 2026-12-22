@@ -3465,6 +3465,26 @@ msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"
 msgstr "朗读到书签 {0} 的方向"
 
+#. Actions.ToggleMod
+msgctxt "Actions.ToggleMod"
+msgid "Turn Mod On Or Off"
+msgstr "开启或关闭模组"
+
+#. Actions.ToggleModTooltip
+msgctxt "Actions.ToggleModTooltip"
+msgid "While the mod is off, the keyboard and mouse work as if it were not installed. Press this key again to turn it back on"
+msgstr "模组关闭时，键盘和鼠标的操作与未安装模组时相同。再次按下此键可重新开启"
+
+#. Actions.ListCommands
+msgctxt "Actions.ListCommands"
+msgid "List Available Commands"
+msgstr "列出可用命令"
+
+#. Actions.ListCommandsTooltip
+msgctxt "Actions.ListCommandsTooltip"
+msgid "Lists the mod's commands that work on the current screen, starting with those specific to it"
+msgstr "列出模组在当前屏幕上可用的命令，该屏幕专用的命令排在最前"
+
 #. Actions.SubmitBugReport
 msgctxt "Actions.SubmitBugReport"
 msgid "Submit Bug Report With Screenshot"
@@ -4380,6 +4400,16 @@ msgctxt "Screens.BookmarksImportedForLaterGame_0"
 msgid "Imported {0} bookmark. It will be used when that game is played."
 msgstr "已导入 {0} 个书签。游玩该局游戏时将会使用。"
 
+#. Screens.AvailableCommands
+msgctxt "Screens.AvailableCommands"
+msgid "Available Commands"
+msgstr "可用命令"
+
+#. Screens.AvailableCommandRow
+msgctxt "Screens.AvailableCommandRow"
+msgid "{0}: {1}"
+msgstr "{0}：{1}"
+
 #. Screens.General
 msgctxt "Screens.General"
 msgid "General"
@@ -4459,6 +4489,16 @@ msgstr "空"
 msgctxt "Scanner.CustomCategoryEmpty"
 msgid "Custom category {0} is empty"
 msgstr "自定义类别 {0} 为空"
+
+#. UI.ModEnabled
+msgctxt "UI.ModEnabled"
+msgid "Mod enabled"
+msgstr "模组已启用"
+
+#. UI.ModDisabled
+msgctxt "UI.ModDisabled"
+msgid "Mod disabled"
+msgstr "模组已禁用"
 
 #. UI.ModReady
 msgctxt "UI.ModReady"

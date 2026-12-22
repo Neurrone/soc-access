@@ -3465,6 +3465,26 @@ msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"
 msgstr "{0}. yer iminin yönünü seslendir"
 
+#. Actions.ToggleMod
+msgctxt "Actions.ToggleMod"
+msgid "Turn Mod On Or Off"
+msgstr "Modu aç veya kapat"
+
+#. Actions.ToggleModTooltip
+msgctxt "Actions.ToggleModTooltip"
+msgid "While the mod is off, the keyboard and mouse work as if it were not installed. Press this key again to turn it back on"
+msgstr "Mod kapalıyken klavye ve fare, mod yüklü değilmiş gibi çalışır. Yeniden açmak için bu tuşa tekrar bas"
+
+#. Actions.ListCommands
+msgctxt "Actions.ListCommands"
+msgid "List Available Commands"
+msgstr "Kullanılabilir komutları listele"
+
+#. Actions.ListCommandsTooltip
+msgctxt "Actions.ListCommandsTooltip"
+msgid "Lists the mod's commands that work on the current screen, starting with those specific to it"
+msgstr "Modun geçerli ekranda çalışan komutlarını, bu ekrana özgü olanlardan başlayarak listeler"
+
 #. Actions.SubmitBugReport
 msgctxt "Actions.SubmitBugReport"
 msgid "Submit Bug Report With Screenshot"
@@ -4380,6 +4400,16 @@ msgctxt "Screens.BookmarksImportedForLaterGame_0"
 msgid "Imported {0} bookmark. It will be used when that game is played."
 msgstr "{0} yer imi içe aktarıldı. Bu oyun oynandığında kullanılacak."
 
+#. Screens.AvailableCommands
+msgctxt "Screens.AvailableCommands"
+msgid "Available Commands"
+msgstr "Kullanılabilir komutlar"
+
+#. Screens.AvailableCommandRow
+msgctxt "Screens.AvailableCommandRow"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
 #. Screens.General
 msgctxt "Screens.General"
 msgid "General"
@@ -4459,6 +4489,16 @@ msgstr "boş"
 msgctxt "Scanner.CustomCategoryEmpty"
 msgid "Custom category {0} is empty"
 msgstr "{0}. özel kategori boş"
+
+#. UI.ModEnabled
+msgctxt "UI.ModEnabled"
+msgid "Mod enabled"
+msgstr "Mod açıldı"
+
+#. UI.ModDisabled
+msgctxt "UI.ModDisabled"
+msgid "Mod disabled"
+msgstr "Mod kapatıldı"
 
 #. UI.ModReady
 msgctxt "UI.ModReady"

@@ -60,7 +60,7 @@ You can define up to 3 custom categories in the adventure map or in combat. Thes
 
 - `,` or `Shift+,`: cycles through the clusters of custom category 1
 - `.` or `Shift+.`: cycles through the clusters of custom category 2
-- `/` or `Shift+/`: cycles through the clusters of custom category 3
+- `/` or `Ctrl+/`: cycles through the clusters of custom category 3
 - `Alt+,` or `Alt+Shift+,`: cycles through the members of the current cluster of custom category 1, and `Alt` with `.` or `/` does the same for categories 2 and 3
 
 By default, tie first custom category is configured as "Explorer": unvisited pickups, every special site, and the resource generators, wielders, settlements and build sites, troop sources and buildings that are neutral or an enemy's. You can change or clear it like any other. "Reset to defaults" at the end of the custom categories list in the mod settings puts Explorer back and empties the other two slots. Results in custom categories are still available in the `Page up` / `Page down` sequence. If this was the first custom category, use `,` and `Shift+,` to cycle through its clusters and either `Home` or `J` to move the cursor to the selected member; cycling through custom categories this way is more convenient than using the normal 4-level hierarchy.

@@ -3490,6 +3490,26 @@ msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"
 msgstr "Richtung zu Lesezeichen {0} ansagen"
 
+#. Actions.ToggleMod
+msgctxt "Actions.ToggleMod"
+msgid "Turn Mod On Or Off"
+msgstr "Mod ein- oder ausschalten"
+
+#. Actions.ToggleModTooltip
+msgctxt "Actions.ToggleModTooltip"
+msgid "While the mod is off, the keyboard and mouse work as if it were not installed. Press this key again to turn it back on"
+msgstr "Solange die Mod ausgeschaltet ist, funktionieren Tastatur und Maus, als wäre sie nicht installiert. Drücke diese Taste erneut, um sie wieder einzuschalten"
+
+#. Actions.ListCommands
+msgctxt "Actions.ListCommands"
+msgid "List Available Commands"
+msgstr "Verfügbare Befehle auflisten"
+
+#. Actions.ListCommandsTooltip
+msgctxt "Actions.ListCommandsTooltip"
+msgid "Lists the mod's commands that work on the current screen, starting with those specific to it"
+msgstr "Listet die Befehle der Mod auf, die auf dem aktuellen Bildschirm funktionieren, beginnend mit denen, die nur für ihn gelten"
+
 #. Actions.SubmitBugReport
 msgctxt "Actions.SubmitBugReport"
 msgid "Submit Bug Report With Screenshot"
@@ -4425,6 +4445,16 @@ msgctxt "Screens.BookmarksImportedForLaterGame_1"
 msgid "Imported {0} bookmarks. They will be used when that game is played."
 msgstr "{0} Lesezeichen importiert. Sie werden verwendet, sobald dieses Spiel gespielt wird."
 
+#. Screens.AvailableCommands
+msgctxt "Screens.AvailableCommands"
+msgid "Available Commands"
+msgstr "Verfügbare Befehle"
+
+#. Screens.AvailableCommandRow
+msgctxt "Screens.AvailableCommandRow"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
 #. Screens.General
 msgctxt "Screens.General"
 msgid "General"
@@ -4504,6 +4534,16 @@ msgstr "leer"
 msgctxt "Scanner.CustomCategoryEmpty"
 msgid "Custom category {0} is empty"
 msgstr "Eigene Kategorie {0} ist leer"
+
+#. UI.ModEnabled
+msgctxt "UI.ModEnabled"
+msgid "Mod enabled"
+msgstr "Mod aktiviert"
+
+#. UI.ModDisabled
+msgctxt "UI.ModDisabled"
+msgid "Mod disabled"
+msgstr "Mod deaktiviert"
 
 #. UI.ModReady
 msgctxt "UI.ModReady"

@@ -519,6 +519,10 @@
             public static readonly ModString SonarSweep = new ModString("Actions.SonarSweep", "Play Sonar Sweep");
             public static readonly ModString SpeakBookmarkDirection = new ModString("Actions.SpeakBookmarkDirection", "Speak Direction To Bookmark {0}");
             public static readonly ModString SpeakTimeLeft = new ModString("Actions.SpeakTimeLeft", "Speak Turn Time Left");
+            public static readonly ModString ToggleMod = new ModString("Actions.ToggleMod", "Turn Mod On Or Off");
+            public static readonly ModString ToggleModTooltip = new ModString("Actions.ToggleModTooltip", "While the mod is off, the keyboard and mouse work as if it were not installed. Press this key again to turn it back on");
+            public static readonly ModString ListCommands = new ModString("Actions.ListCommands", "List Available Commands");
+            public static readonly ModString ListCommandsTooltip = new ModString("Actions.ListCommandsTooltip", "Lists the mod's commands that work on the current screen, starting with those specific to it");
             public static readonly ModString SubmitBugReport = new ModString("Actions.SubmitBugReport", "Submit Bug Report With Screenshot");
             public static readonly ModString SubmitBugReportTooltip = new ModString("Actions.SubmitBugReportTooltip", "Opens the game's bug report form with a screenshot of the current screen attached. The report goes to the game's developers, not the mod's. Replaces the game's shortcut of pressing B three times, which conflicts with the mod's keys and typeahead");
             public static readonly ModString SummarizeReachableEntities = new ModString("Actions.SummarizeReachableEntities", "Summarize Reachable Entities");
@@ -748,6 +752,8 @@
             public static readonly ModString TroopSlotWithSize = new ModString("UI.TroopSlotWithSize", "{0}, {1} / {2}, {3}");
             public static readonly ModString TroopWithSize = new ModString("UI.TroopWithSize", "{0}, {1} / {2}");
             public static readonly ModString Unselected = new ModString("UI.Unselected", "unselected");
+            public static readonly ModString ModEnabled = new ModString("UI.ModEnabled", "Mod enabled");
+            public static readonly ModString ModDisabled = new ModString("UI.ModDisabled", "Mod disabled");
             public static readonly ModString ModReady = new ModString("UI.ModReady", "Songs of Conquest Access v{0} ready");
             public static readonly ModString RankNumber = new ModString("UI.RankNumber", "#{0}");
             public static readonly ModString ColumnGameName = new ModString("UI.ColumnGameName", "Game name");
@@ -955,6 +961,9 @@
             /// differ from: it waits for the game it was written for.</summary>
             public static readonly ModPluralString BookmarksImportedForLaterGame = new ModPluralString("Screens.BookmarksImportedForLaterGame", "Imported {0} bookmark. It will be used when that game is played.", "Imported {0} bookmarks. They will be used when that game is played.");
             /// <summary>The Keybinds tab region for the battle hex-grid gestures.</summary>
+            public static readonly ModString AvailableCommands = new ModString("Screens.AvailableCommands", "Available Commands");
+            /// <summary>One row of the command list: the key, then what it does.</summary>
+            public static readonly ModString AvailableCommandRow = new ModString("Screens.AvailableCommandRow", "{0}: {1}");
             public static readonly ModString General = new ModString("Screens.General", "General");
             public static readonly ModString HexGrid = new ModString("Screens.HexGrid", "Hex grid");
             /// <summary>The Help tab: the three places to read about the mod, ask about it and support it.</summary>

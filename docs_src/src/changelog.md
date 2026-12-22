@@ -6,6 +6,9 @@
 - Fixed codex articles missing text since the December 2026 game update. This affected wielders, units, skills, artifacts, spells, buildings and research
 - Fixed nothing being read after dismissing a notification when the next one has the same text, such as repeated gifts from an ally in multiplayer. This made it seem like the notification could not be dismissed
 - Reviewing a buffer with `Ctrl+Up` or `Ctrl+Down` now plays the game's invalid action sound when you are already on the first or last line. The line is still read
+- Added a list of the commands available on the current screen, opened with `Shift+/` (the question mark). Commands specific to the screen come first. See [listing available commands](https://neurrone.github.io/soc-access/getting-started.html#listing-available-commands)
+- Added a command to turn the mod off and on, `Ctrl+Alt+Shift+A` by default. While it is off, the keyboard and mouse work as if the mod were not installed. See [turning the mod off and on](https://neurrone.github.io/soc-access/getting-started.html#turning-the-mod-off-and-on)
+- The default key for the previous cluster of custom scanner category 3 is now `Ctrl+/` instead of `Shift+/`, which opens the command list
 
 ## V1.1.2
 

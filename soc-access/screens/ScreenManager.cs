@@ -211,6 +211,16 @@ namespace SongsOfConquestAccess.Screens
                 navigator.Attach(null);
             }
 
+            // The adapters let go of the game with the screens: what each attached to it or drew on it
+            // (the map's and the battle's cursor, the hover a battle was given) goes in its Dispose.
+            for (int i = 0; i < _registered.Count; i++)
+            {
+                if (_registered[i] != null)
+                {
+                    Safe(_registered[i].Forget, _registered[i], "Forget");
+                }
+            }
+
             // Each screen is handed back its half of the registration: one kept alive by anything else
             // would otherwise hold this manager, and through it the whole tree, after the mod has gone.
             for (int i = 0; i < _registered.Count; i++)
@@ -547,6 +557,17 @@ namespace SongsOfConquestAccess.Screens
                 return BugReportScreen.Open();
             }
 
+            if (action.Key == AccessibilityActions.ListCommands.Key)
+            {
+                return CommandListScreen.Toggle(this);
+            }
+
+            if (action.Key == AccessibilityActions.ToggleMod.Key)
+            {
+                SocAccessMod.Instance?.RequestToggle();
+                return true;
+            }
+
             if (_reviewBufferController != null)
             {
                 if (action.Key == AccessibilityActions.PreviousBuffer.Key)
@@ -615,6 +636,16 @@ namespace SongsOfConquestAccess.Screens
             {
                 // Opening the reporter while it is up would make the game close its menu.
                 return Get<BugReportScreen>() == null;
+            }
+
+            if (action.Key == AccessibilityActions.ListCommands.Key)
+            {
+                return Current != null;
+            }
+
+            if (action.Key == AccessibilityActions.ToggleMod.Key)
+            {
+                return true;
             }
 
             if (IsReviewBufferAction(action))

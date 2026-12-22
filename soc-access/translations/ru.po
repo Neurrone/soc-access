@@ -3515,6 +3515,26 @@ msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"
 msgstr "Объявить направление к закладке {0}"
 
+#. Actions.ToggleMod
+msgctxt "Actions.ToggleMod"
+msgid "Turn Mod On Or Off"
+msgstr "Включить или выключить мод"
+
+#. Actions.ToggleModTooltip
+msgctxt "Actions.ToggleModTooltip"
+msgid "While the mod is off, the keyboard and mouse work as if it were not installed. Press this key again to turn it back on"
+msgstr "Пока мод выключен, клавиатура и мышь работают так, как если бы он не был установлен. Нажмите эту клавишу ещё раз, чтобы снова его включить"
+
+#. Actions.ListCommands
+msgctxt "Actions.ListCommands"
+msgid "List Available Commands"
+msgstr "Показать доступные команды"
+
+#. Actions.ListCommandsTooltip
+msgctxt "Actions.ListCommandsTooltip"
+msgid "Lists the mod's commands that work on the current screen, starting with those specific to it"
+msgstr "Показывает команды мода, которые работают на текущем экране, начиная с относящихся только к нему"
+
 #. Actions.SubmitBugReport
 msgctxt "Actions.SubmitBugReport"
 msgid "Submit Bug Report With Screenshot"
@@ -4470,6 +4490,16 @@ msgctxt "Screens.BookmarksImportedForLaterGame_2"
 msgid "Imported {0} bookmarks. They will be used when that game is played."
 msgstr "Импортировано {0} закладок. Они будут использованы, когда вы будете играть в эту игру."
 
+#. Screens.AvailableCommands
+msgctxt "Screens.AvailableCommands"
+msgid "Available Commands"
+msgstr "Доступные команды"
+
+#. Screens.AvailableCommandRow
+msgctxt "Screens.AvailableCommandRow"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
 #. Screens.General
 msgctxt "Screens.General"
 msgid "General"
@@ -4549,6 +4579,16 @@ msgstr "пусто"
 msgctxt "Scanner.CustomCategoryEmpty"
 msgid "Custom category {0} is empty"
 msgstr "Своя категория {0} пуста"
+
+#. UI.ModEnabled
+msgctxt "UI.ModEnabled"
+msgid "Mod enabled"
+msgstr "Мод включён"
+
+#. UI.ModDisabled
+msgctxt "UI.ModDisabled"
+msgid "Mod disabled"
+msgstr "Мод выключен"
 
 #. UI.ModReady
 msgctxt "UI.ModReady"

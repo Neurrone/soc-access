@@ -3515,6 +3515,26 @@ msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"
 msgstr "Оголосити напрямок до закладки {0}"
 
+#. Actions.ToggleMod
+msgctxt "Actions.ToggleMod"
+msgid "Turn Mod On Or Off"
+msgstr "Увімкнути або вимкнути мод"
+
+#. Actions.ToggleModTooltip
+msgctxt "Actions.ToggleModTooltip"
+msgid "While the mod is off, the keyboard and mouse work as if it were not installed. Press this key again to turn it back on"
+msgstr "Поки мод вимкнено, клавіатура й миша працюють так, ніби його не встановлено. Натисніть цю клавішу ще раз, щоб знову його ввімкнути"
+
+#. Actions.ListCommands
+msgctxt "Actions.ListCommands"
+msgid "List Available Commands"
+msgstr "Показати доступні команди"
+
+#. Actions.ListCommandsTooltip
+msgctxt "Actions.ListCommandsTooltip"
+msgid "Lists the mod's commands that work on the current screen, starting with those specific to it"
+msgstr "Показує команди мода, які працюють на поточному екрані, починаючи з тих, що стосуються лише його"
+
 #. Actions.SubmitBugReport
 msgctxt "Actions.SubmitBugReport"
 msgid "Submit Bug Report With Screenshot"
@@ -4470,6 +4490,16 @@ msgctxt "Screens.BookmarksImportedForLaterGame_2"
 msgid "Imported {0} bookmarks. They will be used when that game is played."
 msgstr "Імпортовано {0} закладок. Їх буде використано, коли ви гратимете в цю гру."
 
+#. Screens.AvailableCommands
+msgctxt "Screens.AvailableCommands"
+msgid "Available Commands"
+msgstr "Доступні команди"
+
+#. Screens.AvailableCommandRow
+msgctxt "Screens.AvailableCommandRow"
+msgid "{0}: {1}"
+msgstr "{0}: {1}"
+
 #. Screens.General
 msgctxt "Screens.General"
 msgid "General"
@@ -4549,6 +4579,16 @@ msgstr "порожня"
 msgctxt "Scanner.CustomCategoryEmpty"
 msgid "Custom category {0} is empty"
 msgstr "Власна категорія {0} порожня"
+
+#. UI.ModEnabled
+msgctxt "UI.ModEnabled"
+msgid "Mod enabled"
+msgstr "Мод увімкнено"
+
+#. UI.ModDisabled
+msgctxt "UI.ModDisabled"
+msgid "Mod disabled"
+msgstr "Мод вимкнено"
 
 #. UI.ModReady
 msgctxt "UI.ModReady"

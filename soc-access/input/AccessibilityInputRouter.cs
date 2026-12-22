@@ -16,19 +16,29 @@ namespace SongsOfConquestAccess.Input
         // The held-key entry of an Escape that ended an edit, which no binding of the mod's claimed.
         private const string EditEscapeId = "edit-escape";
 
-        private readonly ScreenManager _screenManager;
+        // Null while the mod is off (SocAccessMod.RequestToggle): every key is then the game's but the
+        // one that turns the mod back on.
+        private ScreenManager _screenManager;
         private readonly Dictionary<string, ActiveBindingState> _activeBindings =
             new Dictionary<string, ActiveBindingState>();
         private readonly Queue<Injection> _injections = new Queue<Injection>();
         private IDisposable _rawInputSubscription;
 
-        public AccessibilityInputRouter(ScreenManager screenManager)
+        public AccessibilityInputRouter()
         {
-            _screenManager = screenManager;
             _rawInputSubscription = InputSystem.onEvent.Subscribe(this);
             UnityEngine.Application.focusChanged += OnFocusChanged;
             FollowKeyboard();
             SocAccessMod.Instance?.LogInfo("AccessibilityInputRouter raw keyboard input attached");
+        }
+
+        /// <summary>The screens the keys go to, or null while the mod is off. The router itself lives on
+        /// across the change, so the key that made it stays hidden from the game until it is let go.</summary>
+        public void RouteTo(ScreenManager screenManager)
+        {
+            _screenManager = screenManager;
+            _screenTyped = null;
+            _typed.Length = 0;
         }
 
         public void Dispose()
@@ -278,10 +288,25 @@ namespace SongsOfConquestAccess.Input
             try
             {
                 InputAction action = injection.Action;
+                if (_screenManager == null)
+                {
+                    if (ReferenceEquals(action, AccessibilityActions.ToggleMod))
+                    {
+                        SocAccessMod.Instance?.RequestToggle();
+                        injection.Outcome = "consumed (global)";
+                    }
+                    else
+                    {
+                        injection.Outcome = "mod disabled";
+                    }
+
+                    return;
+                }
+
                 // A physical key stops speech before anything else looks at it, so an injected one
                 // does too.
                 StopSpeechForKeyPress();
-                if (_screenManager == null || _screenManager.Current == null)
+                if (_screenManager.Current == null && !ReferenceEquals(action, AccessibilityActions.ToggleMod))
                 {
                     injection.Outcome = "no screen";
                     return;
@@ -388,6 +413,16 @@ namespace SongsOfConquestAccess.Input
                     continue;
                 }
 
+                if (_screenManager == null)
+                {
+                    if (TryTurnOn(keyControl))
+                    {
+                        Hide(keyControl, value);
+                    }
+
+                    continue;
+                }
+
                 StopSpeechForKeyPress();
 
                 if (TryHandleKeyDown(keyControl))
@@ -474,6 +509,22 @@ namespace SongsOfConquestAccess.Input
         private static void Hide(KeyControl keyControl, InputEventPtr value)
         {
             InputControlExtensions.WriteValueIntoEvent(keyControl, 0f, value);
+        }
+
+        // The one key the mod answers while it is off. No stand-down for a text field here: a box the
+        // game focuses by itself must not keep the player from turning the mod back on.
+        private bool TryTurnOn(KeyControl keyControl)
+        {
+            BindingMatch match = FindMatchingKeyboardBinding(
+                AccessibilityActions.ToggleMod, keyControl, KeyboardStateSnapshot.Capture());
+            if (match == null)
+            {
+                return false;
+            }
+
+            SocAccessMod.Instance?.RequestToggle();
+            _activeBindings[match.Binding.Id] = new ActiveBindingState(match.PressedKey);
+            return true;
         }
 
         private bool TryHandleKeyDown(KeyControl keyControl)

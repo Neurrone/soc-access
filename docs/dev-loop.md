@@ -71,7 +71,8 @@ Loader routes keep answering while the mod is broken or unloaded:
 
 Mod routes answer 404 while the mod is down:
 
-- `GET /status`: `version`, `modAssemblyName` (as the mod itself sees it), `speechAvailable`,
+- `GET /status`: `version`, `modAssemblyName` (as the mod itself sees it), `modEnabled` (false after
+  `toggle_mod`; the server stays up and the screen fields are empty), `speechAvailable`,
   `muted`, `lastSpoken`, `screenStack` (bottom first, a child screen listed after the
   page it was opened on), `topScreen`, `focusedNodeId`, `focusedNodeType`, `gameObjectCount`.
 - `GET /speech?since=N&wait=MS`: everything spoken since sequence N, `{entries:[{seq,text}],
@@ -86,7 +87,8 @@ Mod routes answer 404 while the mod is down:
   input router's own frame tick through the same claim check and dispatch a key press takes,
   after the same speech stop every key press meets (the spatial voice, and the Mac system voice).
   Answers `{ok, action, outcome, speech:[...]}` with `outcome` one of `consumed`,
-  `consumed (global)`, `claimed, not handled`, `unclaimed`, `no screen`; an unknown key is a
+  `consumed (global)`, `claimed, not handled`, `unclaimed`, `no screen`, `standing down` (a text
+  field has the keyboard), `mod disabled` (only `toggle_mod` answers then); an unknown key is a
   400 listing every registered action. No physical key is down during an injection, so
   anything that branches on held-key state (the release debounce in the router, the game's
   own key scans) is not exercised.

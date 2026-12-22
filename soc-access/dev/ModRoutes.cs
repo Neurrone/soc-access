@@ -80,20 +80,23 @@ namespace SongsOfConquestAccess.Dev
             AccessTools.FieldRefAccess<MainMenu, IMenuSystem>("_menuSystem");
 
         private readonly ModHost _host;
-        private readonly ScreenManager _screens;
         private readonly AccessibilityInputRouter _input;
         private readonly SocAccessMod _mod;
         private readonly SpeechLog _speech = new SpeechLog();
         private LoadAttempt _load;
 
+        // Null while the mod is off, when the routes still answer.
+        private ScreenManager _screens
+        {
+            get { return _mod == null ? null : _mod.ScreenManager; }
+        }
+
         public ModRoutes(
             ModHost host,
-            ScreenManager screens,
             AccessibilityInputRouter input,
             SocAccessMod mod)
         {
             _host = host;
-            _screens = screens;
             _input = input;
             _mod = mod;
         }
@@ -177,6 +180,8 @@ namespace SongsOfConquestAccess.Dev
                             // what catches a reload that half-happened.
                             json.WritePropertyName("modAssemblyName");
                             json.WriteValue(typeof(ModEntry).Assembly.GetName().Name);
+                            json.WritePropertyName("modEnabled");
+                            json.WriteValue(_mod != null && _mod.Enabled);
                             json.WritePropertyName("speechAvailable");
                             json.WriteValue(_mod != null && _mod.SpeechAvailable);
                             json.WritePropertyName("muted");

@@ -86,6 +86,17 @@ namespace SongsOfConquestAccess
         private GameContext _context = GameContext.None;
         [ModOwned("the stores; what each holds is keyed on the context")]
         private ContextScopes _scopes;
+        [ModOwned("the person's switch for the whole mod")]
+        private bool _enabled;
+        [ModOwned("the person's switch for the whole mod")]
+        private bool _toggleRequested;
+
+        /// <summary>Whether the mod is on. Off, only the speech, the translations, the dev server's
+        /// routes and the key that turns it back on are left (<see cref="RequestToggle"/>).</summary>
+        public bool Enabled
+        {
+            get { return _enabled; }
+        }
 
         public void Start()
         {
@@ -103,6 +114,26 @@ namespace SongsOfConquestAccess
             _spatialVoice = new SpatialVoice(Logger);
             _spatialVoice.Start();
             SpeechPipeline.UseSpatialVoice(_spatialVoice);
+            _inputRouter = new AccessibilityInputRouter();
+            // Before the ready line, so /speech carries it: the routes install the speech tap.
+            // Only when the server is actually listening: a player's install would otherwise pay
+            // for two speech rings that nothing can read, as DynamicAssemblyTypesPatches does.
+            if (DevServerUp)
+            {
+                _modRoutes = new ModRoutes(_host, _inputRouter, this);
+                _modRoutes.Register();
+            }
+            Enable();
+            AttachLocalizationHandler();
+            TryAnnounceReady();
+            _host.SetUpdateHandler(Update);
+        }
+
+        /// <summary>Everything the mod does to the game and reads from it. Undone whole by
+        /// <see cref="Disable"/>, so the two can follow each other within one load.</summary>
+        private void Enable()
+        {
+            _enabled = true;
             _reviewBufferManager = new ReviewBufferManager(
                 () => ForBattle<BattleCombatEvents>()?.Buffer,
                 () => ForPlayerNow<PlayerNotifications>()?.Buffer,
@@ -134,19 +165,11 @@ namespace SongsOfConquestAccess
             RegisterScreens(_screenManager);
             // One door for every drawn entry; the manager itself gains nothing.
             Adapters.ModOptionsEntries.Open = OpenModOptions;
-            _inputRouter = new AccessibilityInputRouter(_screenManager);
+            _inputRouter.RouteTo(_screenManager);
             _navigator.TypedCharacters = _inputRouter.TakeTypedCharacters;
             // Warn, both ways, when a mod gesture and a game hotkey land on the same chord. Reads the
             // game's own input manager; a Stop step drops the subscription.
             ModKeybindConflicts.Start();
-            // Before the ready line, so /speech carries it: the routes install the speech tap.
-            // Only when the server is actually listening: a player's install would otherwise pay
-            // for two speech rings that nothing can read, as DynamicAssemblyTypesPatches does.
-            if (DevServerUp)
-            {
-                _modRoutes = new ModRoutes(_host, _screenManager, _inputRouter, this);
-                _modRoutes.Register();
-            }
             _harmony = new Harmony(PluginGuid + "." + Guid.NewGuid());
             try
             {
@@ -159,12 +182,9 @@ namespace SongsOfConquestAccess
                 Logger.LogError("Harmony patching failed: " + exception);
                 throw;
             }
-            AttachLocalizationHandler();
-            TryAnnounceReady();
             // The mod's drawn entries are put back before the first tick: a hot reload has just
             // destroyed the old load's, and a screen that lists them builds on the next frame.
             Adapters.ModOptionsEntries.Tick();
-            _host.SetUpdateHandler(Update);
         }
 
         public void Stop()
@@ -176,6 +196,50 @@ namespace SongsOfConquestAccess
             // The route table is not dropped here: the loader drops it itself the moment Stop
             // returns, on every path that reaches Stop at all, and a mod that threw halfway must
             // not leave routes standing either.
+            Disable();
+            Step("input", () => _inputRouter?.Dispose());
+            _inputRouter = null;
+            Step("localization events", () =>
+            {
+                if (_localizationHandler != null)
+                    _localizationHandler.OnLanguageChanged -= HandleLanguageChanged;
+            });
+            _localizationHandler = null;
+            Step("translations", ModTranslationLoader.Reset);
+            Step("spatial voice", () => _spatialVoice?.Dispose());
+            _spatialVoice = null;
+            Step("spatial voice audio", SpatialVoicePlayer.DisposeAll);
+            Step("speech pipeline", SpeechPipeline.Shutdown);
+            Step("speech service", () => _speechService?.Dispose());
+            _speechService = null;
+            // Delegates over this assembly's logger, on a static the Mac speech code reads.
+            Step("speech log seam", Speech.Mac.Log.Reset);
+            Step("settings", ModSettings.Reset);
+            if (Instance == this)
+            {
+                Instance = null;
+            }
+            Step("log source", () =>
+            {
+                if (Logger == null) return;
+                BepInEx.Logging.Logger.Sources.Remove(Logger);
+                Logger.Dispose();
+            });
+            Logger = null;
+        }
+
+        /// <summary>Take the mod off the game: the patches, the screens and what they drew or attached,
+        /// the sounds, the event wiring. A no-op while the mod is already off. What is left is what
+        /// <see cref="Start"/> brought up before <see cref="Enable"/>.</summary>
+        private void Disable()
+        {
+            if (!_enabled)
+            {
+                return;
+            }
+
+            _enabled = false;
+            _inputRouter?.RouteTo(null);
             Step("coroutines", _host.StopAllCoroutines);
             Step("mod options entries", Adapters.ModOptionsEntries.Remove);
             Step("mod dialogs", UI.ModDialog.CloseAll);
@@ -195,16 +259,7 @@ namespace SongsOfConquestAccess
             Step("sweep audio", SweepPlayer.DisposeAll);
             Step("Harmony", () => _harmony?.UnpatchSelf());
             _harmony = null;
-            Step("input", () => _inputRouter?.Dispose());
-            _inputRouter = null;
             Step("keybind conflicts", ModKeybindConflicts.Stop);
-            Step("localization events", () =>
-            {
-                if (_localizationHandler != null)
-                    _localizationHandler.OnLanguageChanged -= HandleLanguageChanged;
-            });
-            _localizationHandler = null;
-            Step("translations", ModTranslationLoader.Reset);
             Step("battlefield descriptions", Battlefields.BattlefieldDescriptions.Reset);
             _screenManager = null;
             Step("story camera", StoryCameraFocusPatches.Reset);
@@ -223,27 +278,42 @@ namespace SongsOfConquestAccess
             _scopes = null;
             _contextReader = null;
             _context = GameContext.None;
-            Step("spatial voice", () => _spatialVoice?.Dispose());
-            _spatialVoice = null;
-            Step("spatial voice audio", SpatialVoicePlayer.DisposeAll);
-            Step("speech pipeline", SpeechPipeline.Shutdown);
-            Step("speech service", () => _speechService?.Dispose());
-            _speechService = null;
             Step("bookmarks", Bookmarks.AdventureBookmarkStore.Reset);
-            // Delegates over this assembly's logger, on a static the Mac speech code reads.
-            Step("speech log seam", Speech.Mac.Log.Reset);
-            Step("settings", ModSettings.Reset);
-            if (Instance == this)
+        }
+
+        /// <summary>Turn the mod off, or back on, at the end of this frame: the key that asks is handled
+        /// inside the input system's own dispatch, where the mod's parts cannot be taken down.</summary>
+        public void RequestToggle()
+        {
+            _toggleRequested = true;
+        }
+
+        private void Toggle()
+        {
+            _toggleRequested = false;
+            if (_enabled)
             {
-                Instance = null;
+                Disable();
+                // The control the mod had selected would still answer the game's Enter.
+                Step("selection", Adapters.NativeSelectionUtility.Clear);
+                SpeechPipeline.StopSpatialVoice();
             }
-            Step("log source", () =>
+            else
             {
-                if (Logger == null) return;
-                BepInEx.Logging.Logger.Sources.Remove(Logger);
-                Logger.Dispose();
-            });
-            Logger = null;
+                try
+                {
+                    Enable();
+                }
+                catch (Exception exception)
+                {
+                    Logger.LogError("Turning the mod on failed: " + exception);
+                    Disable();
+                }
+            }
+
+            string message = ModText.Get(_enabled ? ModStrings.UI.ModEnabled : ModStrings.UI.ModDisabled);
+            SpeechPipeline.Output(new SpeechRequest(message, interrupt: true));
+            Logger.LogInfo(message);
         }
 
         private void Step(string name, Action action)
@@ -353,6 +423,7 @@ namespace SongsOfConquestAccess
             // dev server can name them and so their state survives the mod's load.
             screens.Register(new ModOptionsScreen());
             screens.Register(new DropListScreen());
+            screens.Register(new CommandListScreen());
         }
 
         /// <summary>Open the mod's own options. The drawn entries of
@@ -367,6 +438,24 @@ namespace SongsOfConquestAccess
         {
             Dev.GameMute.Tick();
             AttachLocalizationHandler();
+            if (_enabled)
+            {
+                UpdateScreens();
+            }
+
+            _inputRouter?.Update();
+            if (_toggleRequested)
+            {
+                Toggle();
+            }
+
+            // Last, after everything this frame had to say: a backend that paces its own speech
+            // (the macOS system voice) plays what the frame queued and starts the next render.
+            SpeechPipeline.Update();
+        }
+
+        private void UpdateScreens()
+        {
             // The game's input manager is built by its first scene, long after the mod is loaded, so
             // the keybind warning asks for it here until it has one.
             ModKeybindConflicts.Tick();
@@ -387,10 +476,6 @@ namespace SongsOfConquestAccess
             LobbyReadyAnnouncer.Tick(_screenManager);
             // And the other players' turn ends on the map.
             TurnEndAnnouncer.Tick(_screenManager);
-            _inputRouter?.Update();
-            // Last, after everything this frame had to say: a backend that paces its own speech
-            // (the macOS system voice) plays what the frame queued and starts the next render.
-            SpeechPipeline.Update();
         }
 
         /// <summary>Whose game the mod is describing this frame: read from the game once, at the top of
