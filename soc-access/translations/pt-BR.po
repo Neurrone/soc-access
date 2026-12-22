@@ -180,6 +180,16 @@ msgctxt "Draft.UpgradeAvailableTroops"
 msgid "Upgrade available troops"
 msgstr "Aprimorar tropas disponíveis"
 
+#. Events.AllySentResources
+msgctxt "Events.AllySentResources"
+msgid "{0} sent you {1}"
+msgstr "{0} enviou {1} para você"
+
+#. Events.AnAllySentResources
+msgctxt "Events.AnAllySentResources"
+msgid "An ally sent you {0}"
+msgstr "Um aliado enviou {0} para você"
+
 #. Events.BuildSiteLarge
 msgctxt "Events.BuildSiteLarge"
 msgid "large"

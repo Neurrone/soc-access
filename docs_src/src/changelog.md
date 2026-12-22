@@ -8,6 +8,7 @@
 - Reviewing a buffer with `Ctrl+Up` or `Ctrl+Down` now plays the game's invalid action sound when you are already on the first or last line. The line is still read
 - Added a list of the commands available on the current screen, opened with `Ctrl+H`. Commands specific to the screen come first. See [listing available commands](https://neurrone.github.io/soc-access/getting-started.html#listing-available-commands)
 - Added a command to turn the mod off and on, `Ctrl+Alt+Shift+A` by default. While it is off, the keyboard and mouse work as if the mod were not installed. See [turning the mod off and on](https://neurrone.github.io/soc-access/getting-started.html#turning-the-mod-off-and-on)
+- Resources sent to you by an ally are now announced, for example "Neurrone sent you 500 Gold"
 
 ## V1.1.2
 

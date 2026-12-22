@@ -6,6 +6,7 @@ using SongsOfConquest.Client.Gamestate;
 using SongsOfConquest.Client.Gamestate.Facade;
 using SongsOfConquest.Client.UI;
 using SongsOfConquest.Common.Adventure;
+using SongsOfConquest.Common;
 using SongsOfConquest.Common.Details;
 using SongsOfConquest.Common.Entities;
 using SongsOfConquest.Common.Entities.Adventure;
@@ -50,6 +51,9 @@ namespace SongsOfConquestAccess.Events
         private readonly HashSet<int> _seenNonLocalCommanderIds = new HashSet<int>();
         private readonly List<int> _staleNonLocalCommanderIds = new List<int>();
         private bool _attached;
+        // The team the last co-op withdrawal was taken from: the game sends it right before the
+        // resources reach the ally, and that second response names only the ally.
+        private int _coopSenderTeam = -1;
         // A change the game made while the context did not name the team the game names - inside the
         // game's own turn dispatch, before the next frame's context is read, or on a turn that is no
         // one's (GameContextReader.TeamOf) - was left alone; the next moment the two agree looks
@@ -338,6 +342,7 @@ namespace SongsOfConquestAccess.Events
         {
             RaiseMapChanged();
             _ownVision.Invalidate();
+            SayResourcesFromAlly(response);
             KillCommanderCommand.Response killed = response as KillCommanderCommand.Response;
             if (killed != null && ContextNamesTheGamesTeam())
             {
@@ -360,6 +365,44 @@ namespace SongsOfConquestAccess.Events
             }
 
             AccessibilityEventBus.Publish(new WielderRecruitedEvent(commander.Id, GetCommanderName(commander)));
+        }
+
+        private void SayResourcesFromAlly(ICommandResponse response)
+        {
+            WithdrawResourceCommand.Response withdrawn = response as WithdrawResourceCommand.Response;
+            if (withdrawn != null)
+            {
+                _coopSenderTeam = withdrawn.Expense == WithdrawResourceCommand.ExpenseType.Coop ? withdrawn.TeamId : -1;
+                return;
+            }
+
+            AddResourceCommand.Response added = response as AddResourceCommand.Response;
+            if (added == null || added.ResourceOrigin != ResourceOrigin.Coop)
+            {
+                return;
+            }
+
+            int senderTeam = _coopSenderTeam;
+            _coopSenderTeam = -1;
+            if (_facade.Teams == null || added.TeamId != _facade.Teams.LocalTeamInControlId)
+            {
+                return;
+            }
+
+            ITeamState sender = senderTeam >= 0 ? _facade.Teams.Get(senderTeam) : null;
+
+            // Resources asked of an AI ally come from its popup, which reads the amount itself.
+            if (sender != null
+                && sender.IsAiPlayer()
+                && SocAccessMod.Instance?.ScreenManager?.Get<Screens.SendResourcePopupScreen>() != null)
+            {
+                return;
+            }
+
+            AccessibilityEventBus.Publish(new ResourcesReceivedEvent(
+                sender != null ? SongsOfConquestAccess.UI.SpokenLines.Clean(PlatformName(sender)) : null,
+                added.Amount,
+                SongsOfConquestAccess.UI.ResourceCosts.Name(_localizationHandler, added.ResourceType, added.Amount)));
         }
 
         private void HandleCommanderChanged(CommanderChangedPayload payload)

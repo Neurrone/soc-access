@@ -177,6 +177,33 @@ namespace SongsOfConquestAccess.Events
         }
     }
 
+    // An ally has sent the player resources. The game draws this only as a passing "+500" on the
+    // resource bar, which names no one.
+    public sealed class ResourcesReceivedEvent : IAccessibilityEvent
+    {
+        public ResourcesReceivedEvent(string senderName, int amount, string resourceName)
+        {
+            SenderName = senderName ?? string.Empty;
+            Amount = amount;
+            ResourceName = resourceName ?? string.Empty;
+        }
+
+        public string Kind { get { return AccessibilityEvents.Notification.ResourcesReceived; } }
+        public string SenderName { get; private set; }
+
+        public int Amount { get; private set; }
+
+        public string ResourceName { get; private set; }
+
+        public string GetSpeechText()
+        {
+            string resources = ModText.Get(ModStrings.Common.ResourceAmount, Amount, ResourceName);
+            return string.IsNullOrWhiteSpace(SenderName)
+                ? ModText.Get(ModStrings.Events.AnAllySentResources, resources)
+                : ModText.Get(ModStrings.Events.AllySentResources, SenderName, resources);
+        }
+    }
+
     // World-lore panel notification from AdventureMenuSystem.ShowWorldNotification(...).
     // Used for larger map-entity messages and denied interactions that display
     // localized header/body/effects text in the world lore panel.

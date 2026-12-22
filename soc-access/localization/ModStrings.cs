@@ -219,6 +219,10 @@
 
         public static class Events
         {
+            /// <summary>An ally has sent the player resources. {0} is the ally's name, {1} an amount and a resource, "500 Gold".</summary>
+            public static readonly ModString AllySentResources = new ModString("Events.AllySentResources", "{0} sent you {1}");
+            /// <summary>The same where the ally's name cannot be read.</summary>
+            public static readonly ModString AnAllySentResources = new ModString("Events.AnAllySentResources", "An ally sent you {0}");
             public static readonly ModString BuildSiteLarge = new ModString("Events.BuildSiteLarge", "large");
             public static readonly ModString BuildSiteLargeSettlement = new ModString("Events.BuildSiteLargeSettlement", "large settlement");
             public static readonly ModString BuildSiteMedium = new ModString("Events.BuildSiteMedium", "medium");

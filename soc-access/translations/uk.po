@@ -190,6 +190,16 @@ msgctxt "Draft.UpgradeAvailableTroops"
 msgid "Upgrade available troops"
 msgstr "Поліпшити доступні війська"
 
+#. Events.AllySentResources
+msgctxt "Events.AllySentResources"
+msgid "{0} sent you {1}"
+msgstr "Гравець {0} надіслав вам: {1}"
+
+#. Events.AnAllySentResources
+msgctxt "Events.AnAllySentResources"
+msgid "An ally sent you {0}"
+msgstr "Союзник надіслав вам: {0}"
+
 #. Events.BuildSiteLarge
 msgctxt "Events.BuildSiteLarge"
 msgid "large"

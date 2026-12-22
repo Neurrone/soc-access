@@ -170,6 +170,16 @@ msgctxt "Draft.UpgradeAvailableTroops"
 msgid "Upgrade available troops"
 msgstr "升級可用部隊"
 
+#. Events.AllySentResources
+msgctxt "Events.AllySentResources"
+msgid "{0} sent you {1}"
+msgstr "{0}向你傳送了{1}"
+
+#. Events.AnAllySentResources
+msgctxt "Events.AnAllySentResources"
+msgid "An ally sent you {0}"
+msgstr "一位盟友向你傳送了{0}"
+
 #. Events.BuildSiteLarge
 msgctxt "Events.BuildSiteLarge"
 msgid "large"

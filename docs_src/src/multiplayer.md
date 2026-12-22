@@ -14,6 +14,8 @@ The host can enable turn timers in the lobby or in the host settings menu. When 
 
 `F6` displays the players menu where you can gift resources and towns to allies or propose non-agression pacts with other human players.
 
+When an ally sends you resources, the mod says who sent them and how much, for example "Neurrone sent you 500 Gold". This is kept in the notifications buffer.
+
 ## Simultaneous Turns
 
 With Simultaneous turns on, human players take their turns at the same time.
