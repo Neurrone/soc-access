@@ -23,9 +23,9 @@ Controls are read with their type, such as button or checkbox, and their positio
 
 ## Listing available commands
 
-Press `Ctrl+H` on any screen for a list of the mod's commands that work there, with their current keys. Commands specific to the screen come first, followed by the ones shared by most screens. Commands with a longer explanation have it as their tooltip.
+Press `Ctrl+H` on any screen for a list of the mod's commands that work there. Commands specific to the screen come first.
 
-Press `Escape` to close the list. It also works while you are editing text: closing the list puts you back in the edit field where you left off.
+Press `Escape` to close the list.
 
 ## Type-ahead search
 
@@ -68,4 +68,4 @@ Press `Ctrl+Alt+Shift+A` to turn the mod off, and press it again to turn it back
 
 While the mod is off, the keyboard and mouse work as if it were not installed, nothing is spoken, and the cursors it draws on the map and battlefield are hidden. The only key it still responds to is the one that turns it back on. The mod is always on when the game starts.
 
-The key does not turn the mod off while you are editing text. Finish editing first.
+This does not work while editing text.

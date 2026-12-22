@@ -3,11 +3,11 @@
 ## V1.1.3
 
 - Added a command to report a bug in the game to its developers, `Ctrl+Alt+Shift+B` by default. It takes a screenshot and opens the game's bug report form. The game's own shortcut, pressing `B` three times, conflicts with typeahead. See [reporting bugs](https://neurrone.github.io/soc-access/reporting-bugs.html)
-- Fixed codex articles missing text since the December 2026 game update. This affected wielders, units, skills, artifacts, spells, buildings and research
+- Fixed most codex articles missing text since the December 2026 game update
 - Fixed nothing being read after dismissing a notification when the next one has the same text, such as repeated gifts from an ally in multiplayer. This made it seem like the notification could not be dismissed
-- Reviewing a buffer with `Ctrl+Up` or `Ctrl+Down` now plays the game's invalid action sound when you are already on the first or last line. The line is still read
-- Added a list of the commands available on the current screen, opened with `Ctrl+H`. Commands specific to the screen come first. See [listing available commands](https://neurrone.github.io/soc-access/getting-started.html#listing-available-commands)
-- Added a command to turn the mod off and on, `Ctrl+Alt+Shift+A` by default. While it is off, the keyboard and mouse work as if the mod were not installed. See [turning the mod off and on](https://neurrone.github.io/soc-access/getting-started.html#turning-the-mod-off-and-on)
+- Reviewing a buffer with `Ctrl+Up` or `Ctrl+Down` now plays the game's invalid action sound when you are already on the first or last line
+- `Ctrl+H` now shows a list of the commands available on the current screen. Those specific to the screen come first
+- Added a command to turn the mod off and on, `Ctrl+Alt+Shift+A` by default. While it is off, the keyboard and mouse work as if the mod were not installed
 - Resources sent to you by an ally are now announced, for example "Neurrone sent you 500 Gold"
 
 ## V1.1.2
