@@ -9,8 +9,8 @@ using SongsOfConquestAccess.UI.Graph;
 namespace SongsOfConquestAccess.Screens
 {
     /// <summary>
-    /// The mod's commands that work where the player is, as a list to read: one row per command, its
-    /// key and what it does, under the Keybinds tab's captions (<see cref="AvailableCommands"/>).
+    /// The mod's commands that work where the player is, as a list to read: one row per command, what
+    /// it does and then its key, under the Keybinds tab's captions (<see cref="AvailableCommands"/>).
     /// The mod's own surface, with nothing drawn in the game: a child of the page it was asked for
     /// on, whose cursor stays where it was. Escape closes it.
     /// </summary>
@@ -119,7 +119,7 @@ namespace SongsOfConquestAccess.Screens
         private static string Row(AvailableCommands.Command command)
         {
             return ModText.Get(
-                ModStrings.Screens.AvailableCommandRow, ChordNames.Of(command.Binding), command.Action.Label);
+                ModStrings.Screens.AvailableCommandRow, command.Action.Label, ChordNames.Of(command.Binding));
         }
 
         private static Tooltip Description(InputAction action)

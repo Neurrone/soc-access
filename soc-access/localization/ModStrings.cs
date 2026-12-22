@@ -966,7 +966,7 @@
             public static readonly ModPluralString BookmarksImportedForLaterGame = new ModPluralString("Screens.BookmarksImportedForLaterGame", "Imported {0} bookmark. It will be used when that game is played.", "Imported {0} bookmarks. They will be used when that game is played.");
             /// <summary>The Keybinds tab region for the battle hex-grid gestures.</summary>
             public static readonly ModString AvailableCommands = new ModString("Screens.AvailableCommands", "Available Commands");
-            /// <summary>One row of the command list: the key, then what it does.</summary>
+            /// <summary>One row of the command list: what the command does, then its key.</summary>
             public static readonly ModString AvailableCommandRow = new ModString("Screens.AvailableCommandRow", "{0}: {1}");
             public static readonly ModString General = new ModString("Screens.General", "General");
             public static readonly ModString HexGrid = new ModString("Screens.HexGrid", "Hex grid");

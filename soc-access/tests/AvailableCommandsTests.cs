@@ -60,6 +60,22 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void GivesTheKeyThePlayerChose()
+        {
+            InputAction action = AccessibilityActions.NextWielder;
+            InputBinding chosen = AccessibilityActions.ToggleMod.Defaults[0];
+            action.SetOverride(new[] { chosen });
+            try
+            {
+                Assert.AreSame(chosen, Collect(new[] { action })[0].Commands.Single().Binding);
+            }
+            finally
+            {
+                action.ClearOverride();
+            }
+        }
+
+        [TestMethod]
         public void NoOtherCommandHoldsTheKeysThatWorkEverywhere()
         {
             foreach (InputAction global in new[]
