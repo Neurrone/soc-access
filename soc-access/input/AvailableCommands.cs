@@ -51,6 +51,7 @@ namespace SongsOfConquestAccess.Input
 
             List<Group> specific = new List<Group>();
             List<Group> shared = new List<Group>();
+            List<Group> general = new List<Group>();
             List<Group> last = new List<Group>();
             Add(specific, ModStrings.Scanner.Troops, AccessibilityActions.TroopSplits, live);
             IReadOnlyList<ModGestureCatalog.Group> groups = ModGestureCatalog.Groups;
@@ -58,13 +59,16 @@ namespace SongsOfConquestAccess.Input
             {
                 ModGestureCatalog.Group group = groups[i];
                 Add(
-                    group.Caption.Key == ModStrings.Screens.Bookmarks.Key ? last : IsSpecific(group, live) ? specific : shared,
+                    group.Caption.Key == ModStrings.Screens.Bookmarks.Key ? last
+                        : group.Caption.Key == ModStrings.Screens.General.Key ? general
+                        : IsSpecific(group, live) ? specific : shared,
                     group.Caption,
                     group.Actions,
                     live);
             }
 
             specific.AddRange(shared);
+            specific.AddRange(general);
             specific.AddRange(last);
             return specific;
         }

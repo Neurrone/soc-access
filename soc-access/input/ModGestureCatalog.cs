@@ -11,13 +11,12 @@ namespace SongsOfConquestAccess.Input
     /// region wording (localized <see cref="ModStrings"/>) live here, above it, per the adapter/screen
     /// split.
     ///
-    /// The graph engine's navigation spine (the arrows, the stops, the regions, the clicks) is the
-    /// first block, as it is in Endless Space 2 Access, so the keys a player meets first are the
-    /// first they can see and change. Only the Ctrl+digit quick-split chords are held out, since
+    /// The keys that work everywhere are the first block, then the graph engine's navigation spine
+    /// (the arrows, the stops, the regions, the clicks). Only the Ctrl+digit quick-split chords are held out, since
     /// their multi-key semantics a single-key capture cannot express. Everything a group lists is
-    /// captured as one <see cref="KeyboardBinding"/>. The order is the owner's (2026-09-11): cursor,
-    /// review buffer, tables, adventure map, scanner, hex grid, combat, general (what works
-    /// everywhere), and the forty bookmark rows last.
+    /// captured as one <see cref="KeyboardBinding"/>. The order is the owner's (2026-12-22): general
+    /// (what works everywhere), cursor, review buffer, tables, adventure map, scanner, hex grid,
+    /// combat, and the forty bookmark rows last.
     /// </summary>
     public static class ModGestureCatalog
     {
@@ -82,6 +81,13 @@ namespace SongsOfConquestAccess.Input
         private static Group[] Build()
         {
             List<Group> groups = new List<Group>();
+
+            groups.Add(new Group(ModStrings.Screens.General, new[]
+            {
+                AccessibilityActions.ListCommands,
+                AccessibilityActions.SubmitBugReport,
+                AccessibilityActions.ToggleMod,
+            }));
 
             groups.Add(new Group(ModStrings.Screens.Cursor, new[]
             {
@@ -208,13 +214,6 @@ namespace SongsOfConquestAccess.Input
                 AccessibilityActions.CombatFocusTimeline,
                 AccessibilityActions.ReadThreat,
                 AccessibilityActions.SummarizeEnemyResources,
-            }));
-
-            groups.Add(new Group(ModStrings.Screens.General, new[]
-            {
-                AccessibilityActions.ListCommands,
-                AccessibilityActions.SubmitBugReport,
-                AccessibilityActions.ToggleMod,
             }));
 
             // Last, and forty rows long: four gestures per bookmark slot, the jumps first.
