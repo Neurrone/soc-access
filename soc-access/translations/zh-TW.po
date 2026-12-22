@@ -265,6 +265,41 @@ msgctxt "Events.ModError"
 msgid "Mod error: {0}"
 msgstr "模組錯誤：{0}"
 
+#. Events.PathBlockedBy
+msgctxt "Events.PathBlockedBy"
+msgid "Blocked by {0}"
+msgstr "被{0}阻擋"
+
+#. Events.PathBlockerAt
+msgctxt "Events.PathBlockerAt"
+msgid "{0} at {1}"
+msgstr "位於{1}的{0}"
+
+#. Events.PathBlockerObjectAt
+msgctxt "Events.PathBlockerObjectAt"
+msgid "an object at {0}"
+msgstr "位於{0}的物體"
+
+#. Events.PathCutOffByCliffs
+msgctxt "Events.PathCutOffByCliffs"
+msgid "Cut off by cliffs"
+msgstr "被懸崖隔斷"
+
+#. Events.PathCutOffByCliffsAndGround
+msgctxt "Events.PathCutOffByCliffsAndGround"
+msgid "Cut off by cliffs and impassable ground"
+msgstr "被懸崖和無法通行的地面隔斷"
+
+#. Events.PathCutOffByGround
+msgctxt "Events.PathCutOffByGround"
+msgid "Cut off by impassable ground"
+msgstr "被無法通行的地面隔斷"
+
+#. Events.PathNearestReachable
+msgctxt "Events.PathNearestReachable"
+msgid "Nearest reachable {0}"
+msgstr "最近的可到達位置 {0}"
+
 #. Events.PingSent
 msgctxt "Events.PingSent"
 msgid "Pinged {0}"

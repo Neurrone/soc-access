@@ -265,6 +265,41 @@ msgctxt "Events.ModError"
 msgid "Mod error: {0}"
 msgstr "Error del mod: {0}"
 
+#. Events.PathBlockedBy
+msgctxt "Events.PathBlockedBy"
+msgid "Blocked by {0}"
+msgstr "Bloqueado por {0}"
+
+#. Events.PathBlockerAt
+msgctxt "Events.PathBlockerAt"
+msgid "{0} at {1}"
+msgstr "{0} en {1}"
+
+#. Events.PathBlockerObjectAt
+msgctxt "Events.PathBlockerObjectAt"
+msgid "an object at {0}"
+msgstr "un objeto en {0}"
+
+#. Events.PathCutOffByCliffs
+msgctxt "Events.PathCutOffByCliffs"
+msgid "Cut off by cliffs"
+msgstr "Aislado por acantilados"
+
+#. Events.PathCutOffByCliffsAndGround
+msgctxt "Events.PathCutOffByCliffsAndGround"
+msgid "Cut off by cliffs and impassable ground"
+msgstr "Aislado por acantilados y terreno intransitable"
+
+#. Events.PathCutOffByGround
+msgctxt "Events.PathCutOffByGround"
+msgid "Cut off by impassable ground"
+msgstr "Aislado por terreno intransitable"
+
+#. Events.PathNearestReachable
+msgctxt "Events.PathNearestReachable"
+msgid "Nearest reachable {0}"
+msgstr "Casilla alcanzable más cercana {0}"
+
 #. Events.PingSent
 msgctxt "Events.PingSent"
 msgid "Pinged {0}"
