@@ -1,5 +1,12 @@
 # Changelog
 
+## V1.1.3
+
+- Added a command to report a bug in the game to its developers, `Ctrl+Alt+Shift+B` by default. It takes a screenshot and opens the game's bug report form. The game's own shortcut, pressing `B` three times, conflicts with typeahead. See [reporting bugs](https://neurrone.github.io/soc-access/reporting-bugs.html)
+- Fixed codex articles missing text since the December 2026 game update. This affected wielders, units, skills, artifacts, spells, buildings and research
+- Fixed nothing being read after dismissing a notification when the next one has the same text, such as repeated gifts from an ally in multiplayer. This made it seem like the notification could not be dismissed
+- Reviewing a buffer with `Ctrl+Up` or `Ctrl+Down` now plays the game's invalid action sound when you are already on the first or last line. The line is still read
+
 ## V1.1.2
 
 Changes from Rashad Naqeeb.

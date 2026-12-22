@@ -3465,6 +3465,16 @@ msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"
 msgstr "북마크 {0} 방향 읽기"
 
+#. Actions.SubmitBugReport
+msgctxt "Actions.SubmitBugReport"
+msgid "Submit Bug Report With Screenshot"
+msgstr "스크린샷과 함께 버그 신고"
+
+#. Actions.SubmitBugReportTooltip
+msgctxt "Actions.SubmitBugReportTooltip"
+msgid "Opens the game's bug report form with a screenshot of the current screen attached. The report goes to the game's developers, not the mod's. Replaces the game's shortcut of pressing B three times, which conflicts with the mod's keys and typeahead"
+msgstr "현재 화면의 스크린샷을 첨부하여 게임의 버그 신고 양식을 엽니다. 신고는 모드가 아니라 게임 개발자에게 전송됩니다. B를 세 번 누르는 게임의 단축키는 모드의 키 및 입력 검색과 충돌하므로 이를 대신합니다"
+
 #. Actions.SummarizeReachableEntities
 msgctxt "Actions.SummarizeReachableEntities"
 msgid "Summarize Reachable Entities"
@@ -4369,6 +4379,11 @@ msgstr "플레이 중인 게임이 아닌 다른 게임에 북마크 {0}개를 �
 msgctxt "Screens.BookmarksImportedForLaterGame_0"
 msgid "Imported {0} bookmark. It will be used when that game is played."
 msgstr "북마크 {0}개를 가져왔습니다. 해당 게임을 플레이할 때 사용됩니다."
+
+#. Screens.General
+msgctxt "Screens.General"
+msgid "General"
+msgstr "일반"
 
 #. Screens.HexGrid
 msgctxt "Screens.HexGrid"

@@ -1809,6 +1809,16 @@ msgctxt "Actions.SpeakTimeLeft"
 msgid "Speak Turn Time Left"
 msgstr ""
 
+#. Actions.SubmitBugReport
+msgctxt "Actions.SubmitBugReport"
+msgid "Submit Bug Report With Screenshot"
+msgstr ""
+
+#. Actions.SubmitBugReportTooltip
+msgctxt "Actions.SubmitBugReportTooltip"
+msgid "Opens the game's bug report form with a screenshot of the current screen attached. The report goes to the game's developers, not the mod's. Replaces the game's shortcut of pressing B three times, which conflicts with the mod's keys and typeahead"
+msgstr ""
+
 #. Actions.SummarizeReachableEntities
 msgctxt "Actions.SummarizeReachableEntities"
 msgid "Summarize Reachable Entities"
@@ -3632,6 +3642,11 @@ msgstr ""
 #. Screens.BookmarksNotWritten
 msgctxt "Screens.BookmarksNotWritten"
 msgid "The bookmarks file could not be written"
+msgstr ""
+
+#. Screens.General
+msgctxt "Screens.General"
+msgid "General"
 msgstr ""
 
 #. Screens.HexGrid

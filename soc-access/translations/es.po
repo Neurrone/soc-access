@@ -3490,6 +3490,16 @@ msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"
 msgstr "Anunciar la dirección al marcador {0}"
 
+#. Actions.SubmitBugReport
+msgctxt "Actions.SubmitBugReport"
+msgid "Submit Bug Report With Screenshot"
+msgstr "Enviar informe de error con captura de pantalla"
+
+#. Actions.SubmitBugReportTooltip
+msgctxt "Actions.SubmitBugReportTooltip"
+msgid "Opens the game's bug report form with a screenshot of the current screen attached. The report goes to the game's developers, not the mod's. Replaces the game's shortcut of pressing B three times, which conflicts with the mod's keys and typeahead"
+msgstr "Abre el formulario de informe de errores del juego con una captura de la pantalla actual adjunta. El informe llega a los desarrolladores del juego, no a los del mod. Sustituye el atajo del juego de pulsar B tres veces, que entra en conflicto con las teclas y la búsqueda por escritura del mod"
+
 #. Actions.SummarizeReachableEntities
 msgctxt "Actions.SummarizeReachableEntities"
 msgid "Summarize Reachable Entities"
@@ -4414,6 +4424,11 @@ msgstr "Se importó {0} marcador. Se usará cuando se juegue esa partida."
 msgctxt "Screens.BookmarksImportedForLaterGame_1"
 msgid "Imported {0} bookmarks. They will be used when that game is played."
 msgstr "Se importaron {0} marcadores. Se usarán cuando se juegue esa partida."
+
+#. Screens.General
+msgctxt "Screens.General"
+msgid "General"
+msgstr "General"
 
 #. Screens.HexGrid
 msgctxt "Screens.HexGrid"

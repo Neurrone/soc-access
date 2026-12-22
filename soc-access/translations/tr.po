@@ -3465,6 +3465,16 @@ msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"
 msgstr "{0}. yer iminin yönünü seslendir"
 
+#. Actions.SubmitBugReport
+msgctxt "Actions.SubmitBugReport"
+msgid "Submit Bug Report With Screenshot"
+msgstr "Ekran görüntüsüyle hata raporu gönder"
+
+#. Actions.SubmitBugReportTooltip
+msgctxt "Actions.SubmitBugReportTooltip"
+msgid "Opens the game's bug report form with a screenshot of the current screen attached. The report goes to the game's developers, not the mod's. Replaces the game's shortcut of pressing B three times, which conflicts with the mod's keys and typeahead"
+msgstr "Geçerli ekranın görüntüsü eklenmiş olarak oyunun hata raporu formunu açar. Rapor modun değil, oyunun geliştiricilerine gider. Oyunun B tuşuna üç kez basma kısayolunun yerini alır; bu kısayol modun tuşlarıyla ve yazarak aramasıyla çakışır"
+
 #. Actions.SummarizeReachableEntities
 msgctxt "Actions.SummarizeReachableEntities"
 msgid "Summarize Reachable Entities"
@@ -4369,6 +4379,11 @@ msgstr "Oynanan oyundan farklı bir oyun için {0} yer imi içe aktarıldı"
 msgctxt "Screens.BookmarksImportedForLaterGame_0"
 msgid "Imported {0} bookmark. It will be used when that game is played."
 msgstr "{0} yer imi içe aktarıldı. Bu oyun oynandığında kullanılacak."
+
+#. Screens.General
+msgctxt "Screens.General"
+msgid "General"
+msgstr "Genel"
 
 #. Screens.HexGrid
 msgctxt "Screens.HexGrid"

@@ -286,6 +286,14 @@ namespace SongsOfConquestAccess.Screens
             }
         }
 
+        /// <summary>A dismissed notification's place is taken by the next one, which can read exactly
+        /// the same (an ally's gifts): said again, so the dismissal does not seem to have failed.</summary>
+        public override bool ReadsReplacedRow(ControlId id)
+        {
+            string key = id.StructuralKey as string;
+            return key != null && key.StartsWith(NotificationKeyPrefix, StringComparison.Ordinal);
+        }
+
         public override string Key
         {
             get { return "adventure-map"; }

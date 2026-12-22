@@ -519,6 +519,8 @@
             public static readonly ModString SonarSweep = new ModString("Actions.SonarSweep", "Play Sonar Sweep");
             public static readonly ModString SpeakBookmarkDirection = new ModString("Actions.SpeakBookmarkDirection", "Speak Direction To Bookmark {0}");
             public static readonly ModString SpeakTimeLeft = new ModString("Actions.SpeakTimeLeft", "Speak Turn Time Left");
+            public static readonly ModString SubmitBugReport = new ModString("Actions.SubmitBugReport", "Submit Bug Report With Screenshot");
+            public static readonly ModString SubmitBugReportTooltip = new ModString("Actions.SubmitBugReportTooltip", "Opens the game's bug report form with a screenshot of the current screen attached. The report goes to the game's developers, not the mod's. Replaces the game's shortcut of pressing B three times, which conflicts with the mod's keys and typeahead");
             public static readonly ModString SummarizeReachableEntities = new ModString("Actions.SummarizeReachableEntities", "Summarize Reachable Entities");
             public static readonly ModString SummarizeEnemyResources = new ModString("Actions.SummarizeEnemyResources", "Summarize Enemy Essence");
             public static readonly ModString SummarizeResources = new ModString("Actions.SummarizeResources", "Summarize Resources");
@@ -953,6 +955,7 @@
             /// differ from: it waits for the game it was written for.</summary>
             public static readonly ModPluralString BookmarksImportedForLaterGame = new ModPluralString("Screens.BookmarksImportedForLaterGame", "Imported {0} bookmark. It will be used when that game is played.", "Imported {0} bookmarks. They will be used when that game is played.");
             /// <summary>The Keybinds tab region for the battle hex-grid gestures.</summary>
+            public static readonly ModString General = new ModString("Screens.General", "General");
             public static readonly ModString HexGrid = new ModString("Screens.HexGrid", "Hex grid");
             /// <summary>The Help tab: the three places to read about the mod, ask about it and support it.</summary>
             public static readonly ModString Help = new ModString("Screens.Help", "Help");

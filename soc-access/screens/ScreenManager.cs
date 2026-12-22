@@ -542,6 +542,11 @@ namespace SongsOfConquestAccess.Screens
                 return true;
             }
 
+            if (action.Key == AccessibilityActions.SubmitBugReport.Key)
+            {
+                return BugReportScreen.Open();
+            }
+
             if (_reviewBufferController != null)
             {
                 if (action.Key == AccessibilityActions.PreviousBuffer.Key)
@@ -604,6 +609,12 @@ namespace SongsOfConquestAccess.Screens
             if (action.Key == AccessibilityActions.SpeakTimeLeft.Key)
             {
                 return Get<AdventureMapScreen>() != null || Get<CombatScreen>() != null || Get<PreBattleMenuScreen>() != null;
+            }
+
+            if (action.Key == AccessibilityActions.SubmitBugReport.Key)
+            {
+                // Opening the reporter while it is up would make the game close its menu.
+                return Get<BugReportScreen>() == null;
             }
 
             if (IsReviewBufferAction(action))

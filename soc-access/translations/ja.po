@@ -3465,6 +3465,16 @@ msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"
 msgstr "ブックマーク{0}への方角を読み上げ"
 
+#. Actions.SubmitBugReport
+msgctxt "Actions.SubmitBugReport"
+msgid "Submit Bug Report With Screenshot"
+msgstr "スクリーンショット付きでバグを報告"
+
+#. Actions.SubmitBugReportTooltip
+msgctxt "Actions.SubmitBugReportTooltip"
+msgid "Opens the game's bug report form with a screenshot of the current screen attached. The report goes to the game's developers, not the mod's. Replaces the game's shortcut of pressing B three times, which conflicts with the mod's keys and typeahead"
+msgstr "現在の画面のスクリーンショットを添付して、ゲームのバグ報告フォームを開きます。報告はMODではなくゲームの開発者に送られます。Bを3回押すゲーム本来のショートカットは、MODのキーや先行入力検索と競合するため、その代わりに使います"
+
 #. Actions.SummarizeReachableEntities
 msgctxt "Actions.SummarizeReachableEntities"
 msgid "Summarize Reachable Entities"
@@ -4369,6 +4379,11 @@ msgstr "プレイ中のゲームとは別のゲームにブックマークを{0}
 msgctxt "Screens.BookmarksImportedForLaterGame_0"
 msgid "Imported {0} bookmark. It will be used when that game is played."
 msgstr "ブックマークを{0}件インポートしました。そのゲームをプレイするときに使用されます。"
+
+#. Screens.General
+msgctxt "Screens.General"
+msgid "General"
+msgstr "一般"
 
 #. Screens.HexGrid
 msgctxt "Screens.HexGrid"

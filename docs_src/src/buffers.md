@@ -11,3 +11,5 @@ Other screens can expose additional buffers, such as notifications on the advent
 - `Ctrl+Down`: next line in the current buffer
 - `Ctrl+Home`: first line in the current buffer
 - `Ctrl+End`: last line in the current buffer
+
+Pressing `Ctrl+Up` on the first line or `Ctrl+Down` on the last line plays the game's invalid action sound and reads the line again.

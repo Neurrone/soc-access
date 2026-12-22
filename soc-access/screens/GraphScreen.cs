@@ -77,6 +77,17 @@ namespace SongsOfConquestAccess.Screens
         }
 
         /// <summary>
+        /// Whether a row is read again when the thing it is about (<see cref="ControlId.Subject"/>) is
+        /// replaced under the cursor by another in the same place. Only a changed label is said
+        /// otherwise, so a replacement worded exactly as the one before it would pass in silence.
+        /// False, the default: most screens build their subjects afresh for the same row.
+        /// </summary>
+        public virtual bool ReadsReplacedRow(ControlId id)
+        {
+            return false;
+        }
+
+        /// <summary>
         /// Frames this screen's name and arrival wait when it is focused, asked at that moment: a page
         /// closed over it may have started something the game finishes a frame later (the Unused
         /// Movement dialog's Confirm ends the turn on the frame after it closes), and what the screen

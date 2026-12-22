@@ -3465,6 +3465,16 @@ msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"
 msgstr "朗读到书签 {0} 的方向"
 
+#. Actions.SubmitBugReport
+msgctxt "Actions.SubmitBugReport"
+msgid "Submit Bug Report With Screenshot"
+msgstr "提交带截图的错误报告"
+
+#. Actions.SubmitBugReportTooltip
+msgctxt "Actions.SubmitBugReportTooltip"
+msgid "Opens the game's bug report form with a screenshot of the current screen attached. The report goes to the game's developers, not the mod's. Replaces the game's shortcut of pressing B three times, which conflicts with the mod's keys and typeahead"
+msgstr "打开游戏的错误报告表单，并附上当前屏幕的截图。报告会发送给游戏的开发者，而不是模组的开发者。用于代替游戏连按三次 B 的快捷方式，因为它与模组的按键和输入搜索冲突"
+
 #. Actions.SummarizeReachableEntities
 msgctxt "Actions.SummarizeReachableEntities"
 msgid "Summarize Reachable Entities"
@@ -4369,6 +4379,11 @@ msgstr "已为另一局游戏（非当前进行的游戏）导入 {0} 个书签"
 msgctxt "Screens.BookmarksImportedForLaterGame_0"
 msgid "Imported {0} bookmark. It will be used when that game is played."
 msgstr "已导入 {0} 个书签。游玩该局游戏时将会使用。"
+
+#. Screens.General
+msgctxt "Screens.General"
+msgid "General"
+msgstr "常规"
 
 #. Screens.HexGrid
 msgctxt "Screens.HexGrid"

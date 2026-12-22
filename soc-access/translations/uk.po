@@ -3515,6 +3515,16 @@ msgctxt "Actions.SpeakBookmarkDirection"
 msgid "Speak Direction To Bookmark {0}"
 msgstr "Оголосити напрямок до закладки {0}"
 
+#. Actions.SubmitBugReport
+msgctxt "Actions.SubmitBugReport"
+msgid "Submit Bug Report With Screenshot"
+msgstr "Надіслати звіт про помилку зі знімком екрана"
+
+#. Actions.SubmitBugReportTooltip
+msgctxt "Actions.SubmitBugReportTooltip"
+msgid "Opens the game's bug report form with a screenshot of the current screen attached. The report goes to the game's developers, not the mod's. Replaces the game's shortcut of pressing B three times, which conflicts with the mod's keys and typeahead"
+msgstr "Відкриває форму звіту про помилку гри з доданим знімком поточного екрана. Звіт надсилається розробникам гри, а не мода. Замінює ігрове сполучення — потрійне натискання B, яке конфліктує з клавішами та пошуком під час введення в моді"
+
 #. Actions.SummarizeReachableEntities
 msgctxt "Actions.SummarizeReachableEntities"
 msgid "Summarize Reachable Entities"
@@ -4459,6 +4469,11 @@ msgstr "Імпортовано {0} закладки. Їх буде викори�
 msgctxt "Screens.BookmarksImportedForLaterGame_2"
 msgid "Imported {0} bookmarks. They will be used when that game is played."
 msgstr "Імпортовано {0} закладок. Їх буде використано, коли ви гратимете в цю гру."
+
+#. Screens.General
+msgctxt "Screens.General"
+msgid "General"
+msgstr "Загальні"
 
 #. Screens.HexGrid
 msgctxt "Screens.HexGrid"

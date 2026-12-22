@@ -1,3 +1,4 @@
+using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Speech;
 
@@ -5,6 +6,9 @@ namespace SongsOfConquestAccess.Buffers
 {
     public sealed class ReviewBufferController
     {
+        // The game's own sound for an action it refuses.
+        private const string EdgeSound = "Common_NegativeBeep";
+
         private readonly ReviewBufferManager _buffers;
 
         public ReviewBufferController(ReviewBufferManager buffers)
@@ -71,6 +75,13 @@ namespace SongsOfConquestAccess.Buffers
             {
                 Speak(ModText.Get(ModStrings.UI.BufferEmpty));
                 return;
+            }
+
+            // Already on the first or the last line: the line is read again, with the sound that
+            // says there is nothing past it.
+            if (move.Result != ReviewBufferMoveResult.Moved)
+            {
+                NativeSoundUtility.PostEvent(EdgeSound);
             }
 
             Speak(line);

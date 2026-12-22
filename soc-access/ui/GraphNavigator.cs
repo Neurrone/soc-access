@@ -834,6 +834,13 @@ namespace SongsOfConquestAccess.UI
             // asked for is not where the player is going, and is not said.
             bool inFlight = OwnPendingFocus != null;
             bool moved = arrived || _lastSpokenKey == null || !_lastSpokenKey.Equals(node.Id);
+            if (!moved && !ReferenceEquals(_lastSpokenKey.Subject, node.Id.Subject) && _screen.ReadsReplacedRow(node.Id))
+            {
+                // The readout below says the new row whole, so the live watch starts from it.
+                moved = true;
+                _liveKey = null;
+            }
+
             if (moved && !inFlight && _lastSpokenKey == null && HoldingArrival(node))
             {
                 return;

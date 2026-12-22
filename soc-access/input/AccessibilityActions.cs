@@ -43,6 +43,12 @@ namespace SongsOfConquestAccess.Input
         public static readonly InputAction SpeakTimeLeft = OneShot("speak_time_left", ModStrings.Actions.SpeakTimeLeft, InputClaimScope.Screen)
             .AddBinding(new KeyboardBinding(Key.T, ctrl: true));
 
+        /// <summary>The game's bug reporter, whose own shortcut is three presses of B: the mod takes
+        /// letters for its keys and its type-ahead, so the game never sees them.</summary>
+        public static readonly InputAction SubmitBugReport = OneShot("submit_bug_report", ModStrings.Actions.SubmitBugReport, InputClaimScope.Screen)
+            .AddBinding(new KeyboardBinding(Key.B, ctrl: true, shift: true, alt: true))
+            .Describe(() => ModText.Get(ModStrings.Actions.SubmitBugReportTooltip));
+
         public static readonly InputAction PreviousBuffer = OneShot("previous_buffer", ModStrings.Actions.PreviousBuffer, InputClaimScope.Screen)
             .AddBinding(new KeyboardBinding(Key.LeftArrow, ctrl: true));
 
@@ -66,6 +72,7 @@ namespace SongsOfConquestAccess.Input
             SummarizeResources,
             SummarizeEnemyResources,
             SpeakTimeLeft,
+            SubmitBugReport,
             PreviousBuffer,
             NextBuffer,
             PreviousBufferLine,

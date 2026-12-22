@@ -42,6 +42,9 @@ namespace SongsOfConquestAccess.Screens
         private static readonly ScreenSource<IBugReporterController> Source =
             LazyMenus.FromProject<IBugReporterController>();
 
+        private static readonly ScreenSource<IBugReporterShortcut> ShortcutSource =
+            ScreenSource<IBugReporterShortcut>.FromProject();
+
         private readonly GameTextEditor _editor = new GameTextEditor();
 
         // The window the screen last announced a name for. Mod-owned: it outlives no menu (the
@@ -49,6 +52,20 @@ namespace SongsOfConquestAccess.Screens
         // left. There is no hook that fires on a window swap; the update reads it from the game.
         [ModOwned("a said-text baseline")]
         private BugReportWindow _lastWindow = BugReportWindow.None;
+
+        /// <summary>Opens the reporter through the game's own shortcut, which takes the screenshot
+        /// first and shows the form on the next frame, so the form is not in the picture.</summary>
+        public static bool Open()
+        {
+            IBugReporterShortcut shortcut = ShortcutSource.Current;
+            if (shortcut == null)
+            {
+                return false;
+            }
+
+            shortcut.Open("accessibility mod");
+            return true;
+        }
 
         protected override object ResolveMenu()
         {

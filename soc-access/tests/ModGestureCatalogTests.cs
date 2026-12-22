@@ -20,6 +20,7 @@ namespace SongsOfConquestAccess.Tests
             Assert.IsTrue(ModGestureCatalog.IsRebindable(AccessibilityActions.CombatInspect));
             Assert.IsTrue(ModGestureCatalog.IsRebindable(AccessibilityActions.HexGridWest));
             Assert.IsTrue(ModGestureCatalog.IsRebindable(AccessibilityActions.SaveBookmarks[0]));
+            Assert.IsTrue(ModGestureCatalog.IsRebindable(AccessibilityActions.SubmitBugReport));
         }
 
         [TestMethod]

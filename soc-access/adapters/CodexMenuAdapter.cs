@@ -333,17 +333,13 @@ namespace SongsOfConquestAccess.Adapters
             }
 
             // Reached only when the key above says the body has been redrawn, so a still article
-            // costs no walk.
+            // costs no walk. A text's size says nothing here: the game loads its fonts in the
+            // background, and until a text's font arrives, frames after the redraw, it measures zero.
             UITextMesh[] textMeshes = contentParent.GetComponentsInChildren<UITextMesh>(false);
             for (int i = 0; i < textMeshes.Length; i++)
             {
                 UITextMesh textMesh = textMeshes[i];
                 RectTransform sourceTransform = ((Component)textMesh).GetComponent<RectTransform>();
-                if (IsZeroSize(sourceTransform))
-                {
-                    continue;
-                }
-
                 string rawText = UITextMeshTextUtility.GetEffectiveText(textMesh);
                 if (string.IsNullOrWhiteSpace(rawText))
                 {
@@ -743,7 +739,7 @@ namespace SongsOfConquestAccess.Adapters
                 amounts.Add(new EssenceAmount(GetEssenceAmountText(allEssences[i].Item1, allEssences[i].Item2)));
             }
 
-            items.Add(new CodexContentItem(SpokenText.Get(_localization, "Units/Types/EssenceIntro", string.Empty), amounts, sourceTransform));
+            items.Add(new CodexContentItem(SpokenText.Get(_localization, "Units/Types/EssenceIntro", string.Empty).TrimEnd(':', '：', ' '), amounts, sourceTransform));
         }
 
         private static void AddUnitInfoSectionItems(List<CodexContentItem> items, UnitCodexContentInfoSection section)
@@ -808,8 +804,7 @@ namespace SongsOfConquestAccess.Adapters
             }
 
             Component component = textMesh as Component;
-            RectTransform rect = component != null ? component.GetComponent<RectTransform>() : null;
-            if (component == null || !component.gameObject.activeInHierarchy || IsZeroSize(rect))
+            if (component == null || !component.gameObject.activeInHierarchy)
             {
                 return string.Empty;
             }
@@ -846,11 +841,6 @@ namespace SongsOfConquestAccess.Adapters
                 ? owner.GetType().GetField(fieldName, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)
                 : null;
             return field != null && object.ReferenceEquals(field.GetValue(owner), textMesh);
-        }
-
-        private static bool IsZeroSize(RectTransform rect)
-        {
-            return rect != null && (rect.rect.width <= 0.1f || rect.rect.height <= 0.1f);
         }
 
         private string GetEssenceAmountText(EssenceType essenceType, int count)
