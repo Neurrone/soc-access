@@ -329,6 +329,41 @@ namespace SongsOfConquestAccess.UI.Graph
             return pieces.Count > 0;
         }
 
+        // What the readout has not said of a block's title, or null when it has said all of it. A
+        // title the game composed of two names, "Southcreek Flats – Lean-To" (a building's details
+        // put its settlement before it), loses the name the readout gave and keeps the other: the
+        // two are separate facts, unlike "Cairn (visited)", whose pieces only mean anything together
+        // and so are said whole or not at all.
+        private static string TitleLeft(NodeAnnouncement[] said, string title)
+        {
+            if (AlreadySaid(said, title, true))
+            {
+                return null;
+            }
+
+            IList<string> names = SpokenText.TitleNames(title);
+            if (names.Count < 2)
+            {
+                return title;
+            }
+
+            List<string> left = new List<string>();
+            for (int i = 0; i < names.Count; i++)
+            {
+                if (!AlreadySaid(said, names[i], true))
+                {
+                    left.Add(names[i]);
+                }
+            }
+
+            if (left.Count == names.Count)
+            {
+                return title;
+            }
+
+            return left.Count == 0 ? null : string.Join(" \u2013 ", left.ToArray());
+        }
+
         private static bool AnySays(List<string> texts, string phrase)
         {
             for (int i = 0; i < texts.Count; i++)
@@ -405,7 +440,8 @@ namespace SongsOfConquestAccess.UI.Graph
                     string line = spoken[i].Trim();
                     bool isTitle = title;
                     title = false;
-                    if (AlreadySaid(said, line, isTitle) || SpokenText.Mentions(earlier, start, line))
+                    line = isTitle ? TitleLeft(said, line) : (AlreadySaid(said, line, false) ? null : line);
+                    if (line == null || SpokenText.Mentions(earlier, start, line))
                     {
                         continue;
                     }
