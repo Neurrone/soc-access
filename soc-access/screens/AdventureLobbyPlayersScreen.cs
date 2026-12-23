@@ -374,6 +374,11 @@ namespace SongsOfConquestAccess.Screens
             // Watched on the player's own slot: pressing Join takes its button away a moment before the
             // game draws their name, so the cursor first reads the slot as it was before.
             vtable.Announcements[0].Live = Live.IsLocalSlot(it);
+            // An empty slot draws no faction or colour button, so its row says them here: the
+            // colour the row is tinted with, and in a loaded game the faction the save holds, which
+            // is how a returning player finds the slot that was theirs.
+            vtable.Announcements.Add(GraphNodes.ValuePart(() => it.IsEmpty ? it.ColorName : null, watch: false));
+            vtable.Announcements.Add(GraphNodes.ValuePart(() => it.IsEmpty ? it.SavedFactionName : null, watch: false));
             vtable.Announcements.Add(GraphNodes.ValuePart(() => ReadyText(it)));
             vtable.Announcements.Add(GraphNodes.ValuePart(() => it.DlcRequirementText));
             vtable.OnFocusVisual = it.FocusNative;
