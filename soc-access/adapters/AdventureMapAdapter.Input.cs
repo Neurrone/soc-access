@@ -162,7 +162,7 @@ namespace SongsOfConquestAccess.Adapters
             }
 
             ScreenInputOverride screenInputOverride;
-            if (!TryBeginScreenInputOverride(tilePosition, out screenInputOverride))
+            if (!TryBeginScreenInputOverride(inputModule, tilePosition, out screenInputOverride))
             {
                 PublishDenied(tilePosition, targetFailureMessage);
                 return false;
@@ -181,7 +181,7 @@ namespace SongsOfConquestAccess.Adapters
             return true;
         }
 
-        private bool TryBeginScreenInputOverride(Vector2Int tilePosition, out ScreenInputOverride screenInputOverride)
+        private bool TryBeginScreenInputOverride(object inputModule, Vector2Int tilePosition, out ScreenInputOverride screenInputOverride)
         {
             screenInputOverride = null;
             if (_inputManager == null || _inputManager.Screen == null || _inputManager.Screen.Primary == null)
@@ -203,25 +203,83 @@ namespace SongsOfConquestAccess.Adapters
                 return false;
             }
 
-            Vector3 worldPosition = GetWorldCenter(tilePosition);
-            Vector3 screenPosition3 = _cameraController.Camera.WorldToScreenPoint(worldPosition);
-            Vector2 screenPosition = new Vector2(screenPosition3.x, screenPosition3.y);
-            if (screenPosition3.z < 0f
-                || screenPosition.x < 0f
-                || screenPosition.y < 0f
-                || screenPosition.x > Screen.width
-                || screenPosition.y > Screen.height)
+            Vector3 center = GetWorldCenter(tilePosition);
+            Vector2 screenPosition;
+            if (!TryGetOnScreenPoint(center, out screenPosition))
             {
                 SocAccessMod.Instance?.LogWarning("AdventureMapAdapter could not target tile " + FormatTile(tilePosition) + " because its screen position is outside the current view: " + screenPosition);
                 return false;
             }
 
-            // A still mouse over the world at the tile's screen point, put back in the finally that
+            // The mouse module's own answer to which tile the pointer is on. The gamepad module aims
+            // with the screen centre instead and has no such method; its click goes to the centre.
+            MethodInfo tileAtPointer = AccessTools.Method(inputModule.GetType(), "GetTileAtMousePos");
+            if (tileAtPointer != null)
+            {
+                Vector2? offset = TileClickPoints.Find(candidate =>
+                    ClickLandsOnTile(inputModule, tileAtPointer, response, center + new Vector3(candidate.x, 0f, candidate.y), tilePosition));
+                if (!offset.HasValue)
+                {
+                    SocAccessMod.Instance?.LogWarning("AdventureMapAdapter could not target tile " + FormatTile(tilePosition) + " because something in front of it covers it");
+                    return false;
+                }
+
+                TryGetOnScreenPoint(center + new Vector3(offset.Value.x, 0f, offset.Value.y), out screenPosition);
+            }
+
+            // A still mouse over the world at a screen point of the tile, put back in the finally that
             // ends TryInvokeNativeMapInput. The same five properties the game's own mouse writes, so
             // the native handler sees exactly what a click there would have left it (AGENTS.md,
             // "Native Input Equivalence").
             screenInputOverride = ScreenInputOverride.ApplyMouseClick(response, screenPosition, "AdventureMapAdapter");
             return screenInputOverride != null;
+        }
+
+        private bool TryGetOnScreenPoint(Vector3 worldPosition, out Vector2 screenPosition)
+        {
+            Vector3 point = _cameraController.Camera.WorldToScreenPoint(worldPosition);
+            screenPosition = new Vector2(point.x, point.y);
+            return point.z >= 0f
+                && point.x >= 0f
+                && point.y >= 0f
+                && point.x <= Screen.width
+                && point.y <= Screen.height;
+        }
+
+        /// <summary>Whether the game would give a click at a world point to the tile: to the tile
+        /// itself, or to another tile of the map object on it.</summary>
+        private bool ClickLandsOnTile(object inputModule, MethodInfo tileAtPointer, object response, Vector3 worldPosition, Vector2Int tilePosition)
+        {
+            Vector2 screenPosition;
+            if (!TryGetOnScreenPoint(worldPosition, out screenPosition))
+            {
+                return false;
+            }
+
+            Vector2Int hit;
+            using (ScreenInputOverride pointer = ScreenInputOverride.ApplyPosition(response, screenPosition, "AdventureMapAdapter"))
+            {
+                if (pointer == null)
+                {
+                    return false;
+                }
+
+                hit = (Vector2Int)tileAtPointer.Invoke(inputModule, null);
+            }
+
+            if (hit == tilePosition)
+            {
+                return true;
+            }
+
+            // The game answers a click on an object of several tiles with one of them. A wielder
+            // standing on either tile is a target of its own.
+            IMapEntity entity = _facade.MapEntities.GetAt(hit);
+            int team = GetLocalTeamId();
+            return entity != null
+                && entity == _facade.MapEntities.GetAt(tilePosition)
+                && _facade.Commanders.GetAtPoint(team, hit) == null
+                && _facade.Commanders.GetAtPoint(team, tilePosition) == null;
         }
 
         private object GetCurrentInputModule()
