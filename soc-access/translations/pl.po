@@ -4385,6 +4385,11 @@ msgctxt "Screens.CustomCategoryNameTakenTitle"
 msgid "Name already in use"
 msgstr "Nazwa jest już zajęta"
 
+#. Screens.CustomCategoryReachableOnly
+msgctxt "Screens.CustomCategoryReachableOnly"
+msgid "Only show what the selected wielder can reach this turn"
+msgstr "Pokazuj tylko to, do czego wybrany bohater może dotrzeć w tej turze"
+
 #. Screens.Cursor
 msgctxt "Screens.Cursor"
 msgid "Cursor"

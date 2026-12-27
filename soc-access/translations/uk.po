@@ -4385,6 +4385,11 @@ msgctxt "Screens.CustomCategoryNameTakenTitle"
 msgid "Name already in use"
 msgstr "Ім'я вже використовується"
 
+#. Screens.CustomCategoryReachableOnly
+msgctxt "Screens.CustomCategoryReachableOnly"
+msgid "Only show what the selected wielder can reach this turn"
+msgstr "Показувати лише те, до чого вибраний герой може дістатися цього ходу"
+
 #. Screens.Cursor
 msgctxt "Screens.Cursor"
 msgid "Cursor"

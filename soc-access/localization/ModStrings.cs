@@ -843,6 +843,8 @@
             public static readonly ModString CustomCategoryNameMissingTitle = new ModString("Screens.CustomCategoryNameMissingTitle", "Name missing");
             public static readonly ModString CustomCategoryNameTaken = new ModString("Screens.CustomCategoryNameTaken", "{0} is already the name of a category");
             public static readonly ModString CustomCategoryNameTakenTitle = new ModString("Screens.CustomCategoryNameTakenTitle", "Name already in use");
+            /// <summary>The checkbox that limits an adventure map custom category to what is in range.</summary>
+            public static readonly ModString CustomCategoryReachableOnly = new ModString("Screens.CustomCategoryReachableOnly", "Only show what the selected wielder can reach this turn");
             /// <summary>The Keybinds tab region for the graph cursor: arrows, stops, regions, clicks.</summary>
             public static readonly ModString Cursor = new ModString("Screens.Cursor", "Cursor");
             public static readonly ModString CancelAbility = new ModString("Screens.CancelAbility", "Cancel ability");

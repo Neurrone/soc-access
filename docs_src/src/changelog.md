@@ -1,5 +1,14 @@
 # Changelog
 
+## V1.1.4
+
+- `Ctrl+F` on the adventure map now starts editing the search box right away, so you don't need to press `Enter` first
+- The scanner now reads `Guarded` for things whose tooltip says an army guards them
+- Custom scanner categories on the adventure map have a new checkbox, "Only show what the selected wielder can reach this turn"
+- Name visible blockers if movement failed where you have sight of them. Note that if there are wielders or unexplored locations that prevent movement, the nearest reachable location is read instead
+- Fixed clicks on the adventure map going to a neighbouring tile instead if it contains an object or wielder blocking the view from the camera
+- In multiplayer, the coloured tint applied to empty slots is now read. When rejoining a loaded multiplayer game, you can land in any slot, and an empty slot only read "Empty", so there was no way to tell which slot had been yours
+
 ## V1.1.3
 
 - Added a command to report a bug in the game to its developers, `Ctrl+Alt+Shift+B` by default. It takes a screenshot and opens the game's bug report form. The game's own shortcut, pressing `B` three times, conflicts with typeahead

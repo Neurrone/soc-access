@@ -4325,6 +4325,11 @@ msgctxt "Screens.CustomCategoryNameTakenTitle"
 msgid "Name already in use"
 msgstr "名前はすでに使用されています"
 
+#. Screens.CustomCategoryReachableOnly
+msgctxt "Screens.CustomCategoryReachableOnly"
+msgid "Only show what the selected wielder can reach this turn"
+msgstr "選択中のウィールダーがこのターンに到達できるものだけを表示"
+
 #. Screens.Cursor
 msgctxt "Screens.Cursor"
 msgid "Cursor"

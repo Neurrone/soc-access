@@ -12,6 +12,7 @@ using SongsOfConquestAccess.Input;
 using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Scanner;
 using SongsOfConquestAccess.Scopes;
+using SongsOfConquestAccess.Screens;
 using SongsOfConquestAccess.Speech;
 using SongsOfConquestAccess.Speech.Spatial;
 using UnityEngine;
@@ -94,20 +95,27 @@ namespace SongsOfConquestAccess.UI
             _scanner = new ScannerController(
                 origin => ApplyClusters(
                     ScannerCustomCategorySynthesizer.ApplyFromSettings(
-                        _adapter != null ? _adapter.BuildScannerSnapshot(origin) : null)),
+                        _adapter != null ? _adapter.BuildScannerSnapshot(origin) : null,
+                        result => _adapter.IsReachableThisTurn(result))),
                 () => _cursorTile,
                 (result, cursorHint) => _adapter != null
                     ? _adapter.TryRefreshScannerResult(result, cursorHint)
                     : ScannerResultRefresh.Invalid,
                 JumpToScannerResult,
-                (result, directions, index, count, includeItemName) => new AdventureScannerSpeechContext(
-                    result,
-                    _adapter.GetTile(result.Position),
-                    CursorElevation(),
-                    directions,
-                    index,
-                    count,
-                    includeItemName),
+                (result, directions, index, count, includeItemName) =>
+                {
+                    // The game composes the tooltip this comes from, so it is asked only for a
+                    // result being read, not for every result in a snapshot.
+                    result.GuardedLabel = _adapter.GetGuardedLabel(result);
+                    return new AdventureScannerSpeechContext(
+                        result,
+                        _adapter.GetTile(result.Position),
+                        CursorElevation(),
+                        directions,
+                        index,
+                        count,
+                        includeItemName);
+                },
                 ScannerDirectionMode.Square,
                 _adapter,
                 ApplyClusters);
@@ -971,6 +979,7 @@ namespace SongsOfConquestAccess.UI
 
             string search = ModText.Get(ModStrings.Scanner.Search);
             string cancel = GameText.Get(_adapter.LocalizationHandler, "Common/Cancel", string.Empty);
+            MessageDialogScreen.EditOnArrival = true;
             systemPopups
                 .AskForInput(
                     search,
@@ -986,6 +995,7 @@ namespace SongsOfConquestAccess.UI
 
         private void HandleScannerSearchResponse(AsyncResponse response)
         {
+            MessageDialogScreen.EditOnArrival = false;
             if (!response.Success)
             {
                 return;

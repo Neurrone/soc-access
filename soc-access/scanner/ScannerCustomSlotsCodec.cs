@@ -11,7 +11,8 @@ namespace SongsOfConquestAccess.Scanner
     /// order; an empty record is an empty slot. A record is the name, the
     /// selectors and the keywords separated by pipes; selectors and keywords are
     /// comma separated, and a selector is its category key and subcategory key
-    /// separated by a colon. Names and keywords are player-authored, so every
+    /// separated by a colon. A fourth field, present only when it is on, limits the category to
+    /// what the selected wielder can reach. Names and keywords are player-authored, so every
     /// separator is backslash escaped and only unescaped at the innermost split.
     ///
     /// Short and long text both read: a record the string does not reach is an
@@ -24,6 +25,7 @@ namespace SongsOfConquestAccess.Scanner
         private const char ItemSeparator = ',';
         private const char SelectorSeparator = ':';
         private const char EscapePrefix = '\\';
+        private const string ReachableOnlyMark = "reachable";
 
         public static string Encode(ScannerCustomSlots slots)
         {
@@ -95,6 +97,12 @@ namespace SongsOfConquestAccess.Scanner
 
                 builder.Append(Escape(category.Keywords[i]));
             }
+
+            if (category.ReachableOnly)
+            {
+                builder.Append(FieldSeparator);
+                builder.Append(ReachableOnlyMark);
+            }
         }
 
         private static ScannerCustomCategory DecodeCategory(string record)
@@ -112,6 +120,7 @@ namespace SongsOfConquestAccess.Scanner
             }
 
             ReadSelectorsAndKeywords(category, fields, 1);
+            category.SetReachableOnly(fields.Count > 3 && fields[3] == ReachableOnlyMark);
             return category;
         }
 

@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 using System.Text;
 using SongsOfConquestAccess.Localization;
 
@@ -36,9 +37,11 @@ namespace SongsOfConquestAccess.Scanner
         /// <summary>
         /// Applies the categories the player defined for whichever taxonomy the
         /// snapshot was built from, and hands the snapshot back so a snapshot
-        /// builder can wrap its own result in one call.
+        /// builder can wrap its own result in one call. <paramref name="isReachable"/> answers for
+        /// the categories limited to what the selected wielder can reach; a surface with no wielder
+        /// passes none and nothing is limited.
         /// </summary>
-        public static ScannerSnapshot ApplyFromSettings(ScannerSnapshot snapshot)
+        public static ScannerSnapshot ApplyFromSettings(ScannerSnapshot snapshot, Func<ScannerResult, bool> isReachable = null)
         {
             if (snapshot != null && snapshot.Taxonomy != null)
             {
@@ -46,13 +49,13 @@ namespace SongsOfConquestAccess.Scanner
                 // without the player's categories still scans the map.
                 ScannerContribution.Run(
                     "custom categories",
-                    () => Apply(snapshot, ModSettings.GetScannerCustomSlots(snapshot.Taxonomy.Key)));
+                    () => Apply(snapshot, ModSettings.GetScannerCustomSlots(snapshot.Taxonomy.Key), isReachable));
             }
 
             return snapshot;
         }
 
-        public static void Apply(ScannerSnapshot snapshot, ScannerCustomSlots slots)
+        public static void Apply(ScannerSnapshot snapshot, ScannerCustomSlots slots, Func<ScannerResult, bool> isReachable = null)
         {
             if (snapshot == null || slots == null)
             {
@@ -61,9 +64,10 @@ namespace SongsOfConquestAccess.Scanner
 
             List<ScannerCategory> synthesized = new List<ScannerCategory>();
             KeywordCandidates candidates = new KeywordCandidates(snapshot);
+            Func<ScannerResult, bool> reachable = OncePerKey(isReachable);
             for (int i = 0; i < ScannerCustomSlots.Count; i++)
             {
-                ScannerCategory category = Build(snapshot, slots.Slot(i), i, candidates);
+                ScannerCategory category = Build(snapshot, slots.Slot(i), i, candidates, reachable);
                 if (category != null)
                 {
                     synthesized.Add(category);
@@ -73,16 +77,42 @@ namespace SongsOfConquestAccess.Scanner
             snapshot.PrependCategories(synthesized);
         }
 
+        /// <summary>The same thing is filed under several scopes and asked about in each, and an
+        /// answer can cost a pathfind, so each is asked for once a pass.</summary>
+        private static Func<ScannerResult, bool> OncePerKey(Func<ScannerResult, bool> ask)
+        {
+            if (ask == null)
+            {
+                return null;
+            }
+
+            Dictionary<string, bool> answers = new Dictionary<string, bool>(StringComparer.Ordinal);
+            return result =>
+            {
+                bool answer;
+                if (!answers.TryGetValue(result.Key, out answer))
+                {
+                    answer = ask(result);
+                    answers.Add(result.Key, answer);
+                }
+
+                return answer;
+            };
+        }
+
         private static ScannerCategory Build(
             ScannerSnapshot snapshot,
             ScannerCustomCategory definition,
             int slot,
-            KeywordCandidates candidates)
+            KeywordCandidates candidates,
+            Func<ScannerResult, bool> isReachable)
         {
             if (definition == null)
             {
                 return null;
             }
+
+            Func<ScannerResult, bool> includes = definition.ReachableOnly ? isReachable : null;
 
             ScannerCategory category = new ScannerCategory(
                 CategoryKeyFor(slot),
@@ -98,12 +128,12 @@ namespace SongsOfConquestAccess.Scanner
 
             for (int i = 0; i < definition.Selectors.Count; i++)
             {
-                AddSelector(snapshot, category, all, addedToAll, definition.Selectors[i]);
+                AddSelector(snapshot, category, all, addedToAll, definition.Selectors[i], includes);
             }
 
             for (int i = 0; i < definition.Keywords.Count; i++)
             {
-                AddKeyword(category, all, addedToAll, candidates, definition.Keywords[i]);
+                AddKeyword(category, all, addedToAll, candidates, definition.Keywords[i], includes);
             }
 
             return category;
@@ -122,6 +152,11 @@ namespace SongsOfConquestAccess.Scanner
                 stamp.Append(KeywordKeyPrefix).Append(definition.Keywords[i]).Append('\n');
             }
 
+            if (definition.ReachableOnly)
+            {
+                stamp.Append("reachable\n");
+            }
+
             return stamp.ToString();
         }
 
@@ -130,7 +165,8 @@ namespace SongsOfConquestAccess.Scanner
             ScannerCategory category,
             ScannerSubcategory all,
             HashSet<string> addedToAll,
-            ScannerCustomCategorySelector selector)
+            ScannerCustomCategorySelector selector,
+            Func<ScannerResult, bool> includes)
         {
             ScannerSubcategory source = FindSubcategory(snapshot, selector.CategoryKey, selector.SubcategoryKey);
             if (source == null)
@@ -149,6 +185,11 @@ namespace SongsOfConquestAccess.Scanner
             target.PreserveResultOrder = source.PreserveResultOrder;
             foreach (ScannerResult result in source.AllResults)
             {
+                if (includes != null && !includes(result))
+                {
+                    continue;
+                }
+
                 target.Add(result);
                 AddToAll(all, addedToAll, result);
             }
@@ -159,7 +200,8 @@ namespace SongsOfConquestAccess.Scanner
             ScannerSubcategory all,
             HashSet<string> addedToAll,
             KeywordCandidates candidates,
-            string keyword)
+            string keyword,
+            Func<ScannerResult, bool> includes)
         {
             string query = ScannerTextMatch.NormalizeQuery(keyword);
             if (query == null)
@@ -173,7 +215,9 @@ namespace SongsOfConquestAccess.Scanner
             for (int i = 0; i < searchable.Count; i++)
             {
                 KeywordCandidate candidate = searchable[i];
-                if (!candidate.Matches(query) || !added.Add(candidate.Result.Key))
+                if (!candidate.Matches(query)
+                    || !added.Add(candidate.Result.Key)
+                    || (includes != null && !includes(candidate.Result)))
                 {
                     continue;
                 }

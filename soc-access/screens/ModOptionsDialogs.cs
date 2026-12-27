@@ -534,6 +534,15 @@ namespace SongsOfConquestAccess.Screens
                 null,
                 text => CommitName(screen, parent, taxonomy, slot, nameField, text));
 
+            // Only the adventure map has a selected wielder to answer for.
+            if (taxonomy.Key == ScannerTaxonomyKeys.Adventure)
+            {
+                dialog.AddToggle(
+                    ModText.Get(ModStrings.Screens.CustomCategoryReachableOnly),
+                    category.ReachableOnly,
+                    value => ModSettings.SetScannerCustomCategoryReachableOnly(taxonomy.Key, slot, value));
+            }
+
             IReadOnlyList<ScannerCategoryDefinition> definitions = taxonomy.Categories;
             for (int i = 0; i < definitions.Count; i++)
             {

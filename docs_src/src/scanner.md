@@ -18,6 +18,8 @@ Currently visible things are read normally. Explored tiles that are not currentl
 
 Buildings and troop dwellings that were pillaged are read as `Pillaged`. Those that are not yours or an ally's are only under All, not under Enemy or Neutral, until they are repaired. Out of sight they are read as you last saw them, as the game draws them.
 
+Things whose tooltip says an army guards them are read as `Guarded`, for example `Unvisited, Guarded`. As in the tooltip, this is for the selected wielder and only for what is in sight.
+
 Your own structures and wielders are read as `Friendly` and an ally's as `Allied`. Both are listed under Friendly, and those of the same name are instances of one item. The tile under the map cursor uses the same two words.
 
 ## Controls
@@ -67,6 +69,8 @@ By default, tie first custom category is configured as "Explorer": unvisited pic
 
 Each press reads one cluster, as described under Clusters above, and selects its member nearest the cursor; `Home`, `J`, `End` and `Backspace` act on that member. Use `Alt` with the same key to hear the other members one at a time. Each press goes on from the last cluster, and starts again from the nearest one when you have moved the cursor or the category has new results.
 
+On the adventure map, each custom category has a checkbox, "Only show what the selected wielder can reach this turn". With it on, the category leaves out everything the selected wielder does not have the movement left to get to, and is empty when no wielder is selected.
+
 These 3 hotkeys are only available in the adventure map because they conflict with commands on the combat screen.
 
 ## Adventure Map Features
@@ -75,7 +79,7 @@ On the adventure map grid, the following additional features are supported.
 
 ### Search
 
-Use `Ctrl+f` to perform a search across all categories of the scanner. This is useful for finding specific things quickly. Results are placed in a temporary scanner category.
+Use `Ctrl+f` to perform a search across all categories of the scanner. This is useful for finding specific things quickly. The search box is ready to type in as it opens, which is read as "editing"; press `Enter` to search. Results are placed in a temporary scanner category.
 
 ### Look Around
 

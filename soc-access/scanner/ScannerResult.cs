@@ -106,6 +106,11 @@ namespace SongsOfConquestAccess.Scanner
         /// that is not pillaged.</summary>
         public string PillagedLabel { get; set; }
 
+        /// <summary>The game's own word for a thing its tooltip calls guarded, and null for anything
+        /// else. Read from the tooltip when the result is spoken, so it is not part of what groups
+        /// results into items.</summary>
+        public string GuardedLabel { get; set; }
+
         /// <summary>
         /// Whether the troop whose turn it is can attack this. Set by the
         /// screens that have an acting troop to answer for, and left alone
@@ -142,6 +147,7 @@ namespace SongsOfConquestAccess.Scanner
                 NotVisible = NotVisible,
                 Unvisited = Unvisited,
                 PillagedLabel = PillagedLabel,
+                GuardedLabel = GuardedLabel,
                 Attackable = Attackable,
                 Relationship = Relationship,
                 IsAllied = IsAllied,

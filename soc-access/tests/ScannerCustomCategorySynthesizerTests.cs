@@ -28,6 +28,26 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void ACategoryLimitedToWhatIsReachableLeavesTheRestOut()
+        {
+            ScannerSnapshot snapshot = BuildAdventureSnapshot();
+            ScannerCustomCategory near = new ScannerCustomCategory("Near");
+            near.SetSelector(ScannerCategoryKeys.Pickups, ScannerSubcategoryKeys.All, selected: true);
+            near.AddKeyword("grass");
+            near.SetReachableOnly(true);
+            ScannerCustomCategory everywhere = new ScannerCustomCategory("Everywhere");
+            everywhere.SetSelector(ScannerCategoryKeys.Pickups, ScannerSubcategoryKeys.All, selected: true);
+
+            ScannerCustomCategorySynthesizer.Apply(
+                snapshot,
+                Slots(near, everywhere),
+                result => result.Key == "pickup:chest" || result.Key == "wielder:grasshopper");
+
+            CollectionAssert.AreEquivalent(new[] { "pickup:chest", "wielder:grasshopper" }, Keys(snapshot.Categories[0].Subcategories[0]));
+            CollectionAssert.AreEquivalent(new[] { "pickup:chest", "pickup:crate" }, Keys(snapshot.Categories[1].Subcategories[0]));
+        }
+
+        [TestMethod]
         public void CustomCategoriesLeadTheCycle()
         {
             ScannerSnapshot snapshot = BuildAdventureSnapshot();

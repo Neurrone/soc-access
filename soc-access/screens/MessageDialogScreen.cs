@@ -8,6 +8,7 @@ using SongsOfConquest.Client.Menu;
 using SongsOfConquest.Client.Menu.Popup;
 using SongsOfConquest.Client.UI;
 using SongsOfConquestAccess.Adapters;
+using SongsOfConquestAccess.Scopes;
 using SongsOfConquestAccess.UI;
 using SongsOfConquestAccess.UI.Graph;
 using UnityEngine;
@@ -64,6 +65,12 @@ namespace SongsOfConquestAccess.Screens
             AccessTools.FieldRefAccess<MiniMenuActions, ConfirmPopup>("_confirmPopup");
 
         private readonly GameTextEditor _editor = new GameTextEditor();
+
+        /// <summary>The mod has asked the game for an input popup whose only purpose is to be typed
+        /// into (the scanner's search), so its field is edited as the cursor lands on it, without the
+        /// player's Enter. Whoever opens the popup sets it, and clears it when the popup answers.</summary>
+        [ModOwned("a request to edit the input popup the mod is opening")]
+        public static bool EditOnArrival { get; set; }
 
         // A subject of its own for each node the source gives no component for. The reconciler seats
         // the cursor by SUBJECT before it looks at the structural key, so two nodes sharing one
@@ -297,6 +304,34 @@ namespace SongsOfConquestAccess.Screens
         public override GameTextEditor Editor
         {
             get { return _editor; }
+        }
+
+        /// <summary>Whether the field is about to be edited without being asked for: what the player
+        /// types meanwhile must not start a search of the dialog.</summary>
+        private bool EditsOnArrival
+        {
+            get { return EditOnArrival && Live is SystemPopupAdapter && InputField != null; }
+        }
+
+        public override bool CapturesRawInput
+        {
+            get { return EditsOnArrival || base.CapturesRawInput; }
+        }
+
+        public override void OnUpdate()
+        {
+            // Not before the cursor has landed, which moves the game's selection and would end the
+            // edit, and not while the key that opened the popup is down, which would type into it.
+            if (EditsOnArrival
+                && Navigator != null
+                && Navigator.HasArrived(this)
+                && !SocAccessMod.Instance.InputRouter.HoldsCommandKey)
+            {
+                EditOnArrival = false;
+                _editor.Request(InputField);
+            }
+
+            base.OnUpdate();
         }
 
         /// <summary>The page has gone. The slot goes with it, so the adapter releases the handler it

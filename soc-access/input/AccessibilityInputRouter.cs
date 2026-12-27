@@ -680,6 +680,12 @@ namespace SongsOfConquestAccess.Input
             }
         }
 
+        /// <summary>Whether a key a mod command took is still physically down.</summary>
+        public bool HoldsCommandKey
+        {
+            get { return _activeBindings.Count > 0; }
+        }
+
         private ActiveBindingState FindActiveBindingForKey(Key key)
         {
             foreach (ActiveBindingState state in _activeBindings.Values)

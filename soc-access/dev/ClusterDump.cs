@@ -85,7 +85,7 @@ namespace SongsOfConquestAccess.Dev
                 Vector2Int origin = radius > 0 && cursor != null && cursor.Grid != null
                     ? cursor.Grid.CursorTile
                     : selected != null ? selected.Position : Vector2Int.zero;
-                ScannerSnapshot snapshot = ScannerCustomCategorySynthesizer.ApplyFromSettings(map.BuildScannerSnapshot(origin));
+                ScannerSnapshot snapshot = ScannerCustomCategorySynthesizer.ApplyFromSettings(map.BuildScannerSnapshot(origin), map.IsReachableThisTurn);
                 if (radius > 0)
                 {
                     snapshot = ScannerLookAround.Build(snapshot, origin, radius);

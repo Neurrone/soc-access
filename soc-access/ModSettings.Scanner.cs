@@ -106,6 +106,11 @@ namespace SongsOfConquestAccess
                 category => category.SetSelector(categoryKey, subcategoryKey, selected));
         }
 
+        public static bool SetScannerCustomCategoryReachableOnly(string taxonomyKey, int slot, bool value)
+        {
+            return MutateScannerCustomCategory(taxonomyKey, slot, category => category.SetReachableOnly(value));
+        }
+
         public static bool AddScannerCustomCategoryKeyword(string taxonomyKey, int slot, string keyword)
         {
             return MutateScannerCustomCategory(taxonomyKey, slot, category => category.AddKeyword(keyword));

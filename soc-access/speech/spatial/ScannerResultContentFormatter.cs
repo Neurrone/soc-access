@@ -121,6 +121,11 @@ namespace SongsOfConquestAccess.Speech.Spatial
                 parts.Add(ModText.Get(ModStrings.Scanner.Unvisited));
             }
 
+            if (!string.IsNullOrWhiteSpace(result.GuardedLabel))
+            {
+                parts.Add(result.GuardedLabel);
+            }
+
             if (!string.IsNullOrWhiteSpace(result.PillagedLabel))
             {
                 parts.Add(result.PillagedLabel);

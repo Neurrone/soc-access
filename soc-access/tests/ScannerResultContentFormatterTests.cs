@@ -112,6 +112,18 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void SaysThatAThingIsGuardedAfterWhetherItWasVisited()
+        {
+            ScannerResult result = new ScannerResult("entity:7", "Treasure Chest", new Vector2Int(3, 4))
+            {
+                Unvisited = true,
+                GuardedLabel = "Guarded"
+            };
+
+            StringAssert.Contains(Describe(result.Clone()), "Unvisited, Guarded");
+        }
+
+        [TestMethod]
         public void HonoursADisabledElement()
         {
             ScannerResult result = new ScannerResult("entity:7", "Gold mine", new Vector2Int(3, 4))

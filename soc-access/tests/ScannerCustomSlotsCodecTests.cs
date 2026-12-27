@@ -35,6 +35,18 @@ namespace SongsOfConquestAccess.Tests
         }
 
         [TestMethod]
+        public void TheReachableLimitSurvivesTheRoundTripAndIsOffInOlderText()
+        {
+            ScannerCustomSlots slots = new ScannerCustomSlots();
+            ScannerCustomCategory category = new ScannerCustomCategory("Near");
+            category.SetReachableOnly(true);
+            slots.Set(0, category);
+
+            Assert.IsTrue(ScannerCustomSlotsCodec.Decode(ScannerCustomSlotsCodec.Encode(slots)).Slot(0).ReachableOnly);
+            Assert.IsFalse(ScannerCustomSlotsCodec.Decode("Near||mine;;").Slot(0).ReachableOnly);
+        }
+
+        [TestMethod]
         public void SeparatorsInPlayerTextSurviveTheRoundTrip()
         {
             ScannerCustomSlots slots = new ScannerCustomSlots();

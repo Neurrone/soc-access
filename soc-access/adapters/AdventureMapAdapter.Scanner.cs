@@ -210,6 +210,81 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
+        /// <summary>
+        /// Whether the selected wielder can get to a result with the movement it has left, by the
+        /// rules <see cref="GetReachableAdventureEntities"/> lists by: a map entity it can walk to and
+        /// interact with, a wielder whose zone of control it can walk into, and for anything else a
+        /// tile of it in reach. A wielder out of sight is judged by the tile it was last seen on, so
+        /// the answer never tells where it went. False without a selected wielder, and for the
+        /// selected wielder itself.
+        /// </summary>
+        public bool IsReachableThisTurn(ScannerResult result)
+        {
+            ICommanderState selected = _selectionHandler != null ? _selectionHandler.SelectedCommander : null;
+            if (result == null || selected == null || !selected.IsAlive || selected.TeamId < 0 || _facade == null || _facade.Level == null)
+            {
+                return false;
+            }
+
+            if (result.Kind == ScannerResultKind.Point && result.StableReference is int id)
+            {
+                if (id == selected.Id)
+                {
+                    return false;
+                }
+
+                ICommanderState commander = FindCommanderById(id);
+                float distance;
+                if (commander != null && IsCommanderVisibleNow(commander))
+                {
+                    return TryGetReachableCommanderDistance(commander, selected, selected.TeamId, out distance);
+                }
+
+                if (commander == null && _facade.Level.CanMoveToAndInteract(id, selected.Id))
+                {
+                    return true;
+                }
+            }
+
+            Dictionary<Vector2Int, float> reachable = GetReachableMovementCosts(selected, selected.TeamId);
+            for (int i = 0; i < result.Points.Count; i++)
+            {
+                if (reachable.ContainsKey(result.Points[i]))
+                {
+                    return true;
+                }
+            }
+
+            return reachable.ContainsKey(result.Position);
+        }
+
+        /// <summary>The game's word for a map entity whose tooltip says an army guards it, for the
+        /// selected wielder, or null. The game's own tooltip answers, so an object it says nothing
+        /// about (a town, one already visited, one out of sight) has none.</summary>
+        public string GetGuardedLabel(ScannerResult result)
+        {
+            if (result == null
+                || result.Kind != ScannerResultKind.Point
+                || !(result.StableReference is int)
+                || _facade == null
+                || _tooltipManager == null)
+            {
+                return null;
+            }
+
+            IMapEntity entity = TryGetMapEntity((int)result.StableReference);
+            if (entity == null || !CanExposeMapEntityTooltipDetails(entity))
+            {
+                return null;
+            }
+
+            MapEntityPreVisitDetails details =
+                GetTooltipDetailsForTile(GetTooltipDetailsTile(result.Position)) as MapEntityPreVisitDetails;
+            return details != null && details.IsGuarded
+                ? GameText.Get(_localizationHandler, "Adventure/Tooltips/PreVisitGuarded", string.Empty)
+                : null;
+        }
+
         public ScannerResultRefresh TryRefreshScannerResult(ScannerResult result, Vector2Int cursorHint)
         {
             if (result == null)

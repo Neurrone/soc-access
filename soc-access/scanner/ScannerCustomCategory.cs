@@ -67,6 +67,21 @@ namespace SongsOfConquestAccess.Scanner
             get { return _name; }
         }
 
+        /// <summary>Whether the category holds only what the selected wielder can reach this turn.
+        /// The adventure map alone offers and applies it.</summary>
+        public bool ReachableOnly { get; private set; }
+
+        public bool SetReachableOnly(bool value)
+        {
+            if (ReachableOnly == value)
+            {
+                return false;
+            }
+
+            ReachableOnly = value;
+            return true;
+        }
+
         public IReadOnlyList<ScannerCustomCategorySelector> Selectors
         {
             get { return _selectors; }
@@ -105,6 +120,7 @@ namespace SongsOfConquestAccess.Scanner
         {
             return _selectors.Count == 0
                 && _keywords.Count == 0
+                && !ReachableOnly
                 && string.Equals(_name, (defaultName ?? string.Empty).Trim(), StringComparison.Ordinal);
         }
 
