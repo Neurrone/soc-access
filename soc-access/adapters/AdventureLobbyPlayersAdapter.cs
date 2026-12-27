@@ -838,6 +838,61 @@ namespace SongsOfConquestAccess.Adapters
                 }
             }
 
+            /// <summary>Whether the row is the game's empty slot: a living team no player holds and
+            /// no AI plays (the last branch of <c>LobbyPlayerEntry</c>'s name, decompiled ~:571).
+            /// </summary>
+            public bool IsEmpty
+            {
+                get
+                {
+                    ILobbyTeamState team = _entry != null ? _entry.LobbyTeamState : null;
+                    return team != null
+                        && team.IsAlive
+                        && team.AiMode == AiMode.Off
+                        && _adapter != null
+                        && _adapter._facade != null
+                        && !_adapter._facade.HasClient(team.Id);
+                }
+            }
+
+            /// <summary>The slot's colour, which the row tints itself with whether or not anyone
+            /// holds it (<c>LobbyPlayerEntry</c> sets its colour controller for every row).</summary>
+            public string ColorName
+            {
+                get { return GetColorLabel(); }
+            }
+
+            /// <summary>The faction a loaded game's save holds for the slot, empty in a new game
+            /// (where an empty slot's faction is only "Random") and where the map forces one, which
+            /// the game already draws after the name (<c>LobbyPlayerEntry.LockedFactionName</c>).
+            /// </summary>
+            public string SavedFactionName
+            {
+                get
+                {
+                    ILobbyTeamState team = _entry != null ? _entry.LobbyTeamState : null;
+                    IClientLobbyFacade facade = _adapter != null ? _adapter._facade : null;
+                    if (team == null || facade == null || facade.StateType != LobbyStateType.Loading)
+                    {
+                        return string.Empty;
+                    }
+
+                    var map = facade.CurrentMap;
+                    if (map != null && map.ForcedFactions != null)
+                    {
+                        foreach (var forced in map.ForcedFactions)
+                        {
+                            if (forced != null && forced.Team == team.Id)
+                            {
+                                return string.Empty;
+                            }
+                        }
+                    }
+
+                    return FactionName(team.FactionIndex);
+                }
+            }
+
             public void FocusNative()
             {
                 Component selectable = GetPrimarySelectableComponent();
