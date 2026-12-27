@@ -240,6 +240,13 @@
             public static readonly ModString LeveledUpTo = new ModString("Events.LeveledUpTo", "{0} leveled up to {1}");
             public static readonly ModString MapCameraFocus = new ModString("Events.MapCameraFocus", "Map camera focuses on {0}");
             public static readonly ModString ModError = new ModString("Events.ModError", "Mod error: {0}");
+            public static readonly ModString PathBlockedBy = new ModString("Events.PathBlockedBy", "Blocked by {0}");
+            public static readonly ModString PathBlockerAt = new ModString("Events.PathBlockerAt", "{0} at {1}");
+            public static readonly ModString PathBlockerObjectAt = new ModString("Events.PathBlockerObjectAt", "an object at {0}");
+            public static readonly ModString PathCutOffByCliffs = new ModString("Events.PathCutOffByCliffs", "Cut off by cliffs");
+            public static readonly ModString PathCutOffByCliffsAndGround = new ModString("Events.PathCutOffByCliffsAndGround", "Cut off by cliffs and impassable ground");
+            public static readonly ModString PathCutOffByGround = new ModString("Events.PathCutOffByGround", "Cut off by impassable ground");
+            public static readonly ModString PathNearestReachable = new ModString("Events.PathNearestReachable", "Nearest reachable {0}");
             public static readonly ModString PingSent = new ModString("Events.PingSent", "Pinged {0}");
             public static readonly ModString PlayerPinged = new ModString("Events.PlayerPinged", "{0} pinged {1}");
             public static readonly ModString PlayerTurn = new ModString("Events.PlayerTurn", "{0}'s turn");

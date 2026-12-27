@@ -37,6 +37,7 @@
             public const string CenteredHeavy = "notification.centered_heavy";
             public const string PingReceived = "notification.adventure.ping";
             public const string ResourcesReceived = "notification.adventure.resources_received";
+            public const string PathBlocked = "notification.adventure.path_blocked";
         }
 
         public static class Story
