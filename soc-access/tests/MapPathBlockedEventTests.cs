@@ -17,8 +17,8 @@ namespace SongsOfConquestAccess.Tests
         public void NamesTheWieldersAndObjectsInTheWayWithWhereTheyStand()
         {
             NoPathReport report = Report();
-            report.Blockers.Add(new PathBlocker(PathBlockerKind.Wielder, new Vector2Int(52, 90), "Frog Warriors"));
-            report.Blockers.Add(new PathBlocker(PathBlockerKind.MapObject, new Vector2Int(53, 90), "Farmhouse"));
+            report.Blockers.Add(new PathBlocker(PathBlockerKind.Wielder, 1, new Vector2Int(52, 90), "Frog Warriors"));
+            report.Blockers.Add(new PathBlocker(PathBlockerKind.MapObject, 2, new Vector2Int(53, 90), "Farmhouse"));
             Assert.AreEqual("Blocked by Frog Warriors at 52, 90 and Farmhouse at 53, 90", new MapPathBlockedEvent(report).GetSpeechText());
         }
 
@@ -43,7 +43,7 @@ namespace SongsOfConquestAccess.Tests
         public void AnObjectWithoutANameIsAnObject()
         {
             NoPathReport report = Report();
-            report.Blockers.Add(new PathBlocker(PathBlockerKind.MapObject, new Vector2Int(53, 90), string.Empty));
+            report.Blockers.Add(new PathBlocker(PathBlockerKind.MapObject, 2, new Vector2Int(53, 90), string.Empty));
             Assert.AreEqual("Blocked by an object at 53, 90", new MapPathBlockedEvent(report).GetSpeechText());
         }
 

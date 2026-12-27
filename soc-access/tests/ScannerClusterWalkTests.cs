@@ -152,17 +152,17 @@ namespace SongsOfConquestAccess.Tests
             ScannerResult stone = Stone(1, 56, 43);
             ScannerResult[] members = { stone, Stone(3, 56, 44) };
             ScannerCommandResult byGuard = Landing(stone, new ScannerCluster(2, "Skeleton Guards"), members);
-            byGuard.Directions = new ScannerDirections(Steps(), true, "Skeleton Guards", 2);
+            byGuard.Directions = new ScannerDirections(Steps(), ScannerFixtures.BlockedByArmy("Skeleton Guards", 2));
             ScannerCommandResult byOther = Landing(stone, new ScannerCluster(2, "Skeleton Guards"), members);
-            byOther.Directions = new ScannerDirections(Steps(), true, "Skeleton Guards", 7);
+            byOther.Directions = new ScannerDirections(Steps(), ScannerFixtures.BlockedByArmy("Skeleton Guards", 7));
             List<IReadOnlyList<ScannerDirectionStep>> seen = new List<IReadOnlyList<ScannerDirectionStep>>();
 
             byGuard.ToSpeechRequest((r, d, i, c, n) => { seen.Add(d); return SpeechContext(r, d, i, c, n); });
             byOther.ToSpeechRequest((r, d, i, c, n) => { seen.Add(d); return SpeechContext(r, d, i, c, n); });
 
-            Assert.IsFalse(((ScannerDirections)seen[0]).Blocked);
+            Assert.IsNull(((ScannerDirections)seen[0]).NoPath);
             Assert.AreEqual(Steps().Length, seen[0].Count);
-            Assert.IsTrue(((ScannerDirections)seen[1]).Blocked);
+            Assert.IsNotNull(((ScannerDirections)seen[1]).NoPath);
         }
 
         /// <summary>A part turned off takes its joining punctuation with it; a repeated name is

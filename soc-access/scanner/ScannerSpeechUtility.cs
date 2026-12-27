@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using SongsOfConquestAccess.Localization;
+using SongsOfConquestAccess.Speech.Spatial;
 
 namespace SongsOfConquestAccess.Scanner
 {
@@ -35,21 +36,21 @@ namespace SongsOfConquestAccess.Scanner
             return ModText.JoinListWithCommas(parts);
         }
 
-        /// <summary>That no route reaches the result, with the army in the way where the player can
-        /// see one; empty when a route does, or when the directions say nothing about routes. Read
+        /// <summary>That no route reaches the result, and why, in the words a refused move is
+        /// explained with, or "blocked" where there is no cause to give; empty when a route does, or when the directions say nothing about routes. Read
         /// as part of the result's reachability, not of its directions, so turning reachability
         /// off silences it.</summary>
         public static string FormatBlocked(IReadOnlyList<ScannerDirectionStep> directions)
         {
             ScannerDirections runs = directions as ScannerDirections;
-            if (runs == null || !runs.Blocked)
+            if (runs == null || runs.NoPath == null)
             {
                 return string.Empty;
             }
 
-            return string.IsNullOrWhiteSpace(runs.BlockerName)
+            return runs.NoPath.IsEmpty
                 ? ModText.Get(ModStrings.Scanner.Blocked)
-                : ModText.Get(ModStrings.Scanner.BlockedBy, runs.BlockerName);
+                : NoPathSpeechFormatter.Describe(runs.NoPath);
         }
 
         /// <summary>

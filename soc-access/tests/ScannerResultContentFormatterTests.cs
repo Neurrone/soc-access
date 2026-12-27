@@ -319,11 +319,10 @@ namespace SongsOfConquestAccess.Tests
             ScannerResult result = new ScannerResult("pickup:gold", "Gold", tile.Position) { InstanceLabel = "Gold" };
             ScannerDirections directions = new ScannerDirections(
                 new List<ScannerDirectionStep> { new ScannerDirectionStep(2, ScannerDirection.North) },
-                blocked: true,
-                blockerName: "Skeleton Guards");
+                ScannerFixtures.BlockedByArmy("Skeleton Guards"));
             IEnumerable<AnnouncementPart> parts = AdventureScannerSpeechContext.BuildTileParts(tile, directions, result);
 
-            Assert.AreEqual("Gold, blocked by Skeleton Guards", Describe(result, parts));
+            Assert.AreEqual("Gold, Blocked by Skeleton Guards at 5, 6", Describe(result, parts));
             Assert.AreEqual("Gold", ScannerResultContentFormatter.Describe(
                 AdventureMapAnnouncementDefinitions.ScannerContent,
                 result,

@@ -26,14 +26,19 @@ namespace SongsOfConquestAccess.Adapters
     /// <summary>One wielder or map object a refused route would have to pass through.</summary>
     public sealed class PathBlocker
     {
-        public PathBlocker(PathBlockerKind kind, Vector2Int tile, string name)
+        public PathBlocker(PathBlockerKind kind, int id, Vector2Int tile, string name)
         {
             Kind = kind;
+            Id = id;
             Tile = tile;
             Name = name ?? string.Empty;
         }
 
         public PathBlockerKind Kind { get; private set; }
+
+        /// <summary>The game id of the wielder or map object, so two of one name are told apart;
+        /// negative for an object the game gives none.</summary>
+        public int Id { get; private set; }
 
         public Vector2Int Tile { get; private set; }
 
@@ -111,7 +116,8 @@ namespace SongsOfConquestAccess.Adapters
     /// An unexplored destination always gets that answer: whether it can be stood on or climbed to
     /// is part of the ground the team has not seen.
     ///
-    /// Event path only: run once when the game refuses a destination, never per frame.
+    /// Two callers: the event path, once when the game refuses a destination, and the scanner, when
+    /// a result no route reaches is read. Never per frame.
     /// </summary>
     public sealed partial class AdventureMapAdapter
     {
@@ -150,14 +156,17 @@ namespace SongsOfConquestAccess.Adapters
                 return null;
             }
 
-            return ExplainNoPath(selected.Position, _humanAdventureControllerFacade.CurrentDestinationTile);
+            return ExplainNoPath(selected.Position, new[] { _humanAdventureControllerFacade.CurrentDestinationTile });
         }
 
-        /// <summary>Why the team in control has no route from one tile to another. Null when the
-        /// game has a route after all, or when no single kind of obstacle explains it.</summary>
-        public NoPathReport ExplainNoPath(Vector2Int from, Vector2Int to)
+        /// <summary>Why the team in control has no route from one tile to any of the given ones, the
+        /// tiles a wielder would stop on to reach one thing. Null when the game has a route after all,
+        /// or when the cause could not be found. <paramref name="ownWielder"/> and
+        /// <paramref name="ownObject"/> are the game id of the thing itself, which is never named as
+        /// what blocks the way to it.</summary>
+        public NoPathReport ExplainNoPath(Vector2Int from, IReadOnlyList<Vector2Int> to, int? ownWielder = null, int? ownObject = null)
         {
-            if (_facade == null || _facade.Level == null || _facade.Teams == null || from == to)
+            if (_facade == null || _facade.Level == null || _facade.Teams == null || to.Count == 0 || to.Contains(from))
             {
                 return null;
             }
@@ -165,7 +174,7 @@ namespace SongsOfConquestAccess.Adapters
             System.Diagnostics.Stopwatch watch = System.Diagnostics.Stopwatch.StartNew();
             try
             {
-                NoPathReport report = Explain(from, to);
+                NoPathReport report = Explain(from, to, ownWielder, ownObject);
                 if (report != null)
                 {
                     report.Milliseconds = watch.Elapsed.TotalMilliseconds;
@@ -180,7 +189,7 @@ namespace SongsOfConquestAccess.Adapters
             }
         }
 
-        private NoPathReport Explain(Vector2Int from, Vector2Int to)
+        private NoPathReport Explain(Vector2Int from, IReadOnlyList<Vector2Int> to, int? ownWielder, int? ownObject)
         {
             int team = GetLocalTeamId();
             ICacheManager manager = _facade.Level is CommonLevelFacade && LevelCacheManagerField != null
@@ -205,7 +214,7 @@ namespace SongsOfConquestAccess.Adapters
 
             int width = gameGrid.Dimensions.x;
             int count = gameGrid.Array.Length;
-            if (!InGrid(from, gameGrid.Dimensions) || !InGrid(to, gameGrid.Dimensions))
+            if (!InGrid(from, gameGrid.Dimensions) || !to.All(point => InGrid(point, gameGrid.Dimensions)))
             {
                 return null;
             }
@@ -225,9 +234,9 @@ namespace SongsOfConquestAccess.Adapters
                 layers.WieldersSeen[i] = wielders.HasAt(point) && AllSeen(wielders.GetAt(new int2(point.x, point.y)), seen);
             }
 
-            int destination = to.y * width + to.x;
-            float destinationCost = gameGrid.Array[destination].travelCost;
-            bool destinationCanEnd = gameGrid.Array[destination].canEndMoveAt;
+            List<Destination> ends = to
+                .Select(point => new Destination(point, point.y * width + point.x, gameGrid.Array[point.y * width + point.x]))
+                .ToList();
             Neighbor[] neighbours;
             Pathfinder.Settings settings;
             if (!TryReadPathfinderSetup(live, gameGrid.Dimensions, out neighbours, out settings))
@@ -243,23 +252,24 @@ namespace SongsOfConquestAccess.Adapters
             try
             {
                 int2 start = new int2(from.x, from.y);
-                int2 end = new int2(to.x, to.y);
 
                 // The layers must refuse the route as the game's grid did, or what lifting one says
                 // is about some other grid.
-                Fill(grid, layers, Layer.None, destination, destinationCost, destinationCanEnd);
-                if (Route(strict, start, end) != null)
+                Destination reached;
+                Fill(grid, layers, Layer.None);
+                if (Route(strict, grid, start, ends, out reached) != null)
                 {
-                    SocAccessMod.Instance?.LogWarning("ExplainNoPath: the rebuilt grid has a route the game refused, " + from + " to " + to);
+                    SocAccessMod.Instance?.LogWarning("ExplainNoPath: the rebuilt grid has a route the game refused, " + from + " to " + reached.Point);
                     return null;
                 }
 
                 List<string> trace = new List<string>();
-                NoPathReport cutOff = new NoPathReport(from, to);
-                if (!_facade.Level.GetIsPointExplored(team, to))
+                NoPathReport cutOff = new NoPathReport(from, to[0]);
+                List<Destination> explored = ends.Where(end => _facade.Level.GetIsPointExplored(team, end.Point)).ToList();
+                if (explored.Count == 0)
                 {
                     trace.Add("destination unexplored");
-                    return Nearest(cutOff, trace, strict, start, to, grid, layers, width, destination, destinationCost, destinationCanEnd);
+                    return Nearest(cutOff, trace, strict, start, to, grid, layers, width);
                 }
 
                 Layer[] attempts =
@@ -270,28 +280,28 @@ namespace SongsOfConquestAccess.Adapters
                 };
                 for (int i = 0; i < attempts.Length; i++)
                 {
-                    Fill(grid, layers, attempts[i], destination, destinationCost, destinationCanEnd);
-                    PathNode[] route = Route(strict, start, end);
+                    Fill(grid, layers, attempts[i]);
+                    PathNode[] route = Route(strict, grid, start, explored, out reached);
                     trace.Add(attempts[i] + ":" + (route == null ? "none" : string.Join(">", route.Select(n => n.point.x + "," + n.point.y).ToArray())));
-                    NoPathReport found = route != null ? Describe(from, to, route, layers, attempts[i], width, neighbours, wielders) : null;
-                    if (found != null)
+                    if (route != null)
                     {
+                        NoPathReport found = Describe(from, reached.Point, route, layers, attempts[i], width, neighbours, wielders, ownWielder, ownObject);
                         found.Trace = string.Join(" ", trace.ToArray());
                         return found;
                     }
                 }
 
                 Layer everything = Layer.Wielders | Layer.Objects;
-                Fill(grid, layers, everything, destination, destinationCost, destinationCanEnd);
-                bool byCliffs = Route(climbing, start, end) != null;
-                Fill(grid, layers, everything | Layer.Ground, destination, destinationCost, destinationCanEnd);
-                bool byGround = Route(strict, start, end) != null;
-                bool byBoth = !byCliffs && !byGround && Route(climbing, start, end) != null;
+                Fill(grid, layers, everything);
+                bool byCliffs = Route(climbing, grid, start, explored, out reached) != null;
+                Fill(grid, layers, everything | Layer.Ground);
+                bool byGround = Route(strict, grid, start, explored, out reached) != null;
+                bool byBoth = !byCliffs && !byGround && Route(climbing, grid, start, explored, out reached) != null;
                 trace.Add("cliffs:" + byCliffs + " ground:" + byGround + " both:" + byBoth);
                 if (!byCliffs && !byGround && !byBoth)
                 {
                     // Nothing the team can see explains it.
-                    return Nearest(cutOff, trace, strict, start, to, grid, layers, width, destination, destinationCost, destinationCanEnd);
+                    return Nearest(cutOff, trace, strict, start, to, grid, layers, width);
                 }
 
                 // Name one cause where lifting it alone opens a route; both only where neither does.
@@ -337,9 +347,9 @@ namespace SongsOfConquestAccess.Adapters
         }
 
         /// <summary>Fills the report with the nearest reachable tile, over the grid as the game has it.</summary>
-        private NoPathReport Nearest(NoPathReport report, List<string> trace, Pathfinder strict, int2 start, Vector2Int to, PathfinderCache grid, Layers layers, int width, int destination, float destinationCost, bool destinationCanEnd)
+        private NoPathReport Nearest(NoPathReport report, List<string> trace, Pathfinder strict, int2 start, IReadOnlyList<Vector2Int> to, PathfinderCache grid, Layers layers, int width)
         {
-            Fill(grid, layers, Layer.None, destination, destinationCost, destinationCanEnd);
+            Fill(grid, layers, Layer.None);
             report.NearestReachable = NearestReachable(strict, start, to, layers, width);
             report.FoundBy = report.NearestReachable.HasValue ? "nearest" : "nothing";
             report.Trace = string.Join(" ", trace.ToArray());
@@ -347,9 +357,9 @@ namespace SongsOfConquestAccess.Adapters
         }
 
         /// <summary>The tile the wielder can reach, by the game's own reach search over the real
-        /// grid, that is nearest the destination by the game's distance; the cheaper to reach on a
+        /// grid, that is nearest a destination by the game's distance; the cheaper to reach on a
         /// tie. Every such tile is explored, since unexplored ground is never reachable.</summary>
-        private Vector2Int? NearestReachable(Pathfinder strict, int2 start, Vector2Int to, Layers layers, int width)
+        private Vector2Int? NearestReachable(Pathfinder strict, int2 start, IReadOnlyList<Vector2Int> to, Layers layers, int width)
         {
             IEnumerable<PathNode> reach = strict.PointsInReach(0, start, float.MaxValue / 4f, PathfinderCacheType.Default);
             Vector2Int? best = null;
@@ -364,7 +374,7 @@ namespace SongsOfConquestAccess.Adapters
                 }
 
                 Vector2Int tile = new Vector2Int(node.point.x, node.point.y);
-                int distance = _facade.Level.Distance(tile, to);
+                int distance = to.Min(point => _facade.Level.Distance(tile, point));
                 if (distance < bestDistance || (distance == bestDistance && node.travelCost < bestCost))
                 {
                     best = tile;
@@ -426,17 +436,44 @@ namespace SongsOfConquestAccess.Adapters
             return true;
         }
 
-        private static PathNode[] Route(Pathfinder pathfinder, int2 start, int2 end)
+        /// <summary>The cheapest route to any of the destinations, and which one it reaches; null
+        /// where there is none. While it is searched for, a destination keeps the game's own cost and
+        /// end rule, whatever is lifted.</summary>
+        private static PathNode[] Route(Pathfinder pathfinder, PathfinderCache grid, int2 start, List<Destination> ends, out Destination reached)
         {
-            IEnumerable<PathNode> nodes = pathfinder.PointsInPath(0, start, end, PathfinderCacheType.Default);
-            PathNode[] route = nodes != null ? nodes.ToArray() : null;
-            return route != null && route.Length > 0 ? route : null;
+            NativeArray<CachePoint> cells = grid.Array;
+            PathNode[] best = null;
+            float bestCost = float.PositiveInfinity;
+            reached = null;
+            for (int i = 0; i < ends.Count; i++)
+            {
+                Destination end = ends[i];
+                CachePoint filled = cells[end.Index];
+                cells[end.Index] = end.Cell;
+                IEnumerable<PathNode> nodes = pathfinder.PointsInPath(0, start, new int2(end.Point.x, end.Point.y), PathfinderCacheType.Default);
+                PathNode[] route = nodes != null ? nodes.ToArray() : null;
+                cells[end.Index] = filled;
+                if (route == null || route.Length == 0)
+                {
+                    continue;
+                }
+
+                float cost;
+                TryGetLastFinitePathCost(route, out cost);
+                if (best == null || cost < bestCost)
+                {
+                    best = route;
+                    bestCost = cost;
+                    reached = end;
+                }
+            }
+
+            return best;
         }
 
         /// <summary>Writes the grid with the given layers lifted. A lifted layer that would have
-        /// blocked a tile costs the penalty instead; one that only slowed it is kept. The destination
-        /// keeps the game's own cost and end rule.</summary>
-        private static void Fill(PathfinderCache grid, Layers layers, Layer lifted, int destination, float destinationCost, bool destinationCanEnd)
+        /// blocked a tile costs the penalty instead; one that only slowed it is kept.</summary>
+        private static void Fill(PathfinderCache grid, Layers layers, Layer lifted)
         {
             NativeArray<CachePoint> cells = grid.Array;
             for (int i = 0; i < cells.Length; i++)
@@ -449,12 +486,6 @@ namespace SongsOfConquestAccess.Adapters
                     + (layers.Unexplored[i] ? float.PositiveInfinity : 0f);
                 // The game's grid lets a move end anywhere no wielder stands (AbstractPathfinderCache.Reset).
                 bool canEnd = liftWielders || layers.CanEndMoveAt[i];
-                if (i == destination)
-                {
-                    cost = destinationCost;
-                    canEnd = destinationCanEnd;
-                }
-
                 cells[i] = new CachePoint
                 {
                     travelCost = cost,
@@ -471,7 +502,7 @@ namespace SongsOfConquestAccess.Adapters
 
         /// <summary>The lifted tiles the route crosses, named, in route order. A tile that is also
         /// unexplored is reported as unexplored ground only: whatever stands there is not the team's
-        /// to know.</summary>
+        /// to know. Empty where only the thing being walked to is in the way.</summary>
         private NoPathReport Describe(
             Vector2Int from,
             Vector2Int to,
@@ -480,9 +511,21 @@ namespace SongsOfConquestAccess.Adapters
             Layer lifted,
             int width,
             Neighbor[] neighbours,
-            IDynamicIdCache wielders)
+            IDynamicIdCache wielders,
+            int? ownWielder,
+            int? ownObject)
         {
             Naming naming = new Naming(new NoPathReport(from, to), layers, lifted, width, wielders);
+            if (ownWielder.HasValue)
+            {
+                naming.WielderIds.Add(ownWielder.Value);
+            }
+
+            if (ownObject.HasValue)
+            {
+                naming.Objects.Add(ownObject.Value);
+            }
+
             naming.Report.FoundBy = lifted.ToString();
             List<Vector2Int[]> crossed = CrossedTiles(route, neighbours, layers, width);
             for (int i = 0; i < crossed.Count; i++)
@@ -506,7 +549,7 @@ namespace SongsOfConquestAccess.Adapters
                 }
             }
 
-            return naming.Report.IsEmpty ? null : naming.Report;
+            return naming.Report;
         }
 
         /// <summary>What one explanation has named so far.</summary>
@@ -588,7 +631,7 @@ namespace SongsOfConquestAccess.Adapters
                 bool sameName = !string.IsNullOrEmpty(name) && !naming.ObjectNames.Add(name);
                 if (naming.Objects.Add(key) && !sameName && report.Blockers.Count < MaxNamedBlockers)
                 {
-                    report.Blockers.Add(new PathBlocker(PathBlockerKind.MapObject, tile, name));
+                    report.Blockers.Add(new PathBlocker(PathBlockerKind.MapObject, key, tile, name));
                 }
             }
 
@@ -610,7 +653,7 @@ namespace SongsOfConquestAccess.Adapters
                     }
 
                     // A wielder blocks the tiles around it as well as its own: it is placed where it stands.
-                    report.Blockers.Add(new PathBlocker(PathBlockerKind.Wielder, commander.Position, _facade.Commanders.GetName(commander.Id)));
+                    report.Blockers.Add(new PathBlocker(PathBlockerKind.Wielder, commander.Id, commander.Position, _facade.Commanders.GetName(commander.Id)));
                 }
             }
         }
@@ -669,6 +712,21 @@ namespace SongsOfConquestAccess.Adapters
             return index < 0 || index >= layers.Ground.Length
                 || layers.Unexplored[index]
                 || float.IsPositiveInfinity(layers.Ground[index] + layers.Objects[index] + layers.Wielders[index]);
+        }
+
+        /// <summary>A tile a route may end on, with what the game's own grid says of it.</summary>
+        private sealed class Destination
+        {
+            public Destination(Vector2Int point, int index, CachePoint cell)
+            {
+                Point = point;
+                Index = index;
+                Cell = cell;
+            }
+
+            public readonly Vector2Int Point;
+            public readonly int Index;
+            public readonly CachePoint Cell;
         }
 
         /// <summary>The four layers of the team's grid, read once per explanation.</summary>

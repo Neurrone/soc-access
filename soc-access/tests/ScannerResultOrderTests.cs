@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
+using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Scanner;
 using UnityEngine;
 using static SongsOfConquestAccess.Tests.ScannerFixtures;
@@ -53,14 +54,14 @@ namespace SongsOfConquestAccess.Tests
             StubPathSource paths = new StubPathSource();
             paths.SetBlockedBy("pickup:gold", "A stand of Roots troops");
 
-            Assert.AreEqual("blocked by A stand of Roots troops, 3e", Read(paths, ScannerResultOrders.StraightLine));
-            Assert.AreEqual("blocked by A stand of Roots troops, 3e", Read(paths, ScannerResultOrders.WalkablePath));
+            Assert.AreEqual("Blocked by A stand of Roots troops at 5, 6, 3e", Read(paths, ScannerResultOrders.StraightLine));
+            Assert.AreEqual("Blocked by A stand of Roots troops at 5, 6, 3e", Read(paths, ScannerResultOrders.WalkablePath));
         }
 
         /// <summary>A result blocked by something the player cannot see is said to be blocked and
         /// nothing is named for it, in both orders.</summary>
         [TestMethod]
-        public void AResultBlockedByNoVisibleArmyIsSaidWithoutANameInBothOrders()
+        public void AResultBlockedByNothingNamedIsSaidWithoutANameInBothOrders()
         {
             StubPathSource paths = new StubPathSource();
             paths.SetBlocked("pickup:gold");
@@ -69,10 +70,9 @@ namespace SongsOfConquestAccess.Tests
             Assert.AreEqual("blocked, 3e", Read(paths, ScannerResultOrders.WalkablePath));
         }
 
-        /// <summary>Terrain alone has nothing to name, so the readout is the plain directions.
-        /// </summary>
+        /// <summary>Where the cause could not be found, the readout is the plain directions.</summary>
         [TestMethod]
-        public void AResultTerrainAloneRefusesReadsTheDirectionsAlone()
+        public void AnUnexplainedResultReadsTheDirectionsAlone()
         {
             Assert.AreEqual("3e", Read(new StubPathSource(), ScannerResultOrders.WalkablePath));
         }
@@ -135,7 +135,7 @@ namespace SongsOfConquestAccess.Tests
         {
             private readonly Dictionary<string, float> _costs = new Dictionary<string, float>();
             private readonly Dictionary<string, float> _terrainCosts = new Dictionary<string, float>();
-            private readonly Dictionary<string, string> _blocked = new Dictionary<string, string>();
+            private readonly Dictionary<string, NoPathReport> _blocked = new Dictionary<string, NoPathReport>();
 
             public void SetCost(string key, float cost)
             {
@@ -149,18 +149,18 @@ namespace SongsOfConquestAccess.Tests
 
             public void SetBlockedBy(string key, string armyName)
             {
-                _blocked[key] = armyName;
+                _blocked[key] = BlockedByArmy(armyName);
             }
 
             public void SetBlocked(string key)
             {
-                _blocked[key] = null;
+                _blocked[key] = NothingToName();
             }
 
-            public bool TryGetPathBlocker(Vector2Int origin, ScannerResult result, out string armyName, out int armyId)
+            public NoPathReport ExplainNoPath(Vector2Int origin, ScannerResult result)
             {
-                armyId = ScannerDirections.NoBlocker;
-                return _blocked.TryGetValue(result.Key, out armyName);
+                NoPathReport report;
+                return _blocked.TryGetValue(result.Key, out report) ? report : null;
             }
 
             public float GetPathCost(Vector2Int origin, ScannerResult result)

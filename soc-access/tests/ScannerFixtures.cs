@@ -1,4 +1,5 @@
 using System;
+using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Scanner;
 using UnityEngine;
 
@@ -8,6 +9,20 @@ namespace SongsOfConquestAccess.Tests
     /// callbacks, the snapshot it reads, a result and the three custom-category slots.</summary>
     internal static class ScannerFixtures
     {
+        /// <summary>A route one army blocks, standing at 5, 6.</summary>
+        public static NoPathReport BlockedByArmy(string name, int id = 1)
+        {
+            NoPathReport report = NothingToName();
+            report.Blockers.Add(new PathBlocker(PathBlockerKind.Wielder, id, new Vector2Int(5, 6), name));
+            return report;
+        }
+
+        /// <summary>A route blocked with no cause to give.</summary>
+        public static NoPathReport NothingToName()
+        {
+            return new NoPathReport(Vector2Int.zero, new Vector2Int(9, 9));
+        }
+
         /// <summary>A controller over a snapshot that never changes.</summary>
         public static ScannerController Controller(ScannerSnapshot snapshot)
         {

@@ -2719,11 +2719,6 @@ msgctxt "Scanner.Blocked"
 msgid "blocked"
 msgstr "bloqueado"
 
-#. Scanner.BlockedBy
-msgctxt "Scanner.BlockedBy"
-msgid "blocked by {0}"
-msgstr "bloqueado por {0}"
-
 #. Scanner.Buildings
 msgctxt "Scanner.Buildings"
 msgid "Buildings"

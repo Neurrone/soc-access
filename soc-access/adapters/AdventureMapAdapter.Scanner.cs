@@ -1587,128 +1587,41 @@ namespace SongsOfConquestAccess.Adapters
         }
 
         /// <summary>
-        /// Whether a result the normal pathfinder could not reach is blocked by something other
-        /// than the ground, and the army to name for it. The terrain-only pathfinder is asked for
-        /// the same journey: where it finds no route either, the ground itself is the answer, there
-        /// is nothing to report and this answers false. Where it does find one, the result is
-        /// blocked, and the route is walked for a tile a visible enemy or neutral army's zone of
-        /// control covers - the army's own tile is one of its zone's points - which is the only
-        /// thing named. Nothing built on the map is named: the terrain-only route runs through
-        /// pickups and buildings a real route would walk around, so naming one is a guess.
-        ///
-        /// One extra path query, only for a result no route reaches, only when it is read.
+        /// Why no route reaches a result, by the same search that explains a move the game refuses
+        /// (AdventureMapAdapter.PathBlockers), from the cursor to the tiles a wielder would stop on.
+        /// Run only for a result no route reaches, only when it is read.
         /// </summary>
-        public bool TryGetPathBlocker(Vector2Int origin, ScannerResult result, out string armyName, out int armyId)
+        public NoPathReport ExplainNoPath(Vector2Int origin, ScannerResult result)
         {
-            armyName = null;
-            armyId = ScannerDirections.NoBlocker;
-            if (_facade == null || _facade.Level == null || !IsWithinMap(origin))
-            {
-                return false;
-            }
-
             int teamId = GetLocalTeamId();
-            if (teamId < 0)
+            if (_facade == null || teamId < 0 || result == null)
             {
-                return false;
+                return null;
             }
 
-            List<Vector2Int> targets = GetScannerPathTargets(result, teamId);
-            if (targets.Count == 0)
+            int? id = result.StableReference as int?;
+            bool isWielder = result.EntityCategory == AdventureEntityCategory.Wielder;
+            NoPathReport report = ExplainNoPath(
+                origin,
+                GetScannerPathTargets(result, teamId),
+                isWielder ? id : null,
+                !isWielder && result.Kind == ScannerResultKind.Point ? id : null);
+            if (report != null
+                && report.Blockers.Count == 0
+                && float.IsPositiveInfinity(_facade.Level.GetStaticTravelCost(teamId, origin)))
             {
-                return false;
+                // The cursor is on ground no wielder can stand on, a wielder never is: that is what
+                // cuts everything off, and it says nothing about the result.
+                return null;
             }
 
-            Vector2Int destination;
-            PathNode[] route;
-            if (!_facade.Level.TryGetShortestPathToPoints(
-                    teamId,
-                    origin,
-                    targets,
-                    out destination,
-                    out route,
-                    PathfinderCacheType.Static)
-                || !route.GetIsValid())
+            if (report != null && report.NearestReachable == origin)
             {
-                return false;
+                // The cursor's own tile tells the player nothing: the result is only blocked.
+                report.NearestReachable = null;
             }
 
-            armyName = FindRouteArmyName(route, teamId, out armyId);
-            return true;
-        }
-
-        /// <summary>
-        /// The first army on a route that stands in the player's way: an enemy or neutral army
-        /// whose zone of control covers one of the route's tiles. Neither end of the route is a
-        /// candidate - the cursor is where the player stands and the last tile is the thing they
-        /// are asking about, which would otherwise name itself. Null where no visible army lies
-        /// anywhere on the route. <paramref name="armyId"/> is the named army's game id, found among
-        /// the visible hostile armies around the tile whose zone it is, so two armies of one name
-        /// are told apart; <see cref="ScannerDirections.NoBlocker"/> where none is named.
-        /// </summary>
-        private string FindRouteArmyName(PathNode[] route, int teamId, out int armyId)
-        {
-            armyId = ScannerDirections.NoBlocker;
-            Dictionary<Vector2Int, List<string>> zones = GetZoneOfControlNames(teamId);
-            for (int i = 1; i < route.Length - 1; i++)
-            {
-                Vector2Int point = new Vector2Int(route[i].point.x, route[i].point.y);
-                ICommanderState standing = GetCommanderAtVisiblePoint(point);
-                if (standing != null && !IsHostileZoneOfControlSource(standing, teamId))
-                {
-                    // A partner's army is not in anyone's way; its own tile is the only point the
-                    // team's own dynamic cache files under it.
-                    continue;
-                }
-
-                List<string> names;
-                if (zones.TryGetValue(point, out names) && names.Count > 0)
-                {
-                    armyId = FindZoneSourceId(point, names[0], teamId);
-                    return names[0];
-                }
-
-                AdventureMapTile tile = GetTile(point);
-                if (tile != null && tile.Commander != null)
-                {
-                    // An army the zone map does not cover, which is how a hostile army under
-                    // partial fog reads.
-                    if (tile.Commander.Raw != null)
-                    {
-                        armyId = tile.Commander.Raw.Id;
-                    }
-
-                    return tile.Commander.Name;
-                }
-            }
-
-            return null;
-        }
-
-        /// <summary>The visible hostile army named <paramref name="name"/> whose zone of control
-        /// covers <paramref name="point"/>: one standing on it or next to it, as the zone is the
-        /// army's tile and its eight neighbours.</summary>
-        private int FindZoneSourceId(Vector2Int point, string name, int teamId)
-        {
-            for (int dy = -1; dy <= 1; dy++)
-            {
-                for (int dx = -1; dx <= 1; dx++)
-                {
-                    ICommanderState commander = GetCommanderAtVisiblePoint(new Vector2Int(point.x + dx, point.y + dy));
-                    if (commander != null
-                        && IsOverlayVisibleZoneOfControlSource(commander)
-                        && IsHostileZoneOfControlSource(commander, teamId)
-                        && string.Equals(
-                            FirstNonEmpty(AdventureMapEntityLabel.GetCommanderName(_facade, commander), ModText.Get(ModStrings.Spatial.Commander)),
-                            name,
-                            StringComparison.Ordinal))
-                    {
-                        return commander.Id;
-                    }
-                }
-            }
-
-            return ScannerDirections.NoBlocker;
+            return report;
         }
 
         /// <summary>

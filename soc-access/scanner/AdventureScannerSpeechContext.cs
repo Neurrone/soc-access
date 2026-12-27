@@ -38,7 +38,7 @@ namespace SongsOfConquestAccess.Scanner
             return BuildTileParts(tile, null, null);
         }
 
-        /// <summary>The tile parts, with "blocked" or "blocked by X" from
+        /// <summary>The tile parts, with why no route reaches the result from
         /// <paramref name="directions"/> leading the reachability part, and the height of the
         /// result's tile above 0, worded as combat's scanner and the tile reading word it. Unlike
         /// combat, an impassable tile keeps its height: an object's own tile is always impassable

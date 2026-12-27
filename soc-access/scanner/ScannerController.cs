@@ -1284,9 +1284,8 @@ namespace SongsOfConquestAccess.Scanner
 
         /// <summary>
         /// The way from the speech origin to a result: the runs of the straight line, whichever
-        /// order the results are in. A result no route reaches also carries that it is blocked and
-        /// the army in the way where there is a visible one, in both order modes; that costs one
-        /// lookup in the whole-map sweep and at most one path query, asked when a result is read
+        /// order the results are in. A result no route reaches also carries why, in both order
+        /// modes; that costs one lookup in the whole-map sweep and at most one explanation, asked when a result is read
         /// and never while a snapshot is built.
         /// </summary>
         private ScannerDirections BuildDirections(Vector2Int origin, ScannerResult result)
@@ -1297,10 +1296,7 @@ namespace SongsOfConquestAccess.Scanner
                 return new ScannerDirections(steps);
             }
 
-            string armyName;
-            int armyId;
-            bool blocked = _pathSource.TryGetPathBlocker(origin, result, out armyName, out armyId);
-            return new ScannerDirections(steps, blocked, armyName, armyId);
+            return new ScannerDirections(steps, _pathSource.ExplainNoPath(origin, result));
         }
 
         private IReadOnlyList<ScannerDirectionStep> BuildStraightLineDirections(Vector2Int origin, Vector2Int target)

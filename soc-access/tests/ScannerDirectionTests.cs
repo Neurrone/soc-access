@@ -51,16 +51,16 @@ namespace SongsOfConquestAccess.Tests
                 new ScannerDirectionStep(2, ScannerDirection.North)
             };
 
-            ScannerDirections blocked = new ScannerDirections(steps, blocked: true, blockerName: "A stand of Roots troops");
-            Assert.AreEqual("blocked by A stand of Roots troops", ScannerSpeechUtility.FormatBlocked(blocked));
+            ScannerDirections blocked = new ScannerDirections(steps, ScannerFixtures.BlockedByArmy("A stand of Roots troops"));
+            Assert.AreEqual("Blocked by A stand of Roots troops at 5, 6", ScannerSpeechUtility.FormatBlocked(blocked));
             Assert.AreEqual("2n", ScannerSpeechUtility.FormatDirections(blocked, useLongForm: false));
             Assert.AreEqual(string.Empty, ScannerSpeechUtility.FormatBlocked(new ScannerDirections(steps)));
         }
 
-        /// <summary>A blocked result with no visible army in the way is said to be blocked without
+        /// <summary>A blocked result with no cause to give is said to be blocked without
         /// naming anything: the mod never names a cause the player cannot perceive.</summary>
         [TestMethod]
-        public void ABlockedResultWithNoArmyInTheWayIsSaidWithoutAName()
+        public void ABlockedResultWithNothingToNameIsSaidWithoutAName()
         {
             List<ScannerDirectionStep> steps = new List<ScannerDirectionStep>
             {
@@ -68,7 +68,7 @@ namespace SongsOfConquestAccess.Tests
             };
 
             Assert.AreEqual("blocked", ScannerSpeechUtility.FormatBlocked(
-                new ScannerDirections(steps, blocked: true, blockerName: null)));
+                new ScannerDirections(steps, ScannerFixtures.NothingToName())));
         }
 
         [TestMethod]

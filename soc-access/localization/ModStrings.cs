@@ -1220,7 +1220,6 @@
             public static readonly ModString Barriers = new ModString("Scanner.Barriers", "Barriers");
             public static readonly ModString Beacons = new ModString("Scanner.Beacons", "Beacons");
             public static readonly ModString Blocked = new ModString("Scanner.Blocked", "blocked");
-            public static readonly ModString BlockedBy = new ModString("Scanner.BlockedBy", "blocked by {0}");
             public static readonly ModString Buildings = new ModString("Scanner.Buildings", "Buildings");
             // A cluster as the slot keys and the Clusters subcategory land on it. ClusterInZoneOfControl:
             // {0} is Spatial.WithinZoneOfControl naming the guarding commander, {1} the rest of the

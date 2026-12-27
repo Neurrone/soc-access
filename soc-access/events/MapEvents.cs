@@ -384,46 +384,7 @@ namespace SongsOfConquestAccess.Events
 
         public string GetSpeechText()
         {
-            if (Report == null || Report.IsEmpty)
-            {
-                return string.Empty;
-            }
-
-            List<string> sentences = new List<string>();
-            if (Report.Blockers.Count > 0)
-            {
-                List<string> names = new List<string>();
-                for (int i = 0; i < Report.Blockers.Count; i++)
-                {
-                    PathBlocker blocker = Report.Blockers[i];
-                    string where = SquareCoordinateFormatter.Format(blocker.Tile);
-                    names.Add(string.IsNullOrWhiteSpace(blocker.Name)
-                        ? ModText.Get(ModStrings.Events.PathBlockerObjectAt, where)
-                        : ModText.Get(ModStrings.Events.PathBlockerAt, blocker.Name, where));
-                }
-
-                sentences.Add(ModText.Get(ModStrings.Events.PathBlockedBy, ModText.JoinList(names)));
-            }
-
-            if (Report.NearestReachable.HasValue)
-            {
-                sentences.Add(ModText.Get(ModStrings.Events.PathNearestReachable, SquareCoordinateFormatter.Format(Report.NearestReachable.Value)));
-            }
-
-            if (Report.CutOffByCliffs && Report.CutOffByGround)
-            {
-                sentences.Add(ModText.Get(ModStrings.Events.PathCutOffByCliffsAndGround));
-            }
-            else if (Report.CutOffByCliffs)
-            {
-                sentences.Add(ModText.Get(ModStrings.Events.PathCutOffByCliffs));
-            }
-            else if (Report.CutOffByGround)
-            {
-                sentences.Add(ModText.Get(ModStrings.Events.PathCutOffByGround));
-            }
-
-            return ModText.JoinList(ModStrings.Common.SentenceSeparator, sentences);
+            return NoPathSpeechFormatter.Describe(Report);
         }
     }
 

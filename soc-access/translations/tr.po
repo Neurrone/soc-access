@@ -2699,11 +2699,6 @@ msgctxt "Scanner.Blocked"
 msgid "blocked"
 msgstr "engellendi"
 
-#. Scanner.BlockedBy
-msgctxt "Scanner.BlockedBy"
-msgid "blocked by {0}"
-msgstr "{0} tarafından engellendi"
-
 #. Scanner.Buildings
 msgctxt "Scanner.Buildings"
 msgid "Buildings"

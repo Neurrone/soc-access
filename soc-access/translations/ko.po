@@ -2699,11 +2699,6 @@ msgctxt "Scanner.Blocked"
 msgid "blocked"
 msgstr "막힘"
 
-#. Scanner.BlockedBy
-msgctxt "Scanner.BlockedBy"
-msgid "blocked by {0}"
-msgstr "{0}에 막힘"
-
 #. Scanner.Buildings
 msgctxt "Scanner.Buildings"
 msgid "Buildings"

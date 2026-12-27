@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using SongsOfConquestAccess.Adapters;
 using SongsOfConquestAccess.Localization;
 using SongsOfConquestAccess.Speech;
 using UnityEngine;
@@ -118,15 +119,17 @@ namespace SongsOfConquestAccess.Scanner
         /// </summary>
         /// <summary>The way to the result as a cluster landing reads it: the zone of control the
         /// line opens with already says its guard is in the way, so a route blocked by that same
-        /// army, by its game id, drops its "blocked by" and keeps the steps. A route another army
+        /// army alone, by its game id, drops its "blocked by" and keeps the steps. A route another army
         /// blocks, even one of the same name, or a line that does not name the zone, keeps it.</summary>
         private IReadOnlyList<ScannerDirectionStep> ClusterDirections()
         {
             ScannerDirections blocked = Directions as ScannerDirections;
             if (Cluster == null
                 || blocked == null
-                || !blocked.Blocked
-                || blocked.BlockerId != Cluster.GuardId
+                || blocked.NoPath == null
+                || blocked.NoPath.Blockers.Count != 1
+                || blocked.NoPath.Blockers[0].Kind != PathBlockerKind.Wielder
+                || blocked.NoPath.Blockers[0].Id != Cluster.GuardId
                 || !ScannerClusterSpeech.SaysZone(Cluster, Result))
             {
                 return Directions;
@@ -135,8 +138,8 @@ namespace SongsOfConquestAccess.Scanner
             return new ScannerDirections(blocked);
         }
 
-        /// <summary>The distance and direction keys' readout: the directions, led by "blocked" or
-        /// "blocked by X" where no route reaches the result. These keys have no announcement
+        /// <summary>The distance and direction keys' readout: the directions, led by why
+        /// no route reaches the result where none does. These keys have no announcement
         /// settings, so the blockage is always said here.</summary>
         public string FormatDistanceAndDirection(bool useLongDirections)
         {
