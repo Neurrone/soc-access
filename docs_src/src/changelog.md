@@ -1,5 +1,9 @@
 # Changelog
 
+## V1.1.5
+
+- Fixed `T` in combat doing nothing when the troop currently acting is the last one in the round. It now moves to the first troop of the next round in the turn order
+
 ## V1.1.4
 
 - `Ctrl+F` on the adventure map now starts editing the search box right away, so you don't need to press `Enter` first

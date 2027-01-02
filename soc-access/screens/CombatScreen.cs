@@ -1258,17 +1258,27 @@ namespace SongsOfConquestAccess.Screens
             return NavigateActingTroop(_enemyActingTroopCycle, enemy: true, delta: delta);
         }
 
-        /// <summary>T from the board: the turn order's first line, which is the next troop to act.
-        /// </summary>
+        /// <summary>T from the board: the turn order's first troop, which is the next to act. On the
+        /// last turn of a round the queue opens with the round separator, which is a region and has
+        /// no row to focus, so the first troop is not always the first item.</summary>
         public bool FocusTimeline()
         {
             BattleHudAdapter hud = Live != null ? Live.Hud : null;
-            if (hud == null || hud.GetQueueItems().Count == 0)
+            if (hud == null)
             {
                 return true;
             }
 
-            Navigator?.FocusNode(QueueNodeId(0));
+            IReadOnlyList<BattleHudAdapter.QueueItem> items = hud.GetQueueItems();
+            for (int i = 0; i < items.Count; i++)
+            {
+                if (items[i] != null && !items[i].IsRoundMarker)
+                {
+                    Navigator?.FocusNode(QueueNodeId(i));
+                    break;
+                }
+            }
+
             return true;
         }
 
